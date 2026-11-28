@@ -64,7 +64,6 @@ Alerts reach the maintainer by email through Resend's free plan, sent from `Open
 ## Maintainer steps
 
 - Register the Space-Track account and enter its login as a Convex secret.
-- Send the courtesy note to CelesTrak's maintainer; see [data-sources.md](data-sources.md), "CelesTrak".
 - Ask SpaceX for permission to read its webcast, after the MVP.
 - Switch on GitHub's private vulnerability reporting in the public repository (Settings → Security), which [SECURITY.md](../../SECURITY.md) relies on.
 

@@ -1265,7 +1265,6 @@ For the cron job twice a day: 2 runs a day, about 60 a month, besides any by han
 
 - **A stop for every launch with no data.** Each 404 stops the source, as CelesTrak's policy asks. Classified launches and suborbital flights are skipped; Starship flights are asked about, and a stop they cost is cleared by hand ("The skip rule"). Any other launch with no element sets still gives a stop, and clearing it lets the job go on with other launches.
 - **The User-Agent's version** is left at `0.1`. "Settings" under "The SpaceX fetch jobs" says the version changes when what the jobs request changes; CelesTrak had seen no request from the jobs before, so nothing needs telling apart there.
-- **A courtesy note to CelesTrak** is recorded in data-sources.md ("CelesTrak").
 
 ### Its known limits
 

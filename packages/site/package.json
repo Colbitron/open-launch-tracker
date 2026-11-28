@@ -1,0 +1,43 @@
+{
+  "name": "@open-launch-tracker/site",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "imports": {
+    "#lib/*": "./src/lib/*"
+  },
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "preview": "vite preview",
+    "build:staging": "SITE_ENVIRONMENT=staging PUBLISHED_FILES_ADDRESS=https://data.openlaunchtracker.org/ POSTHOG_KEY=phc_BB4SJ94RBuWE7XJ7qtmAQLPfeubL9Xd9TaNvWu7tjPce POSTHOG_HOST=https://us.i.posthog.com POSTHOG_ENVIRONMENT=staging SITE_ORIGIN=https://staging.openlaunchtracker.org vite build && node staging-marker.ts",
+    "deploy:staging": "WRANGLER_SEND_METRICS=false pnpm dlx wrangler@4.162.0 deploy --env staging",
+    "build:production": "SITE_ENVIRONMENT=production PUBLISHED_FILES_ADDRESS=https://data.openlaunchtracker.org/ POSTHOG_KEY=phc_BB4SJ94RBuWE7XJ7qtmAQLPfeubL9Xd9TaNvWu7tjPce POSTHOG_HOST=https://us.i.posthog.com POSTHOG_ENVIRONMENT=production SITE_ORIGIN=https://www.openlaunchtracker.org vite build && node staging-marker.ts production",
+    "confirm:production": "if [ \"$CONFIRM_PRODUCTION_DEPLOY\" != yes ]; then echo 'Production is deployed only on the maintainer'\"'\"'s explicit decision, so this stops here and nothing is deployed. To deploy it, run it again with CONFIRM_PRODUCTION_DEPLOY=yes (packages/site/README.md).' >&2; exit 1; fi",
+    "deploy:production": "pnpm run confirm:production && WRANGLER_SEND_METRICS=false pnpm dlx wrangler@4.162.0 deploy --env production",
+    "history": "node run-history.ts",
+    "models": "node make-vehicle-models.ts",
+    "tracked-positions": "node make-tracked-positions.ts",
+    "prepare": "svelte-kit sync",
+    "generate": "svelte-kit sync",
+    "typecheck": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings && tsc --project tsconfig.node.json",
+    "test": "vitest run --testTimeout=30000"
+  },
+  "dependencies": {
+    "@open-launch-tracker/flight-model": "workspace:*",
+    "cesium": "catalog:",
+    "i18next": "catalog:",
+    "posthog-js": "catalog:"
+  },
+  "devDependencies": {
+    "@sveltejs/adapter-static": "catalog:",
+    "@sveltejs/kit": "catalog:",
+    "@sveltejs/vite-plugin-svelte": "catalog:",
+    "@types/node": "catalog:",
+    "svelte": "catalog:",
+    "svelte-check": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}

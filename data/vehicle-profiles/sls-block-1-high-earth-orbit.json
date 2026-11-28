@@ -1,0 +1,363 @@
+{
+  "about": "The vehicle profile for an SLS Block 1 that puts Orion on a high Earth orbit, as on NASA's Artemis II (artemis-ii, 2026-04-01): two solid rocket boosters, a core stage that reaches orbit, and an upper stage, the interim cryogenic propulsion stage (ICPS), that burns twice with Orion on it, first to raise the orbit's perigee and then to raise its apogee, before Orion leaves it. Written by hand on 2026-11-18 from NASA's Artemis II press kit, whose graphic gives a time, a speed and an altitude for each event of the climb, each figure checked against the PDF (docs/spec/flight-model.md, 'Vehicle profiles'). See data/README.md for the conventions, and packages/flight-model/README.md, 'SLS and Artemis I and II', for how the builder flies it and what the trajectories built from it come to.",
+  "id": "sls-block-1-high-earth-orbit",
+  "rocket": "SLS Block 1",
+  "missionKind": "The boosters separate about two minutes after liftoff and the core stage flies on to its cutoff on an orbit whose perigee is still in the atmosphere, where it separates from the upper stage. The upper stage, with Orion on it, coasts nearly to the orbit's highest point, where its first burn raises the perigee; it coasts round to the new perigee, where its second burn, about 18 minutes long, raises the apogee to a high Earth orbit. Orion leaves the stage about an hour and a quarter later, and the stage coasts on to its disposal burn, where its trajectory ends. Orion's own trajectory begins at its deployment, from NASA's measured data, and its burns from that orbit to the Moon are not this profile's. Artemis I's upper stage instead burned for the Moon itself, which is vehicle-profiles/sls-block-1-trans-lunar-injection.json: two kinds of mission, so two profiles (docs/spec/flight-model.md, 'One profile covers every vehicle of one rocket type flying one kind of mission').",
+  "typicalTimes": "Each event's typicalMissionClockSeconds is its planned time in the text of NASA's Artemis II press kit (PDF pages 13 and 14, 'Ascent and Mission Timeline'), fetched on 2026-11-18, which says 'The times below are subject to change based on the launch date.' Four are not the kit's. The end of the upper stage's first burn has no time in the kit and is an estimate, marked so. The start and end of its second burn, and Orion's deployment, are Artemis II's as its mission record enters them: the deployment at the first state of NASA's measured data, and the burn's two times derived from that state (data/missions/artemis-ii.json, events); the kit plans the burn's start at +01:47:57 and the deployment at +03:24:15. The graphic on page 13 gives its own times, 0 to 3 s from the text's through core stage separation, 49 s later at the perigee raise maneuver and 7 s earlier at the apogee raise burn; the text's are used, and the graphic's only for speed and altitude. NASA's launch-day post gives a third plan, up to 5 s from either, prefaced 'Times may vary by several seconds'; no flown time of the climb is published (the sources report of 2026-11-18, kept outside this repository, sections 2.2 and 2.4).",
+  "statesAndMotions": "As in vehicle-profiles/starship-both-stages-caught.json, whose statesAndMotions describes every kind of state and motion, and vehicle-profiles/falcon-heavy-earth-departure.json, for the burn onto a departure orbit; this profile uses 'launch-pad', 'given', 'follows-from-flight', 'target-orbit' and 'departure-orbit' states, and 'powered', 'unpowered', 'coasting', 'powered-to-orbit' and 'powered-to-departure' motions. Three things are new with SLS. The vehicles part twice, as Falcon Heavy's do, so 'stillTogether' has one group: the core stage and the upper stage to stage separation, after the boosters leave. A 'powered' phase may say 'thrust': 'steady', with the engine's specificImpulseS, as the core stage's does from the launch abort system's jettison to its cutoff: the builder then flies the stretch as a stage burns, thrust of one size on a vehicle lightening as it burns, its direction turning at a steady rate, solved to pass through the two given states either side, where every other 'powered' phase is the path whose acceleration changes steadily between them (packages/flight-model/README.md, 'What a vehicle profile holds'). And the burn onto the departure orbit is aimed: the mission record's departureOrbit gives a state the orbit passes through (passesThrough), Orion's first measured state at its deployment, and the builder solves the burn so that the stage is at that state then: its thrust at ignition, a size and two angles, the share of its mass it burns, and how far each angle turns over the burn, at a steady rate, six numbers for the state's six (packages/flight-model/README.md, 'SLS and Artemis I and II', 'The aim'). Orion is not one of this profile's vehicles (packages/flight-model/README.md, 'SLS and Artemis I and II', 'The vehicles and their ends'), so the upper stage carries Orion through every stretch up to it, and the deployment is an event within the upper stage's coast.",
+  "publishedFigures": [
+    {
+      "figure": "the whole rocket at liftoff: 5,750,000 lb (2,608 t), and 8,800,000 lbf (39.1 MN) of thrust",
+      "source": "https://en.wikipedia.org/wiki/Space_Launch_System",
+      "sourceFields": "The infobox's mass and thrust, read on 2026-11-18 from the page's wikitext.",
+      "quotes": [
+        "{{cvt|5,750,000|lb|order=flip}}",
+        "{{cvt|8800000|lbf|MN|order=flip}}"
+      ],
+      "alsoSources": "NASA/JPL Horizons' object texts for Artemis I and II give 'Mass at liftoff : 2.61 million kg' and 'Thrust at liftoff : 39.1 million Newtons'; NASA's launch-day post for Artemis II, 'the 5.75-million-pound rocket' and '8.8 million pounds of force at liftoff' (https://www.nasa.gov/blogs/missions/2026/04/01/live-artemis-ii-launch-day-updates/).",
+      "use": "39.1 MN on 2,608 t is 1.53 g at liftoff, which the path's first seconds are checked against (packages/flight-model/src/builder/sls.test.ts)."
+    },
+    {
+      "figure": "each solid rocket booster: 1,600,000 lb (726 t) loaded; 3,280,000 lbf (14.6 MN) at sea level, 3,600,000 lbf (16.0 MN) in vacuum; 126 seconds of burn",
+      "source": "https://en.wikipedia.org/wiki/Space_Launch_System",
+      "sourceFields": "The infobox's booster stage, read on 2026-11-18.",
+      "quotes": [
+        "{{cvt|1,600,000|lb|order=flip}}",
+        "{{cvt|3,280,000|lbf|MN|order=flip}}",
+        "{{cvt|3,600,000|lbf|MN|order=flip}}",
+        "126 seconds"
+      ]
+    },
+    {
+      "figure": "the core stage: 215,910 lb (97.9 t) empty and 2,392,910 lb (1,085 t) loaded; four RS-25 giving 1,672,000 lbf (7.44 MN) at sea level and 2,049,200 lbf (9.12 MN) in vacuum, at 366 s and 452 s of specific impulse; 480 seconds of burn",
+      "source": "https://en.wikipedia.org/wiki/Space_Launch_System",
+      "sourceFields": "The infobox's first stage, read on 2026-11-18.",
+      "quotes": [
+        "{{cvt|215,910|lb|order=flip}}",
+        "{{cvt|2392910|lb|order=flip}}",
+        "{{cvt|1,672,000|lbf|MN|order=flip|1}}",
+        "{{cvt|2,049,200|lbf|MN|order=flip|1}}",
+        "{{cvt|452|isp}}",
+        "480 seconds"
+      ],
+      "use": "After the boosters leave, about 893 t is left (2,608 t less two boosters, 726 t each, and the 263 t the core stage burns in 128 s of the 987 t it burns in 480 s), so 9.12 MN gives about 1.04 g; the path after booster separation is checked against it. From the launch abort system's jettison to the cutoff the stretch is flown at steady thrust, and the burn solved is checked against these: the thrust on the mass then left, the share of it the stage burns at 987 t in 480 s, and the 452 s."
+    },
+    {
+      "figure": "the interim cryogenic propulsion stage (ICPS): 3,490 kg empty and 32,066 kg loaded; one RL10 giving 110.1 kN at 465.5 s of specific impulse; 1,125 seconds of burn",
+      "source": "https://en.wikipedia.org/wiki/Space_Launch_System",
+      "sourceFields": "The infobox's second stage (ICPS), read on 2026-11-18.",
+      "quotes": [
+        "{{cvt|3490|kg}}",
+        "{{cvt|32066|kg}}",
+        "{{cvt|110.1|kN}}",
+        "{{cvt|465.5|isp}}",
+        "1,125 seconds"
+      ],
+      "use": "110.1 kN on the stage with Orion on it, 56.1 t on Artemis I and about 59.1 t on Artemis II by these figures, is 0.20 g and 0.19 g. The first burn's thrust as built is checked against the engine's; the second burn's times are those at which the burn aimed at Orion's first measured state has this thrust, on that mass less what the first burn used, and this specific impulse (the mission records' second-engine-start-2)."
+    },
+    {
+      "figure": "Orion: 'Mass to the Moon' 24,000 kg on Artemis I and about 27,000 kg on Artemis II",
+      "source": "NASA/JPL Horizons' object texts for targets -1023 (revised 2026-04-07) and -1024 (revised 2026-04-20), read on 2026-11-16 by a research pass kept outside this repository",
+      "quotes": [
+        "Mass to the Moon      : 24,000 kg",
+        "Mass to the Moon      : ~27,000 kg"
+      ],
+      "notConfirmed": "What rides on the ICPS besides Orion, the stage adapter and its CubeSats, is not counted; the stack's mass at each burn is therefore an estimate, good to a few tonnes."
+    },
+    {
+      "notConfirmed": "These are Wikipedia's figures, each read from the page's wikitext and not from NASA's fact sheets, which the brief for this work did not list among the pages to read; the page cites NASA and United Launch Alliance for most of them. NASA's press kits for Artemis I and II give no mass, thrust or specific impulse beyond 'more than 8.8 million pounds of thrust'. Nothing is built from these figures: the trajectory is a path between given states and burns whose thrust is solved, and the figures are what the result is checked against. Two specific impulses are entered, the RS-25's and the RL10's, and each only starts a search."
+    }
+  ],
+  "estimates": "NASA's graphic gives a speed and an altitude at each event of the climb, and no flight-path angle or distance from the pad, so those two are estimates at every given state, marked so. The angle is the one whose vertical speed fits how fast the published altitudes rise from one event to the next; the distance downrange is the horizontal speed added up from the pad, taking it to grow from event to event as a rocket's does, slowly at first. Both were worked by hand from the graphic's figures on 2026-11-18. A point-mass simulation, as the Falcon profiles' estimates come from, was tried and not used: with Wikipedia's thrusts and masses and a simple steering it did not reproduce the published altitudes and speeds closely enough to add anything. The path between given states is a cubic, or, from the launch abort system's jettison to the core stage's cutoff, a steady-thrust burn solved through the two, so what the estimates shape is the thrust the path implies, which the tests hold to the rocket's published thrust at liftoff and after the boosters leave, and through that burn to the core stage's published thrust, share of mass burned and specific impulse (packages/flight-model/src/builder/sls.test.ts); nothing else is fitted to them. Two were changed on 2026-11-18 for the direction of that thrust, which the drawing points the rocket along: the angle and the distance at maximum dynamic pressure (max-q, below). They matter to the upper stage's second burn, which is aimed at NASA's first measured state of Orion: the distance downrange at the core stage's cutoff sets where along its orbit the stack is, about 13 s for each 100 km, and so, with the stack's mass, when that burn must start and end to be the RL10's (the mission records' second-engine-start-2).",
+  "roles": {
+    "solid-rocket-booster": {
+      "kind": "booster",
+      "about": "One of SLS's two solid rocket boosters, at the core stage's sides, which separate from it at side-booster-separation (NASA's 'Solid Rocket Booster separation'). Both fly the same profile, and nothing in the sources tells one from the other, so a mission record numbers them 1 and 2 without saying which is which."
+    },
+    "core-stage": {
+      "kind": "booster",
+      "about": "SLS's core stage, which flies on with the upper stage and Orion after the boosters leave and separates from them at stage-separation. It is a booster by the event-name mapping's kinds, a rocket's first stage; its role tells it apart from the solid rocket boosters, as a Falcon Heavy's center core is told apart from its side boosters."
+    }
+  },
+  "beforeSeparation": {
+    "about": "All four vehicles fly together from liftoff until the boosters separate: both solid rocket boosters, the core stage and the upper stage, with Orion on it, so all four trajectories share these states. The given states are laid in the launch plane; no vehicle ends on a droneship, so the climb is not yawed (packages/flight-model/README.md, 'The climb's yaw').",
+    "vehicleKinds": ["booster", "upper-stage"],
+    "events": [
+      {
+        "event": "liftoff",
+        "typicalMissionClockSeconds": 0,
+        "source": "https://www.nasa.gov/wp-content/uploads/2026/01/artemis-ii-press-kit.pdf",
+        "sourceField": "The 'Ascent and Mission Timeline', PDF pages 13 and 14.",
+        "state": {
+          "kind": "launch-pad"
+        }
+      },
+      {
+        "event": "tower-clear",
+        "typicalMissionClockSeconds": 9,
+        "source": "https://www.nasa.gov/wp-content/uploads/2026/01/artemis-ii-press-kit.pdf",
+        "sourceField": "The 'Ascent and Mission Timeline', PDF pages 13 and 14.",
+        "phaseBefore": {
+          "name": "ascent",
+          "motion": "powered",
+          "ballisticCoefficientKgPerM2": 28000,
+          "source": "estimate",
+          "reasoning": "The whole rocket: 2,608 t at liftoff and about 1,100 t just before the boosters leave, over a drag coefficient of about 0.5 on about 77 m², the 8.4 m core and two 3.7 m boosters (publishedFigures): from about 68,000 down to about 28,000 kg/m². The lower value is used throughout the climb, as the Falcon profiles use theirs: it overstates drag early, which matters only to the thrust the powered flight report infers; the trajectory is a path between given states and does not depend on it."
+        },
+        "state": {
+          "kind": "given",
+          "altitudeM": 182,
+          "downrangeDistanceM": 0,
+          "groundRelativeSpeedMPerS": 36.2,
+          "flightPathAngleDeg": 90,
+          "source": "estimate",
+          "reasoning": "The speed and altitude are NASA's for the event, read from the graphic on page 13 of the press kit (00:00:09: 81 mph, 598 ft; 0.44704 m/s to the mph and 0.3048 m to the foot), at the kit's text time for it, +00:09. The graphic does not say what the speed is measured against; it is taken as the speed over the ground, which the figures at the core stage's cutoff bear out (see main-engine-cutoff). The angle and the distance are estimates: the rocket is taken to rise straight up until it clears the tower, where NASA says it 'initiates a roll/pitch maneuver'. With these the thrust the path implies at liftoff is 1.55 g, against the 1.53 g that 39.1 MN gives 2,608 t (publishedFigures)."
+        }
+      },
+      {
+        "event": "max-q",
+        "typicalMissionClockSeconds": 70,
+        "source": "https://www.nasa.gov/wp-content/uploads/2026/01/artemis-ii-press-kit.pdf",
+        "sourceField": "The 'Ascent and Mission Timeline', PDF pages 13 and 14.",
+        "phaseBefore": {
+          "name": "ascent",
+          "motion": "powered",
+          "ballisticCoefficientKgPerM2": 28000,
+          "source": "estimate",
+          "reasoning": "The whole rocket: 2,608 t at liftoff and about 1,100 t just before the boosters leave, over a drag coefficient of about 0.5 on about 77 m², the 8.4 m core and two 3.7 m boosters (publishedFigures): from about 68,000 down to about 28,000 kg/m². The lower value is used throughout the climb, as the Falcon profiles use theirs: it overstates drag early, which matters only to the thrust the powered flight report infers; the trajectory is a path between given states and does not depend on it."
+        },
+        "state": {
+          "kind": "given",
+          "altitudeM": 12829,
+          "downrangeDistanceM": 5600,
+          "groundRelativeSpeedMPerS": 474.3,
+          "flightPathAngleDeg": 55,
+          "source": "estimate",
+          "reasoning": "The speed and altitude are NASA's for the event, read from the graphic on page 13 of the press kit (00:01:11: 1,061 mph, 42,091 ft; 0.44704 m/s to the mph and 0.3048 m to the foot), at the kit's text time for it, +01:10. The graphic does not say what the speed is measured against; it is taken as the speed over the ground, which the figures at the core stage's cutoff bear out (see main-engine-cutoff). The angle is an estimate: 55°, a vertical speed of about 389 m/s, between the 207 m/s the altitude rises at on average from the tower's clearing to here and the 598 m/s from here to the boosters' separation. The distance is an estimate: 5.6 km, the least, to 100 m, from which the path does not first move backward, a horizontal speed growing from nothing as the square of the time. Both replace the estimates this state was first written with, 62° and 4.5 km, on 2026-11-18. Those met the same two conditions, but with them the thrust the path implies turned 19.8° in one step here, and 6.6° at the boosters' separation, and the rocket is drawn pointing along that thrust (docs/spec/3d-view.md, 'Which way a model points'); with these it turns, as built, 0.4° here, 0.6° at the tower's clearing and 0.3° at the boosters' separation, and from T+30 s to the boosters' separation it stays within 6.6° of the path, where it strayed 14.1°. Of the angles from 52° to 60°, by half degrees, each with its own least distance, 55° turns the thrust least here; 54.5° and 55.5° turn it 2.0° and 1.1°. Between here and the boosters' separation the thrust the path implies is 2.33 g to 2.52 g, where it was 2.24 g to 2.57 g, and from the tower's clearing to here 1.54 g to 1.97 g, where it was 1.44 g to 2.09 g (the powered flight report's figures, as built). No source gives either figure; the estimate the investigation of 2026-11-18 first found, 55.5° and 2.8 km, was not used, since from 2.8 km the path first moves backward, at up to 32 m/s."
+        }
+      },
+      {
+        "event": "side-booster-separation",
+        "typicalMissionClockSeconds": 128,
+        "source": "https://www.nasa.gov/wp-content/uploads/2026/01/artemis-ii-press-kit.pdf",
+        "sourceField": "The 'Ascent and Mission Timeline', PDF pages 13 and 14.",
+        "phaseBefore": {
+          "name": "ascent",
+          "motion": "powered",
+          "ballisticCoefficientKgPerM2": 28000,
+          "source": "estimate",
+          "reasoning": "The whole rocket: 2,608 t at liftoff and about 1,100 t just before the boosters leave, over a drag coefficient of about 0.5 on about 77 m², the 8.4 m core and two 3.7 m boosters (publishedFigures): from about 68,000 down to about 28,000 kg/m². The lower value is used throughout the climb, as the Falcon profiles use theirs: it overstates drag early, which matters only to the thrust the powered flight report infers; the trajectory is a path between given states and does not depend on it."
+        },
+        "state": {
+          "kind": "given",
+          "altitudeM": 47536,
+          "downrangeDistanceM": 45500,
+          "groundRelativeSpeedMPerS": 1420.2,
+          "flightPathAngleDeg": 30.5,
+          "source": "estimate",
+          "reasoning": "The speed and altitude are NASA's for the event, read from the graphic on page 13 of the press kit (00:02:09: 3,177 mph, 155,958 ft; 0.44704 m/s to the mph and 0.3048 m to the foot), at the kit's text time for it, +02:08. The graphic does not say what the speed is measured against; it is taken as the speed over the ground, which the figures at the core stage's cutoff bear out (see main-engine-cutoff). The angle is an estimate: 30.5°, a vertical speed of about 720 m/s, taken as its largest, at the boosters' burnout, above the 598 m/s and 563 m/s the altitude rises at on average before and after. The distance is an estimate: 45.5 km, worked as 41 km on from the 4.5 km first estimated at maximum dynamic pressure, the horizontal speed growing from 220 to 1,224 m/s nearly steadily. It is kept though the state at maximum dynamic pressure is now 5.6 km out at 272 m/s over the ground along it: 39.9 km on, the horizontal speed growing faster toward the end, where steady growth would cover 43.4 km. Every state after this one was worked from it, and the upper stage's second burn's times follow from the last of them."
+        }
+      }
+    ],
+    "stillTogether": [
+      {
+        "about": "The core stage and the upper stage, with Orion on it, fly on together from the boosters' separation to stage separation, so their two trajectories share these states too.",
+        "vehicles": ["core-stage", "upper-stage"],
+        "events": [
+          {
+            "event": "launch-abort-system-jettison",
+            "typicalMissionClockSeconds": 198,
+            "source": "https://www.nasa.gov/wp-content/uploads/2026/01/artemis-ii-press-kit.pdf",
+            "sourceField": "The 'Ascent and Mission Timeline', PDF pages 13 and 14.",
+            "phaseBefore": {
+              "name": "ascent",
+              "motion": "powered",
+              "ballisticCoefficientKgPerM2": 6000,
+              "source": "estimate",
+              "reasoning": "The core stage with the upper stage and Orion: about 893 t after the boosters leave and about 170 t at cutoff, over a drag coefficient of about 0.5 on the 55 m² of the 8.4 m core: from about 32,000 down to about 6,000 kg/m². The lower value is used; above 50 km the drag is small, and the trajectory is a path between given states and does not depend on it."
+            },
+            "state": {
+              "kind": "given",
+              "altitudeM": 86970,
+              "downrangeDistanceM": 154200,
+              "groundRelativeSpeedMPerS": 1954.9,
+              "flightPathAngleDeg": 11.8,
+              "source": "estimate",
+              "reasoning": "The speed and altitude are NASA's for the event, read from the graphic on page 13 of the press kit (00:03:18: 4,373 mph, 285,334 ft; 0.44704 m/s to the mph and 0.3048 m to the foot), at the kit's text time for it, +03:18. The graphic does not say what the speed is measured against; it is taken as the speed over the ground, which the figures at the core stage's cutoff bear out (see main-engine-cutoff). The angle is an estimate: 11.8°, a vertical speed of about 400 m/s, falling from the boosters' separation as the core stage alone, at about its own weight in thrust, holds the climb; the altitude rises at 563 m/s on average before and 239 m/s after. The distance is an estimate: 109 km on from the boosters' separation, the horizontal speed growing steadily from 1,224 to 1,914 m/s. With these the thrust the path implies after the boosters leave runs from 1.21 g down to 1.06 g, against the 1.04 g that the RS-25s' 9.12 MN give the 893 t then left (publishedFigures)."
+            }
+          },
+          {
+            "event": "main-engine-cutoff",
+            "typicalMissionClockSeconds": 486,
+            "source": "https://www.nasa.gov/wp-content/uploads/2026/01/artemis-ii-press-kit.pdf",
+            "sourceField": "The 'Ascent and Mission Timeline', PDF pages 13 and 14.",
+            "phaseBefore": {
+              "name": "ascent",
+              "motion": "powered",
+              "thrust": "steady",
+              "specificImpulseS": 452,
+              "specificImpulseSource": "https://en.wikipedia.org/wiki/Space_Launch_System",
+              "specificImpulseQuote": "{{cvt|452|isp}}",
+              "ballisticCoefficientKgPerM2": 6000,
+              "source": "estimate",
+              "reasoning": "The core stage with the upper stage and Orion: about 893 t after the boosters leave and about 170 t at cutoff, over a drag coefficient of about 0.5 on the 55 m² of the 8.4 m core: from about 32,000 down to about 6,000 kg/m². The lower value is used. This stretch asks for steady thrust ('thrust': 'steady'): the builder flies it as a stage burns, thrust of one size on a vehicle lightening as it burns, its direction turning at a steady rate, solved to pass through the two given states either side; nothing else shapes it (packages/flight-model/README.md, 'What a vehicle profile holds'). It was first built, on 2026-11-18, as every other powered stretch is, a path whose acceleration changes steadily between the two states, which cannot bend as a stage's does that burns three quarters of its mass: the thrust it implied stood 41° above the path at the jettison and turned 31° in one step there. The burn is flown without air, and the builder refuses one the air would slow by more than 0.1 m/s² at this coefficient: here it is at most 0.002 m/s². specificImpulseS, 452 s, is the RS-25's in vacuum (publishedFigures, the core stage); it only starts the search, and the specific impulse the solved burn implies is checked against it. As built for Artemis II: 1.185 g at the jettison rising to 5.01 g at the cutoff, 76.3% of the mass burned, a specific impulse of 447 s, against the 1.24 g, 79.1% and 452 s that the published thrust, masses and burn time give a stage burning steadily, the launch abort system's own mass not taken off (packages/flight-model/src/builder/sls.test.ts); the thrust 6.1° to 20.3° above the path, and turning 9.3° in one step at the jettison, from the path before it. That is the model's reading of two given states: no source says how the core stage was steered or throttled, and steady thrust on the published masses passes 5 g by the cutoff."
+            },
+            "state": {
+              "kind": "given",
+              "altitudeM": 155720,
+              "downrangeDistanceM": 1321000,
+              "groundRelativeSpeedMPerS": 7887.6,
+              "flightPathAngleDeg": 4.1,
+              "source": "estimate",
+              "reasoning": "The altitude is NASA's, read from the graphic on page 13 of the press kit (00:08:03: 510,891 ft), at the kit's text time for the cutoff, +08:06. The speed is an estimate, about 0.1% under the graphic's 17,661 mph (7,895.2 m/s): the speed over the ground from which the coast after the core stage's separation reaches the kit's own apogee, 'Core stage separates from ICPS (1381×17-mile orbit)', 2,222.5 km. With the graphic's speed as printed the coast reaches 2,258 km, 36 km higher, and the perigee raise maneuver, solved for the kit's 1381×115 miles, would spend 125 m/s bringing the apogee down where 43 m/s raises the perigee. The graphic is no closer than that to itself: it has the stack 22 m/s faster at separation, 12 s later, while coasting upward. That the graphic's speeds are over the ground is borne out here: on the kit's orbit the speed at this altitude is 8,300 m/s against the stars, and less Earth's turning, about 420 m/s eastward at this latitude, 7,880 m/s. The angle is an estimate: 4.1°, from which the built orbit's perigee is 26.9 km against the kit's 17 miles, 27.4 km; the graphic's own altitudes at cutoff and separation rise at 568 m/s, 4.1° at this speed. The distance is an estimate: 1,321 km, 1,167 km on from the launch abort system's jettison, the horizontal speed growing from 1,914 to 7,874 m/s as a stage's does that burns 593 of its 742 t at 452 s of specific impulse, less the 16% that gravity and steering take. With these the steady-thrust burn solved through this state and the one before it starts at 1.185 g and ends at 5.01 g (phaseBefore); as a path whose acceleration changes steadily, the stretch's first build, it implied 0.88 g rising to 3.84 g."
+            }
+          },
+          {
+            "event": "stage-separation",
+            "typicalMissionClockSeconds": 498,
+            "source": "https://www.nasa.gov/wp-content/uploads/2026/01/artemis-ii-press-kit.pdf",
+            "sourceField": "The 'Ascent and Mission Timeline', PDF pages 13 and 14.",
+            "phaseBefore": {
+              "name": "ascent",
+              "motion": "unpowered",
+              "ballisticCoefficientKgPerM2": 6000,
+              "source": "estimate",
+              "reasoning": "The 12 s from the core stage's cutoff to its separation, under gravity and drag alone, which the builder writes in the inertial frame. The coefficient is the climb's; at 156 km the drag is negligible."
+            },
+            "state": {
+              "kind": "follows-from-flight"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "afterSeparation": {
+    "solid-rocket-booster": {
+      "about": "A solid rocket booster has no flight of its own after its separation, where its trajectory ends: no source follows it further. NASA says only that the two 'will fall into the Atlantic Ocean about 140 miles (225 km) off the Florida coast, north of the Bahamas' (the Artemis I press kit, page 8), and the Artemis II graphic marks 'SRB Atlantic Splashdown' at 00:06:10, with no place. A mission record gives each a planned end of the kind 'separation', at side-booster-separation, as Falcon Heavy's expended center core has (packages/flight-model/README.md, 'A Falcon Heavy').",
+      "events": []
+    },
+    "core-stage": {
+      "about": "The core stage has no flight of its own after stage separation, where its trajectory ends: no source follows it further. NASA says only that it 'will fall into the Pacific Ocean east of Hawaii, west of Baja, California' (the Artemis I press kit, page 8), and the Artemis II graphic marks 'Core Stage Pacific Splashdown' at 02:08:23, with no place. A mission record gives it a planned end of the kind 'separation', at stage-separation, as Falcon Heavy's expended center core has.",
+      "events": []
+    },
+    "upper-stage": {
+      "about": "The upper stage from stage separation, with Orion on it until the deployment: a coast to its first burn, the perigee raise maneuver; a coast round to its second, the apogee raise burn, aimed at Orion's first measured state; the coast on the high Earth orbit, through Orion's deployment, to its disposal burn, where its trajectory ends, a planned end of the kind 'departure-orbit'. No source gives the disposal burn's length, size or direction, so nothing of it is flown: the trajectory ends at the one time published for it. NASA's release says the stage then 're-entered Earth's atmosphere over a remote region of the Pacific Ocean'.",
+      "events": [
+        {
+          "event": "second-engine-start-1",
+          "typicalMissionClockSeconds": 2940,
+          "source": "https://www.nasa.gov/wp-content/uploads/2026/01/artemis-ii-press-kit.pdf",
+          "sourceField": "The 'Ascent and Mission Timeline', PDF pages 13 and 14.",
+          "phaseBefore": {
+            "name": "coast",
+            "motion": "coasting",
+            "reasoning": "From stage separation to the perigee raise maneuver, 41 minutes on the orbit the core stage leaves the stack on, under gravity with Earth's oblateness. As built for Artemis II it is 26.9 by 2,224.3 km, osculating at the separation, against the kit's 'Core stage separates from ICPS (1381×17-mile orbit)', 27.4 by 2,222.5 km. The RL10's nozzle extension (+08:28) and Orion's solar arrays opening (+20:00) fall in it and change nothing of the motion; a mission record lists them, and no trajectory carries them."
+          },
+          "state": {
+            "kind": "follows-from-flight"
+          }
+        },
+        {
+          "event": "second-engine-cutoff-1",
+          "typicalMissionClockSeconds": 2964,
+          "source": "estimate",
+          "phaseBefore": {
+            "name": "insertion burn",
+            "motion": "powered-to-orbit",
+            "reasoning": "The perigee raise maneuver: a burn at constant acceleration, solved, not given, so that the orbit after it, averaged over a revolution, is the mission record's targetOrbit, the kit's 1381×115 statute miles. NASA lists it at one time; its end is an estimate, 24 s later (see the cutoff's state). As built for Artemis II: 0.184 g, 43.3 m/s, 9° to 10° from the velocity, about 5 minutes before the orbit's highest point, 2,169 km up; 0.184 g is 110 kN on 61 t, the RL10's 110.1 kN on the ICPS with Orion on it (publishedFigures). NASA's graphic has the burn at 7,189,694 ft, 2,191.4 km, at its own time for it, 49 s later."
+          },
+          "state": {
+            "kind": "target-orbit",
+            "reasoning": "On the mission record's targetOrbit. The burn's end has no time in the kit, so its typical time is an estimate: 24 s after its start, the time the RL10's 110.1 kN takes to give Artemis II's stack, about 60 t, the 43 m/s the kit's two orbits differ by at their highest point. NASA's kit for Artemis I gives its perigee raise maneuver, 44 m/s on a stack about 3 t lighter, as '22 seconds in duration'."
+          }
+        },
+        {
+          "event": "second-engine-start-2",
+          "typicalMissionClockSeconds": 6398,
+          "source": "data/missions/artemis-ii.json",
+          "sourceField": "events, second-engine-start-2: derived from NASA's measured data; the kit plans +01:47:57.",
+          "phaseBefore": {
+            "name": "coast",
+            "motion": "coasting",
+            "reasoning": "On the orbit the first burn leaves, 57 minutes from the estimated end of the perigee raise maneuver to the apogee raise burn, under gravity with Earth's oblateness: from near the orbit's highest point round to just before its lowest. As built for Artemis II the second burn starts 207.2 km up, 79 s before the kit's +01:47:57, coming down to the orbit's lowest point; NASA's graphic has it at 631,789 ft, 192.6 km."
+          },
+          "state": {
+            "kind": "follows-from-flight"
+          }
+        },
+        {
+          "event": "second-engine-cutoff-2",
+          "typicalMissionClockSeconds": 7462,
+          "source": "data/missions/artemis-ii.json",
+          "phaseBefore": {
+            "name": "insertion burn",
+            "motion": "powered-to-departure",
+            "specificImpulseS": 465.5,
+            "source": "https://en.wikipedia.org/wiki/Space_Launch_System",
+            "sourceField": "The infobox's second stage (ICPS), its specific impulse, read on 2026-11-18.",
+            "quote": "465.5",
+            "reasoning": "The apogee raise burn, onto the mission record's departureOrbit, here the high Earth orbit, and aimed: the record gives Orion's first measured state at its deployment (departureOrbit.passesThrough), and the burn is solved so that the stage, carrying Orion, is at that state then, after the coast that follows. Steady thrust on a stage lightening as it burns, its direction turning at a steady rate: the thrust's size and two angles at ignition, the share of the mass burned and how far each angle turns are solved, not given (packages/flight-model/README.md, 'SLS and Artemis I and II', 'The aim'). The RL10's 465.5 s here only starts the search; the specific impulse the solved burn implies is checked against it. The burn's two times are the mission record's, the whole seconds at which the solved burn comes nearest the RL10's thrust and specific impulse. As built for Artemis II: 17 minutes 44 seconds, 0.192 g at ignition, 109.9 kN on the 58.5 t the first burn leaves, rising to 0.341 g; a specific impulse of 465.0 s; 2,629 m/s, 3 m/s of it across the orbit's plane; 25.7 t of the 28.0 t of propellant then left; from 207 km up to 1,780 km. The thrust starts 16° below the velocity and turns 8.4° in the orbit's plane and 1.7° out of it: nearly one direction against the stars while the velocity turns about 50°, so that it lies within 1° of the velocity a quarter of the way through and 42° from it at cutoff. That is the model's reading of one measured state; no source says how the ICPS was steered. The phase is named 'insertion burn', the builder's name for a burn that puts a vehicle on an orbit it stays on."
+          },
+          "state": {
+            "kind": "departure-orbit",
+            "reasoning": "On the mission record's departure orbit, the orbit through Orion's first measured state, which the stage reaches at the deployment by the aim; the acceptance bar holds the stage to that state there, within 10 m and 1 m/s, and its end, at the disposal burn, to the orbit's energy, counted with Earth's oblateness, its perigee and its inclination."
+          },
+          "sourceField": "events, second-engine-cutoff-2: derived from NASA's measured data; no source gives the burn's length."
+        },
+        {
+          "event": "deployment",
+          "typicalMissionClockSeconds": 12189.397,
+          "source": "data/missions/artemis-ii.json",
+          "sourceField": "events, deployment: the first state of NASA's best estimated trajectory, 3 h 23 m 9.397 s after liftoff; the kit plans +03:24:15.",
+          "phaseBefore": {
+            "name": "coast",
+            "motion": "coasting",
+            "reasoning": "On the high Earth orbit, 79 minutes from the end of the apogee raise burn to Orion's deployment, under gravity with Earth's oblateness, arriving at Orion's first measured state. Orion leaves the stage at the deployment without changing the stage's motion in the model, and Orion's own trajectory begins there, from NASA's measured data (the mission record's afterDeployment)."
+          },
+          "state": {
+            "kind": "follows-from-flight"
+          }
+        },
+        {
+          "event": "second-engine-start-3",
+          "typicalMissionClockSeconds": 18000,
+          "source": "https://www.nasa.gov/wp-content/uploads/2026/01/artemis-ii-press-kit.pdf",
+          "sourceField": "The 'Ascent and Mission Timeline', PDF page 14: '+05:00 Disposal burn of ICPS into the Pacific Ocean'. The next line of the kit gives another time and another ocean; see the mission record.",
+          "phaseBefore": {
+            "name": "coast",
+            "motion": "coasting",
+            "reasoning": "On the high Earth orbit, from the deployment, where the stage is at Orion's first measured state, to the disposal burn at +05:00, under gravity with Earth's oblateness. Orion's own moves about the stage in those 97 minutes, its proximity operations demonstration and its separation burn, are Orion's and not this trajectory's."
+          },
+          "state": {
+            "kind": "follows-from-flight"
+          }
+        }
+      ]
+    }
+  },
+  "capsuleEntry": {
+    "about": "The figures of Orion's entry and descent under parachutes, from which its Predicted trajectory is flown from its last measured state to its splashdown (packages/flight-model/README.md, 'Orion's entry'): the capsule's ballistic coefficient and the most lift it may use, the altitudes at which its parachutes open, its ballistic coefficient under the drogues, how long the mains take to open, and how fast it may be falling at the splashdown. The lift's two shares of drag and the main parachutes' ballistic coefficient are solved, not entered, so that Orion comes down at the record's point at its time. These are Artemis II's, as flown where NASA reports them.",
+    "ballisticCoefficientKgPerM2": 360,
+    "ballisticCoefficientNote": "An estimate, the project's, as known to it and read from no source in this work: a crew module of about 9,300 to 10,400 kg on the heat shield's 5.03 m (NASA's '16.5 feet in diameter'), 19.9 m², at a drag coefficient of about 1.3 to 1.4, which gives 330 to 400 kg/m². It moves where along its path the capsule slows, and the lift solved takes that up.",
+    "largestLiftToDragRatio": 0.3,
+    "largestLiftToDragRatioNote": "An estimate, the project's, as known to it and read from no source in this work: a capsule of Orion's shape flies at a lift-to-drag ratio of about 0.25 to 0.3. It is a ceiling the solved lift must stay under, not a figure the path is flown at.",
+    "drogueParachutes": {
+      "openingAltitudeM": 7132,
+      "openingAltitudeSource": "https://www.nasa.gov/blogs/missions/2026/04/10/artemis-ii-flight-day-10-re-entry-live-updates/: 'At 23,400 feet, the drogue parachutes on Orion deployed to slow and stabilize the spacecraft', under 8:03 p.m. Eastern; 23,400 ft is 7,132 m. The kit's plan was 25,000 feet.",
+      "ballisticCoefficientKgPerM2": 160,
+      "ballisticCoefficientNote": "An estimate from NASA's figures: the Artemis II press kit has the main parachutes slow Orion 'from about 130 mph', 58 m/s, 'At 9,500 feet', 2,896 m, where the standard atmosphere's density is 0.92 kg/m³; a steady fall at that speed there is a ballistic coefficient of ρv²/2g, 158 kg/m² (https://www.nasa.gov/wp-content/uploads/2026/01/artemis-ii-press-kit.pdf, PDF page 6)."
+    },
+    "mainParachutes": {
+      "openingAltitudeM": 1646,
+      "openingAltitudeSource": "The same post: 'At 5,400 feet, Orion’s drogue parachutes were cut and the three main parachutes deployed', under 8:04 p.m. Eastern; 5,400 ft is 1,646 m. The kit's plan was 9,500 feet.",
+      "inflationSeconds": 20,
+      "inflationNote": "An estimate, the project's: no source read gives how long Orion's three main parachutes take to open. Over it the capsule's drag area grows steadily from the drogues' to the mains', so that the path does not slow all at once."
+    },
+    "splashdownSpeedMPerS": {
+      "min": 5,
+      "max": 25,
+      "note": "How fast the capsule may be falling at the splashdown under the main parachutes solved, a check that the times and the place fit a fall under parachutes, not NASA's figure: NASA has 'a splashdown speed of 20 mph or less', 8.9 m/s, and '17 mph', 7.6 m/s, for the parachutes fully open, while the solved fall is one steady coefficient from the mains' opening to the sea, the average the times need. Artemis I's own planned times, mains at 9,500 feet at 17:37:26 UTC and splashdown at 17:39:41, are an average of 21 m/s."
+    }
+  }
+}

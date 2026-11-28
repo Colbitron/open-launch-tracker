@@ -1,0 +1,47 @@
+{
+  "about": "SpaceX's names for its sites. Under names and notMapped: its names for its launch sites, exactly as its mission list writes them in an entry's launchSite, trailing white space and all, each with the id of the site in sites.json it names, or, under notMapped, with the reason it names none. A name is looked up exactly as written, never trimmed or matched by likeness, so a spelling not listed here is not read as any site: a generator refuses the mission and reports the name, and a person adds the spelling here. No name is in both lists. Under landingZoneWordings: the wordings of a booster's landing in SpaceX's mission details that name the landing zone it lands on, each exactly as the event-name mapping records it, with the id of that landing zone in sites.json; a generator reads one to say which landing zone a mission list's returnSite \"Landing Zone\" means, and a wording not listed names none. See data/README.md.",
+  "source": "https://content.spacex.com/api/spacex-website/launches-page-tiles",
+  "sourceField": "launchSite, in each entry",
+  "coverage": "Every distinct launchSite in SpaceX's mission list as read on 2026-11-14, for the event-wording sweep (data/README.md, \"Where the wordings came from\"); the list is not kept in this repository.",
+  "names": [
+    { "spacexName": "SLC-40, Florida", "siteId": "slc-40" },
+    { "spacexName": "LC-39A, Florida", "siteId": "lc-39a" },
+    { "spacexName": "LC-39A, Florida ", "siteId": "lc-39a" },
+    { "spacexName": "SLC-4E, California", "siteId": "slc-4e" },
+    { "spacexName": "SLC-4E, California ", "siteId": "slc-4e" },
+    { "spacexName": "SLC-4E", "siteId": "slc-4e" },
+    { "spacexName": "Pad 1, Starbase", "siteId": "starbase-pad-1" },
+    { "spacexName": "Pad 2, Starbase", "siteId": "starbase-pad-2" }
+  ],
+  "notMapped": [
+    {
+      "spacexName": "Starbase, Texas",
+      "reason": "On 6 entries of SpaceX's mission list as read on 2026-11-14. It gives no pad, and no site in data/sites.json answers to it."
+    },
+    {
+      "spacexName": "Omelek Island",
+      "reason": "On 5 entries of SpaceX's mission list as read on 2026-11-14, and no site in data/sites.json answers to it."
+    }
+  ],
+  "landingZoneWordingsSource": {
+    "source": "data/event-names.json",
+    "note": "Each wording is a booster's landing as the event-name mapping records it, from the sweep of 2026-11-14 (data/README.md, \"Where the wordings came from\"), and each is the quotation that sites.json gives as the kindsSource of the landing zone it names. Falcon Heavy's \"Side boosters land at LZ-1 and LZ-2\" names two zones for two boosters, and is not listed."
+  },
+  "landingZoneWordings": [
+    {
+      "wording": "1st stage lands on Landing Zone 2",
+      "siteId": "lz-2",
+      "exampleMission": "nrol95"
+    },
+    {
+      "wording": "1st stage lands on Landing Zone 4",
+      "siteId": "lz-4",
+      "exampleMission": "nrol136"
+    },
+    {
+      "wording": "1st stage lands at LZ-40",
+      "siteId": "lz-40",
+      "exampleMission": "ng24"
+    }
+  ]
+}

@@ -1,0 +1,488 @@
+{
+  "about": "The mission record for SpaceX's Falcon Heavy launch of NROL-97 for the U.S. National Reconnaissance Office, SpaceX's nrol97, on 2026-10-02 UTC, written by hand on 2026-11-16 and checked whole against its sources: adopted from the history runner's generated record (data/README.md, 'Adopting a generated mission'), every one of its 25 events checked against SpaceX's mission detail as saved on 2026-11-14 by the sweep of SpaceX's timelines, kept outside this repository (data/README.md, 'Where the wordings came from'), with the facts the generated record lacks entered from SpaceX's, the NRO's and the press's words, each with its source. It is built only as far as its evidence goes: the side boosters to Landing Zones 1 and 2 and the center core to stage separation. The payload is classified, no source gives its orbit, the second stage's heading or any burn after SES-1, and SpaceX's timeline stops at the side boosters' landing, so the record gives no target orbit and the second stage no planned end point: it is published with its events and no trajectory, and nothing is invented for it (packages/flight-model/README.md, 'NROL-97'). The launch direction is an estimate, the middle of the quadrant the press gives, marked as one. Everything above 'flown' is the plan; 'flown' holds the facts known as flown. Its vehicle profile is vehicle-profiles/falcon-heavy.json, whose second stage is not flown here. See data/README.md for the conventions.",
+  "mission": {
+    "title": "NROL-97 Mission",
+    "spacexLink": "nrol97",
+    "source": "https://content.spacex.com/api/spacex-website/launches-page-tiles",
+    "sourceField": "title, of the entry whose link is nrol97",
+    "note": "SpaceX's own title, as its mission list gives it and as the generated record names the mission (packages/flight-model/README.md, 'The naming rule')."
+  },
+  "rocket": {
+    "name": "Falcon Heavy",
+    "vehicleProfileId": "falcon-heavy",
+    "source": "https://content.spacex.com/api/spacex-website/launches-page-tiles",
+    "sourceField": "vehicle, of the entry whose link is nrol97",
+    "quote": "\"vehicle\": \"Falcon Heavy\"",
+    "note": "The profile is Falcon Heavy's, whose side boosters return to landing zones and whose center core is expended, as NROL-97's were. Its second stage, which reaches a low orbit, is not flown: this record gives the second stage no planned end point, since no source gives its orbit, so only the side boosters' and the center core's parts of the profile are used."
+  },
+  "tZero": {
+    "utc": "2026-10-02T03:54:00Z",
+    "precision": "minute",
+    "source": "https://content.spacex.com/api/spacex-website/missions/nrol97",
+    "sourceField": "paragraphs[0]",
+    "quote": "On Thursday, October 1 at 11:54 p.m. ET Falcon Heavy launched the",
+    "alsoSources": [
+      {
+        "source": "https://intelligencecommunitynews.com/nro-launches-nrol-97/",
+        "quote": "on Oct. 1, at 11:54 p.m. ET.",
+        "note": "A reprint of the NRO's own release, which itself refused automated reads (nro.gov). A research pass of 2026-11-16, kept outside this repository, read these pages on that day; the quotations are as it gives them, and nothing else of the pages is kept here."
+      },
+      {
+        "source": "https://spaceflightnow.com/2026/10/01/falcon-heavy-to-fly-its-first-mission-for-u-s-spy-satellite-agency/",
+        "quote": "at 11:54 p.m. EDT (0354 UTC).",
+        "note": "A research pass of 2026-11-16, kept outside this repository, read these pages on that day; the quotations are as it gives them, and nothing else of the pages is kept here."
+      },
+      {
+        "source": "https://ll.thespacedevs.com/2.3.0/launches/previous/?lsp__name=SpaceX&mode=detailed&net__gte=2025-07-17T00:00:00Z&limit=100&ordering=-net&offset=0&format=json",
+        "sourceField": "net",
+        "fetched": "2026-11-15T04:51:51Z",
+        "read": "2026-11-16",
+        "credit": "Launch Library 2, by The Space Devs (https://thespacedevs.com).",
+        "quotes": ["\"net\":\"2026-10-02T03:54:00Z\""],
+        "launchLibrary2Launch": "4651fd8a-43de-4166-bf8f-c168b3bd1d2c",
+        "note": "Launch Library 2's net for the launch matched to this mission in the history runner's CSV, read from the saved response, kept outside this repository: the same minute, which the project's rule takes a net to (packages/flight-model/README.md, 'T-zero and its precision')."
+      }
+    ],
+    "note": "11:54 p.m. EDT on 2026-10-01 is 03:54 UTC on 2026-10-02. SpaceX, the NRO's release as reprinted, Spaceflight Now and Launch Library 2 agree to the minute, and no primary source gives the second, so the precision is the minute and the instant is written at its start. SpaceX's mission list gives 23:53:00, the earlier plan: Launch Library 2 logged 'Tweaked T-0.' at 02:20 UTC on 2026-10-02, and the list was not updated (the research report of 2026-11-16)."
+  },
+  "launchSiteId": "lc-39a",
+  "launchSiteSource": {
+    "source": "https://content.spacex.com/api/spacex-website/missions/nrol97",
+    "sourceField": "paragraphs[0]",
+    "quote": "mission from Launch Complex 39A (LC-39A) at NASA’s Kennedy Space Center in Florida."
+  },
+  "launchDirection": {
+    "direction": "northeast",
+    "azimuthInertialDeg": 45,
+    "azimuthGroundRelativeDeg": 45,
+    "source": "estimate",
+    "reasoning": "The middle of the quadrant the press gives, an estimate. The only direction any source gives is Spaceflight Now's 'north-easterly', which says the quadrant of the launch azimuth, 0° to 90°, and nothing within it; no source gives an azimuth, an inclination or an orbit. The landing zones narrow nothing: LZ-1 and LZ-2 lie beside the pad, and the side boosters fly back to them from whichever heading the climb takes. So both headings are 45°, the middle of the quadrant, ±45°. The builder needs only the heading over the ground, which sets the launch plane the climb is drawn in; the inertial heading is read but not used, and is given the same value, since the 1° to 2° by which the two differ for an orbit is far inside the range. At the center core's cutoff, T+00:03:51, the stack is about 325 km downrange and 149 km up as built; a real heading at the quadrant's edge puts the real plane about 230 km from the drawn point (325 km × sin 45°) and the real point about 250 km from it (2 × 325 km × sin 22.5°; 246 km as built at T+00:03:50). The side boosters' paths move with the heading too: at the quadrant's edges they lie 119 to 123 km from the drawn one around the boostback's end, T+00:03:47, 41 to 43 km at headings 15° off, 13 to 18 km at the entry burn, and 0.1 km or less from the landing burn on, as built. So every point the heading shapes is marked approximate, by this range (estimateRange), which the flight model reads: every point of the side boosters' and the center core's trajectories but the first, at rest on the pad, and the side boosters' last, at rest on their landing zones. That marks the climb, and the side boosters' flight back with it (packages/flight-model/README.md, 'NROL-97'). Across the quadrant every vehicle builds and meets the acceptance bar; Falcon Heavy's bounds on what the engines can give hold from about 11° to 81°, the side boosters' 3 s from their cutoff to their separation falling below its bound outside that.",
+    "estimateRange": {
+      "fromDeg": 0,
+      "toDeg": 90,
+      "reasoning": "The quadrant 'north-easterly' names, the whole of what the source says. The flight model reads it: a heading given as an estimate with a range marks approximate every point it shapes."
+    },
+    "alsoSources": [
+      {
+        "source": "https://spaceflightnow.com/2026/10/01/falcon-heavy-to-fly-its-first-mission-for-u-s-spy-satellite-agency/",
+        "quote": "It took a north-easterly trajectory on departure from Florida's Space Coast.",
+        "note": "The quadrant only. GCN and AIAA repeat it and are not independent of it. A research pass of 2026-11-16, kept outside this repository, read these pages on that day; the quotations are as it gives them, and nothing else of the pages is kept here."
+      }
+    ],
+    "notUsed": [
+      {
+        "source": "https://www.maxq.app/launches/falcon-heavy-nrol-97",
+        "quote": "Falcon Heavy leaves LC-39A on a heading of 36°, toward the northeast.",
+        "reason": "A hobbyist's guess made before the launch, from element sets published before it ('Pre-launch TLEs from Dillon's Space Page. Estimated before flight'), with an orbit of 10,980 by 11,050 km at 58.5° that agrees with the heading and is the same guess. Nothing confirms it after the launch, so neither the heading nor the orbit is entered. A research pass of 2026-11-16, kept outside this repository, read these pages on that day; the quotations are as it gives them, and nothing else of the pages is kept here."
+      }
+    ],
+    "notConfirmed": "No source publishes NROL-97's launch azimuth or how its second stage flew. The headings are an estimate, the quadrant's middle, not derived from any figure."
+  },
+  "targetOrbitNotGiven": {
+    "reasoning": "No source gives the orbit NROL-97's second stage flew to, so the record gives no targetOrbit and the second stage no planned end point. Launch Library 2 lists the orbit as 'Unknown'; GCN: '(SpaceX didn't tell us what orbit the Falcon Heavy targeted.)'; CelesTrak's catalog lists the payload, USA 708 (2026-228A), with no orbital figures ('NEA') and no rocket body, and gives no element set for it (read 2026-11-16 by the research pass). The one figure found, 10,980 by 11,050 km at 58.5°, is a hobbyist's guess made before the launch (launchDirection.notUsed), and is not entered. The flight model's reader lets a record whose only planned ends are boosters' leave its target orbit out, since a booster's flight never uses it (packages/flight-model/README.md, 'NROL-97')."
+  },
+  "vehicles": [
+    {
+      "id": "side-booster-1",
+      "kind": "booster",
+      "role": "side-booster",
+      "name": "Falcon Heavy side booster 1",
+      "serial": "B1104",
+      "serialSource": {
+        "source": "https://ll.thespacedevs.com/2.3.0/launches/previous/?lsp__name=SpaceX&mode=detailed&net__gte=2025-07-17T00:00:00Z&limit=100&ordering=-net&offset=0&format=json",
+        "fetched": "2026-11-15T04:51:51Z",
+        "note": "Launch Library 2's landing records for this launch, with MaxQ's page agreeing (https://www.maxq.app/launches/falcon-heavy-nrol-97), as the research report of 2026-11-16 read them: B1104, on its second flight, landed on LZ-1. Enthusiast sources only, one lineage; SpaceX names the two zones and the flight counts ('the second and fourth flight for the two first stage side boosters'), not which booster landed where, and Spaceflight Now gives the serials and flight counts but not the zones.",
+        "notConfirmed": "Which serial landed on which zone rests on Launch Library 2 and MaxQ alone, enthusiast sources. The trajectories do not depend on it."
+      },
+      "plannedEndPoint": {
+        "kind": "fixed-site",
+        "siteId": "lz-1",
+        "event": "landing"
+      },
+      "roleReasoning": "Side booster 1 is the one bound for the landing zone SpaceX names first (data/README.md, 'Roles'): 'landed on SpaceX’s Landing Zones 1 and 2 (LZ-1 and LZ-2)' names LZ-1 first, as does its timeline, 'Side boosters land at LZ-1 and LZ-2'.",
+      "landingSource": {
+        "source": "https://content.spacex.com/api/spacex-website/missions/nrol97",
+        "sourceField": "paragraphs[1]",
+        "quote": "Following stage separation, Falcon Heavy’s two side boosters landed on SpaceX’s Landing Zones 1 and 2 (LZ-1 and LZ-2) at Cape Canaveral Space Force Station in Florida."
+      }
+    },
+    {
+      "id": "side-booster-2",
+      "kind": "booster",
+      "role": "side-booster",
+      "name": "Falcon Heavy side booster 2",
+      "serial": "B1072",
+      "serialSource": {
+        "source": "https://ll.thespacedevs.com/2.3.0/launches/previous/?lsp__name=SpaceX&mode=detailed&net__gte=2025-07-17T00:00:00Z&limit=100&ordering=-net&offset=0&format=json",
+        "fetched": "2026-11-15T04:51:51Z",
+        "note": "As for side booster 1: B1072, on its fourth flight, landed on LZ-2, by Launch Library 2's landing records and MaxQ's page, as the research report of 2026-11-16 read them.",
+        "notConfirmed": "Enthusiast sources only, as for side booster 1."
+      },
+      "plannedEndPoint": {
+        "kind": "fixed-site",
+        "siteId": "lz-2",
+        "event": "landing"
+      },
+      "roleReasoning": "The zone SpaceX names second, LZ-2.",
+      "landingSource": {
+        "source": "https://content.spacex.com/api/spacex-website/missions/nrol97",
+        "sourceField": "paragraphs[1]",
+        "quote": "Following stage separation, Falcon Heavy’s two side boosters landed on SpaceX’s Landing Zones 1 and 2 (LZ-1 and LZ-2) at Cape Canaveral Space Force Station in Florida."
+      }
+    },
+    {
+      "id": "center-core",
+      "kind": "booster",
+      "role": "center-core",
+      "name": "Falcon Heavy center core",
+      "serial": "B1106",
+      "serialSource": {
+        "source": "https://spaceflightnow.com/2026/10/01/falcon-heavy-to-fly-its-first-mission-for-u-s-spy-satellite-agency/",
+        "quote": "The Falcon Heavy core stage, serial number B1106, was brand new and was expended on this mission.",
+        "note": "The press. A research pass of 2026-11-16, kept outside this repository, read these pages on that day; the quotations are as it gives them, and nothing else of the pages is kept here."
+      },
+      "plannedEndPoint": {
+        "kind": "separation",
+        "event": "stage-separation",
+        "reasoning": "No source gives where or when the expended core came down (Launch Library 2 says only 'Atlantic Ocean'), so its trajectory ends at stage separation, where SpaceX's timeline stops following it, since an estimated fall proved beyond the acceptance bar (packages/flight-model/README.md, 'A Falcon Heavy')."
+      }
+    },
+    {
+      "id": "upper-stage",
+      "kind": "upper-stage",
+      "name": "Falcon Heavy second stage",
+      "noPlannedEndPoint": "Given none, so it is published with its events and no trajectory (packages/flight-model/README.md, 'Publishing a mission'). No source gives its orbit, its heading or any burn after its first start: SpaceX's timeline gives SES-1 at T+00:04:00 and the fairing's separation at T+00:04:17, and stops at the side boosters' landing, with no cutoff, later burn or deployment. A path from stage separation to SES-1 would be 6 s, after which nothing is known; the profile's second stage flies on to an orbit the record would have to invent. So the page lists the stage and its two events and says no trajectory is published for it; the center core's trajectory shows the two flying together until stage separation. The format's unfinished trajectory, a vehicle published only to its separation, is not used: it is for a profile not yet written, would still need a planned end point, so an orbit, and would look to a viewer as if the stage's flight ended there (packages/flight-model/README.md, 'Known limits of publishing')."
+    }
+  ],
+  "events": [
+    {
+      "name": "go-for-propellant-load",
+      "missionClockSeconds": -3180,
+      "vehicleIds": [
+        "side-booster-1",
+        "side-booster-2",
+        "center-core",
+        "upper-stage"
+      ],
+      "wording": "SpaceX Launch Director verifies go for propellant load",
+      "source": "https://content.spacex.com/api/spacex-website/missions/nrol97",
+      "timeline": "preLaunchTimeline",
+      "entryId": 14951,
+      "spacexTime": "- 00:53:00"
+    },
+    {
+      "name": "fuel-load-start",
+      "missionClockSeconds": -3000,
+      "vehicleIds": ["side-booster-1", "side-booster-2", "center-core"],
+      "wording": "1st stage RP-1 (rocket grade kerosene) loading begins",
+      "source": "https://content.spacex.com/api/spacex-website/missions/nrol97",
+      "timeline": "preLaunchTimeline",
+      "entryId": 14952,
+      "spacexTime": "- 00:50:00"
+    },
+    {
+      "name": "lox-load-start",
+      "missionClockSeconds": -2700,
+      "vehicleIds": ["side-booster-1", "side-booster-2", "center-core"],
+      "wording": "1st stage LOX (liquid oxygen) loading begins",
+      "source": "https://content.spacex.com/api/spacex-website/missions/nrol97",
+      "timeline": "preLaunchTimeline",
+      "entryId": 14953,
+      "spacexTime": "- 00:45:00"
+    },
+    {
+      "name": "fuel-load-start",
+      "missionClockSeconds": -2100,
+      "vehicleIds": ["upper-stage"],
+      "wording": "2nd stage RP-1 (rocket grade kerosene) loading begins",
+      "source": "https://content.spacex.com/api/spacex-website/missions/nrol97",
+      "timeline": "preLaunchTimeline",
+      "entryId": 14954,
+      "spacexTime": "- 00:35:00"
+    },
+    {
+      "name": "lox-load-start",
+      "missionClockSeconds": -1110,
+      "vehicleIds": ["upper-stage"],
+      "wording": "2nd stage LOX loading begins",
+      "source": "https://content.spacex.com/api/spacex-website/missions/nrol97",
+      "timeline": "preLaunchTimeline",
+      "entryId": 14955,
+      "spacexTime": "- 00:18:30"
+    },
+    {
+      "name": "engine-chill-start",
+      "missionClockSeconds": -420,
+      "vehicleIds": [
+        "side-booster-1",
+        "side-booster-2",
+        "center-core",
+        "upper-stage"
+      ],
+      "wording": "Falcon Heavy begins engine chill",
+      "source": "https://content.spacex.com/api/spacex-website/missions/nrol97",
+      "timeline": "preLaunchTimeline",
+      "entryId": 14956,
+      "spacexTime": "- 00:07:00"
+    },
+    {
+      "name": "final-prelaunch-checks-start",
+      "missionClockSeconds": -59,
+      "vehicleIds": [
+        "side-booster-1",
+        "side-booster-2",
+        "center-core",
+        "upper-stage"
+      ],
+      "wording": "Flight computer commanded to begin final pre-launch checks",
+      "source": "https://content.spacex.com/api/spacex-website/missions/nrol97",
+      "timeline": "preLaunchTimeline",
+      "entryId": 14957,
+      "spacexTime": "- 00:00:59"
+    },
+    {
+      "name": "go-for-launch",
+      "missionClockSeconds": -45,
+      "vehicleIds": [
+        "side-booster-1",
+        "side-booster-2",
+        "center-core",
+        "upper-stage"
+      ],
+      "wording": "SpaceX Launch Director verifies go for launch",
+      "source": "https://content.spacex.com/api/spacex-website/missions/nrol97",
+      "timeline": "preLaunchTimeline",
+      "entryId": 14958,
+      "spacexTime": "- 00:00:45"
+    },
+    {
+      "name": "tank-pressurization-start",
+      "missionClockSeconds": -20,
+      "vehicleIds": [
+        "side-booster-1",
+        "side-booster-2",
+        "center-core",
+        "upper-stage"
+      ],
+      "wording": "Propellant tanks pressurize for flight",
+      "source": "https://content.spacex.com/api/spacex-website/missions/nrol97",
+      "timeline": "preLaunchTimeline",
+      "entryId": 14959,
+      "spacexTime": "- 00:00:20"
+    },
+    {
+      "name": "ignition-sequence-start",
+      "missionClockSeconds": -6,
+      "vehicleIds": ["side-booster-1", "side-booster-2", "center-core"],
+      "wording": "Engine controller commands engine ignition sequence to start",
+      "source": "https://content.spacex.com/api/spacex-website/missions/nrol97",
+      "timeline": "preLaunchTimeline",
+      "entryId": 14960,
+      "spacexTime": "- 00:00:06"
+    },
+    {
+      "name": "liftoff",
+      "missionClockSeconds": 0,
+      "vehicleIds": [
+        "side-booster-1",
+        "side-booster-2",
+        "center-core",
+        "upper-stage"
+      ],
+      "wording": "Falcon Heavy liftoff",
+      "source": "https://content.spacex.com/api/spacex-website/missions/nrol97",
+      "timeline": "preLaunchTimeline",
+      "entryId": 14961,
+      "spacexTime": "- 00:00:00"
+    },
+    {
+      "name": "max-q",
+      "missionClockSeconds": 69,
+      "vehicleIds": [
+        "side-booster-1",
+        "side-booster-2",
+        "center-core",
+        "upper-stage"
+      ],
+      "wording": "Max Q (moment of peak mechanical stress on the rocket)",
+      "source": "https://content.spacex.com/api/spacex-website/missions/nrol97",
+      "timeline": "postLaunchTimeline",
+      "entryId": 42258,
+      "spacexTime": "00:01:09"
+    },
+    {
+      "name": "main-engine-cutoff",
+      "missionClockSeconds": 144,
+      "vehicleIds": ["side-booster-1", "side-booster-2"],
+      "wording": "Side booster engine cutoff (BECO) ",
+      "source": "https://content.spacex.com/api/spacex-website/missions/nrol97",
+      "timeline": "postLaunchTimeline",
+      "entryId": 42259,
+      "spacexTime": "00:02:24"
+    },
+    {
+      "name": "side-booster-separation",
+      "missionClockSeconds": 147,
+      "vehicleIds": ["side-booster-1", "side-booster-2", "center-core"],
+      "wording": "Side boosters separate",
+      "source": "https://content.spacex.com/api/spacex-website/missions/nrol97",
+      "timeline": "postLaunchTimeline",
+      "entryId": 42260,
+      "spacexTime": "00:02:27"
+    },
+    {
+      "name": "flip",
+      "missionClockSeconds": 151,
+      "vehicleIds": ["side-booster-1", "side-booster-2"],
+      "wording": "Side boosters flip",
+      "source": "https://content.spacex.com/api/spacex-website/missions/nrol97",
+      "timeline": "postLaunchTimeline",
+      "entryId": 42261,
+      "spacexTime": "00:02:31\t"
+    },
+    {
+      "name": "boostback-burn-start",
+      "missionClockSeconds": 162,
+      "vehicleIds": ["side-booster-1", "side-booster-2"],
+      "wording": "Side boosters boostback burn begins",
+      "source": "https://content.spacex.com/api/spacex-website/missions/nrol97",
+      "timeline": "postLaunchTimeline",
+      "entryId": 42262,
+      "spacexTime": "00:02:42"
+    },
+    {
+      "name": "boostback-burn-end",
+      "missionClockSeconds": 227,
+      "vehicleIds": ["side-booster-1", "side-booster-2"],
+      "wording": "Side boosters boostback burn ends",
+      "source": "https://content.spacex.com/api/spacex-website/missions/nrol97",
+      "timeline": "postLaunchTimeline",
+      "entryId": 42263,
+      "spacexTime": "00:03:47"
+    },
+    {
+      "name": "main-engine-cutoff",
+      "missionClockSeconds": 231,
+      "vehicleIds": ["center-core"],
+      "wording": "1st stage main engine cutoff (MECO)",
+      "source": "https://content.spacex.com/api/spacex-website/missions/nrol97",
+      "timeline": "postLaunchTimeline",
+      "entryId": 42264,
+      "spacexTime": "00:03:51"
+    },
+    {
+      "name": "stage-separation",
+      "missionClockSeconds": 234,
+      "vehicleIds": ["center-core", "upper-stage"],
+      "wording": "1st and 2nd stages separate",
+      "source": "https://content.spacex.com/api/spacex-website/missions/nrol97",
+      "timeline": "postLaunchTimeline",
+      "entryId": 42265,
+      "spacexTime": "00:03:54"
+    },
+    {
+      "name": "second-engine-start-1",
+      "missionClockSeconds": 240,
+      "vehicleIds": ["upper-stage"],
+      "wording": "2nd stage engine starts (SES-1)",
+      "source": "https://content.spacex.com/api/spacex-website/missions/nrol97",
+      "timeline": "postLaunchTimeline",
+      "entryId": 42266,
+      "spacexTime": "00:04:00"
+    },
+    {
+      "name": "fairing-separation",
+      "missionClockSeconds": 257,
+      "vehicleIds": ["upper-stage"],
+      "wording": "Fairing separation",
+      "source": "https://content.spacex.com/api/spacex-website/missions/nrol97",
+      "timeline": "postLaunchTimeline",
+      "entryId": 42267,
+      "spacexTime": "00:04:17"
+    },
+    {
+      "name": "entry-burn-start",
+      "missionClockSeconds": 389,
+      "vehicleIds": ["side-booster-1", "side-booster-2"],
+      "wording": "Side boosters entry burn begins",
+      "source": "https://content.spacex.com/api/spacex-website/missions/nrol97",
+      "timeline": "postLaunchTimeline",
+      "entryId": 42268,
+      "spacexTime": "00:06:29"
+    },
+    {
+      "name": "entry-burn-end",
+      "missionClockSeconds": 397,
+      "vehicleIds": ["side-booster-1", "side-booster-2"],
+      "wording": "Side boosters entry burn ends",
+      "source": "https://content.spacex.com/api/spacex-website/missions/nrol97",
+      "timeline": "postLaunchTimeline",
+      "entryId": 42269,
+      "spacexTime": "00:06:37"
+    },
+    {
+      "name": "landing-burn-start",
+      "missionClockSeconds": 450,
+      "vehicleIds": ["side-booster-1", "side-booster-2"],
+      "wording": "Side boosters landing burns begin",
+      "source": "https://content.spacex.com/api/spacex-website/missions/nrol97",
+      "timeline": "postLaunchTimeline",
+      "entryId": 42270,
+      "spacexTime": "00:07:30"
+    },
+    {
+      "name": "landing",
+      "missionClockSeconds": 467,
+      "vehicleIds": ["side-booster-1", "side-booster-2"],
+      "wording": "Side boosters land at LZ-1 and LZ-2",
+      "source": "https://content.spacex.com/api/spacex-website/missions/nrol97",
+      "timeline": "postLaunchTimeline",
+      "entryId": 42271,
+      "spacexTime": "00:07:47"
+    }
+  ],
+  "ignoredTimelineEntries": [],
+  "flown": {
+    "about": "Facts known as flown, from SpaceX's account after the launch, as the research pass of 2026-11-16 read it. Nothing here changes the plan above: the events keep their published times.",
+    "outcomes": [
+      {
+        "vehicleId": "side-booster-1",
+        "outcome": "Landed on Landing Zone 1, as SpaceX reported.",
+        "plannedEndReached": {
+          "event": "landing",
+          "sources": [
+            {
+              "source": "https://content.spacex.com/api/spacex-website/missions/nrol97",
+              "sourceField": "paragraphs[1]",
+              "quote": "Following stage separation, Falcon Heavy’s two side boosters landed on SpaceX’s Landing Zones 1 and 2 (LZ-1 and LZ-2) at Cape Canaveral Space Force Station in Florida.",
+              "note": "SpaceX's own text after the launch, as saved on 2026-11-14. It names both zones, not which booster landed on which; each booster's own zone is the one its role gives (vehicles), and both were landed on. The NRO's release, as reprinted (https://intelligencecommunitynews.com/nro-launches-nrol-97/), says the same: 'safely returned to SpaceX's Landing Zones 1 and 2'."
+            }
+          ]
+        },
+        "flownTimes": {
+          "published": false,
+          "reasoning": "No source gives the landings' time to the minute or better, so the outcome is published without one and every event keeps its published time."
+        }
+      },
+      {
+        "vehicleId": "side-booster-2",
+        "outcome": "Landed on Landing Zone 2, as SpaceX reported.",
+        "plannedEndReached": {
+          "event": "landing",
+          "sources": [
+            {
+              "source": "https://content.spacex.com/api/spacex-website/missions/nrol97",
+              "sourceField": "paragraphs[1]",
+              "quote": "Following stage separation, Falcon Heavy’s two side boosters landed on SpaceX’s Landing Zones 1 and 2 (LZ-1 and LZ-2) at Cape Canaveral Space Force Station in Florida.",
+              "note": "SpaceX's own text after the launch, as saved on 2026-11-14. It names both zones, not which booster landed on which; each booster's own zone is the one its role gives (vehicles), and both were landed on. The NRO's release, as reprinted (https://intelligencecommunitynews.com/nro-launches-nrol-97/), says the same: 'safely returned to SpaceX's Landing Zones 1 and 2'."
+            }
+          ]
+        },
+        "flownTimes": {
+          "published": false,
+          "reasoning": "No source gives the landings' time to the minute or better, so the outcome is published without one and every event keeps its published time."
+        }
+      }
+    ]
+  }
+}

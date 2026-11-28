@@ -1,0 +1,105 @@
+{
+  "about": "The Moon's positions over Artemis II, from NASA/JPL Horizons' ephemeris of the Moon (301) from Earth's center, for the view centered on the Moon: every state of the tables, as Horizons gave it, with Earth's orientation at T-zero, which turns them into the flight model's inertial frame by the same axes as the mission's Orion. The site's build and Convex's publisher both read this file and publish the Moon in the mission's trajectory file, as a body (packages/flight-model/README.md, \"The Moon's positions\"). Written by a command, not by hand: pnpm --filter @open-launch-tracker/site tracked-positions -- moon artemis-ii <table.txt> <later table.txt>, from the tables saved outside this repository, which are not kept here. See data/README.md, \"The Moon's positions\".",
+  "missionId": "artemis-ii",
+  "bodyId": "moon",
+  "credit": "NASA/JPL Horizons (https://ssd.jpl.nasa.gov/horizons/): Solar System Dynamics Group, Horizons On-Line Ephemeris System, Jet Propulsion Laboratory; the Moon's ephemeris DE441, as the table's header names it.",
+  "terms": "NASA/JPL data, which keeps its own terms; the project's license does not cover it.",
+  "earthOrientationAtTZero": {
+    "utc": "2026-04-01T22:35:12Z",
+    "xAxis": [
+      -0.9808181423927581,
+      0.19490892388725656,
+      0.002506579803425964
+    ],
+    "yAxis": [
+      -0.19490819800371512,
+      -0.9808213446978661,
+      0.0005330441071102541
+    ],
+    "zAxis": [
+      0.002562402026688676,
+      0.0000342663783118727,
+      0.9999967164554437
+    ],
+    "derivation": "Earth's x, y and z axes at Artemis II's T-zero, as unit vectors in the ICRF, worked out from the four positions of the Moon the mission record holds (data/missions/artemis-ii.json, earthOrientationAtTZero) by the arithmetic the record's reader uses: the very axes of data/tracked-positions/artemis-ii.json, which Orion's states are turned by. The publisher refuses this file if they differ from the record's, or Orion's, by a digit."
+  },
+  "ephemeris": {
+    "source": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='301'&EPHEM_TYPE='VECTORS'&CENTER='500@399'&START_TIME='2026-04-01 22:00'&STOP_TIME='2026-04-11 02:00'&STEP_SIZE='6h'&REF_SYSTEM='ICRF'&REF_PLANE='FRAME'&OUT_UNITS='KM-S'&VEC_TABLE='2'&CSV_FORMAT='YES'&OBJ_DATA='NO'&TIME_TYPE='UT'",
+    "reconstructed": true,
+    "fetched": "2026-11-16T17:08:08Z",
+    "sourceNote": "The table was fetched and saved by the project's research on 2026-11-16, which kept its text but not the address it asked or the time: the address is reconstructed from the research's query script (raw/hq.sh, kept outside this repository) and the table's own header (target, center, span, step, frame, layout, time scale), and the time is the header's 'Ephemeris / API_USER Mon Nov 16 09:08:08 2026 Pasadena, USA', read as Pacific Standard Time. The script asks for every parameter in the address but TIME_TYPE, which it takes as its one free argument: the address keeps TIME_TYPE='UT' because Horizons gives a vector table in TDB unless asked otherwise (its API documentation: 'vector tables: TDB or UT'; the research's report: 'The default time scale for vector tables is TDB; ask for TIME_TYPE='UT''), and this table's header and column names are in UT ('Start time : A.D. 2026-Apr-01 22:00:00.0000 UT', 'Calendar Date (UT )').",
+    "alsoTables": [
+      {
+        "source": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='301'&EPHEM_TYPE='VECTORS'&CENTER='500@399'&START_TIME='2026-04-10 22:00'&STOP_TIME='2026-04-11 04:00'&STEP_SIZE='6 h'&REF_SYSTEM='ICRF'&REF_PLANE='FRAME'&OUT_UNITS='KM-S'&VEC_TABLE='2'&CSV_FORMAT='YES'&OBJ_DATA='NO'&TIME_TYPE='UT'",
+        "reconstructed": false,
+        "fetched": "2026-11-19T00:46:54Z",
+        "firstState": "2026-04-10T22:00:00Z",
+        "lastState": "2026-04-11T04:00:00Z",
+        "states": 2,
+        "note": "Fetched on 2026-11-19 at 00:46:54 UTC, by hand with curl, with status 200 (its request log, kept outside this repository, which gives the address's parameters and the time; the header's 'Ephemeris / API_USER Wed Nov 18 16:46:54 2026 Pasadena, USA' agrees), to carry the Moon past Orion's splashdown at 2026-04-11 00:07:27 UTC: the first table ends at 22:00 UTC on 2026-04-10. Its state at 22:00 equals the first table's digit for digit."
+      }
+    ],
+    "target": {
+      "id": "301",
+      "name": "Moon"
+    },
+    "frame": "Geocentric (500@399) geometric states in the ICRF, as Horizons gives them with REF_PLANE='FRAME', in UTC (TIME_TYPE='UT'), in meters and meters per second: Horizons' kilometers and kilometers per second times 1000. The flight model turns them into its inertial frame with earthOrientationAtTZero.",
+    "selection": {
+      "statesFetched": 39,
+      "statesKept": 38,
+      "firstState": "2026-04-01T22:00:00Z",
+      "lastState": "2026-04-11T04:00:00Z",
+      "derivation": "Every state of the two tables, six hours apart, merged by instant: where two tables give a state at one instant they give the same state, digit for digit, and it is kept once. From before T-zero to past the mission's end. None is left out: through the file's rounding the site's interpolation passes within 10.3 m of every state of Horizons' 10-minute table of the Moon over Artemis II (packages/flight-model/README.md, 'The Moon's positions')."
+    },
+    "stateColumns": [
+      "utc",
+      "xM",
+      "yM",
+      "zM",
+      "vxMPerS",
+      "vyMPerS",
+      "vzMPerS"
+    ],
+    "states": [
+      ["2026-04-01T22:00:00Z",-386861252.6995861,-53773826.12806665,-43562272.04467494,135.0386958066175,-879.838973958977,-467.82007952934816],
+      ["2026-04-02T04:00:00Z",-383354520.5771895,-72686870.69188847,-53595048.0095926,189.51507346573501,-870.925447757085,-460.9076885609507],
+      ["2026-04-02T10:00:00Z",-378680955.664811,-91378877.56714502,-63463564.05525033,243.05360311601578,-859.3832590385817,-452.61760692747663],
+      ["2026-04-02T16:00:00Z",-372862421.4535002,-109793785.8401453,-73138512.44819227,295.5067382282538,-845.279924997009,-442.9920398987148],
+      ["2026-04-02T22:00:00Z",-365923892.8288291,-127877056.8289635,-82591528.53212777,346.7339671644093,-828.688779798711,-432.07605106227794],
+      ["2026-04-03T04:00:00Z",-357893302.16162014,-145575793.5123038,-91795249.03854735,396.60198307545556,-809.6883992983018,-419.9172454876225],
+      ["2026-04-03T10:00:00Z",-348801382.4465633,-162838847.58638862,-100723363.6108004,444.9847877059292,-788.3620319965884,-406.5654588250086],
+      ["2026-04-03T16:00:00Z",-338681508.89116156,-179616914.35853848,-109350659.7085796,491.7637315021885,-764.7970427866118,-392.0724557686298],
+      ["2026-04-03T22:00:00Z",-327569540.29781556,-195862615.8186351,-117653061.1287549,536.8274933320413,-739.0843756676423,-376.4916410804754],
+      ["2026-04-04T04:00:00Z",-315503661.4989875,-211530572.3626917,-125607660.4468476,580.0720039620081,-711.3180411167159,-359.8777860746926],
+      ["2026-04-04T10:00:00Z",-302524228.01036453,-226577463.7555152,-133192745.74040659,621.4003181388945,-681.5946332375001,-342.28677312800744],
+      ["2026-04-04T16:00:00Z",-288673613.95265055,-240962080.0274528,-140387822.0091953,660.7224407240791,-650.0128811578106,-323.7753604090965],
+      ["2026-04-04T22:00:00Z",-273996064.1731541,-254645363.08495408,-147173627.7480219,697.9551127797886,-616.6732384684411,-304.4009686367699],
+      ["2026-04-05T04:00:00Z",-258537551.3636815,-267590439.89297923,-153532147.16490382,733.0215638557623,-581.6775137781578,-284.221491276722],
+      ["2026-04-05T10:00:00Z",-242345638.8370771,-279762648.1424891,-159446618.56170672,765.8512369320622,-545.1285447515846,-263.2951291972675],
+      ["2026-04-05T16:00:00Z",-225469349.4800316,-291129555.3633003,-164901539.4140331,796.3794925897326,-507.1299172847501,-241.680250416669],
+      ["2026-04-05T22:00:00Z",-207959041.2619064,-301660972.4673229,-169882668.6950419,824.5472989798815,-467.7857308075843,-219.4352752164736],
+      ["2026-04-06T04:00:00Z",-189866289.5346088,-311328962.72446513,-174377026.99148342,850.3009140961386,-427.2004100583187,-196.6185865510108],
+      ["2026-04-06T10:00:00Z",-171243776.220821,-320107847.17313284,-178372894.954635,873.5915666969444,-385.4785630725603,-173.28846536525418],
+      ["2026-04-06T16:00:00Z",-152145185.8543218,-327974207.4552865,-181859810.6171347,894.3751420397125,-342.72488460398023,-149.5030501575493],
+      ["2026-04-06T22:00:00Z",-132625108.3016106,-334906887.0453664,-184828566.0903103,912.6118783413398,-299.04410366923963,-125.32031985120682],
+      ["2026-04-07T04:00:00Z",-112738947.8742261,-340886991.80699307,-187271204.13284189,928.26607962104,-254.540973486163,-100.79809882126959],
+      ["2026-04-07T10:00:00Z",-92542838.41695982,-345897890.7714706,-189181015.05525473,941.305850309285,-209.3203016452332,-75.99408270271446],
+      ["2026-04-07T16:00:00Z",-72093563.8485853,-349925217.9798087,-190552534.392332,951.7028567260928,-163.48701799962708,-50.96588342664709],
+      ["2026-04-07T22:00:00Z",-51448483.51914938,-352956876.1733855,-191381541.7406648,959.4321202647502,-117.1462774005926,-25.77109174897822],
+      ["2026-04-08T04:00:00Z",-30665461.6520566,-354983043.0513103,-191665061.11872602,964.4718468513636,-70.40359409102517,-0.4673553779642457],
+      ["2026-04-08T10:00:00Z",-9802800.037781203,-355996180.7414046,-191401363.164613,966.8032970040226,-23.3650042388522,24.887529361008998],
+      ["2026-04-08T16:00:00Z",11080826.939748,-355991049.05150497,-190589969.4401111,966.4107005736169,23.862747220643623,50.23551454300416],
+      ["2026-04-08T22:00:00Z",31926435.95419338,-354964722.9818793,-189231659.0599756,963.2812200159516,71.17199961577329,75.5181887421573],
+      ["2026-04-09T04:00:00Z",52674798.15013401,-352916614.8850294,-187328477.8116053,957.4049658077134,118.4539539760279,100.67665878869619],
+      ["2026-04-09T10:00:00Z",73266503.4836187,-349848501.5571663,-184883749.8723574,948.7750673701767,165.5984398190223,125.65142797101531],
+      ["2026-04-09T16:00:00Z",93642027.22197533,-345764556.4341588,-181902092.1692489,937.3878025868389,212.49367666474382,150.38227369140031],
+      ["2026-04-09T22:00:00Z",113741799.89965601,-340671386.9432549,-178389431.35803008,923.2427886777275,259.02603614915995,174.8081278355885],
+      ["2026-04-10T04:00:00Z",133506282.0807078,-334578076.92960596,-174353023.32551342,906.3432368038135,305.0798111482204,198.8669633893059],
+      ["2026-04-10T10:00:00Z",152876045.32691178,-327496233.93152714,-169801475.03930143,886.6962722924441,350.53699891240905,222.4956911310799],
+      ["2026-04-10T16:00:00Z",171791860.8037711,-319440040.9203985,-164744768.4829955,864.3133217803833,395.2771058604308,245.6300705539517],
+      ["2026-04-10T22:00:00Z",190194796.97686648,-310426311.949285,-159194286.3220333,839.2105678136785,439.17698232723853,268.204639484705],
+      ["2026-04-11T04:00:00Z",208026327.8544309,-300474550.9665183,-153162838.8444794,811.4094705535488,482.11069629352596,290.1526672255841]
+    ]
+  },
+  "note": "Known limits: the Moon's orientation is not in the table: the 3D view takes it from the IAU's model of the Moon's rotation."
+}

@@ -1,0 +1,68 @@
+Open Launch Tracker: the license of the project's own data
+
+Copyright (C) 2026 Colby Hill.
+
+Most of this project's code and text was written by AI coding assistants
+(Anthropic's Claude) under the maintainer's direction and review. This note
+is information only and does not change the license terms.
+
+The project's own data is licensed under the Creative Commons Attribution
+4.0 International License (CC BY 4.0). You may share and adapt it for any
+purpose, even commercially, provided you give appropriate credit to Open
+Launch Tracker, provide a link to the license, and indicate if changes were
+made.
+
+A summary of the license: https://creativecommons.org/licenses/by/4.0/
+The legal code, which governs: https://creativecommons.org/licenses/by/4.0/legalcode
+
+The code is licensed separately, under the GNU General Public License,
+version 3 only: see LICENSE.
+
+
+What this license covers
+
+- The data in data/ that the project made: the compilation and
+  arrangement of the records, the canonical event names, the values
+  entered or worked out, and the project's own prose.
+- The same data in the files the site publishes, such as Predicted
+  trajectories, compiled mission records and vehicle profiles.
+- The project's own 3D model files, packages/site/static/models/*.glb. The
+  script that makes them is code, under GPL-3.0-only.
+
+
+What it does not cover
+
+These keep their owners' terms. Anyone reusing the files under CC BY 4.0
+should treat them as outside this license. data/README.md, "License", is
+the full statement.
+
+- Quotations. SpaceX's event wordings (in data/event-names.json, each
+  quoted once, as a key to recognize it by) and the passages quoted from
+  its website files, the sentences quoted from news sites, and the
+  sentences quoted from Wikipedia remain their owners' material under their
+  own terms. Wikipedia's text is licensed CC BY-SA 4.0
+  (https://creativecommons.org/licenses/by-sa/4.0/). They are quoted, with
+  their sources named beside them, so that each value can be checked.
+  SpaceX's event wordings are kept deliberately: they are short functional
+  phrases, such as "1st stage lands at LZ-40", kept as matching keys so
+  that the generators can recognize SpaceX's own timeline entries and give
+  each its canonical event name. Each is quoted once, with one example
+  mission, and none is republished as prose.
+- NASA/JPL Horizons' data (https://ssd.jpl.nasa.gov/horizons/): the states
+  and Earth's axes in data/tracked-positions/ and the Moon's states in
+  data/body-positions/, which keep their own terms and are credited to JPL
+  Horizons.
+- OpenStreetMap's data: SLC-4E's position, and the positions in
+  data/sites.json compared with others under otherSources that come from
+  OpenStreetMap, are (c) OpenStreetMap contributors and available under the
+  Open Database License 1.0 (https://opendatacommons.org/licenses/odbl/1-0/),
+  not CC BY 4.0. Credit them wherever they are used.
+- Third-party snapshots: the files in data/snapshots/, saved from third
+  parties such as SpaceX's website files, remain their owners' material
+  under their own terms. Each snapshot folder's README says where its files
+  came from.
+
+Launch site coordinates in data/sites.json and the droneship distances in
+data/droneship-positions.json come from Launch Library 2, by The Space Devs
+(https://thespacedevs.com), whose data is free to reuse and who encourage
+attribution: credit it wherever those values are used.

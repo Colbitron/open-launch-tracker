@@ -1,0 +1,18 @@
+{
+  // Convex type-checks the functions with this file before every push, and
+  // `pnpm typecheck` uses it too. The options below the base are the ones
+  // Convex's own template marks as required.
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "target": "ESNext",
+    // The Convex runtime provides web APIs such as fetch, but not Node's.
+    "lib": ["ES2023", "DOM"],
+    "types": [],
+    // The publisher imports the data folder's files as JSON
+    // (src/publisher/data-folder.ts).
+    "resolveJsonModule": true,
+    "forceConsistentCasingInFileNames": true
+  },
+  "include": ["./**/*"],
+  "exclude": ["./_generated"]
+}

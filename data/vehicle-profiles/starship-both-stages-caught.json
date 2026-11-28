@@ -1,0 +1,393 @@
+{
+  "about": "The vehicle profile for Starship when both stages return to the launch site to be caught by the tower, as on Starship Flight 15: for each vehicle, the state the trajectory builder needs at each event a trajectory carries, and the event's typical time for missions with no published timeline (see 'Vehicle profiles' in docs/spec/flight-model.md). SpaceX publishes event times only, so almost every number here is an estimate, made from physics and the few published figures, and chosen so that the trajectory built from it is physically consistent at Flight 15's published times. See data/README.md for the conventions, and packages/flight-model/README.md for how the builder uses each kind of state.",
+  "id": "starship-both-stages-caught",
+  "rocket": "Starship",
+  "missionKind": "Both stages return to the launch site: the Super Heavy booster boosts back and is caught by the tower minutes after liftoff; the ship reaches orbit and later returns to be caught too.",
+  "typicalTimes": "Each event's typicalMissionClockSeconds is its planned time on Starship Flight 15, the only published timeline of this kind of mission in the repository, with the timeline entry it comes from. Starship Flight 14's flown booster times (Wikipedia's timeline table, via the research report outside this repository) were within 1 to 5 s of these through the boostback burn (main engine cutoff 2:20, hot staging 2:22, boostback 2:27 to 3:07), but its landing burn came 25 to 26 s later than these (6:35 to 7:01 against 6:10 to 6:35): that booster was meant for the Gulf, not the tower, so its later events say little about this kind of mission.",
+  "statesAndMotions": "Every given state and aim is in the launch plane: the vertical plane through the pad along the launch direction over the ground. altitudeM is above the WGS 84 ellipsoid; downrangeDistanceM is along the ground from the pad, positive in the launch direction; groundRelativeSpeedMPerS and flightPathAngleDeg (above the local horizontal, heading in the launch direction) give the velocity. phaseBefore names the phase that ends at the event, how the vehicle moves in it and, in the air, its ballisticCoefficientKgPerM2, its mass over its drag coefficient times its reference area, for drag: 'powered' (thrust steered from the state before to this event's given state), 'powered-ascent' (thrust from thrustToWeightAtStart, the thrust over the weight at the start, growing as the vehicle burns propellantFractionBurned of its mass at a steady rate, until the engines throttle to hold it at a ceiling the builder solves; steered so that the vehicle ends at this event's 'transfer-to-target-orbit' altitude, in the launch plane, on the target's inclination, with the coast after it reaching the target orbit's mean altitude, at its highest, when the burn into orbit starts), 'unpowered' (gravity and drag alone), 'powered-aiming' (a burn at constant acceleration, aimed so that the unpowered fall after it reaches the next event's 'aim' position at its time), 'coasting' (above the atmosphere, gravity alone, with Earth's oblateness), 'powered-to-orbit' (a burn at constant acceleration that puts the vehicle on the mission's target orbit, as averaged over the revolution after it), 'powered-deorbit' (a burn straight back, followed by a 'descending' phase to an event the flight reaches wherever it reaches it, flown with the drag and lift of the 'gliding' phase after it, which ends at its 'aim-above-end' position at its time: the burn's size and the lift are solved together), 'gliding' (gravity, drag and lift, the lift a constant share of the drag upward and sideways, fading as v²/(v² + v½²) with halfLiftSpeedMPerS as v½, under the ceiling largestLiftToDragRatio) or 'landing-burn' (thrust falling from its largest at ignition to about what holds the vehicle up, with gravity and drag, its sideways travel done in the first half so that it comes down the last part upright and close to vertical, arriving at rest at the planned end). A state is 'launch-pad' (at rest on the pad), 'given', 'follows-from-flight' (whatever the motion before it leads to), 'aim' (a position only), 'transfer-to-target-orbit' (an altitude; the rest follows from the target orbit), 'target-orbit' (on the mission's target orbit), 'aim-above-end' (heightAboveSiteM above the planned end site, moved downrangeOfSiteM along the launch direction), 'planned-end' (at rest at the vehicle's planned end point) or 'within-phase' (an event with no phase of its own, inside the phase that ends at the next event: where the mission record carries it, the phase is split there; where it does not, the vehicle flies through).",
+  "beforeSeparation": {
+    "about": "The booster and the ship fly together from liftoff until hot staging, so both trajectories share these states.",
+    "vehicleKinds": ["booster", "ship"],
+    "events": [
+      {
+        "event": "liftoff",
+        "typicalMissionClockSeconds": 0,
+        "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+        "timeline": "postLaunchTimeline",
+        "entryId": 44481,
+        "state": {
+          "kind": "launch-pad"
+        }
+      },
+      {
+        "event": "max-q",
+        "typicalMissionClockSeconds": 58,
+        "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+        "timeline": "postLaunchTimeline",
+        "entryId": 44482,
+        "phaseBefore": {
+          "name": "ascent",
+          "motion": "powered",
+          "ballisticCoefficientKgPerM2": 69000,
+          "source": "estimate",
+          "reasoning": "The booster and the ship together: about 5,000 t at liftoff, falling to about 2,200 t at main engine cutoff (estimates; no masses are published for this version), over a drag coefficient of about 0.5 on the 9 m diameter's 63.6 m², gives from about 150,000 down to about 69,000 kg/m². The lower value is used throughout the climb: it overstates drag early, when the stack is heavy, by under 0.3 m/s² at Max Q. The builder uses it only to take drag away when it measures the thrust a powered climb implies; it does not shape the path, which runs between the given states."
+        },
+        "state": {
+          "kind": "given",
+          "altitudeM": 10700,
+          "downrangeDistanceM": 3000,
+          "groundRelativeSpeedMPerS": 410,
+          "flightPathAngleDeg": 67.5,
+          "source": "estimate",
+          "reasoning": "No altitude or speed at Max Q has been published for any Starship flight. These four numbers were fixed by four physical conditions rather than chosen one by one. (1) Dynamic pressure, half the air density times the speed squared, peaks here: with the U.S. Standard Atmosphere, 1976, that means the speed grows at half the rate at which density falls. (2) The rocket rises vertically before it turns: its acceleration along the ground is zero at liftoff, which puts the downrange distance at a third of the downrange speed times 58 s. (3) Its acceleration is continuous through Max Q, as a throttled-down engine's is, rather than changing abruptly at the event. (4) The climb from here meets the state at main engine cutoff. They were solved on a flat-Earth model of the climb, so in the built trajectory the conditions hold closely rather than exactly: dynamic pressure peaks at T+56 s at 32.1 kPa, 2 s before the published Max Q, where it is 31.2 kPa. The result is 410 m/s (1,476 km/h, about Mach 1.4) at 10.7 km, in the range typical of large rockets at Max Q. The thrust this implies, once gravity and drag are taken away, is 1.6 g at liftoff, which fits a thrust-to-weight ratio of about 1.6, and 1.85 g here."
+        }
+      },
+      {
+        "event": "main-engine-cutoff",
+        "typicalMissionClockSeconds": 139,
+        "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+        "timeline": "postLaunchTimeline",
+        "entryId": 44483,
+        "phaseBefore": {
+          "name": "ascent",
+          "motion": "powered",
+          "ballisticCoefficientKgPerM2": 69000,
+          "source": "estimate",
+          "reasoning": "The booster and the ship together: about 5,000 t at liftoff, falling to about 2,200 t at main engine cutoff (estimates; no masses are published for this version), over a drag coefficient of about 0.5 on the 9 m diameter's 63.6 m², gives from about 150,000 down to about 69,000 kg/m². The lower value is used throughout the climb: it overstates drag early, when the stack is heavy, by under 0.3 m/s² at Max Q. The builder uses it only to take drag away when it measures the thrust a powered climb implies; it does not shape the path, which runs between the given states."
+        },
+        "state": {
+          "kind": "given",
+          "altitudeM": 62000,
+          "downrangeDistanceM": 50000,
+          "groundRelativeSpeedMPerS": 1480,
+          "flightPathAngleDeg": 35.5,
+          "source": "estimate",
+          "reasoning": "Staging altitudes reported for earlier Starships are about 64 km (Wikipedia's Super Heavy article, https://en.wikipedia.org/wiki/SpaceX_Super_Heavy, 'at an altitude of roughly 64 km', from a page-fetch helper's summary, not confirmed verbatim) and 72 km at T+2:50 on Flight 3 (https://en.cite-espace.com/space-news/starship-ift3-step-by-step-progress/, from a search summary). Those flights staged 20 to 30 s later than Flight 15 (T+2:21), so the booster here cuts off a little lower: 62 km. No staging speed has been published. 1,480 m/s (5,328 km/h) is low enough for the booster to cancel it and turn back in a 36 s boostback burn at about 4.6 g, and leaves the ship about 5.9 km/s to gain to its published cutoff speed of about 26,500 km/h (7.36 km/s, Flight 3, https://www.thespacereview.com/article/4761/1) in the 348 s between hot staging and its engine cutoff, an average of 1.7 g. The flight-path angle of 35.5° keeps the trajectory lofted, as a booster that must return needs, and with the downrange distance of 50 km gives a climb from Max Q whose acceleration rises smoothly to about 2.5 g felt aboard at cutoff."
+        }
+      },
+      {
+        "event": "hot-staging",
+        "typicalMissionClockSeconds": 141,
+        "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+        "timeline": "postLaunchTimeline",
+        "entryId": 44484,
+        "phaseBefore": {
+          "name": "ascent",
+          "motion": "unpowered",
+          "ballisticCoefficientKgPerM2": 69000,
+          "source": "estimate",
+          "reasoning": "Between main engine cutoff and hot staging only the booster's three center engines burn ('most engines cut off'), for 2 s, which would add about 0.4 g along the path: modeled as unpowered, the position at hot staging moves by under 10 m. The coefficient is the booster and ship together, about 2,200 t, over a drag coefficient of about 0.5 on the 9 m diameter's 63.6 m²; at 62 km the drag is under 0.01 m/s² whatever the value, so it barely matters."
+        },
+        "state": {
+          "kind": "follows-from-flight"
+        }
+      }
+    ]
+  },
+  "afterSeparation": {
+    "booster": {
+      "about": "Super Heavy from hot staging to its catch: it coasts while it flips, burns to turn back towards the launch site, coasts over the top, falls back through the atmosphere, and lights its landing burn to be caught.",
+      "events": [
+        {
+          "event": "boostback-burn-start",
+          "typicalMissionClockSeconds": 146,
+          "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+          "timeline": "postLaunchTimeline",
+          "entryId": 44485,
+          "phaseBefore": {
+            "name": "coast",
+            "motion": "unpowered",
+            "ballisticCoefficientKgPerM2": 2000,
+            "source": "estimate",
+            "reasoning": "The booster's own coefficient, as for its fall below; while it flips after hot staging, at 64 km, its drag is about 0.1 m/s², so the value hardly matters here."
+          },
+          "state": {
+            "kind": "follows-from-flight"
+          }
+        },
+        {
+          "event": "boostback-burn-end",
+          "typicalMissionClockSeconds": 182,
+          "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+          "timeline": "postLaunchTimeline",
+          "entryId": 44486,
+          "phaseBefore": {
+            "name": "boostback",
+            "motion": "powered-aiming",
+            "ballisticCoefficientKgPerM2": 2000,
+            "source": "estimate",
+            "reasoning": "The booster's own coefficient, as for its fall below. At 65 to 90 km the drag during the boostback burn is under 0.05 m/s², so the value hardly matters; it is given so that the burn's thrust can be measured with drag taken away. The burn's constant acceleration is solved, not given: here it comes out at about 4.6 g of thrust for the 36 s burn."
+          },
+          "state": {
+            "kind": "follows-from-flight"
+          }
+        },
+        {
+          "event": "landing-burn-start",
+          "typicalMissionClockSeconds": 370,
+          "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+          "timeline": "postLaunchTimeline",
+          "entryId": 44487,
+          "phaseBefore": {
+            "name": "coast",
+            "motion": "unpowered",
+            "ballisticCoefficientKgPerM2": 2000,
+            "source": "estimate",
+            "reasoning": "Super Heavy has no entry burn, so drag alone slows its fall, and this coefficient decides how fast it is falling when the landing burn starts. No mass or drag coefficient has been published, and the one published datum, Starship Flight 7's booster going transonic at T+6:26, 5 s before its landing burn at T+6:31 (https://en.wikipedia.org/wiki/Starship_flight_test_7, timeline table, via the research report outside this repository), constrains the coefficient and the landing burn's start altitude together, not each alone. With the landing burn this profile describes (see the landing phase), whose start altitude suits the speed of the fall, coefficients from about 1,500 to 2,100 kg/m² give believable descents: the burn starting at about 1.2 to 1.8 km at about 190 to 290 m/s, dynamic pressure on the way down peaking at about 74 to 110 kPa, and the fall passing Mach 1 from about 18 to 4 s before the burn. This profile uses 2,000 kg/m², which with its 1.5 km start puts Mach 1 6 s before the burn, close to Flight 7's 5 s; then the fall peaks at about 1,145 m/s near 28 km, slows at up to about 5.3 g, its dynamic pressure peaks near 104 kPa, and it reaches the landing burn at 262 m/s (944 km/h). 2,000 kg/m² corresponds to an empty booster of about 250 t with a drag coefficient of 2 on its 63.6 m² base: high for a cylinder falling engines first, plausible with its grid fins out and some angle of attack. Treat every figure here as one point in that range. Which of these the flight model accepts: with the aim below (1.5 km up, 175 m out), the planned catch passes the permanent tests' bounds for every coefficient from 1,500 to 2,100 kg/m² (thrust between 0.95 g and 6 g and falling through the burn, lean under 20°, and the final approach within its bounds). Flight 15's corrected trajectory, which flies the plan's boostback burn until a cut-off solved so that it comes down at the end point in its mission record, then falls unpowered to a landing burn of the same kind, passes the same bounds at each coefficient tried from 1,500 to 2,100 kg/m² (1,500, 1,700, 1,900, 2,000 and 2,100), its cut-off moving from T+178.89 s to T+179.07 s and its landing burn leaning at most 5.1° to 8.7° (as built on 2026-11-14 with the end point about 22 km from the pad and the end at T+6:37). The corrected trajectory's test also holds it to a further, stricter bound, a final thrust at or below 1.1 g for its hover; that bound alone fails at the lower coefficients, its landing burn ending on 1.29, 1.21 and 1.13 g at 1,500, 1,700 and 1,900 kg/m², and it holds at 2,000 and 2,100 kg/m²."
+          },
+          "state": {
+            "kind": "aim",
+            "altitudeM": 1500,
+            "downrangeDistanceM": 175,
+            "source": "estimate",
+            "reasoning": "An assumption of this profile, for this kind of mission rather than any one flight: where the boostback aims the booster's fall, which the burn's acceleration is solved to reach at the landing burn's published time. It is chosen so that the planned landing burn is flyable and its final approach looks like a catch, not for any safety reason the model can show. The fall arrives drifting about 47 m/s towards the coast, which on its own carries the booster a few hundred meters inwards. Aimed 1.5 km up and 175 m out along the launch direction, the planned burn starts at 3.41 g of thrust, falls steadily to 1.04 g, about what holds the booster up, at the catch, leans most at ignition, 13.9° from vertical at 1.5 km, to stop that drift, and finishes its sideways travel in the first half: below 100 m above the catch point it stays within 1.8 m of the catch point's vertical, moves sideways at no more than 0.9 m/s and leans no more than 1.4°, coming down at 27 m/s at 100 m, 16 m/s at 50 m, 9 m/s at 25 m and 5 m/s at 10 m, never sinking below the catch point. With the coefficient of 2,000 kg/m², aims from about 125 m out (nearer, the burn must lean more than 20° at ignition) to about 225 m (further, the booster still moves sideways faster than 2 m/s below 100 m) give such an approach; 175 m is the middle. The altitude is the one at which this burn ends at about hover: lower, it ends below hover and sinks below the catch; higher, it ends still braking hard. By this model, from this aim, a booster that never lit its landing burn would reach the ground about 70 m from the pad, on its landward side, about 6 s later; one whose burn only braked, with vertical thrust and no lean, would come to rest about 640 m inland. An aim near the tower cannot also be a safe aim at sea: no burn leaning 20° or less takes the booster from here to the water in 25 s against its drift."
+          }
+        },
+        {
+          "event": "catch",
+          "typicalMissionClockSeconds": 395,
+          "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+          "timeline": "postLaunchTimeline",
+          "entryId": 44488,
+          "phaseBefore": {
+            "name": "landing",
+            "motion": "landing-burn",
+            "ballisticCoefficientKgPerM2": 2000,
+            "source": "estimate",
+            "reasoning": "The landing burn: thrust from 13 engines at ignition (Starship Flight 7's timeline table: 'All 13 engines ignited', via the research report), falling as most shut down and a few finish the burn, modeled as vertical thrust moving from its value at ignition to its value at the end as 1 − (1 − τ)² over the fraction τ of the burn, fastest at first, plus sideways thrust that dies away as (1 − τ)⁴, so that the booster leans across early, while high and on many engines, and comes down the last part upright and close to vertical, as a returning Super Heavy is seen to. The builder solves the six numbers so the booster arrives at rest, upright. Drag acts with the booster's coefficient, as in its fall. No thrust, mass or altitude for a Super Heavy landing burn has been published; the numbers this gives are in the aim's reasoning. The burn's length, 25 s, is the plan's."
+          },
+          "state": {
+            "kind": "planned-end",
+            "heightAboveSiteM": 0,
+            "source": "estimate",
+            "reasoning": "The site's position stands for the vehicle wherever it is on the pad: standing on the launch mount at liftoff, and held by the tower's arms at the catch, which a weak source puts about 65 m above the pad (https://kazoo-chinchilla-marr.squarespace.com/articles/starship-flight-5-a-quick-overview, from a search summary, not confirmed). The trajectory has no single reference point on a 70 m vehicle, and tens of meters cannot be seen at the 3D view's scale, so the catch uses the same point as liftoff."
+          }
+        }
+      ]
+    },
+    "ship": {
+      "about": "The ship from hot staging on: its powered ascent, a coast up to its insertion burn, about 21 hours in orbit with its payload's deployment, a deorbit burn straight back, a descent in which the air takes hold, a glide home on lift and a landing burn to be caught. Every number is an estimate for this kind of mission rather than any one flight; each gives its physics or the published figure it rests on, and the range the flight model accepts. Figures quoted for the built trajectory are Flight 15's, at its published times, and are results of the build, not sourced facts. The profile builds for targets from about 240 to 300 km at Flight 15's inclination, given return times that suit the orbit's period; engine cutoff from 30 s earlier to 60 s later; the insertion burn up to 300 s either side of the coast's apogee; and the return up to about 50 s earlier or 120 s later than where the orbit puts the ship over the pad at Flight 15's times.",
+      "events": [
+        {
+          "event": "second-engine-cutoff-1",
+          "typicalMissionClockSeconds": 489,
+          "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+          "timeline": "postLaunchTimeline",
+          "entryId": 44489,
+          "phaseBefore": {
+            "name": "ascent",
+            "motion": "powered-ascent",
+            "ballisticCoefficientKgPerM2": 10000,
+            "thrustToWeightAtStart": 0.92,
+            "propellantFractionBurned": 0.87,
+            "source": "estimate",
+            "reasoning": "The ship's ascent from hot staging, defined by its thrust. No thrust or mass for this version of the ship has been published to a source read for this repository; the figures here are from general knowledge and are not confirmed: a ship of about 1,700 to 1,800 t at hot staging (about 1,550 t of propellant, 150 t of structure and engines and some tens of metric tons of payload), on six Raptors (three sea-level and three vacuum) of about 2.6 to 3 MN each in vacuum, about 16 to 18 MN in all. thrustToWeightAtStart, 0.92: that thrust over that mass, from about 0.9 to 1.05. propellantFractionBurned, 0.87: what the engines would burn at full thrust in the 348 s to engine cutoff, f = (T/W)·t/Isp with an effective exhaust velocity of about 368 s (sea-level Raptors about 350 s in vacuum, vacuum Raptors about 380 s), 0.92 × 348 / 368 ≈ 0.87; the ship throttles near the end, so it burns less than that. The builder solves the throttle's ceiling with the steering: here the thrust rises from 0.92 g at hot staging to 3.18 g, where the engines hold it for the last part of the burn. What builds: thrust-to-weight 0.85 needs a ceiling of 4.1 g (beyond the tests' 4 g); 1.0 gives 2.69 g and 1.1 gives 2.43 g. A fraction of 0.83 gives 3.73 g and 0.86 gives 3.27 g; 0.78 gives the burn too little speed, and the builder says so. ballisticCoefficientKgPerM2, 10,000: about 1,700 t falling to about 300 t over a drag coefficient of about 0.5 on the 63.6 m² base, 53,000 to 9,400 kg/m²; from 64 km up the drag on the ship is under 0.01 m/s² whatever the value. Against the earlier ascent, a path between given states whose thrust rose smoothly from 1.60 g to 2.21 g, this ship is slower through the middle of the burn by up to 940 m/s at T+5:21, at nearly the same altitude, and reaches the same speed at cutoff."
+          },
+          "state": {
+            "kind": "transfer-to-target-orbit",
+            "altitudeM": 150000,
+            "source": "estimate",
+            "reasoning": "Where the ascent ends: 150 km, near Flight 2's 148 km at the end of its burn (https://everydayastronaut.com/starship-superheavy-flight-test-2/, via the research report); 140 to 170 km also build, the insertion burn then giving 0.55 g or 0.42 g. Everything else follows. SpaceX describes the ship's ascent as suborbital, raised to orbit by a later burn (mission-detail.json: 'the opportunity to insert into a passively safe suborbital trajectory or safely deorbit … after raising to an orbital altitude'), so the ascent is solved to end on a coast whose highest point is the target orbit's mean altitude, 270.5 km, at the insertion burn's start, on the target's inclination, in the launch plane: the ship burns at apogee to raise its perigee. For Flight 15 that puts engine cutoff 1,243 km downrange at 7,382 m/s relative to the ground, 26,575 km/h, 1.5° above the horizontal. The one published figure, about 26,500 km/h at engine cutoff on Flight 3 (https://www.thespacereview.com/article/4761/1, 'having reached a speed of neatly 26,500 kilometers per hour', a single article that does not say relative to what), is consistent with that; it is a check, not an input. Because the speed, climb and heading are solved for each mission's target and times, the profile needs no retuning for another mission to a similar orbit."
+          }
+        },
+        {
+          "event": "orbital-insertion-burn-start",
+          "typicalMissionClockSeconds": 1570,
+          "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+          "timeline": "postLaunchTimeline",
+          "entryId": 44490,
+          "phaseBefore": {
+            "name": "coast",
+            "motion": "coasting",
+            "reasoning": "The coast up to the insertion burn, on the suborbital orbit engine cutoff leaves the ship on, about −65 by 275 km, under gravity with Earth's oblateness. Above 150 km the drag on the ship is under 10⁻⁴ m/s², so there is none."
+          },
+          "state": {
+            "kind": "follows-from-flight"
+          }
+        },
+        {
+          "event": "orbital-insertion-burn-end",
+          "typicalMissionClockSeconds": 1590,
+          "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+          "timeline": "postLaunchTimeline",
+          "entryId": 44491,
+          "phaseBefore": {
+            "name": "insertion burn",
+            "motion": "powered-to-orbit",
+            "reasoning": "The burn's constant acceleration is solved, not given, to put the ship on the target orbit, 264 by 277 km at 30.5°, at the plan's times. The target comes from a mean motion, so it is a mean orbit; the burn is solved so that the orbit averaged over the revolution after it matches it, since Earth's oblateness swings the osculating perigee and apogee by several kilometers about their means (here 258 to 271 km and 274 to 288 km through the coast). For Flight 15 it comes out at 0.51 g for the plan's 20 s, 99 m/s, all but 0.5 m/s of it along the velocity, at the coast's apogee: about what one vacuum Raptor gives a ship of several hundred metric tons still carrying its payload and return propellant (the figures here are from general knowledge and are not confirmed). CBS reported the flown burn as 'a short 10-second burn' on a single Raptor (https://www.cbsnews.com/news/spacex-launches-starship-flight-rocket/, via the research report); the builder keeps the plan's 20 s."
+          },
+          "state": {
+            "kind": "target-orbit",
+            "reasoning": "On the mission record's target orbit, the payload batch's measured orbit, which the ship shared until deployment: the coast's mean perigee, apogee and inclination match the target's."
+          }
+        },
+        {
+          "event": "deployment-start",
+          "typicalMissionClockSeconds": 2101,
+          "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+          "timeline": "postLaunchTimeline",
+          "entryId": 44492,
+          "state": {
+            "kind": "within-phase",
+            "reasoning": "Within the coast in orbit: the payloads leave the ship without changing its motion, which the model does not resolve. A mission with no deployment has no such event, and the ship flies through."
+          }
+        },
+        {
+          "event": "deployment-end",
+          "typicalMissionClockSeconds": 4660,
+          "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+          "timeline": "postLaunchTimeline",
+          "entryId": 44493,
+          "state": {
+            "kind": "within-phase",
+            "reasoning": "Within the coast in orbit: the payloads leave the ship without changing its motion, which the model does not resolve. A mission with no deployment has no such event, and the ship flies through."
+          }
+        },
+        {
+          "event": "deorbit-burn-start",
+          "typicalMissionClockSeconds": 77757,
+          "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+          "timeline": "postLaunchTimeline",
+          "entryId": 44497,
+          "phaseBefore": {
+            "name": "coast",
+            "motion": "coasting",
+            "reasoning": "About 21 hours in orbit, under gravity with Earth's oblateness (J2) and no air: at 255 to 290 km the drag is under 10⁻⁴ m/s². J2 turns the orbit's plane westward by about 7.4° a day at this altitude and inclination (−1.5·n·J2·(R/a)²·cos i), about 6.5° by the deorbit burn, which moves the path over the ground there by several hundred kilometers. The deployment is two events within this phase: the payloads leave without changing the ship's motion, which the model does not resolve."
+          },
+          "state": {
+            "kind": "follows-from-flight"
+          }
+        },
+        {
+          "event": "deorbit-burn-end",
+          "typicalMissionClockSeconds": 77767,
+          "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+          "timeline": "postLaunchTimeline",
+          "entryId": 44498,
+          "phaseBefore": {
+            "name": "deorbit burn",
+            "motion": "powered-deorbit",
+            "reasoning": "A burn straight back, along the velocity at its start, held within a degree of it as the velocity turns about 0.7° over ten seconds. Its size is solved together with the glide's lift so that the ship ends its glide at the aim at the plan's landing-burn time. For Flight 15 it comes out at 0.57 g for the plan's 10 s, 56 m/s, lowering the perigee to about 81 km. One sea-level Raptor at about 40 % throttle gives a ship of about 180 t that much (the figures here are from general knowledge and are not confirmed); CBS reported the flown burn would be on a single Raptor (https://www.cbsnews.com/news/spacex-launches-starship-flight-rocket/, via the research report). After the burn the ship's altitude only falls."
+          },
+          "state": {
+            "kind": "follows-from-flight"
+          }
+        },
+        {
+          "event": "entry",
+          "typicalMissionClockSeconds": 79846,
+          "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+          "timeline": "postLaunchTimeline",
+          "entryId": 44499,
+          "phaseBefore": {
+            "name": "coast",
+            "motion": "descending",
+            "reasoning": "The descent from the deorbit burn into the atmosphere, flown with the glide's drag and lift (see the glide), so the air takes hold wherever it does rather than at a set altitude. Above 150 km the model has no air; below it the drag grows as the ship descends. The phase is written in the inertial frame while the air's pull stays within 0.1 m/s², down to about 97 km here, and in the Earth-fixed frame after."
+          },
+          "state": {
+            "kind": "follows-from-flight",
+            "reasoning": "The entry event is carried at the plan's time, wherever the flight puts the ship then: a consequence, not an input. SpaceX's 'entry' reads as where the air starts to slow the ship from the highest speed of its fall, rather than a fixed interface altitude: Flights 3 and 4's highest reported speeds came at 85 and 89 km, 26,759 and 26,757 km/h (from search summaries of a fan wiki, via the research report, not confirmed). For Flight 15 the ship is then at 93 km, at 7,481 m/s relative to the ground (26,932 km/h), 0.44° below the horizontal, 0.05 % below the highest speed of its fall, 7,485 m/s, over the Pacific near Hawaii: that place is a result of the build; Wikipedia describes the planned entry only as 'a region in the Pacific Ocean several thousand kilometers west of Starbase' (https://en.wikipedia.org/wiki/Starship_flight_15, via the research report). Across the variations that build, the entry falls between about 82 and 104 km; the permanent tests hold it to 80 to 100 km, within 0.2 % of the fall's highest speed and gently descending."
+          }
+        },
+        {
+          "event": "transonic",
+          "typicalMissionClockSeconds": 80974,
+          "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+          "timeline": "postLaunchTimeline",
+          "entryId": 44500,
+          "state": {
+            "kind": "within-phase",
+            "reasoning": "Within the glide: a property of the motion, not a change to it. The glide's ballistic coefficient is chosen so that the ship is near Mach 1 at the plan's transonic time (see the glide)."
+          }
+        },
+        {
+          "event": "subsonic",
+          "typicalMissionClockSeconds": 81013,
+          "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+          "timeline": "postLaunchTimeline",
+          "entryId": 44501,
+          "state": {
+            "kind": "within-phase",
+            "reasoning": "Within the glide: a property of the motion, not a change to it. The glide's ballistic coefficient is chosen so that the ship is near Mach 1 at the plan's transonic time (see the glide)."
+          }
+        },
+        {
+          "event": "landing-burn-start",
+          "typicalMissionClockSeconds": 81136,
+          "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+          "timeline": "postLaunchTimeline",
+          "entryId": 44502,
+          "phaseBefore": {
+            "name": "entry",
+            "motion": "gliding",
+            "ballisticCoefficientKgPerM2": 300,
+            "largestLiftToDragRatio": 0.7,
+            "halfLiftSpeedMPerS": 300,
+            "source": "estimate",
+            "reasoning": "The glide home on lift, belly first. The builder solves the lift's two shares of the drag, upward and sideways (a constant bank), together with the deorbit burn, so the ship reaches the aim at the plan's landing-burn time; for Flight 15 they come to a lift-to-drag ratio of 0.51, the bank carrying the ship several hundred kilometers south from under its orbit's path over the ground to the pad. It never climbs: with the burn straight back and the air acting from the start of the descent, the ship's altitude only falls, so no guidance against skipping is modeled. ballisticCoefficientKgPerM2, 300: a returning ship of about 150 to 200 t (estimate) over a drag coefficient of about 1.2 to 1.5 on its belly, about 9 by 50 m, 450 m², gives about 220 to 370 kg/m². The published anchor is the plan's transonic time: with 300 the ship slows through Mach 1 at T+80,974 s, the plan's time to the second, and is at Mach 0.55 at its subsonic time. From 275 to 325 kg/m² the ship is between Mach 0.86 and 1.14 at the transonic time, which the permanent tests accept (0.8 to 1.2). A weaker anchor disagrees. The research report gives Flight 4 as '2 km altitude, terminal velocity, 368 km/h' from a search-engine summary of a fan wiki, not confirmed. Fitting that would need about 550 kg/m², and that changes the whole glide, not only its end: the ship would enter at about 83 km, slow later and lower, peaking at 1.85 g at 37 km rather than 2.29 g at 45 km, and still be at Mach 2.3 at the plan's transonic time and Mach 1.2 at its subsonic time, contradicting both. With 300 the ship falls at about 80 m/s at 2 km, 290 km/h. The plan's own times are preferred to the summary. largestLiftToDragRatio, 0.7: a ceiling only, not where the search starts. A flat plate in hypersonic flow at an angle of attack α has a lift-to-drag ratio of about cot α, 0.36 to 0.70 for α from 70° to 55°; Starship's entry angle of attack is not published. The glide needs 0.51; with a ceiling of 0.5 the builder says it cannot reach the pad. halfLiftSpeedMPerS, 300: as the ship slows through the speed of sound it pitches from its entry attitude to broadside, and its lift fades, to half at 300 m/s and to a few percent by the landing burn; from 200 to 400 m/s all build. Without the fade, the constant sideways lift turns the falling ship in circles over its last minutes. For Flight 15 the glide peaks in heating (as √ρ·v³) at 67 km and 6.2 km/s and in deceleration at 2.29 g at 45 km, below the 3 g to which the Space Shuttle held its ascent for its crew, and, coming in from the north-north-west, curves round over the pad and falls within 10° of vertical from about 11.5 km to the landing burn."
+          },
+          "state": {
+            "kind": "aim-above-end",
+            "heightAboveSiteM": 500,
+            "downrangeOfSiteM": 0,
+            "source": "estimate",
+            "reasoning": "An assumption of this profile, for this kind of mission: where the glide ends, which the deorbit burn and the lift are solved to reach at the landing burn's published time. By then the ship, broadside and its lift faded, falls nearly vertically at about 72 m/s. 500 m above the pad is the height at which the plan's 18 s landing burn starts at 1.70 g and falls steadily to 1.22 g at the catch, as the engines go from three to two to one: from 400 m it would end nearer hover (1.10 g) but stray 1.0 m below 100 m; from 700 m its thrust would rise through the burn, from 1.19 to 1.46 g, which shutting engines down contradicts. downrangeOfSiteM, 0: straight above the pad. Moved out to sea along the launch direction, as the booster's aim is, even by 100 m, the burn must lean 10° to carry the ship across and it arrives moving sideways at 3.6 m/s below 100 m, beyond the catch's bounds: unlike the booster, the ship arrives with no drift for the burn to stop."
+          }
+        },
+        {
+          "event": "landing-flip",
+          "typicalMissionClockSeconds": 81138,
+          "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+          "timeline": "postLaunchTimeline",
+          "entryId": 44503,
+          "state": {
+            "kind": "within-phase",
+            "reasoning": "Within the landing burn, whose thrust falls throughout (see the landing phase); the model does not resolve the flip or each engine's shutdown."
+          }
+        },
+        {
+          "event": "landing-burn-engines-3-to-2",
+          "typicalMissionClockSeconds": 81146,
+          "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+          "timeline": "postLaunchTimeline",
+          "entryId": 44504,
+          "state": {
+            "kind": "within-phase",
+            "reasoning": "Within the landing burn, whose thrust falls throughout (see the landing phase); the model does not resolve the flip or each engine's shutdown."
+          }
+        },
+        {
+          "event": "landing-burn-engines-2-to-1",
+          "typicalMissionClockSeconds": 81153,
+          "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+          "timeline": "postLaunchTimeline",
+          "entryId": 44505,
+          "state": {
+            "kind": "within-phase",
+            "reasoning": "Within the landing burn, whose thrust falls throughout (see the landing phase); the model does not resolve the flip or each engine's shutdown."
+          }
+        },
+        {
+          "event": "catch",
+          "typicalMissionClockSeconds": 81154,
+          "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+          "timeline": "postLaunchTimeline",
+          "entryId": 44506,
+          "phaseBefore": {
+            "name": "landing",
+            "motion": "landing-burn",
+            "ballisticCoefficientKgPerM2": 3000,
+            "source": "estimate",
+            "reasoning": "The landing burn, from the plan's landing-burn start to the catch: the ship lights its engines while still falling belly first, flips upright (landing-flip, 2 s in) and shuts them down from three to two to one before the catch; those three events fall within the phase. Thrust is modeled as the booster's, falling from its largest at ignition, here 1.70 g, to 1.22 g at the catch, and leaning at most 3° from vertical; the model does not turn the ship, so the flip shows only as an event. Within each part, the thrust is within what that many sea-level Raptors could give a ship of 120 to 220 t (the permanent tests' bounds): a Raptor of 2.26 to 2.75 MN, throttling to about 40 %; the figures here are from general knowledge and are not confirmed. Those bounds allow each part separately; no one mass meets all three. With a Raptor of 2.26 MN, three engines at 40 % giving the 12.9 m/s² just before the change to two need a ship of about 210 t or more, and one engine giving the 12.0 m/s² at the catch needs one of about 188 t or less. So the engine counts are the operator's published events, and the thrust is the model's, not a reconstruction of the engines. ballisticCoefficientKgPerM2, 3,000: upright, engines first, after the flip: about 150 to 200 t over a drag coefficient of about 0.8 to 1 on the 63.6 m² base, about 2,400 to 3,900 kg/m². At 70 m/s the drag is about 0.1 g, and 1,500 to 6,000 kg/m² move the thrust at ignition by under 0.1 g."
+          },
+          "state": {
+            "kind": "planned-end",
+            "heightAboveSiteM": 0,
+            "source": "estimate",
+            "reasoning": "As the booster's catch: the site's position stands for the vehicle wherever it is on the pad, held by the tower's arms at the catch. The trajectory has no single reference point on a 50 m vehicle, and tens of meters cannot be seen at the 3D view's scale."
+          }
+        }
+      ]
+    }
+  }
+}

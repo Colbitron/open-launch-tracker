@@ -1,0 +1,1175 @@
+{
+  "about": "The mission record for Starship Flight 15, entered by hand from SpaceX's website files saved in data/snapshots/spacex/starship-flight-15/, as 'First proof' in docs/spec/flight-model.md describes. Everything above 'flown' is the plan; 'flown' holds the facts known as flown, kept apart from it. See data/README.md for the conventions.",
+  "mission": {
+    "title": "Starship Flight 15",
+    "spacexLink": "starship-flight-15",
+    "spacexCorrelationId": "7123D367E354BAEFC7131376B2E3BBAB1055DD45BA920B9F1EE2047CB1B72EFC",
+    "source": "data/snapshots/spacex/starship-flight-15/mission-list-entry.json",
+    "note": "The fields link, title and correlationId. mission-detail.json gives the same title and correlationId, and the link as missionId."
+  },
+  "rocket": {
+    "name": "Starship",
+    "source": "data/snapshots/spacex/starship-flight-15/mission-list-entry.json",
+    "note": "The field vehicle."
+  },
+  "tZero": {
+    "utc": "2026-11-13T22:47:36Z",
+    "precision": "second",
+    "source": "data/snapshots/spacex/starship-flight-15/countdown.json",
+    "sourceField": "TZeroLaunchDate.Seconds in the entry keyed by the mission's correlationId: 1794610056 seconds after 1970-01-01T00:00:00Z.",
+    "note": "The file was saved 6 hours 16 minutes after liftoff with TZeroPaused false, so this is the actual T-zero, as the spec's 'First proof' also gives it. Wikipedia gives the same time: 'launched on November 13, 2026, at 22:47:36 UTC' (https://en.wikipedia.org/wiki/Starship_flight_15, checked on 2026-11-14)."
+  },
+  "launchSiteId": "starbase-pad-2",
+  "launchSiteSource": {
+    "source": "data/snapshots/spacex/starship-flight-15/mission-list-entry.json",
+    "quote": "\"launchSite\": \"Pad 2, Starbase\""
+  },
+  "launchDirection": {
+    "direction": "southeast",
+    "azimuthInertialDeg": 106.5,
+    "azimuthGroundRelativeDeg": 107.5,
+    "source": "https://celestrak.org/NORAD/elements/supplemental/",
+    "sourceData": "The orbit plane of SpaceX's figures for this mission's payload batch, republished by CelesTrak as supplemental data under the name STARLINK-G31-2 SINGLE, epoch 2026-11-13T23:50:55Z. The direction was read by hand from that data; the figures themselves are not recorded, as 'CelesTrak' in docs/spec/data-sources.md requires.",
+    "derivation": "Azimuths are measured clockwise from north at the pad, assuming a direct ascent into the orbit plane. For inclination i (targetOrbit) and pad latitude φ, sin Az = cos i / cos φ has two solutions, 73.5° (northeast) and 106.5° (southeast); the orbit plane picks southeast. 106.5° is the heading in the inertial frame at orbital speed (7.74 km/s, from the semi-major axis in targetOrbit). Removing Earth's eastward rotation (7.292115e-5 rad/s, WGS 84, https://en.wikipedia.org/wiki/World_Geodetic_System) at that radius gives the heading over the ground, 107.5°. Both rounded to 0.5°. φ is the pad's geodetic latitude, 25.99677° (data/sites.json). The flight model's ascending-node formula takes the geocentric latitude instead (packages/flight-model/README.md), 25.85° here; with it the azimuths come out about 0.25° larger, 106.8° and 107.8°, which round to 107.0° and 108.0°. The values here are kept as computed and reviewed, with the geodetic latitude.",
+    "corroboration": {
+      "source": "https://www.cbsnews.com/news/spacex-launches-starship-flight-rocket/",
+      "quote": "Arcing away to the southeast",
+      "note": "CBS's description of the ascent."
+    },
+    "notConfirmed": "No source publishes Flight 15's launch azimuth. These values are derived, not read, and assume no dogleg in the ascent. The southeast choice rests on a reading by hand of CelesTrak's data, not checked for this file, and agrees with CBS's description."
+  },
+  "targetOrbit": {
+    "basis": "For a past mission, the spec uses the mission's own payloads' measured orbit (docs/spec/flight-model.md, 'Launch direction and target orbit'). These are the payload batch's orbit, which the ship shared until deployment.",
+    "perigeeAltitudeM": 264000,
+    "apogeeAltitudeM": 277000,
+    "inclinationDeg": 30.5,
+    "source": "https://celestrak.org/NORAD/elements/supplemental/",
+    "sourceData": "SpaceX's figures for the payload batch, republished by CelesTrak as supplemental data under the name STARLINK-G31-2 SINGLE, epoch 2026-11-13T23:50:55Z (T+01:03:19, during the deployment). Only values derived from them are recorded, as 'CelesTrak' in docs/spec/data-sources.md requires; the figures themselves are not.",
+    "derivation": "Semi-major axis a from the mean motion by Kepler's third law, a = (GM / n²)^(1/3), with GM = 398600.4418 km³/s² (WGS 84, https://en.wikipedia.org/wiki/World_Geodetic_System). Perigee and apogee altitudes are a(1 − e) and a(1 + e) less the WGS 84 equatorial radius, 6378.137 km: 263.5 km and 277.2 km, rounded to the nearest kilometer. Inclination rounded to 0.1°. Rounding keeps these as derived values rather than a copy of the figures, and finer precision would mean nothing: mean motion is a mean value, and other standard ways of turning it into a semi-major axis move both altitudes by up to about 4 km.",
+    "notConfirmed": "The figures were read by hand from CelesTrak's data; they were not fetched or checked for this file. The spec's 'First proof' gives about 265 by 279 km, 1 to 2 km higher than this arithmetic gives.",
+    "spacexPlan": {
+      "altitudeM": 275000,
+      "orbitCount": 14,
+      "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+      "quote": "Starship’s initial return to launch site mission is expected to orbit the Earth at an altitude of ~275 km and complete approximately 14 orbits around the planet over the course of a more than 22-hour flight."
+    }
+  },
+  "vehicles": [
+    {
+      "id": "booster",
+      "kind": "booster",
+      "name": "Super Heavy",
+      "serial": "Booster 22",
+      "serialSource": {
+        "source": "https://spaceflightnow.com/2026/11/13/live-coverage-starship-flight-15-attempts-to-recover-full-vehicle-in-double-launch-pad-catch/",
+        "quote": "Super Heavy Booster 22 to return to pad 2"
+      },
+      "plannedEndPoint": {
+        "kind": "fixed-site",
+        "siteId": "starbase-pad-2",
+        "event": "catch",
+        "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+        "quote": "The upcoming flight is planned to be the first to return both Starship and Super Heavy to the launch site for catch.",
+        "alsoSource": "https://spaceflightnow.com/2026/11/13/live-coverage-starship-flight-15-attempts-to-recover-full-vehicle-in-double-launch-pad-catch/",
+        "alsoQuote": "Super Heavy Booster 22 to return to pad 2"
+      }
+    },
+    {
+      "id": "ship",
+      "kind": "ship",
+      "name": "Starship",
+      "serial": "Ship 42",
+      "serialSource": {
+        "source": "https://spaceflightnow.com/2026/11/13/live-coverage-starship-flight-15-attempts-to-recover-full-vehicle-in-double-launch-pad-catch/",
+        "note": "The page names Ship 42 as this mission's ship."
+      },
+      "plannedEndPoint": {
+        "kind": "fixed-site",
+        "siteId": "starbase-pad-2",
+        "event": "catch",
+        "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+        "quote": "The Starship upper stage’s primary objectives include the deployment of 26 Starlink V3 satellites and the first return to launch site and catch at Starbase.",
+        "alsoSource": "https://en.wikipedia.org/wiki/SpaceX_Starbase",
+        "alsoQuote": "Launch pad(s): 1 under construction, 1 active",
+        "siteReasoning": "The plan says the ship returns to its launch site and is caught at Starbase, without naming the pad. The launch site is Pad 2 (launchSiteSource), and Starbase has one active pad (the Wikipedia infobox, read by a page-fetch helper for the research report), so the catch is at Pad 2's tower, as for the booster. Spaceflight Now's live page for the flight calls the attempt a 'double launch pad catch' in its address (https://spaceflightnow.com/2026/11/13/live-coverage-starship-flight-15-attempts-to-recover-full-vehicle-in-double-launch-pad-catch/). No source read says in words that the ship is caught at Pad 2. The ship's Predicted trajectory depends on this site, the target orbit and the event times above, and on nothing else in this record; the profile gives everything else.",
+        "note": "The plan also allowed the ship to come down at one of several areas over the ocean instead, chosen at the return checks; those alternatives are not recorded here."
+      },
+      "returnPath": {
+        "described": "Wikipedia describes the planned return as an entry over 'a region in the Pacific Ocean several thousand kilometers west of Starbase', then 'flying around populated areas in northern Mexico and southern Texas'; CBS, quoting SpaceX, describes 'a series of small turns' and a path that passes to the north of South Padre Island before heading 'out over the Gulf of America as it makes its final turn south towards Starbase' (planDescriptions). CNN's entries describe the same plan, in two wordings that differ. All of these describe the plan: no path flown over the ground has been published.",
+        "source": "https://en.wikipedia.org/wiki/Starship_flight_15",
+        "quotes": [
+          "a region in the Pacific Ocean several thousand kilometers west of Starbase",
+          "flying around populated areas in northern Mexico and southern Texas"
+        ],
+        "alsoSource": "https://www.cbsnews.com/news/spacex-launches-starship-flight-rocket/",
+        "alsoQuotes": [
+          "a series of small turns",
+          "out over the Gulf of America"
+        ],
+        "note": "Both pages were read by a page-fetch helper for the research report outside this repository, not opened for this file. No coordinates are published.",
+        "planDescriptions": [
+          {
+            "source": "https://www.cbsnews.com/news/spacex-launches-starship-flight-rocket/",
+            "fetched": "2026-11-14T22:40:08Z",
+            "quotes": [
+              "Starship will avoid major cities in the Rio Grande Valley and pass to the north of South Padre Island before heading 'out over the Gulf of America as it makes its final turn south towards Starbase.'",
+              "a series of small turns in its trajectory to intentionally fly over sparsely populated areas of northern Mexico and southern Texas"
+            ],
+            "note": "CBS quoting SpaceX on the plan; the words in single quotation marks are SpaceX's. The page says 'Updated on: November 13, 2026 / 9:10 PM EST', before the return, and had not changed when fetched."
+          },
+          {
+            "source": "https://www.cnn.com/2026/11/13/science/live-news/spacex-starship-flight-15-ship-catch",
+            "fetched": "2026-11-14T22:38:44Z",
+            "quotes": [
+              "It will pass just north of South Padre Island",
+              "Then the ship will briefly continue flying over the Gulf before making one final turn home toward Starbase."
+            ],
+            "note": "CNN's entry headed 'Here's the path Starship will take during its nail-biting return', stamped 'Nov 14, 2026, 4:10 PM ET' (21:10 UTC), before the catch: the plan."
+          },
+          {
+            "source": "https://www.cnn.com/2026/11/13/science/live-news/spacex-starship-flight-15-ship-catch",
+            "fetched": "2026-11-14T21:27:55Z",
+            "quotes": [
+              "Starship had to fly over populated areas of Texas and Mexico to get to the launch tower. It also had to pass over South Padre Island"
+            ],
+            "note": "CNN's entry stamped 'Nov 14, 2026, 4:20 PM ET', after the catch. It is in the past tense but retells the plan, and differs from CNN's own entry of 4:10 PM ('just north of South Padre Island'); it is not a report of the path flown."
+          }
+        ],
+        "whereTheBuiltReturnDeparts": "The ship's Predicted trajectory, built by the flight model, is not a source: it enters the atmosphere over the Pacific near Hawaii, crosses Baja California at about 30° N, northern Mexico and south Texas on one curve to the right, passes over the Texas coast within 0.4 km of 26.1° N, 97.17° W about 25 km up, heading south-south-east over the Laguna Madre and the southern end of South Padre Island. It arrives from the north-north-west, bearing 342° from the pad and 23 km out at 30 km up, 352° and 11 km out at 25.5 km; then its path curves round to the right over the pad, 1.2 km out at a bearing of 35° and 21° off vertical at 15 km, and falls within 10° of vertical from about 11.5 km down. It does not pass north of the island, go out over the Gulf or turn south over it to the tower. Measured against the plan as CBS gives it, quoting SpaceX (planDescriptions), passing to the north of South Padre Island and then 'out over the Gulf of America as it makes its final turn south towards Starbase', the built return crosses the island's southern end instead of passing north of it, never goes out over the Gulf, and reaches the pad on one curve from the north-north-west rather than by a final turn south from over the Gulf: the last 20 km or so differ from the plan, which a viewer would see only close in. No path flown has been published, so this measures the model against the plan only, not against what the ship flew. This is a limit of the model's steering, which holds one bank for the whole glide and lets the lift fade below the speed of sound, so it cannot fly several turns."
+      }
+    },
+    {
+      "id": "payload-batch",
+      "kind": "payload-batch",
+      "name": "Starlink V3 satellites",
+      "payloadCount": 26,
+      "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+      "quote": "Starship will deliver 26 Starlink V3 satellites to orbit",
+      "note": "In the snapshot, 'Starlink V3 satellites' is a link; the quotation leaves out the link's markup.",
+      "shownAt": {
+        "event": "deployment-end",
+        "reasoning": "A payload batch is shown once at its deployment and has no trajectory afterwards (GLOSSARY.md, 'Payload batch'). Flight 15's deployment runs from deployment-start (T+00:35:01) to deployment-end (T+01:17:40), so one of them has to be the moment. It is deployment-end: a batch is a set of payloads deployed together, and only once the last has left the ship has the batch been deployed; before then part of it is still aboard and moves with the ship. It is also the moment the spec's lifecycle rule uses, since a Starlink mission ends after its last deployment (docs/spec/product.md, 'Mission lifecycle'). The batch is shown at the ship's position at that moment."
+      }
+    }
+  ],
+  "events": [
+    {
+      "name": "go-for-propellant-load",
+      "missionClockSeconds": -3000,
+      "vehicleIds": ["booster", "ship"],
+      "wording": "SpaceX Flight Director conducts poll and verifies GO for propellant load",
+      "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+      "timeline": "preLaunchTimeline",
+      "entryId": 44133,
+      "spacexTime": "00:50:00"
+    },
+    {
+      "name": "lox-load-start",
+      "missionClockSeconds": -2133,
+      "vehicleIds": ["booster"],
+      "wording": "Booster LOX (liquid oxygen) load underway",
+      "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+      "timeline": "preLaunchTimeline",
+      "entryId": 44134,
+      "spacexTime": "00:35:33"
+    },
+    {
+      "name": "fuel-load-start",
+      "missionClockSeconds": -2130,
+      "vehicleIds": ["booster"],
+      "wording": "Booster fuel (liquid methane) load underway",
+      "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+      "timeline": "preLaunchTimeline",
+      "entryId": 44135,
+      "spacexTime": "00:35:30"
+    },
+    {
+      "name": "lox-load-start",
+      "missionClockSeconds": -2112,
+      "vehicleIds": ["ship"],
+      "wording": "Ship LOX load underway",
+      "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+      "timeline": "preLaunchTimeline",
+      "entryId": 44136,
+      "spacexTime": "00:35:12"
+    },
+    {
+      "name": "fuel-load-start",
+      "missionClockSeconds": -2111,
+      "vehicleIds": ["ship"],
+      "wording": "Ship fuel load underway",
+      "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+      "timeline": "preLaunchTimeline",
+      "entryId": 44137,
+      "spacexTime": "00:35:11"
+    },
+    {
+      "name": "engine-chill-start",
+      "missionClockSeconds": -1300,
+      "vehicleIds": ["booster", "ship"],
+      "wording": "Raptor begins engine chill on booster and ship",
+      "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+      "timeline": "preLaunchTimeline",
+      "entryId": 44138,
+      "spacexTime": "00:21:40"
+    },
+    {
+      "name": "propellant-load-complete",
+      "missionClockSeconds": -170,
+      "vehicleIds": ["booster"],
+      "wording": "Booster propellant load complete",
+      "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+      "timeline": "preLaunchTimeline",
+      "entryId": 44139,
+      "spacexTime": "00:02:50"
+    },
+    {
+      "name": "propellant-load-complete",
+      "missionClockSeconds": -130,
+      "vehicleIds": ["ship"],
+      "wording": "Ship propellant load complete",
+      "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+      "timeline": "preLaunchTimeline",
+      "entryId": 44140,
+      "spacexTime": "00:02:10"
+    },
+    {
+      "name": "go-for-launch",
+      "missionClockSeconds": -30,
+      "vehicleIds": ["booster", "ship"],
+      "wording": "SpaceX flight director verifies GO for launch",
+      "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+      "timeline": "preLaunchTimeline",
+      "entryId": 44141,
+      "spacexTime": "00:00:30"
+    },
+    {
+      "name": "flame-diverter-activation",
+      "missionClockSeconds": -17,
+      "vehicleIds": ["booster"],
+      "wording": "Flame diverter activation",
+      "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+      "timeline": "preLaunchTimeline",
+      "entryId": 44142,
+      "spacexTime": "00:00:17"
+    },
+    {
+      "name": "ignition-sequence-start",
+      "missionClockSeconds": -3,
+      "vehicleIds": ["booster"],
+      "wording": "Booster engine startup command",
+      "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+      "timeline": "preLaunchTimeline",
+      "entryId": 44143,
+      "spacexTime": "00:00:03"
+    },
+    {
+      "name": "liftoff",
+      "missionClockSeconds": 0,
+      "vehicleIds": ["booster", "ship"],
+      "wording": "Liftoff",
+      "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 44481,
+      "spacexTime": "00:00:00"
+    },
+    {
+      "name": "max-q",
+      "missionClockSeconds": 58,
+      "vehicleIds": ["booster", "ship"],
+      "wording": "Max Q (moment of peak aerodynamic stress on the rocket)",
+      "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 44482,
+      "spacexTime": "00:00:58"
+    },
+    {
+      "name": "main-engine-cutoff",
+      "missionClockSeconds": 139,
+      "vehicleIds": ["booster"],
+      "wording": "Super Heavy MECO (most engines cut off)",
+      "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 44483,
+      "spacexTime": "00:02:19"
+    },
+    {
+      "name": "hot-staging",
+      "missionClockSeconds": 141,
+      "vehicleIds": ["booster", "ship"],
+      "wording": "Hot-staging (Starship Raptor ignition and stage separation)",
+      "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 44484,
+      "spacexTime": "00:02:21"
+    },
+    {
+      "name": "boostback-burn-start",
+      "missionClockSeconds": 146,
+      "vehicleIds": ["booster"],
+      "wording": "Super Heavy boostback burn start",
+      "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 44485,
+      "spacexTime": "00:02:26"
+    },
+    {
+      "name": "boostback-burn-end",
+      "missionClockSeconds": 182,
+      "vehicleIds": ["booster"],
+      "wording": "Super Heavy boostback burn shutdown",
+      "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 44486,
+      "spacexTime": "00:03:02"
+    },
+    {
+      "name": "landing-burn-start",
+      "missionClockSeconds": 370,
+      "vehicleIds": ["booster"],
+      "wording": "Super Heavy landing burn start",
+      "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 44487,
+      "spacexTime": "00:06:10"
+    },
+    {
+      "name": "catch",
+      "missionClockSeconds": 395,
+      "vehicleIds": ["booster"],
+      "wording": "Super Heavy landing burn shutdown and catch",
+      "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 44488,
+      "spacexTime": "00:06:35"
+    },
+    {
+      "name": "second-engine-cutoff-1",
+      "missionClockSeconds": 489,
+      "vehicleIds": ["ship"],
+      "wording": "Starship engine cutoff",
+      "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 44489,
+      "spacexTime": "00:08:09"
+    },
+    {
+      "name": "orbital-insertion-burn-start",
+      "missionClockSeconds": 1570,
+      "vehicleIds": ["ship"],
+      "wording": "Starship orbital insertion burn start",
+      "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 44490,
+      "spacexTime": "00:26:10"
+    },
+    {
+      "name": "orbital-insertion-burn-end",
+      "missionClockSeconds": 1590,
+      "vehicleIds": ["ship"],
+      "wording": "Starship orbital insertion burn shutdown",
+      "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 44491,
+      "spacexTime": "00:26:30"
+    },
+    {
+      "name": "deployment-start",
+      "missionClockSeconds": 2101,
+      "vehicleIds": ["ship", "payload-batch"],
+      "wording": "Payload deploy start",
+      "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 44492,
+      "spacexTime": "00:35:01"
+    },
+    {
+      "name": "deployment-end",
+      "missionClockSeconds": 4660,
+      "vehicleIds": ["ship", "payload-batch"],
+      "wording": "Payload deploy complete",
+      "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 44493,
+      "spacexTime": "01:17:40"
+    },
+    {
+      "name": "return-check-1",
+      "missionClockSeconds": 5266,
+      "vehicleIds": ["ship"],
+      "wording": "Early Hawaii Return Check",
+      "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 44494,
+      "spacexTime": "01:27:46"
+    },
+    {
+      "name": "return-check-2",
+      "missionClockSeconds": 26135,
+      "vehicleIds": ["ship"],
+      "wording": "Mid Chile Return Check",
+      "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 44495,
+      "spacexTime": "07:15:35"
+    },
+    {
+      "name": "return-check-3",
+      "missionClockSeconds": 74515,
+      "vehicleIds": ["ship"],
+      "wording": "Final Hawaii Return Check",
+      "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 44496,
+      "spacexTime": "20:41:55"
+    },
+    {
+      "name": "deorbit-burn-start",
+      "missionClockSeconds": 77757,
+      "vehicleIds": ["ship"],
+      "wording": "Deorbit burn start",
+      "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 44497,
+      "spacexTime": "21:35:57"
+    },
+    {
+      "name": "deorbit-burn-end",
+      "missionClockSeconds": 77767,
+      "vehicleIds": ["ship"],
+      "wording": "Deorbit burn shutdown",
+      "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 44498,
+      "spacexTime": "21:36:07"
+    },
+    {
+      "name": "entry",
+      "missionClockSeconds": 79846,
+      "vehicleIds": ["ship"],
+      "wording": "Starship entry",
+      "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 44499,
+      "spacexTime": "22:10:46"
+    },
+    {
+      "name": "transonic",
+      "missionClockSeconds": 80974,
+      "vehicleIds": ["ship"],
+      "wording": "Starship is transonic",
+      "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 44500,
+      "spacexTime": "22:29:34"
+    },
+    {
+      "name": "subsonic",
+      "missionClockSeconds": 81013,
+      "vehicleIds": ["ship"],
+      "wording": "Starship is subsonic",
+      "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 44501,
+      "spacexTime": "22:30:13"
+    },
+    {
+      "name": "landing-burn-start",
+      "missionClockSeconds": 81136,
+      "vehicleIds": ["ship"],
+      "wording": "Landing burn start",
+      "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 44502,
+      "spacexTime": "22:32:16"
+    },
+    {
+      "name": "landing-flip",
+      "missionClockSeconds": 81138,
+      "vehicleIds": ["ship"],
+      "wording": "Landing flip",
+      "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 44503,
+      "spacexTime": "22:32:18"
+    },
+    {
+      "name": "landing-burn-engines-3-to-2",
+      "missionClockSeconds": 81146,
+      "vehicleIds": ["ship"],
+      "wording": "Landing burn 3 to 2 engines",
+      "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 44504,
+      "spacexTime": "22:32:26"
+    },
+    {
+      "name": "landing-burn-engines-2-to-1",
+      "missionClockSeconds": 81153,
+      "vehicleIds": ["ship"],
+      "wording": "Landing burn 2 to 1 engine",
+      "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 44505,
+      "spacexTime": "22:32:33"
+    },
+    {
+      "name": "catch",
+      "missionClockSeconds": 81154,
+      "vehicleIds": ["ship"],
+      "wording": "Starship landing burn shutdown and catch",
+      "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 44506,
+      "spacexTime": "22:32:34"
+    }
+  ],
+  "ignoredTimelineEntries": [
+    {
+      "timeline": "preLaunchTimeline",
+      "entryId": 44144,
+      "spacexTime": "00:00:00",
+      "wording": "Excitement guaranteed",
+      "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+      "reason": "Marked ignored in data/event-names.json."
+    }
+  ],
+  "flown": {
+    "about": "Facts known as flown, from reports published by about 22:42 UTC on 2026-11-14, after the ship's catch, and gathered in research reports outside this repository; each quotation added from the latest reports gives the time its page was fetched (`fetched`), and the earlier ones were checked on 2026-11-14. Nothing here changes the plan above: the events keep their published times, as the acceptance bar requires for a trajectory changed by a hand correction (docs/spec/flight-model.md). What was seen on video of the launch is kept apart under webcastObservations: it is not a report, and nothing is built from it but one number: the booster's corrected trajectory ends at the time of its splashdown read by a person from the mission clock on SpaceX's webcast (handCorrections, endTime).",
+    "handCorrections": [
+      {
+        "vehicleId": "booster",
+        "replaces": "plannedEndPoint",
+        "reviewStatus": "Reviewed as drawn now: on 2026-11-14 the replay of the whole mission was watched through to the end and accepted as good enough, the last step in the history below, with no judgment on any single figure (flown.review). Its history, all on 2026-11-14, in order. An earlier drawing, accepted first, left the plan at the start of the boostback burn and aimed the whole burn about 6 km offshore. After SpaceX's later account, given as its early indication, that the boostback burn ended early, the booster was redrawn to follow that account rather than wait for a final report: the plan's boostback burn until a cut-off the flight model solves for, so that the booster comes down about 6 km from the pad, with its end point on the line that fall keeps it on, 20.8 m from the earlier drawing's. Times read by hand from the mission clock shown on SpaceX's webcast, corrected the same day (flown.webcastObservations), then made the boostback burn about 33 s long, where that drawing had it 35.19 s, and by the flight model a burn that short comes down far beyond 6 km. So the estimate was moved by judgment, to stand until official sources give a number or a coordinate: to about 22 km from the pad, the project's rounding of the 22.4 km the flight model gives for a boostback burn of the observed length, about 33 s at the plan's full thrust, with 20 and 25 km the alternatives (endPoint). At about 22 km, with the landing burn lit at its published time, the flight model could not end the landing burn in a hover at T+00:06:35, the plan's time for the catch, which the trajectory had kept as its end for want of a published time: its thrust at the end would have been 1.17 g, still braking, above the 1.1 g the booster's tests allow a hover. So the booster's end follows the observed time of its splashdown, T+00:06:37, rather than the plan's time, with about 22 km kept (endTime, endPoint). This drawing follows both: the plan's boostback burn until a cut-off the flight model solves for, so that the booster comes down at the end point about 22 km from the pad, and a landing burn from its published time to rest there at T+00:06:37. The end point and the cut-off remain estimates, neither measured nor reported; the end time is read by hand from the webcast, not a published time. Every figure this correction gives from the flight model, such as the cut-off time and the heights, speeds, thrusts and distances in departsFromPlan, endTime, endPoint and eventsNotFlownAsPlanned, is as built on 2026-11-14 from this record and the vehicle profile, and changes if either does; the record holds none of them in a field a reader takes a number from, only in prose that reports what that build gave. Both event markings are kept as they were: in the event list a viewer sees the site's own label, 'Boostback burn ends', at its published T+00:03:02, marked as flown differently from the plan, while the drawn burn ends 2.95 s before it; and 'Landing burn starts', the site's label again, marked as flown differently from the plan, which takes SpaceX's account over Launch Library 2's, under which it would be marked not flown.",
+        "whatHappened": "SpaceX's latest account, given on its webcast on Saturday 14 November by SpaceX's Kate Tice, as Space.com quotes her (at about 20:30 UTC by this file's reading of Space.com's '3:30 p.m. EST (1830 GMT)', whose GMT figure is two hours out against the EST one), is that early indications were that the booster ended its boostback burn early on a low fuel mass alarm; its guidance then found it out of position for the catch, and it aborted itself and diverted to an offshore splashdown. SpaceX is still investigating the root cause. Elon Musk, as CNN quotes him, put it down to a slight underperformance of the engines. SpaceX's first explanation, given by Dan Huot on Friday's webcast, was that the booster aborted itself for a guidance, navigation and control (GNC) issue it detected. On Saturday, in Space.com's entry stamped 17:09 UTC, Huot corrected it: 'It was not a GNC issue that caused us not to come back. GNC triggered that abort; it was doing what it was supposed to do.' So guidance triggered the abort, but was not what caused it. How the booster ended is less certain. Huot said on Friday's webcast, as Space.com quotes him, that it hovered, cut its engines off, and that its flight termination system triggered; CNN, Teslarati and Wikipedia's timeline say the same, but it has that one origin and is not confirmed, and Wikipedia's body says instead that the booster lost structural integrity. Whether its landing burn was lit is in conflict (landingBurn). Every account has the booster destroyed at or just above the water, which Space.com puts at about 6.5 minutes after liftoff. The sources are listed below, in the order the accounts were given.",
+        "vehicleLost": {
+          "lost": true,
+          "reasoning": "Every account has the booster destroyed, so it was lost, and did not come down intact somewhere other than planned, as a booster diverted to a landing elsewhere would. SpaceX's webcast host, Dan Huot, as Space.com quotes him, says its flight termination system triggered; Space.com says it exploded a few feet above the waves; CBS that it exploded moments before hitting the water; Wikipedia's body that it lost structural integrity shortly before hitting the water; and Teslarati gives the words 'booster loss', apparently Musk's. They differ on how it was destroyed, not on whether (see whatHappened).",
+          "sources": [
+            {
+              "source": "https://www.space.com/space-exploration/launches-spacecraft/spacex-says-starship-flight-15-booster-aborted-chopsticks-landing-catch-after-launch-due-to-guidance-issue-video",
+              "fetched": "2026-11-14T22:41:13Z",
+              "quotes": [
+                "It did that hover, cut the engines off, the FTS — the flight termination system — triggered, and it splashed down in the water",
+                "Super Heavy exploded a few feet above the waves of the Gulf of Mexico about 6.5 minutes after liftoff."
+              ],
+              "note": "The first is SpaceX's Dan Huot on Friday's webcast, as Space.com quotes him; the second is Space.com's own."
+            },
+            {
+              "source": "https://www.cbsnews.com/news/spacex-launches-starship-flight-rocket/",
+              "quote": "splashdown off the Texas Gulf Coast, exploding in a spectacular fireball moments before hitting the water"
+            },
+            {
+              "source": "https://en.wikipedia.org/wiki/Starship_flight_15",
+              "quote": "The booster performed a catch simulation offshore, then experienced a loss of structural integrity shortly before hitting the water.",
+              "note": "Wikipedia's body, citing SpaceX's post on X, as of about 12:25 UTC on 2026-11-14, and still its wording in the article's source read at 2026-11-14T22:39:29Z. Its timeline now says 'Flight Termination System explosion' (see the hand correction's sources)."
+            },
+            {
+              "source": "https://www.teslarati.com/spacex-catches-starship-first/",
+              "fetched": "2026-11-14T22:40:59Z",
+              "quote": "This booster loss does not change our timeline to reach high volume, fully reusable Starship flights",
+              "note": "Apparently Musk's, as Teslarati gives it: the research pass that read the article places it among Musk's statements without stating the attribution. No post on X was opened. Teslarati's article was published at 2026-11-14T21:40:07Z."
+            }
+          ]
+        },
+        "departsFromPlan": {
+          "event": "boostback-burn-start",
+          "burnEndsEarly": {
+            "cutOffSolvedFor": "end-point-downrange-distance",
+            "reasoning": "By SpaceX's early indication the boostback burn ended early; when has not been published. The flight model flies it as planned and solves for its cut-off so that the booster comes down at the end point's distance along the launch direction (end-point-downrange-distance, the only rule so far), with the landing burn making the same 175 m move along it as the plan's. The builder writes the solved cut-off into the published trajectory, as the end of the burn's phase. This record holds it in no field a reader takes a number from, so that no figure that no source gives is ever read from it as data; its prose reports what one build gave, T+00:02:59.05 (179.051 s), 2.95 s before the burn's published end (reviewStatus). It changes with the end point, the profile or the plan's times, and is not a reported time. The drawn burn starts at the published T+00:02:26 and so runs 33.05 s, about the 33 s observed from first ignition (flown.webcastObservations); but it was observed starting two seconds later, at T+00:02:28, so a burn of about the observed length that keeps the published start ends about two seconds before the observed end, T+00:03:01. A reconstruction that keeps the published start cannot avoid that."
+          },
+          "reasoning": "What this reconstruction is, and is not. SpaceX's latest account, by Kate Tice on Saturday's webcast as Space.com quotes her, gives as its early indication that 'the booster ended its boostback [burn] early due to a low fuel mass alarm', and adds that 'booster guidance then detected that it wasn't in the right position as it was flying back, so the booster correctly aborted itself from the tower catch and went for an offshore water divert instead.' 'The team is still investigating the root cause on that.' On 2026-11-14 the booster was redrawn to follow that account. So this corrected trajectory is the plan, point for point, until its boostback burn ends early: until then the burn is the plan's, pointed as planned at the plan's constant acceleration, 4.64 g of thrust by the flight model's numbers. From the cut-off the booster flies on unpowered with what the shortened burn gave it: it climbs over the top 92.9 km up at T+00:03:35, falls short of the tower, out over the Gulf along the line of its return, lights its landing burn at the burn's published time, T+00:06:10, and comes to rest just above the water at the end point below at T+00:06:37, the observed time of its splashdown, at which the trajectory ends (endTime), where the trajectory ends and the booster is reported lost (vehicleLost). When the boostback ended has not been published. It is the one quantity this reconstruction solves for, by the rule named in burnEndsEarly, and not by eye: the cut-off is the one at which the fall, at the landing burn's published time, is as far out along the launch direction, beyond the end point, as the plan's aim is beyond the tower, 175 m, so that the landing burn makes the same short move as the planned one; and the end point is the estimate of about 22 km from the pad: the earlier 6 km was moved by judgment to the project's figure of about 22 km, its rounding of the flight model's 22.4 km for a burn of the observed length (endPoint, reviewStatus). The builder solves the cut-off and writes it into the published trajectory; this record gives it in no field a reader takes a number from, only in this prose, as the build gave it (reviewStatus). It comes to T+00:02:59.05 (179.051 s), 2.95 s before the burn's published end at T+00:03:02, where the earlier estimate of 6 km gave 0.81 s. That follows from the 22 km, an unsourced estimate, not a measured or published figure (endPoint), and from how sensitive the fall is to the burn: by this model, near 22 km, each second the burn ends earlier leaves the booster about 7.6 km further out, so a cut-off 1 s earlier would bring it down about 29.6 km from the pad, and 1 s later about 14.5 km. The times read by hand from the mission clock shown on SpaceX's webcast (flown.webcastObservations) are hot staging at T+00:02:23; the burn's start at T+00:02:28, with the inner two rings of engines lit while the booster and the ship were still aligned, and full ignition, less one engine, at T+00:02:30, during the turn; and the burn's end at T+00:03:01. Hot staging and the burn's start are two seconds and more after the published times, where this trajectory, like the plan, has hot staging at T+00:02:21 and starts the burn at T+00:02:26 at full thrust. So the burn as observed ran about 33 s from first ignition and about 31 s from full ignition, against 36 s in the plan, each good to about a second either way. This trajectory's burn runs 33.05 s, about the observed length from first ignition; but because it keeps the published start, two seconds before the observed one, it ends about two seconds before the observed end, at T+00:02:59.05 against T+00:03:01, and it is at full thrust from its start. A reconstruction that keeps the published start cannot avoid that, and the burn as drawn is not therefore the burn as flown. In the flight model's own terms: with the ascent about two seconds behind the plan, a burn from T+00:02:28 to T+00:03:01 is the plan's burn cut off 33 s after it starts, at 179 s on the plan's clock, and the model brings that booster down about 22.4 km from the pad along the launch direction; cut off 31 s after it starts, about 37.8 km. These come from a throwaway run of the model on 2026-11-14, not kept, and are the model's, not findings. The model's burn is one thrust for its whole length, where the observed burn began on the inner two rings and reached full ignition, one engine short, two seconds later; the model does not include that difference. Its direction, by the model, is to bring the booster down farther out, not nearer: the same 33 s burn at 32/33 of the plan's thrust comes down about 30.7 km from the pad, against 22.4 km at full thrust (a throwaway run of the same kind; the model's figures). Those figures rest on the plan's state at the burn's start and on the profile's thrust, neither of which is measured, and on times read to the whole second, and no source gives a distance. They showed that the earlier 6 km was not supported by the burn's observed length; and the first of them, 22.4 km, rounded to 22 km, is the figure adopted (endPoint), so the end point is informed by the observed burn length through the model, and is neither a measurement nor a published figure. Neither the burn's observed times nor these figures re-time the burn or any event. The booster reaches the landing burn's published time 1,769 m up and moving at 274 m/s, against the plan's 1,500 m and 262 m/s, 269 m higher and 12 m/s faster. Its landing burn starts then, as planned, and its 27 s, two longer than the plan's because the end follows the observed time, bring the booster to rest near vertically, thrust falling from 3.09 g at ignition to 1.09 g at the end, about what holds it in a hover, leaning at most 6.9° from vertical, against the planned burn's 3.41 g, 1.04 g and 13.9°. It passes the plan's time for the catch, T+00:06:35, 1.8 m above the water and falling at 1.9 m/s. Ending at T+00:06:35 instead, the same burn would end on 1.17 g, still braking, which is not a hover (endTime). What the model cannot show. Dan Huot said 'We had 32 out of the 33 booster engines lit for boostback, which started sending it back here to the launch site'; the model has no engine count, so the burn's thrust is the plan's until the cut-off. Whether the landing burn was lit is in conflict (landingBurn); this reconstruction follows SpaceX's account, in which Huot said 'It did that hover, cut the engines off, the FTS — the flight termination system — triggered, and it splashed down in the water', against Launch Library 2's record that the abort was 'triggered before landing burn'. The fall of a few feet after the engines cut off, and the destruction, are not modeled: the trajectory ends at the hover. Huot put the abort 'in the later stages of the coast' on Friday's webcast, and on Saturday said the booster 'did an automated abort and then headed out to that offshore splashdown location'; CBS says the catch was called off 'a little more than 6 minutes after liftoff'. The abort is a decision of guidance, not a change of motion this model can place, and in this reconstruction the booster is already falling short, out to sea, once its boostback ends; any steering after that, such as by its grid fins in the fall, the model has no way to show. The difference from the plan: none until T+00:02:59.05; 198 m at the burn's published end (T+00:03:02), 4.6 km at apogee (T+00:03:35), 22.0 km when the landing burn starts. Every event keeps its published time: the boostback burn's end is still placed at T+00:03:02, which the booster passes unpowered, and is shown as flown differently, as is the landing burn's start; the catch, at T+00:06:35, which the booster passes in its landing burn, is shown as not flown (eventsNotFlownAsPlanned). The earlier drawing, accepted before SpaceX's later account (reviewStatus), left the plan at the boostback burn's start and aimed the whole burn, at 4.55 g, at a point about 6 km offshore; it was never a claim about when the booster turned. It is replaced by this one, as is the redrawing that cut the burn short to come down about 6 km from the pad. Relied on: SpaceX's account, as Space.com quotes Tice and Huot, for the boostback ending early (Tice's early indication), the abort, the hover and the engine cutoff; CBS for when the catch was called off; the reports in the hand correction's sources for the booster coming down offshore; for the end point, the decision to move it by judgment and the project's rounding of the model's figure for the observed burn length; and for the end time, the time read by hand from the webcast's mission clock.",
+          "sources": [
+            {
+              "source": "https://www.space.com/news/live/spacex-starship-flight-15-live-updates-nov-14-2026-starship-first-double-landing-attempt",
+              "fetched": "2026-11-14T22:38:43Z",
+              "quotes": [
+                "Early indications are that the booster ended its boostback [burn] early due to a low fuel mass alarm",
+                "The team is still investigating the root cause on that.",
+                "However, booster guidance then detected that it wasn't in the right position as it was flying back, so the booster correctly aborted itself from the tower catch and went for an offshore water divert instead."
+              ],
+              "note": "SpaceX's Kate Tice on the webcast on Saturday 14 November, as Space.com's live blog quotes her in its entry stamped 2026-11-14T20:42:50Z; Space.com gives no role for her. Space.com says she spoke 'at about 3:30 p.m. EST (1830 GMT)'; 3:30 p.m. EST is 20:30 UTC, so '1830 GMT' is taken to be a slip, which is this file's inference. This is the latest account SpaceX has given."
+            },
+            {
+              "source": "https://www.space.com/space-exploration/launches-spacecraft/spacex-says-starship-flight-15-booster-aborted-chopsticks-landing-catch-after-launch-due-to-guidance-issue-video",
+              "fetched": "2026-11-14T22:41:13Z",
+              "quotes": [
+                "But in the later stages of the coast, the booster aborted itself for a GNC issue that it detected, and that put it into its contingency landing offshore.",
+                "We had 32 out of the 33 booster engines lit for boostback, which started sending it back here to the launch site",
+                "detected that the booster was not in the place that it was supposed to be to proceed with a catch, did an automated abort and then headed out to that offshore splashdown location."
+              ],
+              "note": "SpaceX's Dan Huot, as Space.com's article on the booster quotes him: the first two on Friday's webcast, the third on Saturday's. On Saturday Huot said guidance triggered the abort but was not what caused it, which corrects the first; that the time it gives for the abort, 'in the later stages of the coast', still stands is this file's inference, since he did not speak to it again. Wikipedia's timeline table, which said '27 of 28 engines re-lit' for the boostback burn when this record was first written, now says 'Partial success (32 of 33 engines re-lit)' (article source read at 2026-11-14T22:39:29Z)."
+            },
+            {
+              "source": "data/snapshots/launch-library-2/starship-flight-15/launches-detailed-excerpt.json",
+              "sourceField": "results[0].rocket.launcher_stage[0].landing.description",
+              "quote": "The Super Heavy Booster 22 did not attempt a return back to the launch site at Starbase and splashed down in the Gulf of Mexico instead, due to an abort triggered before landing burn.",
+              "note": "Launch Library 2's record of Booster 22's landing, by The Space Devs, in the excerpt of its launches response kept in this repository; the record was last updated 2026-11-14T02:11:54Z. The landing record's own address is https://ll.thespacedevs.com/2.3.0/landings/1978/. Its wording was the same in Launch Library 2's responses fetched at 2026-11-14T21:25:13Z and 22:38:40Z, which are not kept in this repository."
+            },
+            {
+              "source": "https://www.cbsnews.com/news/spacex-launches-starship-flight-rocket/",
+              "quotes": [
+                "a little more than 6 minutes after liftoff",
+                "slowly descending to the Gulf"
+              ]
+            },
+            {
+              "source": "https://starlust.org/spacex-launches-starship-flight-15-booster-catch-called-off-history-still-on-the-cards/",
+              "quote": "Landing burn and splashdown for Super Heavy Booster 22",
+              "note": "A post by SpaceX on X, embedded in this Starlust article; the post itself was not opened."
+            }
+          ]
+        },
+        "endTime": {
+          "missionClockSeconds": 397,
+          "published": false,
+          "source": "estimate",
+          "basis": "No flown time for the booster's end has been published. 397 s, T+00:06:37, is the booster's splashdown time as read by a person from the mission clock shown on SpaceX's webcast (flown.webcastObservations.times), not read automatically. The corrected trajectory ends at that time rather than at the plan's time for the catch, 'Super Heavy landing burn shutdown and catch' (T+00:06:35, 395 s; data/snapshots/spacex/starship-flight-15/mission-detail.json, postLaunchTimeline, entry 44488), which it had kept until then for want of a published time, because with the end point moved to about 22 km (endPoint) and the landing burn lit at its published time, the flight model could not end the landing burn in a hover at T+00:06:35: its thrust at the end would have been 1.17 g, still braking, above the 1.1 g the booster's tests allow a hover, while a burn ending from about T+00:06:36.7 on ends at or below it. At T+00:06:37 the burn lasts 27 s and ends on 1.09 g (departsFromPlan). So the time is an observation: not a published time, not read from the webcast automatically, and good only to the whole second read. It is the one number in this record that an observation sets and the trajectory is built from. Its source reads estimate because the record has no kind of source for an observation; this basis says what it really is. For everything else the observations are a check on the Predicted trajectories, not used to build or re-time any position (flown.webcastObservations). The glossary calls a position derived after the fact from numbers shown on a launch webcast Reconstructed, a label reserved until a launch provider permits reading its webcast; this end time is a number shown on a webcast, read by a person. It sets one time, the trajectory's end, and through it how long the landing burn lasts; the flight model still computes every position, so the trajectory keeps the label Predicted, and the glossary's entry for Predicted records the exception. The reports agree with it as far as they go: Space.com says the booster 'exploded a few feet above the waves of the Gulf of Mexico about 6.5 minutes after liftoff' (https://www.space.com/space-exploration/launches-spacecraft/spacex-says-starship-flight-15-booster-aborted-chopsticks-landing-catch-after-launch-due-to-guidance-issue-video, fetched 2026-11-14T22:41:13Z), and Aerospace Global News that it 'reached the water approximately six and a half minutes after liftoff' (https://aerospaceglobalnews.com/news/spacex-aborts-super-heavy-catch-starship-flight-15/), about T+00:06:30, rounded; neither gives a flown time. A still frame said to be from SpaceX's webcast shows the booster's end already past at a mission clock of T+00:06:52, so the end was no later than that. The trajectory ends at rest, at the hover at the end of its landing burn; the fall of a few feet after the engines cut off is not modeled. Wikipedia's timeline table lists the offshore divert at +00:06:35, but its times are SpaceX's planned ones, so it does not confirm a flown time. To be replaced if a flown time is published."
+        },
+        "endPoint": {
+          "kind": "splashdown",
+          "approximate": true,
+          "latitudeDeg": 25.93626,
+          "longitudeDeg": -96.94847,
+          "source": "estimate",
+          "reasoning": "No coordinates or distance have been published. The reports say only that the booster came down offshore near Starbase: 'off shore in the Gulf' (Spaceflight Now), 'an offshore location near Starbase' (Starlust), 'splashdown off the Texas Gulf Coast' (CBS); and the later reports add no distance: 'the Super Heavy booster triggered its flight termination system to explode in the Gulf of Mexico offshore from Starbase' (Space.com's photo caption), 'all the debris was dumped into the Gulf waters just off the shore of Texas and Mexico' (CNN); and the booster of Starship Flight 14, which was planned to come down in the Gulf, came down 'a few miles off shore' (Spaceflight Now). The distance is therefore a choice. It is about 22 km from the pad along the ground-relative launch azimuth, 107.5°, moved on 2026-11-14 from the earlier estimate of 6 km after times observed on the webcast showed that 6 km was not supported by the burn's observed length. The 6 km had been picked from 'a few miles', the distance reported for Flight 14's booster, and given by no source for this one (reviewStatus). It was moved by judgment, to stand until official sources give a number or a coordinate; the figure of about 22 km is the project's, with 20 and 25 km the alternatives. So it is an unsourced estimate, informed by the observed burn length, not a measurement and not a published figure, to be replaced when an official source gives a number or a coordinate. Where the figure comes from: the times read by hand from the mission clock shown on SpaceX's webcast (flown.webcastObservations) make the boostback burn about 33 s long from first ignition and about 31 s from full ignition, and by the flight model's own figures a 33 s burn at the plan's thrust throughout comes down about 22.4 km from the pad, a 31 s burn about 37.8 km, and a 33 s burn at 32/33 of the plan's thrust about 30.7 km (departsFromPlan). Those are the model's figures, resting on the plan's state at the burn's start and on the profile's thrust, neither measured, and on times read to the whole second, each second being about 7.6 km of end point near here; no source gives a distance. The figure is the first of these, 22.4 km, rounded to 22 km by the project: it is informed by the times from the webcast through the model, and is no more precise than they are. That it fixes the cut-off (departsFromPlan) is this record's statement. A frame said to be from SpaceX's webcast shows the booster's end over water, with no land in view, which agrees with its coming down offshore and says nothing about how far; a frame said to be from Everyday Astronaut's stream at Rocket Ranch gives neither a distance nor a direction. How the point was placed, by the rule that placed the 6 km point: a boostback pointed as planned does not keep the booster exactly on the launch bearing, because the Earth's rotation carries its fall to the right of it, 100.7 m by the time the landing burn starts for a fall that comes down this far out. So the point lies on the line of that fall, 22,000 m along the launch direction in the flight model's launch plane (21,999.6 m after rounding) and 100.9 m to the right of it: 25.93626, −96.94847, 22,027.5 m from the pad at a bearing of 107.67°, measured on the WGS 84 ellipsoid, and 16,023.9 m from the 6 km point (25.98032, −97.10086), which had itself been moved 20.8 m onto its drawing's fall from the first point (25.9805, −97.1008). It is rounded to 0.00001°, about 1 m, because rounding to 0.0001° would put it 3 m off the line. That is about 21.2 km beyond the shoreline reading of about 806 m from the pad along the launch bearing, far more than that reading's, the pad's and the tide's uncertainties, tens of meters each, so the point is at sea whichever of them is wrong. Its error is large: the reports support only 'offshore, near Starbase'. The booster may have come down much nearer or much farther out, and need not have been near the launch bearing at all; the 22 km and the bearing are a choice, not a finding. Earlier versions of this estimate placed it at 1.5 km and at about 950 m, chosen to suit a departure at the landing burn; that departure cannot reach the sea without an extreme lean, and is no longer used. Starship Flight 6's booster came down 32 km downrange, but there the boostback burn itself was the divert, taking the booster to the Gulf rather than back to the tower. The reports agree that the booster was destroyed at or just above the water, and differ on how. SpaceX's webcast host, Dan Huot, said on Friday's webcast, as Space.com quotes him, 'the FTS — the flight termination system — triggered', and Space.com says the booster 'exploded a few feet above the waves'; CNN, Teslarati, Space.com's photo caption and Wikipedia's timeline repeat the flight termination, all from that one statement, so it is not confirmed. CBS says 'exploding in a spectacular fireball moments before hitting the water'; Spaceflight Now's photo caption, 'Super Heavy Booster B22 explodes before hitting the water off shore'; and Wikipedia's body, citing SpaceX, 'experienced a loss of structural integrity shortly before hitting the water'. One outlet, Aerospace Global News, says instead that it 'erupted in flames on reaching the water'. This trajectory instead ends at rest at the surface, in the hover at the end of its landing burn that SpaceX's host describes, because the flight model has no end kind yet for an impact or a break-up; the site should not show the booster as having landed softly.",
+          "notConfirmed": "How sure anyone can be that this point is at sea: as sure as the reports. It sits about 21.2 km beyond the shoreline reading of about 806 m from Pad 2 along the 107.5° bearing (one reading of OpenStreetMap's coastline data by an independent review of an earlier change, with moderate confidence, not measured for this file), and the pad's position (uncertain by about 30 m, data/sites.json) and the tide on a shallow beach move that shoreline by tens of meters. Where at sea is not known: the reports support only 'offshore, near Starbase'. An estimate, not a measured position: moved on 2026-11-14 from the earlier 6 km point, by judgment, to the project's figure of about 22 km (reviewStatus). This drawing was reviewed with the rest of the replay on 2026-11-14 and accepted as good enough (flown.review), with no judgment on this point; neither that review nor the figure's adoption makes it a measured position.",
+          "height": {
+            "heightAboveEllipsoidM": 0,
+            "published": false,
+            "source": "estimate",
+            "reasoning": "The booster came down at sea, and no source gives a height. 0 m above the ellipsoid stands for sea level, on the same reasoning as the pad's height in data/sites.json."
+          }
+        },
+        "eventsNotFlownAsPlanned": [
+          {
+            "name": "boostback-burn-end",
+            "vehicleId": "booster",
+            "missionClockSeconds": 182,
+            "flown": true,
+            "whatHappened": "The boostback burn ended, but early, by SpaceX's latest account (Kate Tice, as Space.com quotes her), which gives as its early indication that the booster ended its boostback burn early on a low fuel mass alarm. When it ended has not been published. The corrected trajectory ends the burn at a cut-off the flight model solves for (departsFromPlan), T+00:02:59.05 as built (reviewStatus), and the booster passes this event's published time falling, unpowered.",
+            "display": "Show this event as planned and flown differently: it happened earlier than its published time, at a time not published, never as planned. The builder still passes it to the flight model, so the corrected trajectory keeps it at its published time, as the acceptance bar requires, where the booster is already falling.",
+            "source": "https://www.space.com/news/live/spacex-starship-flight-15-live-updates-nov-14-2026-starship-first-double-landing-attempt",
+            "fetched": "2026-11-14T22:38:43Z",
+            "quote": "Early indications are that the booster ended its boostback [burn] early due to a low fuel mass alarm"
+          },
+          {
+            "name": "landing-burn-start",
+            "vehicleId": "booster",
+            "missionClockSeconds": 370,
+            "flown": true,
+            "whatHappened": "By SpaceX's account the landing burn was lit, over the Gulf rather than for the catch: its host, Dan Huot, as Space.com quotes him, said the booster hovered and cut its engines off. Launch Library 2's record says instead that the abort was triggered before the landing burn, and this record gives SpaceX's account more weight (landingBurn). When it was lit has not been published; the corrected trajectory lights it at its published time.",
+            "display": "Show this event as planned and flown differently, never as flown as planned: by SpaceX's account the burn was lit, but brought the booster to a hover over the water, not to the tower. The corrected trajectory keeps it at its published time.",
+            "source": "https://www.space.com/space-exploration/launches-spacecraft/spacex-says-starship-flight-15-booster-aborted-chopsticks-landing-catch-after-launch-due-to-guidance-issue-video",
+            "fetched": "2026-11-14T22:41:13Z",
+            "quote": "It did that hover, cut the engines off, the FTS — the flight termination system — triggered, and it splashed down in the water"
+          },
+          {
+            "name": "catch",
+            "vehicleId": "booster",
+            "missionClockSeconds": 395,
+            "flown": false,
+            "whatHappened": "The catch did not happen. As SpaceX's latest account has it (Kate Tice, as Space.com quotes her), early indications are that the booster ended its boostback burn early on a low fuel mass alarm, its guidance then found it out of position, and it aborted the catch and diverted to an offshore splashdown; it was destroyed at or just above the water.",
+            "display": "Show this event as planned and not flown; never show the booster as caught. The builder still passes it to the flight model, so the corrected trajectory keeps it at its published time, as the acceptance bar requires; the booster passes it in its landing burn, just above the water, and the trajectory ends two seconds later at the corrected end point, at the corrected end time (endTime).",
+            "source": "https://en.wikipedia.org/wiki/Starship_flight_15",
+            "quote": "B22 aborted its catch attempt and diverted to an offshore splashdown site."
+          }
+        ],
+        "landingBurn": {
+          "event": "landing-burn-start",
+          "inConflict": true,
+          "reasoning": "Whether the booster's landing burn was lit is in conflict. SpaceX says it was: its host, Dan Huot, said on Friday's webcast, as Space.com quotes him, 'It did that hover, cut the engines off', and a hover over the water is what a landing burn does, which is this file's reading; SpaceX's post, as Starlust quotes it, reads 'Landing burn and splashdown for Super Heavy Booster 22'. Space.com describes SpaceX's video as showing the booster 'activating 13 of its Raptor engines as planned, followed by the abort', and Teslarati says 'The booster hovered over the Gulf of Mexico'. Launch Library 2's record of the booster's landing says instead that the abort was 'triggered before landing burn'. This record gives SpaceX's account more weight because it is more direct: SpaceX's own webcast host describing the hover and the engine cutoff, against a database written by its volunteer editors. Which account is later is not established, and any ordering is this file's inference: Huot's remarks are reported as made on Friday's webcast, at a time not given; Space.com's article that quotes them gives 2026-11-14T14:53:00Z as its last modification, but its own text carries an 'Update for 3:40 p.m. ET on Nov. 14' (20:40 UTC), after that time, so the page's date is not reliable; SpaceX's post is dated 14 November, at a time not seen; and Launch Library 2's wording is known only to have been in its record by 02:11:54Z on 2026-11-14. Launch Library 2's editors kept the wording through 22:38 UTC, so it still stands beside SpaceX's. Wikipedia's timeline marks the landing burn 'Success', but its times are SpaceX's planned ones with status columns added, so it is not counted.",
+          "saysLit": [
+            {
+              "source": "https://www.space.com/space-exploration/launches-spacecraft/spacex-says-starship-flight-15-booster-aborted-chopsticks-landing-catch-after-launch-due-to-guidance-issue-video",
+              "fetched": "2026-11-14T22:41:13Z",
+              "quotes": [
+                "It did that hover, cut the engines off, the FTS — the flight termination system — triggered, and it splashed down in the water",
+                "In SpaceX's launch video, Super Heavy can be seen activating 13 of its Raptor engines as planned, followed by the abort and the booster steering itself to a contingency landing zone in Gulf waters."
+              ],
+              "note": "The first is SpaceX's Dan Huot on Friday's webcast, as Space.com quotes him; the second is Space.com's description of SpaceX's video."
+            },
+            {
+              "source": "https://starlust.org/spacex-launches-starship-flight-15-booster-catch-called-off-history-still-on-the-cards/",
+              "quote": "Landing burn and splashdown for Super Heavy Booster 22",
+              "note": "A post by SpaceX on X, dated 14 November, embedded in this Starlust article (updated 2026-11-14 12:17 a.m. CST). The post itself was not opened. Starlust's article was read through a fetch tool that returns extracts of a page."
+            },
+            {
+              "source": "https://www.teslarati.com/spacex-catches-starship-first/",
+              "fetched": "2026-11-14T22:40:59Z",
+              "quote": "The booster hovered over the Gulf of Mexico"
+            }
+          ],
+          "saysNotLit": [
+            {
+              "source": "data/snapshots/launch-library-2/starship-flight-15/launches-detailed-excerpt.json",
+              "sourceField": "results[0].rocket.launcher_stage[0].landing.description",
+              "quote": "The Super Heavy Booster 22 did not attempt a return back to the launch site at Starbase and splashed down in the Gulf of Mexico instead, due to an abort triggered before landing burn.",
+              "note": "The same wording in Launch Library 2's responses fetched at 2026-11-14T21:25:13Z and 22:38:40Z."
+            }
+          ],
+          "notConfirmed": "None of SpaceX's posts on X was opened, and SpaceX has given no written statement on the landing burn; its host's words are as Space.com quotes them."
+        },
+        "sources": [
+          {
+            "source": "https://spaceflightnow.com/2026/11/13/live-coverage-starship-flight-15-attempts-to-recover-full-vehicle-in-double-launch-pad-catch/",
+            "quotes": [
+              "the booster aborted itself for a GNC [Guidance Navigation and Control] issue that it detected",
+              "Super Heavy Booster B22 explodes before hitting the water off shore",
+              "off shore in the Gulf"
+            ],
+            "note": "The first quotation reports what SpaceX's commentator, Dan Huot, said on Friday's webcast; it is not a written SpaceX statement, and on Saturday Huot said guidance triggered the abort but was not what caused it (below). The second is a photo caption."
+          },
+          {
+            "source": "https://www.space.com/space-exploration/launches-spacecraft/spacex-says-starship-flight-15-booster-aborted-chopsticks-landing-catch-after-launch-due-to-guidance-issue-video",
+            "fetched": "2026-11-14T22:41:13Z",
+            "quotes": [
+              "But in the later stages of the coast, the booster aborted itself for a GNC issue that it detected, and that put it into its contingency landing offshore.",
+              "We had 32 out of the 33 booster engines lit for boostback, which started sending it back here to the launch site",
+              "It did that hover, cut the engines off, the FTS — the flight termination system — triggered, and it splashed down in the water"
+            ],
+            "note": "SpaceX's Dan Huot on Friday's webcast, as Space.com's article on the booster quotes him; the article gives 2026-11-14T14:53:00Z as its last modification, but its text carries an 'Update for 3:40 p.m. ET on Nov. 14' (20:40 UTC), after that time, so the date is not reliable. On Saturday Huot said guidance triggered the abort but was not what caused it, which corrects the first quotation."
+          },
+          {
+            "source": "https://www.space.com/space-exploration/launches-spacecraft/spacex-says-starship-flight-15-booster-aborted-chopsticks-landing-catch-after-launch-due-to-guidance-issue-video",
+            "fetched": "2026-11-14T22:41:13Z",
+            "quotes": [
+              "Super Heavy exploded a few feet above the waves of the Gulf of Mexico about 6.5 minutes after liftoff.",
+              "In SpaceX's launch video, Super Heavy can be seen activating 13 of its Raptor engines as planned, followed by the abort and the booster steering itself to a contingency landing zone in Gulf waters."
+            ],
+            "note": "Space.com's own words, in the same article; the second describes SpaceX's video and is not a SpaceX statement."
+          },
+          {
+            "source": "https://www.cnn.com/2026/11/13/science/live-news/spacex-starship-flight-15-ship-catch",
+            "fetched": "2026-11-14T22:38:44Z",
+            "quotes": [
+              "SpaceX intentionally triggered the booster's self-destruct feature, called the flight termination system",
+              "all the debris was dumped into the Gulf waters just off the shore of Texas and Mexico"
+            ],
+            "note": "CNN's entry stamped 'Nov 14, 2026, 12:51 PM ET' (17:51 UTC), with no source named for the flight termination."
+          },
+          {
+            "source": "https://www.space.com/news/live/spacex-starship-flight-15-live-updates-nov-14-2026-starship-first-double-landing-attempt",
+            "fetched": "2026-11-14T21:28:08Z",
+            "quote": "Josh Dinner captured the moment the Super Heavy booster triggered its flight termination system to explode in the Gulf of Mexico offshore from Starbase.",
+            "note": "A photo caption in Space.com's live blog, entry stamped 2026-11-14T15:04:34Z."
+          },
+          {
+            "source": "https://www.space.com/news/live/spacex-starship-flight-15-live-updates-nov-14-2026-starship-first-double-landing-attempt",
+            "fetched": "2026-11-14T22:38:43Z",
+            "quotes": [
+              "I did a disservice to our booster GNC guys last night",
+              "It was not a GNC issue that caused us not to come back. GNC triggered that abort; it was doing what it was supposed to do.",
+              "detected that the booster was not in the place that it was supposed to be to proceed with a catch, did an automated abort and then headed out to that offshore splashdown location.",
+              "still digging into the root cause"
+            ],
+            "note": "SpaceX's Dan Huot on the webcast on Saturday 14 November, as Space.com's live blog quotes him in its entry stamped 2026-11-14T17:09:09Z, headed 'Super Heavy landing abort wasn't a GNC issue after all, SpaceX says'. It corrects his explanation of Friday: guidance triggered the abort, but was not what caused it. Space.com's article on the booster gives the same words."
+          },
+          {
+            "source": "https://www.cnn.com/2026/11/13/science/live-news/spacex-starship-flight-15-ship-catch",
+            "fetched": "2026-11-14T22:38:44Z",
+            "quotes": [
+              "SpaceX CEO Elon Musk said on social media Saturday that the booster had been 'low on fuel.'",
+              "Slight underperformance of engines on this flight is the reason"
+            ],
+            "note": "CNN's entry headed 'SpaceX's booster catch has been done before. But it's still novel', stamped 'Nov 14, 2026, 1:30 PM ET' (18:30 UTC), quoting Musk's posts on X, which were not opened."
+          },
+          {
+            "source": "https://www.space.com/news/live/spacex-starship-flight-15-live-updates-nov-14-2026-starship-first-double-landing-attempt",
+            "fetched": "2026-11-14T22:38:43Z",
+            "quotes": [
+              "Early indications are that the booster ended its boostback [burn] early due to a low fuel mass alarm",
+              "The team is still investigating the root cause on that.",
+              "However, booster guidance then detected that it wasn't in the right position as it was flying back, so the booster correctly aborted itself from the tower catch and went for an offshore water divert instead."
+            ],
+            "note": "SpaceX's Kate Tice on the webcast on Saturday 14 November, as Space.com's live blog quotes her in its entry stamped 2026-11-14T20:42:50Z; Space.com gives no role for her. Space.com says she spoke 'at about 3:30 p.m. EST (1830 GMT)'; 3:30 p.m. EST is 20:30 UTC, so '1830 GMT' is taken to be a slip, which is this file's inference. This is the latest account SpaceX has given."
+          },
+          {
+            "source": "https://www.teslarati.com/spacex-catches-starship-first/",
+            "fetched": "2026-11-14T22:40:59Z",
+            "quotes": [
+              "before its flight termination system triggered and it came down in the water",
+              "The booster hovered over the Gulf of Mexico"
+            ],
+            "note": "Teslarati's article, published at 2026-11-14T21:40:07Z, with no source named for either."
+          },
+          {
+            "source": "https://www.cbsnews.com/news/spacex-launches-starship-flight-rocket/",
+            "quotes": [
+              "a little more than 6 minutes after liftoff",
+              "splashdown off the Texas Gulf Coast, exploding in a spectacular fireball moments before hitting the water"
+            ]
+          },
+          {
+            "source": "https://starlust.org/spacex-launches-starship-flight-15-booster-catch-called-off-history-still-on-the-cards/",
+            "quote": "Landing burn and splashdown for Super Heavy Booster 22",
+            "note": "A post by SpaceX on X, dated 14 November, embedded in this Starlust article (updated 2026-11-14 12:17 a.m. CST). The post itself was not opened; its wording is as the article embeds it."
+          },
+          {
+            "source": "https://starlust.org/live/starship-flight-15-live-updates-from-starbase-texas-as-spacex-attempts-its-most-ambitious-mission-ye-mwfhzf1o/",
+            "quotes": ["an offshore location near Starbase"]
+          },
+          {
+            "source": "https://www.drohnen.de/97929/starship-flight-15-live-ship-catch-en/",
+            "quotes": [
+              "Super Heavy has diverted to an offshore splashdown in the Gulf"
+            ],
+            "note": "A post by SpaceX, quoted in this live coverage at 22:55 UTC."
+          },
+          {
+            "source": "https://en.wikipedia.org/wiki/Starship_flight_15",
+            "fetched": "2026-11-14T22:39:29Z",
+            "quotes": [
+              "B22 aborted its catch attempt and diverted to an offshore splashdown site.",
+              "The booster performed a catch simulation offshore, then experienced a loss of structural integrity shortly before hitting the water.",
+              "Offshore divert due to burn back engine underperformance and low fuel (aborted pad landing and catch), Flight Termination System explosion"
+            ],
+            "note": "The first two quotations are the article's text as of about 12:25 UTC on 2026-11-14, the second citing SpaceX's post on X, and the second was still its wording when the article's source was read at 22:39:29 UTC; the first was not re-read then. The third is its timeline table's row for the catch at that reading, citing a post by Musk on X titled 'Booster underperformance' and one by SpaceX; the article had removed an earlier sentence on the flight termination system at 12:11 (the history entry below), and the row brings the claim back."
+          },
+          {
+            "source": "https://en.wikipedia.org/w/index.php?title=Starship_flight_15&action=history",
+            "quote": "There is no official statement on the use of the FTS on the booster, so I removed that (for now).",
+            "note": "The edit summary of Wikipedia's edit of 2026-11-14 at 12:11 (times as the history page shows them, with no zone label; the logged-out default is UTC), which removed the claim that the booster's flight termination system was used."
+          },
+          {
+            "source": "https://spaceflightnow.com/2026/09/28/starship-returns-to-earth-rocket-splashes-down-north-of-hawaii-after-three-hour-flight/",
+            "quotes": [
+              "a seemingly normal vertical splashdown a few miles off shore"
+            ],
+            "note": "Starship Flight 14's booster."
+          },
+          {
+            "source": "https://en.wikipedia.org/wiki/Starship_flight_test_6",
+            "quotes": [
+              "came down for a controlled landing 32 km (20 mi) downrange in the Gulf of Mexico",
+              "diverted booster to Gulf of Mexico due to damage to the launch tower"
+            ],
+            "note": "Starship Flight 6's booster. The second quotation is the status of the boostback burn in the article's flight timeline table."
+          }
+        ],
+        "notConfirmed": "The CBS, Spaceflight Now and Wikipedia Starship Flight 15 prose quotations were checked against those pages on 2026-11-14. The Starlust, drohnen.de and Wikipedia Starship Flight 6 quotations were checked on 2026-11-14 through a fetch tool that returns extracts of a page rather than the page itself. The quotations from Space.com, CNN and Teslarati, and Wikipedia's timeline row, are as a research pass outside this repository gave them, with the times their pages were fetched (`fetched`). None of the posts on X, by SpaceX or by Musk, was opened."
+      }
+    ],
+    "outcomes": [
+      {
+        "vehicleId": "booster",
+        "outcome": "Did not reach its planned end point, and was destroyed: see handCorrections. SpaceX's latest account, by Kate Tice as Space.com quotes her, is that early indications were that the booster ended its boostback burn early on a low fuel mass alarm and then, out of position, aborted its catch; the root cause is still under investigation. SpaceX's first explanation, that the booster aborted for a GNC issue it detected, was corrected by Dan Huot on Saturday: guidance triggered the abort but was not what caused it.",
+        "sources": [
+          {
+            "source": "https://www.space.com/news/live/spacex-starship-flight-15-live-updates-nov-14-2026-starship-first-double-landing-attempt",
+            "fetched": "2026-11-14T22:38:43Z",
+            "quotes": [
+              "Early indications are that the booster ended its boostback [burn] early due to a low fuel mass alarm",
+              "The team is still investigating the root cause on that.",
+              "However, booster guidance then detected that it wasn't in the right position as it was flying back, so the booster correctly aborted itself from the tower catch and went for an offshore water divert instead."
+            ],
+            "note": "SpaceX's Kate Tice on the webcast on Saturday 14 November, as Space.com's live blog quotes her in its entry stamped 2026-11-14T20:42:50Z; Space.com gives no role for her. Space.com says she spoke 'at about 3:30 p.m. EST (1830 GMT)'; 3:30 p.m. EST is 20:30 UTC, so '1830 GMT' is taken to be a slip, which is this file's inference. This is the latest account SpaceX has given."
+          },
+          {
+            "source": "https://www.space.com/news/live/spacex-starship-flight-15-live-updates-nov-14-2026-starship-first-double-landing-attempt",
+            "fetched": "2026-11-14T22:38:43Z",
+            "quotes": [
+              "I did a disservice to our booster GNC guys last night",
+              "It was not a GNC issue that caused us not to come back. GNC triggered that abort; it was doing what it was supposed to do.",
+              "detected that the booster was not in the place that it was supposed to be to proceed with a catch, did an automated abort and then headed out to that offshore splashdown location.",
+              "still digging into the root cause"
+            ],
+            "note": "SpaceX's Dan Huot on the webcast on Saturday 14 November, as Space.com's live blog quotes him in its entry stamped 2026-11-14T17:09:09Z, headed 'Super Heavy landing abort wasn't a GNC issue after all, SpaceX says'. It corrects his explanation of Friday: guidance triggered the abort, but was not what caused it. Space.com's article on the booster gives the same words."
+          },
+          {
+            "source": "https://www.cnn.com/2026/11/13/science/live-news/spacex-starship-flight-15-ship-catch",
+            "fetched": "2026-11-14T22:38:44Z",
+            "quotes": [
+              "SpaceX CEO Elon Musk said on social media Saturday that the booster had been 'low on fuel.'",
+              "Slight underperformance of engines on this flight is the reason"
+            ],
+            "note": "CNN's entry headed 'SpaceX's booster catch has been done before. But it's still novel', stamped 'Nov 14, 2026, 1:30 PM ET' (18:30 UTC), quoting Musk's posts on X, which were not opened."
+          },
+          {
+            "source": "https://spaceflightnow.com/2026/11/13/live-coverage-starship-flight-15-attempts-to-recover-full-vehicle-in-double-launch-pad-catch/",
+            "quote": "the booster aborted itself for a GNC [Guidance Navigation and Control] issue that it detected",
+            "note": "Dan Huot, SpaceX's commentator, as Spaceflight Now reports him in writing. This is the explanation given on Friday; on Saturday Huot said guidance triggered the abort but was not what caused it."
+          },
+          {
+            "source": "https://starlust.org/live/starship-flight-15-live-updates-from-starbase-texas-as-spacex-attempts-its-most-ambitious-mission-ye-mwfhzf1o/",
+            "quote": "Booster 22 was initially 'go' for catch but aborted itself after detecting an issue in its GNC",
+            "note": "Starlust's update headed 'The issue with Booster 22 revealed', reporting Huot. The live blog's time stamps are not reliable and are not used. This is the explanation given on Friday; on Saturday Huot said guidance triggered the abort but was not what caused it."
+          },
+          {
+            "source": "https://en.wikipedia.org/wiki/Starship_flight_15",
+            "quote": "The booster used its contingency plan after detecting issues with its guidance, navigation and control systems.",
+            "note": "Wikipedia cites a post by NASASpaceflight on X for this; that post was not seen. This is the explanation given on Friday; on Saturday Huot said guidance triggered the abort but was not what caused it."
+          }
+        ]
+      },
+      {
+        "vehicleId": "ship",
+        "outcome": "Caught by the launch tower at Starbase at about 21:20 UTC on 2026-11-14, the minute of its planned catch (T+22:32:34, 21:20:10 UTC): see plannedEndReached. Before that it reached orbit, deployed its payload batch, passed its Early Hawaii (T+01:27:46) and Mid Chile (T+07:15:35) return checks, and made a single-engine deorbit burn at about 20:23 UTC (this file's reading of Space.com's '3:23 p.m. EST (1823 GMT)', whose GMT figure is two hours out against the EST one) and its entry, which live entries stamped between 20:56 and 21:02 UTC report; those are post times, and the plan's 20:58:22 UTC falls inside that span. No flown time to the second has been published for any of its events, nor any telemetry of its ascent or return, nor the path it flew over the ground; no source says that its return as a whole was nominal (Space.com said of the deorbit burn alone that it 'went according to plan') or that anything went wrong. Its events keep their published planned times.",
+        "plannedEndReached": {
+          "event": "catch",
+          "reportedTime": {
+            "utc": "2026-11-14T21:20Z",
+            "precision": "minute",
+            "published": true,
+            "source": "https://www.space.com/space-exploration/launches-spacecraft/spacex-chopsticks-catch-starship-upper-stage-flight-14",
+            "fetched": "2026-11-14T22:40:59Z",
+            "quote": "The Ship catch occurred today at 4:20 p.m. EST (2120 GMT; 3:20 p.m. local Texas time), roughly 22.5 hours after Flight 15 lifted off.",
+            "note": "Space.com's article, its editor's note saying it was 'updated again at 4:45 p.m. ET on Nov. 14 with news of successful Ship catch'. To the minute only, and the minute's bounds are not known to the second. Read as the clock minute 21:20 UTC, it runs from 21:20:00 to 21:20:59 (T+22:32:24 to T+22:33:23); Starlust's 'T-22 hours and 32 minutes' (see sources), read as T+, which is this file's reading, gives 21:19:36 to 21:20:35. The planned 21:20:10 lies inside both. CNN's entry on the catch is stamped the same minute. No source gives the second."
+          },
+          "flownTimes": {
+            "published": false,
+            "reasoning": "No flown time to the second has been published for any event of the ship's return, so every event keeps its published planned time. The reports agree with the plan as far as they go, which for the entry is only a span of post times: the deorbit burn, planned at T+21:35:57 (20:23:33 UTC), reported 'At about 3:23 p.m. EST' (Space.com, entry stamped 2026-11-14T20:29:29Z); the entry, planned at T+22:10:46 (20:58:22 UTC), reported in live entries stamped between 20:56 and 21:02 UTC (Starlust 12:56 PST, 20:56 UTC; CNN 3:58 PM ET, 20:58 UTC; Space.com 21:02:18Z), which are post times, not times of the entry, with the plan's 20:58:22 inside that span; the catch, planned at T+22:32:34 (21:20:10 UTC), reported at 21:20 (reportedTime). Space.com's '1823 GMT' beside its 3:23 p.m. EST is taken to be a slip for 2023 GMT, since 3:23 p.m. EST is 20:23 UTC; that is this file's inference, not the page's. Wikipedia's infobox gives a mission duration of 22 hours, 32 minutes, 32 seconds and a landing_date of 21:20:03 UTC; neither has a citation, they disagree with each other by five seconds, and neither is used here. Wikipedia's flight timeline marks the ship's return events 'Success' at SpaceX's planned times, which are not flown times."
+          },
+          "site": {
+            "reasoning": "The plan has the ship caught at Pad 2, where it launched (plannedEndPoint.siteReasoning). No report of the catch names the pad or the tower. Space.com says the ship returned to 'the same pad' it launched from (sources). That the ship was caught by Pad 2's tower is this file's inference from that alone, not a quoted fact; no source says Pad 1. Launch Library 2's landing record gives the landing location as 'Orbital Launch Mount B', but that is not evidence of which tower caught the ship: the record already gave that location before the return, when its description read 'Ship 42 will attempt to return to its launch site at Starbase.', and its record of the booster's landing, which ended in the Gulf, gives the same location. It is a planned or default location.",
+            "sources": [
+              {
+                "source": "https://www.space.com/news/live/spacex-starship-flight-15-live-updates-nov-14-2026-starship-first-double-landing-attempt",
+                "fetched": "2026-11-14T22:38:43Z",
+                "quotes": [
+                  "about 22.5 hours after it launched from the same pad",
+                  "Ship and its Super Heavy booster launched from this same spot 22.5 hours earlier"
+                ],
+                "note": "Space.com's live blog, entries stamped 2026-11-14T20:29:29Z and 2026-11-14T21:31:08Z."
+              },
+              {
+                "source": "https://ll.thespacedevs.com/2.3.0/launches/?search=Starlink%20Group%2031-2&mode=detailed&limit=1",
+                "fetched": "2026-11-14T22:38:40Z",
+                "quote": "Orbital Launch Mount B",
+                "note": "The landing location of Launch Library 2's record of the ship's landing (id 1979), by The Space Devs, in its launches response; the same in its responses fetched at 2026-11-14T21:25:13Z and in its response saved before the return, whose record was last updated at 2026-11-14T02:11:54Z, and the same location as its record of the booster's landing in all three. Not evidence of the tower that caught the ship (reasoning). None of the responses is kept in this repository."
+              }
+            ]
+          },
+          "reasoning": "Two or more separate newsrooms report the catch, CNN, Starlust and Space.com, with Launch Library 2's landing record beside them, and Wikipedia says the same: 'The mission concluded with a successful ship catch at the Launch Tower.' The three newsrooms draw on SpaceX's webcast, and Launch Library 2 and Wikipedia are likely fed by it, so for what the webcast showed they are several outlets seeing one primary source. This says only that the ship reached its planned end, the catch, at about 21:20 UTC. It does not say that the ship flew its planned events as planned, at their planned times or on its planned path: no source gives flown times or a path flown, and none says the return as a whole was nominal, though Space.com said of the deorbit burn alone that it 'went according to plan'.",
+          "sources": [
+            {
+              "source": "https://www.cnn.com/2026/11/13/science/live-news/spacex-starship-flight-15-ship-catch",
+              "fetched": "2026-11-14T21:27:55Z",
+              "quote": "In an unprecedented maneuver, the Starship spacecraft just came sweeping down to a pinpoint landing within the arms of SpaceX’s Mechazilla launch tower.",
+              "note": "CNN's entry headed 'STARSHIP LANDS!', stamped 'Nov 14, 2026, 4:20 PM ET' (21:20 UTC): a post time, to the minute, not a stated catch time."
+            },
+            {
+              "source": "https://starlust.org/live/starship-flight-15-live-updates-from-starbase-texas-as-spacex-attempts-its-most-ambitious-mission-ye-mwfhzf1o/",
+              "fetched": "about 2026-11-14T21:26Z",
+              "quotes": [
+                "SpaceX has scripted history with the first successful catch of Starship's upper stage.",
+                "Starship upper stage caught by the launch tower."
+              ],
+              "note": "Starlust's entry headed 'Mechazilla has caught the Starship', stamped '13:22 PST' (21:22 UTC); the second quotation is a photo caption."
+            },
+            {
+              "source": "https://starlust.org/live/starship-flight-15-live-updates-from-starbase-texas-as-spacex-attempts-its-most-ambitious-mission-ye-mwfhzf1o/",
+              "fetched": "2026-11-14T22:38:45Z",
+              "quote": "At T-22 hours and 32 minutes, Starship moved between the tower's chopstick arms before shutting down the engines.",
+              "note": "Starlust's entry stamped 13:58 PST (21:58 UTC). It says 'T-' and is read here as T+, which is this file's reading."
+            },
+            {
+              "source": "https://www.space.com/space-exploration/launches-spacecraft/spacex-chopsticks-catch-starship-upper-stage-flight-14",
+              "fetched": "2026-11-14T22:40:59Z",
+              "quote": "The Ship catch occurred today at 4:20 p.m. EST (2120 GMT; 3:20 p.m. local Texas time), roughly 22.5 hours after Flight 15 lifted off."
+            },
+            {
+              "source": "https://www.space.com/news/live/spacex-starship-flight-15-live-updates-nov-14-2026-starship-first-double-landing-attempt",
+              "fetched": "2026-11-14T22:38:43Z",
+              "quote": "The historic moment came at about 4:20 p.m. EST (2120 GMT), when Ship nestled gently into the \"chopstick\" arms of the launch tower at SpaceX's Starbase site in South Texas.",
+              "note": "Space.com's live blog, entry stamped 2026-11-14T21:31:08Z."
+            },
+            {
+              "source": "https://ll.thespacedevs.com/2.3.0/launches/?search=Starlink%20Group%2031-2&mode=detailed&limit=1",
+              "fetched": "2026-11-14T22:38:40Z",
+              "quote": "Ship 42 has returned to its launch site at Starbase.",
+              "note": "The description of Launch Library 2's record of the ship's landing (id 1979), by The Space Devs, which gives the landing as attempted and successful; the same in its response fetched at 2026-11-14T21:25:13Z. Neither response is kept in this repository."
+            },
+            {
+              "source": "https://en.wikipedia.org/wiki/Starship_flight_15",
+              "fetched": "about 2026-11-14T21:26Z",
+              "quote": "The mission concluded with a successful ship catch at the Launch Tower.",
+              "note": "Unchanged in the article's source read at 2026-11-14T22:39:29Z."
+            }
+          ],
+          "deorbitBurn": {
+            "event": "deorbit-burn-start",
+            "sources": [
+              {
+                "source": "https://www.space.com/news/live/spacex-starship-flight-15-live-updates-nov-14-2026-starship-first-double-landing-attempt",
+                "fetched": "2026-11-14T21:28:08Z",
+                "quote": "At about 3:23 p.m. EST (1823 GMT) today (Nov. 14), the vehicle conducted a 10-second, single-engine deorbit burn that went according to plan.",
+                "note": "Space.com's live blog, entry stamped 2026-11-14T20:29:29Z. '1823 GMT' is taken to be a slip for 2023 GMT (flownTimes). The 10 seconds may restate the plan, which was 10 seconds too."
+              },
+              {
+                "source": "https://www.cnn.com/2026/11/13/science/live-news/spacex-starship-flight-15-ship-catch",
+                "fetched": "2026-11-14T21:27:55Z",
+                "quote": "mission controllers gave the green light for the vehicle to light up a single one of its engines for a very brief burn.",
+                "note": "CNN's entry headed 'Starship completes its deorbit burn', stamped 'Nov 14, 2026, 3:24 PM ET' (20:24 UTC)."
+              },
+              {
+                "source": "https://starlust.org/live/starship-flight-15-live-updates-from-starbase-texas-as-spacex-attempts-its-most-ambitious-mission-ye-mwfhzf1o/",
+                "fetched": "about 2026-11-14T21:26Z",
+                "quote": "SpaceX has confirmed a successful deorbit burn of Starship and it's now on course to reenter Earth's atmosphere.",
+                "note": "Starlust's entry stamped '12:30 PST' (20:30 UTC)."
+              }
+            ]
+          },
+          "entry": {
+            "event": "entry",
+            "sources": [
+              {
+                "source": "https://www.cnn.com/2026/11/13/science/live-news/spacex-starship-flight-15-ship-catch",
+                "fetched": "2026-11-14T21:27:55Z",
+                "quote": "The Starship spacecraft is now plunging back into the thick inner part of Earth’s atmosphere while still traveling thousands of miles per hour.",
+                "note": "CNN's entry headed 'Starship glows with plasma during reentry', stamped 'Nov 14, 2026, 3:58 PM ET' (20:58 UTC). A post time, like the others here, not the time of the entry."
+              },
+              {
+                "source": "https://www.space.com/news/live/spacex-starship-flight-15-live-updates-nov-14-2026-starship-first-double-landing-attempt",
+                "fetched": "2026-11-14T21:28:08Z",
+                "quote": "super-hot plasma now surrounds Ship's leading edges as it continues its descent.",
+                "note": "Space.com's live blog, entry stamped 2026-11-14T21:02:18Z."
+              },
+              {
+                "source": "https://starlust.org/live/starship-flight-15-live-updates-from-starbase-texas-as-spacex-attempts-its-most-ambitious-mission-ye-mwfhzf1o/",
+                "fetched": "about 2026-11-14T21:26Z",
+                "quote": "Starship has begun its reentry into Earth's atmosphere exactly 22 hours after launch.",
+                "note": "Starlust's entry stamped '12:56 PST' (20:56 UTC). Liftoff plus 22 hours is 20:47:36 UTC, so 'exactly 22 hours' is loose wording, not a time."
+              }
+            ]
+          }
+        },
+        "sources": [
+          {
+            "source": "https://en.wikipedia.org/wiki/Starship_flight_15",
+            "quotes": [
+              "+01:27:46 | Early Hawaii Return Check | Checkpoint passed",
+              "+07:15:35 | Mid Chile Return Check | Checkpoint passed",
+              "Ship 42 is currently in low Earth orbit, having successfully deployed 26 Starlink V3 satellites"
+            ],
+            "note": "Rows of the article's flight timeline table and a sentence of its text, as the research report outside this repository gives them; the article was last edited 2026-11-14 12:16."
+          },
+          {
+            "source": "https://starlust.org/live/starship-flight-15-live-updates-from-starbase-texas-as-spacex-attempts-its-most-ambitious-mission-ye-mwfhzf1o/",
+            "quote": "Ship 42 is now one step closer to returning to the launch site for a catch.",
+            "note": "Starlust's update on the Mid Chile return check, reporting SpaceX's commentator. The live blog's time stamps are not reliable and are not used."
+          }
+        ]
+      },
+      {
+        "vehicleId": "payload-batch",
+        "outcome": "All 26 satellites were deployed.",
+        "sources": [
+          "https://starlust.org/spacex-launches-starship-flight-15-booster-catch-called-off-history-still-on-the-cards/",
+          "https://en.wikipedia.org/wiki/Starship_flight_15"
+        ],
+        "quote": "Payload deploy complete. All 26 @Starlink V3 satellites are in orbit",
+        "note": "A post by SpaceX on X, embedded in Starlust's article (not its live blog) and cited by Wikipedia as its reference [31] (https://x.com/SpaceX/status/2121394268652839309); the post itself was not opened. An earlier version of this note said the wording was not on Starlust's page: it is not on the live blog, but it is in the article. Wikipedia agrees: 'having successfully deployed 26 Starlink V3 satellites'."
+      }
+    ],
+    "webcastObservations": {
+      "about": "What was seen on video of the launch, supplied on 2026-11-14 during the review of the booster's corrected trajectory: two still frames taken by hand from video (frames), and mission-clock times read by a person from the mission clock shown on SpaceX's webcast as carried within Everyday Astronaut's stream: first three times, then, the same day, a correction, which supersedes them where it differs (times). They are observations, not quotations of an outlet and not times or figures SpaceX published, and they are worded as observations. Why nothing is built from them, in the glossary's terms: a position derived after the fact from numbers shown on a launch webcast would be a Reconstructed position, a label the glossary reserves and the product does not use until a launch provider permits reading its webcast (docs/spec/product.md, 'Position labels'). These observations are held as a check on the Predicted trajectories, not as a source to build positions from. Held here, they build nothing: they hold no number in a field a reader takes a number from, and no event time or profile is changed on their strength. The corrected times showed that the drawn boostback burn, and the estimate of about 6 km from the pad that it was solved from, did not fit the burn's observed length: a check that failed. So the estimate was moved by judgment to about 22 km, the project's rounding of the 22.4 km the flight model gives for a burn of the observed length (handCorrections, endPoint): a decision on an unsourced estimate, informed by a check that failed through the model, not a measurement and not a published figure; the cut-off is still solved from the end point, not from the observed times. The one exception to building nothing is the booster's end time: its corrected trajectory ends at the observed time of its splashdown, T+00:06:37 (the hand correction's endTime.missionClockSeconds, 397 s), rather than at the plan's time for the catch. It is the one number the trajectories take from these observations, recorded with its reasoning in the hand correction's endTime; the trajectory keeps the label Predicted, and the glossary's entry for Predicted records the exception, Reconstructed staying reserved. The frames were taken and the times read by a person; no webcast was read automatically. Where they bear, the hand correction's reasoning cites them (departsFromPlan, endTime, endPoint), and the flight model's README compares the ship's speed in the first frame with its Predicted trajectory ('Comparisons with the webcast').",
+      "frames": [
+        {
+          "id": "spacex-webcast-frame",
+          "suppliedBy": "On 2026-11-14, a still taken by hand from video of the launch. Its figures and labels, below, were transcribed from the image when this record was written.",
+          "saidToBe": "A frame of SpaceX's webcast of the launch, as stated when it was supplied; not verified for this file.",
+          "imageInRepository": false,
+          "frameShows": "Water to the horizon, with no land in view. On the water, a wide, low cloud of smoke or spray spread along the surface, with a column rising from it and a fireball at its foot, right of center; higher in the sky, a separate brownish cloud. Along the bottom of the frame, a broadcast overlay: a mission clock at the center, an arc of timeline markers above it, and a panel at each side.",
+          "legible": [
+            "The mission clock, at the bottom center: 'T+ 00:06:52'.",
+            "Beneath the clock: 'STARSHIP FLIGHT 15'.",
+            "On the arc above the clock, from the left: a marker with no label, then markers labeled 'STAGE SEP', 'SUPER HEAVY LANDING' and 'SECO'. The arc is drawn brighter up to a short tick just past the 'SUPER HEAVY LANDING' marker, and fainter beyond it.",
+            "The left panel: 'ALTITUDE' above '0.0', with the label 'SUPER HEAVY' beneath the panel.",
+            "The right panel: 'SPEED' above '17881' above 'KM/H', the unit small but readable. Beneath the panel, at the frame's right edge, a label of which only 'STA' is in the frame.",
+            "In the bottom left corner, over the overlay, the end of a view count, partly legible: '8K views' can be read, after one or two characters cut off at the frame's edge. It is not part of the overlay, and suggests the still was taken from a video player."
+          ],
+          "notLegible": [
+            "The unit beneath the left panel's '0.0': two small, blurred characters, consistent with 'KM' but not readable with certainty.",
+            "The rest of the right panel's label, which runs off the frame's edge. That the right panel is the ship's is an assumption, from the label's first letters and from the panel's place opposite the booster's; the frame does not show it.",
+            "Whether either panel holds more figures beyond the frame's edges: each shows one figure in the frame."
+          ],
+          "supports": "That at a mission clock of T+00:06:52 the booster's end had already happened: the cloud and the fireball are on the water, and the booster's panel reads an altitude of 0.0. So the booster's end was no later than T+00:06:52. That it was some seconds before, by how far the cloud has spread and risen, is this file's inference: the frame holds no time for the end. The times give the end as T+00:06:37 (times), 15 seconds before the frame's clock; that is an observation, not something the frame shows. That the booster ended over water, with no land in view, which agrees with the reports that it came down offshore. Taking the right panel to be the ship's, a speed of 17,881 km/h at T+00:06:52 for the ship, which the flight model's README compares with the ship's Predicted trajectory.",
+          "doesNotSupport": "A time for the booster's end: the frame is consistent with the corrected trajectory's end at T+00:06:37, the observed time (endTime), with the plan's time for the catch, T+00:06:35, and with Space.com's 'about 6.5 minutes after liftoff', and fixes none of them. How far offshore the booster came down, or in what direction: nothing in the frame gives a distance. How the booster was destroyed. Which vehicle the right panel is for, beyond the assumption above, or what its speed is measured relative to."
+        },
+        {
+          "id": "everyday-astronaut-rocket-ranch-frame",
+          "suppliedBy": "On 2026-11-14, a still taken by hand from video of the launch.",
+          "saidToBe": "A frame of Everyday Astronaut's stream of the launch, filmed at Rocket Ranch at Starbase, as stated when it was supplied; not verified for this file.",
+          "imageInRepository": false,
+          "frameShows": "A view from ground level past a dark pole, close to the camera, that runs from the top of the frame to the bottom. In the foreground, flat grassland with a small sign on a post, rocks, an orange traffic cone and a rope barrier; beyond it, a strip of water; beyond the water, a low, dark strip of land along the horizon; above, a pale sky. In the sky, just right of the pole and above the far shore's horizon, a small, white, elongated shape, leaning from the vertical with its upper end to the right, with a faint pale streak below it, identified, when it was supplied, as the booster. The frame has an orange border along its top and bottom edges, and above the top border a black band crossed by thin gray lines.",
+          "legible": [],
+          "notLegible": [
+            "The face of the sign on the post. The frame holds no mission clock, time, figure or other overlay."
+          ],
+          "supports": "Only that, at a moment the frame does not give, a shape identified as the booster was in the air in the camera's view, above the horizon beyond a strip of water and a far shore, as seen from the place named.",
+          "doesNotSupport": "That the booster came down over the water in view: the shape is above the far shore's horizon, and one still frame gives no depth, so it may be over the water, over the land beyond it or farther off. A time, a distance, a direction or a height: the frame has no time in it, the camera's position and heading are not given, and nothing is estimated from it. Whether the booster was rising or falling, which a still frame cannot show. What the pale streak below the shape is."
+        }
+      ],
+      "times": {
+        "given": "First, on 2026-11-14: the booster's splashdown at T+00:06:37, hot staging at roughly T+00:02:26 and the boostback burn's end at T+00:03:01. Later the same day, a correction: hot staging at T+00:02:23; the boostback burn's start at T+00:02:28, with the inner two rings of engines lit while the booster and the ship were still aligned; and full ignition, less one engine, at T+00:02:30, during the turn. The correction withdraws the first time for hot staging, and does not restate the burn's end or the booster's end, which stand from the first times.",
+        "how": "The times are read from the mission clock shown on SpaceX's webcast, as carried within Everyday Astronaut's stream, as stated when they were given. Given on 2026-11-14, each to the whole second; whether rounded or truncated is not stated, so each interval between them is good to about a second either way. No frame was supplied for them, so nothing about them has been checked for this file. They are not quotations of an outlet and not times SpaceX published.",
+        "observed": [
+          {
+            "concerns": "Hot staging (hot-staging).",
+            "observedAt": "T+00:02:23, from the correction, which withdraws the first time of about T+00:02:26.",
+            "planAndDrawn": "The published plan has hot staging at T+00:02:21 (141 s), and the corrected trajectory, like the planned one, has it there. The observation is two seconds later.",
+            "supports": "That the ascent as flown ran about two seconds behind the published plan at staging, good to about a second.",
+            "doesNotSupport": "A time closer than about a second. It moves no event: hot staging keeps its published time."
+          },
+          {
+            "concerns": "The start of the booster's boostback burn (boostback-burn-start).",
+            "observedAt": "T+00:02:28, with the inner two rings of engines lit while the booster and the ship were still aligned; and full ignition, less one engine, at T+00:02:30, during the turn. From the correction.",
+            "planAndDrawn": "The published plan has the boostback burn's start at T+00:02:26 (146 s), and the corrected trajectory starts the burn there, at the plan's full thrust from its first instant. First ignition is observed two seconds later, and full ignition less one engine four seconds later.",
+            "supports": "That the burn began about two seconds after its published time, as hot staging did, and lit in stages, one engine short. With its end observed at T+00:03:01, the burn ran about 33 s from first ignition and about 31 s from full ignition, against 36 s in the plan, each good to about a second either way. The corrected trajectory's burn runs 33.05 s, about the observed length, but keeps the published start and so ends about two seconds before the observed end (departsFromPlan).",
+            "doesNotSupport": "The burn's thrust at any moment, or more of how it lit than the two times give. It moves no event: the burn's start keeps its published time."
+          },
+          {
+            "concerns": "The end of the booster's boostback burn (boostback-burn-end).",
+            "observedAt": "T+00:03:01, from the first times, which the correction does not restate.",
+            "planAndDrawn": "The published plan has the boostback burn's end at T+00:03:02 (182 s). The corrected trajectory ends the burn at a cut-off the flight model solves for, T+00:02:59.05 (179.051 s) as built (reviewStatus), which follows from the estimate of about 22 km from the pad (endPoint).",
+            "supports": "With the observed start, that the burn ran about 33 s from first ignition, about three seconds shorter than the plan's, which by the flight model brings the booster down far beyond 6 km (departsFromPlan). As a check this failed for the earlier estimate of about 6 km, whose cut-off, T+00:03:01.19, agreed with the observed end to the second only because that drawing started the burn two seconds before the observed start. The drawn burn now runs about the observed length, 33.05 s, but ends at T+00:02:59.05, about two seconds before the observed end, because it keeps the published start.",
+            "doesNotSupport": "A cut-off time closer than about a second, which is about 7.6 km of end point near 22 km by the flight model, or an end point. It sets neither the cut-off, which is solved from the end point, nor the end point directly; with the burn's start it gives the burn length from which the project's figure of about 22 km comes, through the flight model (endPoint)."
+          },
+          {
+            "concerns": "The booster's end. The plan's catch (catch) did not happen.",
+            "observedAt": "T+00:06:37, the booster's end, given as its splashdown, from the first times, which the correction does not restate.",
+            "planAndDrawn": "The plan's catch is at T+00:06:35 (395 s); the booster did not reach it. The corrected trajectory ends at T+00:06:37 (397 s), this observation (endTime); until then it had kept the plan's time for want of a published one. The SpaceX frame above shows the end had happened by T+00:06:52.",
+            "supports": "The time the corrected trajectory ends at (endTime): two seconds after the plan's time for the catch, and before T+00:06:52, by which the frame shows the end had happened. Space.com's 'about 6.5 minutes after liftoff' agrees with all three.",
+            "doesNotSupport": "A published time for the booster's end, or one closer than a second. It moves endTime only by the decision recorded there (endTime)."
+          }
+        ]
+      }
+    },
+    "review": {
+      "about": "The review of the replay of this mission as drawn now: the booster's corrected trajectory (handCorrections) and the ship's Predicted trajectory together, as the mission page plays them. It is the review milestone 2's condition concerns, that the replay has been judged believable against the webcast (docs/spec/milestones.md), where the risk 'Predicted trajectories may not look believable' is tested by 'The Flight 15 prototype' ('Risks to test early'); the milestone was judged passed the same day (milestone). Like webcastObservations, it is not a source, and nothing is built from it: no trajectory, event time, end point or figure changes on its strength, and nothing reads this field.",
+      "reviewedOn": "2026-11-14",
+      "whatWasReviewed": "The replay of Starship Flight 15 on the mission page, served locally from main after the change that ended the booster at the observed splashdown: the booster ending about 22 km from the pad at T+00:06:37, the ship caught at T+22:32:34. This mission's three published files, built at SOURCE_DATE_EPOCH=1794700000 from main after that change and from main when this entry was written, after a later change that day that let the builder end a vehicle on a droneship, are byte-identical, so what was watched is the replay as drawn now.",
+      "verdict": "Not accepted at first; then, watched through to the end, accepted as good enough.",
+      "supports": "That the replay was watched through to the end and accepted as good enough.",
+      "doesNotSupport": "A comparison of the replay with the webcast moment by moment: none was part of this review, as far as is recorded. A judgment on any single figure, such as the booster's end point of about 22 km, its cut-off or its end time, or on where the ship's return departs from the plan (vehicles, returnPath, whereTheBuiltReturnDeparts): the review gave none. That any position is measured: every trajectory here stays Predicted.",
+      "followUps": [
+        {
+          "concerns": "The line drawn for a vehicle in orbit.",
+          "raised": "The orbital trace read as confusing: it seemed to cover only about half of Earth.",
+          "whatItIs": "Not a fault in the trajectories. By design the view draws a window around the vehicle, its last quarter turn about Earth and its next half turn (packages/site/README.md, 'The part drawn'), so the line covers only part of an orbit at a time. That reads as confusing.",
+          "status": "open"
+        },
+        {
+          "concerns": "The camera with Earth as the view center.",
+          "raised": "The ship seemed to stop over the Indian Ocean instead of being caught at Starbase.",
+          "whatItIs": "What was reported is that the ship seemed to stop over the Indian Ocean instead of being caught at Starbase, not that it had to do with the orbital trace (above). An investigation on 2026-11-14, read-only, in headless Chrome against the same build, found no fault in the ship's position or line: the page's latitude and longitude match the published trajectory file to under a meter at nine moments from the deorbit burn to the catch, and the marker ends on the Texas shoreline. It found that with Earth as the view center the camera turns to face the ship once and then stays, so the ship crosses the horizon at about T+21:54 and its arrival in Texas, about 168° around the globe, is never on screen while the panel reads 'Landing, 0 m, 0 km/h'; with the view centered on Starship the camera follows it to the catch. That is the likely explanation, inferred from reproducing the run. The follow-up: with Earth as the view center the camera does not follow a vehicle, so a vehicle can go over the horizon and never be seen arriving.",
+          "status": "open"
+        },
+        {
+          "concerns": "Centering the view on a vehicle.",
+          "raised": "A way to click on a vehicle and center the view on it was asked for.",
+          "whatItIs": "Not a fault in the trajectories. There is no way to center the view on a vehicle by clicking it on the globe; there is a button beside each vehicle in the panel ('Center view', as it is labeled now).",
+          "status": "open"
+        }
+      ],
+      "milestone": {
+        "about": "Whether this review closes milestone 2, whose condition is that the replay has been judged believable against the webcast (docs/spec/milestones.md). Like the rest of this entry it builds nothing and nothing reads it.",
+        "decidedOn": "2026-11-14",
+        "judgment": "Milestone 2 passes. Not every event was checked against the webcast; those that were matched it well.",
+        "supports": "That milestone 2 passes; that some of the events were compared with the webcast, not all; and that those compared matched the webcast well.",
+        "doesNotSupport": "Which events were compared, and how closely: neither is recorded. Whether that comparison was made in the sitting of the review above or afterwards: not recorded. A judgment on any single figure, such as the booster's end point of about 22 km, its cut-off or its end time: none was given. That any position is measured: every trajectory here stays Predicted."
+      }
+    }
+  }
+}

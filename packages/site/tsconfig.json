@@ -1,0 +1,18 @@
+{
+  // SvelteKit's generated settings come first and the workspace base second,
+  // so the base's strictness wins wherever the two disagree.
+  "extends": ["$app/tsconfig", "../../tsconfig.base.json"],
+  "compilerOptions": {
+    // The base names no DOM, since the flight model must not use one. The
+    // site runs in the browser, so it adds the DOM to the base's ES2023.
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    // No Node types in browser code. SvelteKit's types import Vite's, which
+    // ask for Node's by `/// <reference types="node" />`, and since the
+    // build tooling installs @types/node that reference would find them.
+    // A type root is searched before node_modules, so browser-types/node,
+    // which is empty, answers it instead. node_modules stays a root for the
+    // `$app/types` that SvelteKit's settings name.
+    "typeRoots": ["./browser-types", "./node_modules"]
+  },
+  "include": ["src"]
+}

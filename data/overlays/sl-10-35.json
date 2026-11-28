@@ -1,0 +1,42 @@
+{
+  "about": "SpaceX's post-launch timeline lists main engine cutoff (2:30) before stage separation (2:26); the two times are exchanged. Written on 2026-11-16 from the research report on the 16 refused missions, which judges the evidence strong.",
+  "missionId": "sl-10-35",
+  "items": [
+    {
+      "kind": "event-repair",
+      "timeline": "postLaunchTimeline",
+      "entryId": 35704,
+      "replaces": {
+        "wording": "1st stage main engine cutoff (MECO)",
+        "spacexTime": "00:02:30",
+        "missionClockSeconds": 150
+      },
+      "event": {
+        "missionClockSeconds": 146
+      },
+      "source": "estimate",
+      "reasoning": "The two times are exchanged: only the exchange gives intervals that SpaceX's other Starlink timelines show; any other single-time repair needs a gap none of them has.",
+      "derivation": "Stage separation follows main engine cutoff on every flight. In SpaceX's other Starlink timelines, separation is 3 or 4 s after cutoff, SES-1 is 6 to 9 s after separation and 10 to 12 s after cutoff, and cutoff is at 143 to 147 s. Exchanging this mission's two times gives 4 s, 6 s and 10 s, each observed, the 4 s and 6 s together on 13 missions, and cutoff at 146 s. Keeping separation at 146 s would put SES-1 10 s after it, which no other mission has; keeping cutoff at 150 s would put separation 2 or 3 s before SES-1, which none has either.",
+      "note": "Evidence: strong. The other timelines are those of SpaceX's mission details read on 2026-11-14 (data/event-names.json, wordingSources.spacex-timelines-2026-11-14), kept outside this repository; this mission's is https://content.spacex.com/api/spacex-website/missions/sl-10-35, entries 35704 to 35706. Launch Library 2's timeline for the launch repeats SpaceX's two times, so it does not confirm the exchange. This item and the next must be applied together; either alone leaves the order wrong.",
+      "notConfirmed": "No source publishes either time; the exchange is read from the order and from the other timelines, and may be off by a second or so."
+    },
+    {
+      "kind": "event-repair",
+      "timeline": "postLaunchTimeline",
+      "entryId": 35705,
+      "replaces": {
+        "wording": "1st and 2nd stages separate",
+        "spacexTime": "00:02:26",
+        "missionClockSeconds": 146
+      },
+      "event": {
+        "missionClockSeconds": 150
+      },
+      "source": "estimate",
+      "reasoning": "The other half of the exchange of the times of entries 35704 and 35705: see the item for entry 35704.",
+      "derivation": "As for the item for entry 35704.",
+      "note": "Evidence: strong, as for the item for entry 35704.",
+      "notConfirmed": "As for the item for entry 35704."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  // The plain TypeScript in src/, such as the SpaceX file readers, which the
+  // functions in convex/ import. convex/tsconfig.json covers the functions.
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // No DOM and no Node types: the readers do no fetching or file access,
+    // and run unchanged in Convex's runtime.
+    "types": [],
+    // The tests read the saved SpaceX files in data/snapshots/ as modules.
+    "resolveJsonModule": true
+  },
+  "include": ["src"]
+}

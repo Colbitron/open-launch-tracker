@@ -1,0 +1,281 @@
+/*
+ * The start of the visual identity: the tokens every component draws on, and
+ * the few rules that apply to the whole document.
+ *
+ * The globe and the starfield behind it are dark, so the interface is dark
+ * in every color scheme. Text never sits on the globe itself: it sits on a
+ * surface, so its contrast does not depend on what the globe is showing.
+ *
+ * Use logical properties only (inline and block, start and end, never left,
+ * right, top or bottom), so the layout mirrors when the document direction
+ * is rtl.
+ */
+
+:root {
+  color-scheme: dark;
+
+  /*
+   * Contrast ratios, which WCAG AA wants at 4.5:1 or more for text and 3:1
+   * or more for a focus ring:
+   *
+   *                on surface   on space
+   *   text           15.7:1      18.2:1
+   *   text-muted      8.9:1      10.3:1
+   *   link, focus    10.1:1      11.7:1
+   *
+   * The border only marks a surface's edge; nothing is read from it.
+   */
+  --color-space: #000000;
+  --color-surface: #12161c;
+  --color-border: #303844;
+  --color-text: #eceff3;
+  --color-text-muted: #aeb7c2;
+  --color-link: #f2b666;
+  --color-focus: var(--color-link);
+  /* The mark of how far the plan had come, in the list of events: 10.2:1
+     on surface, where WCAG AA wants 3:1 of a mark. It is as light as the
+     accent, so the two are told apart by hue and, for those who cannot,
+     by shape: this mark is hollow. */
+  --color-plan: #8cc8ff;
+
+  /*
+   * Controls: buttons, the speed list, the units switch and the timeline.
+   * A control is a filled box on a surface with an edge that sets it apart
+   * (WCAG asks 3:1 of that edge, against the surface and against the fill).
+   *
+   *   text on a control, at rest              13.2:1
+   *   text on a control, hover                10.8:1
+   *   text on a control, pressed               8.8:1
+   *   text of an inactive control, on it       5.0:1
+   *   control's edge on surface                4.9:1
+   *   control's edge against its fill          4.1:1
+   *   focus ring against a control's fill      8.4:1
+   *   text on the accent (a chosen option)    10.0:1
+   *   accent against an unchosen option        8.4:1
+   *
+   * The timeline's line is the control's edge color (4.9:1 on surface),
+   * its flown part the accent (10.0:1), and its thumb and event marks the
+   * text color (15.7:1 on surface, 3.1:1 against the line). Ratios are
+   * rounded down.
+   */
+  --color-control: #1f2631;
+  --color-control-hover: #2b3442;
+  --color-control-active: #374252;
+  --color-control-edge: #7c8798;
+  --color-text-inactive: #8b95a4;
+  --color-on-accent: #12161c;
+
+  /* The viewer's own interface typeface; no font is downloaded. */
+  --font-body:
+    system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+  --text-s: 0.8125rem;
+  --text-m: 0.9375rem;
+  --text-l: 1.375rem;
+
+  --space-xs: 0.5rem;
+  --space-s: 0.75rem;
+  --space-m: 1rem;
+  --space-l: 1.5rem;
+
+  /* The side of a control a finger or a pointer presses: 44 CSS pixels at
+     the usual text size, above the 24 that WCAG 2.2 AA asks. */
+  --control-size: 2.75rem;
+
+  /* How much of a scrolling panel's end fades into the surface, so that no
+     row of it is cut through at an edge: a line of its text. */
+  --fade: 1.5rem;
+
+  --radius: 0.375rem;
+  /* The longest comfortable line of text. */
+  --measure: 40rem;
+
+  /*
+   * The text pages (src/routes/(text)/): About, the FAQ and the others.
+   * --text-read is the size of running text there, a step above --text-m,
+   * which stays the size of the interface around the globe. --text-lede is
+   * the sentence under a page's title, and --text-title the title itself;
+   * both grow with the window between a phone's width and a desktop's.
+   * --space-xl is the room above a section's heading, and the reading
+   * surface's side padding from 80rem. --measure-read is the longest line
+   * of running text, about 73 characters at --text-read.
+   */
+  --text-read: 1.0625rem;
+  --text-lede: clamp(1.1875rem, 1.08rem + 0.42vw, 1.375rem);
+  --text-title: clamp(1.875rem, 1.55rem + 1.33vw, 2.75rem);
+  --space-xl: 2.5rem;
+  --measure-read: 37rem;
+
+  /* For names a reader may need to match letter for letter, such as the
+     name of an item in the browser's storage. No font is downloaded. */
+  --font-code:
+    ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono",
+    monospace;
+}
+
+/* How much of the 3D view's inline end the interface covers; the layout
+   sets it, and the 3D view lays an element over what is left of its canvas
+   (src/lib/3d-view/free-area.ts): Earth's disc is kept inside that part, a
+   vehicle that is the view center is put in the middle of it, and the text
+   beside a marker stays within it. Registered as a length. */
+@property --view3d-covered-inline-end {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+/* How much of the 3D view's block end the interface covers, in the same
+   way: the replay controls and the notice below them, on a wide screen,
+   and the sheet, on a narrow one. Both are measured. */
+@property --view3d-covered-block-end {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+/* How much of the 3D view's block start the interface covers, in the same
+   way: the site name's box, on a narrow screen with the sheet, while the
+   page has not scrolled it away. */
+@property --view3d-covered-block-start {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+/* Where the 3D view puts the whole Earth's disc: in the middle of its
+   canvas, kept clear of what the interface covers, or in the middle of the
+   part left free, as on a wide screen and with the sheet. The layout says
+   which (src/routes/(globe)/+layout.svelte). */
+@property --view3d-earth-in {
+  syntax: "canvas | free-part";
+  inherits: true;
+  initial-value: canvas;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  line-height: 1.5;
+  color: var(--color-text);
+  background-color: var(--color-space);
+}
+
+/* The element in app.html that SvelteKit renders the page into. It takes no
+   part in the layout, and is styled here rather than inline so that a strict
+   Content-Security-Policy need not allow inline styles. */
+.app {
+  display: contents;
+}
+
+a {
+  color: var(--color-link);
+}
+
+:focus-visible {
+  outline: 0.125rem solid var(--color-focus);
+  outline-offset: 0.125rem;
+}
+
+/*
+ * A quiet link: the muted text's color, underlined thinly in the color of a
+ * control's edge (4.9:1 on a surface), so that it is seen to be a link
+ * without the accent, which on a globe page belongs to the mission. For
+ * navigation that is always there: the footer's row of links, the list of
+ * pages beside a text page and the FAQ's list of questions. The page on
+ * show is in the text's own color, bold and not underlined, and is marked
+ * aria-current="page", so nothing rests on the color alone.
+ */
+.site-links a {
+  color: var(--color-text-muted);
+  text-decoration-line: underline;
+  text-decoration-color: var(--color-control-edge);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.site-links a:hover {
+  color: var(--color-text);
+  text-decoration-color: currentcolor;
+}
+
+.site-links a[aria-current="page"] {
+  color: var(--color-text);
+  font-weight: 600;
+  text-decoration-line: none;
+}
+
+/* Present for assistive technology and absent from the screen. */
+.visually-hidden {
+  position: absolute;
+  clip-path: inset(50%);
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/*
+ * A button: a filled box with an edge, square-cornered but for the
+ * identity's small radius. One that cannot be used now keeps its place and
+ * its focus, and says so with aria-disabled, so that pressing a control
+ * never takes the keyboard's focus away with it.
+ */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  box-sizing: border-box;
+  min-inline-size: var(--control-size);
+  min-block-size: var(--control-size);
+  margin: 0;
+  padding: 0 var(--space-s);
+  border: 1px solid var(--color-control-edge);
+  border-radius: var(--radius);
+  background-color: var(--color-control);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-m);
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.button:hover {
+  background-color: var(--color-control-hover);
+}
+
+.button:active {
+  background-color: var(--color-control-active);
+}
+
+.button[aria-disabled="true"] {
+  border-color: var(--color-border);
+  background-color: var(--color-control);
+  color: var(--color-text-inactive);
+  cursor: default;
+}
+
+.button svg {
+  flex: none;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  fill: currentcolor;
+}
+
+/* Nothing in the interface is animated but the list of events and a
+   timeline that scrolls, each of which scrolls a short step by itself as
+   it follows the mission. The page moves them, a frame at a time, and not
+   for viewers who ask for reduced motion (events-following.ts,
+   `howToStep`), so nothing here stops them. This keeps
+   whatever is added later still for them. The 3D view follows the same
+   preference in src/lib/3d-view/viewer.ts. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "name": "@open-launch-tracker/convex",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "exports": {},
+  "scripts": {
+    "dev": "CONVEX_AGENT_MODE=anonymous convex dev",
+    "codegen": "convex codegen",
+    "typecheck": "tsc --noEmit --project convex && tsc --noEmit --project . && tsc --noEmit --project test && tsc --noEmit --project scripts",
+    "test": "vitest run --testTimeout=30000",
+    "test:real-backend": "vitest run --config test/real-backend/vitest.config.ts",
+    "check-launch-matching": "node scripts/check-launch-matching.ts",
+    "compose-status": "node scripts/compose-status.ts",
+    "import-history": "node scripts/import-history.ts",
+    "interpret-countdown-export": "node scripts/interpret-countdown-export.ts",
+    "measure-cache": "node scripts/measure-cache.ts",
+    "run-generation": "node scripts/run-generation.ts"
+  },
+  "dependencies": {
+    "@open-launch-tracker/flight-model": "workspace:*",
+    "convex": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}

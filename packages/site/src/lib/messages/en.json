@@ -1,0 +1,949 @@
+{
+  "site": {
+    "name": "Open Launch Tracker",
+    "notAffiliated": "Open Launch Tracker is not affiliated with or endorsed by SpaceX, NASA or any other organization whose missions or data it shows.",
+    "aboutThisSite": "About this site",
+    "pages": {
+      "about": "About",
+      "faq": "FAQ",
+      "credits": "Credits",
+      "privacy": "Privacy",
+      "status": "Status"
+    }
+  },
+  "layout": {
+    "skipToContent": "Skip to main content"
+  },
+  "textPage": {
+    "back": "Missions",
+    "pages": "Pages"
+  },
+  "about": {
+    "title": "About · Open Launch Tracker",
+    "description": "$t(about.what)",
+    "heading": "About Open Launch Tracker",
+    "what": "Open Launch Tracker is a free, open-source site that shows where launch vehicles and spacecraft are, live and in replay. It is built first for space fans watching alongside an official stream.",
+    "howKnown": "Every position on the globe carries one label that says how it is known. A Predicted position is computed from the mission plan, with no measurement of that vehicle: it shows the plan, not confirmed status. A Tracked position is derived from measurements of that vehicle, including a projection forward from its last measurement, so it also shows when that measurement was made. A position the site can place only roughly, such as a droneship's, is also marked approximate.",
+    "reconstructed": "A third label, Reconstructed, is kept for positions read from the numbers on a launch webcast. It is not used: the site reads no webcast automatically unless a launch provider permits it.",
+    "reviewed": "Some missions are written by hand and reviewed: a person has checked each one's record whole. Most are generated automatically, from history or before they fly, and nobody has checked them. Their pages say so: “$t(textView.notReviewed)”",
+    "licenses": "The code is free software under the GNU General Public License, version 3 only. The project's own data and its own 3D models are under CC BY 4.0: reuse them freely, with credit to Open Launch Tracker. Data, imagery and code from others keep their own terms, listed on the {{link}}.",
+    "creditsLink": "credits page",
+    "repository": "The source code is on GitHub: {{link}}.",
+    "faq": "How the site works out what it shows, and the assumptions it makes, are in the {{link}}.",
+    "faqLink": "FAQ"
+  },
+  "faq": {
+    "title": "FAQ · Open Launch Tracker",
+    "description": "$t(faq.intro)",
+    "heading": "Frequently asked questions",
+    "intro": "The site shows where vehicles are from the data it can get, and much of what it shows is worked out rather than measured. These answers say what it assumes, and why.",
+    "questions": "Questions",
+    "orientation": {
+      "question": "How does the site know which way a 3D model points?",
+      "answer": "It doesn't know for certain. None of the data the site uses says which way a vehicle points as it flies, so the site works it out from each vehicle's trajectory, by the kind of vehicle and the phase it is in, and for a space telescope from the Sun's direction. Under power, a vehicle points the way its engines must be pushing for it to fly the path it does. A booster with no power comes down tail first: a Falcon booster flies tail first for its whole coast, and a Super Heavy booster climbs nose first, then turns to fall tail first. With no power, a second stage, or a Starship ship before its deorbit burn, points along its motion. A Starship ship falling back after that burn holds its heat-shield side to the oncoming air. A spacecraft, Orion, points along its motion, even through its own small engine burns, whose push is too slight to read from its measured path; it meets the atmosphere heat shield first and hangs upright under its parachutes. A space telescope, Roman, keeps its solar panels toward the Sun, as NASA says they stay for its whole mission, and its telescope square to the Sun, the middle of the range NASA allows; which way around it is turned beyond that is the site's choice. A vehicle at rest stands upright. Where one of these rules gives way to another, the model takes a few seconds to turn instead of snapping.",
+      "size": "The models are not drawn at real size either. Each is drawn larger than life so that it can be seen, and at its real size only when the camera is close enough that its real size is the larger. Every vehicle of one rocket is drawn to the same scale, so they compare with each other but not with Earth. The models are the project's own simple shapes, made by a script from each vehicle's published length and width, with details such as fins and nozzles judged by eye."
+    },
+    "predicted": {
+      "question": "What does Predicted mean?",
+      "answer": "A Predicted position is computed from the mission plan, with no measurement of that vehicle: the planned times of the mission's events, and the typical altitude and speed of that kind of rocket on that kind of mission. It shows the plan, not confirmed status. Boosters, upper stages and ships are Predicted for their whole mission. The one exception is a ship whose positions SpaceX's vehicle tracker publishes: those positions are Tracked. A second stage whose orbit has been corrected from its own satellites' measured orbit is still Predicted, since the measurement is of the satellites, not of the stage. A trajectory corrected by hand afterward, such as a booster's that landed somewhere other than planned, stays Predicted too, and is marked approximate from where it leaves the plan."
+    },
+    "tracked": {
+      "question": "What does Tracked mean, and why does it show a date?",
+      "answer": "A Tracked position is derived from measurements of that vehicle. It can also be projected from them: forward from the last measurement, or back from the first to the moment the vehicle was deployed. So a Tracked position shows the date of its last measurement, and a position later than that date is a projection, not a new measurement. Roman's positions are Tracked, from NASA's measurements as JPL Horizons publishes them. Orion's positions on Artemis I and Artemis II come from NASA's as-flown data, the measurements of each flight worked into one trajectory after it was over, so they show “NASA as-flown” in place of a date."
+    },
+    "approximate": {
+      "question": "What makes a position approximate?",
+      "answer": "A position is marked approximate when the site can place it only roughly. On the globe its marker has an outer ring. For example:",
+      "droneship": "a droneship, which is shown at the typical position for its kind of mission, from SpaceX's filings with the FCC or from Launch Library 2's usual distance, not where the ship actually is that day;",
+      "heading": "a mission whose launch heading no source gives, only the quarter of the compass it lay in: the site flies it down the middle of that quarter, marks the positions the heading shapes approximate, and the mission page says so, as in “$t(textView.launchHeadingKnownOnlyAs.northeast)”;",
+      "handCorrection": "a trajectory corrected by hand, from where it leaves the plan, such as a booster's that landed somewhere other than planned;",
+      "lost": "the time and place at which a vehicle was reported lost.",
+      "copiedOrbit": "An Upcoming mission whose orbit is taken from an earlier, similar launch is not marked approximate for that: the copied orbit is Predicted like any other. Its page names the launch it came from."
+    },
+    "toTheMinute": {
+      "question": "Why are some times shown only to the minute?",
+      "answer": "When T-zero is known only to the minute, as when it comes from Launch Library 2's schedule rather than the operator's own countdown, times of day that count from it are shown to the minute, and the mission page says so. Times on the mission clock keep their seconds, because they count from liftoff itself."
+    },
+    "notReviewed": {
+      "question": "What does “$t(textView.notReviewed)” mean?",
+      "answer": "A mission written by hand is reviewed: a person has checked its record whole. Most missions are generated automatically, from SpaceX's published timelines and Launch Library 2, either from history or before they fly, and nobody has checked them. They are shown all the same, each with that note on its page, so that every SpaceX mission can be followed. Read their positions with the note in mind: a mistake in a source, or in how the site read it, has had no person to catch it."
+    },
+    "modelPlacement": {
+      "question": "Where on a model is the vehicle's position?",
+      "answer": "In flight, the middle of the model is on the vehicle's position. On the pad, and at a landing or a catch, its base is. In between, the point moves smoothly from the base to the middle as the vehicle climbs away from the ground, and back as it comes down. Because the models are drawn larger than life, a large model near the ground can seem to reach farther than the vehicle really does."
+    },
+    "noLogos": {
+      "question": "Why do the models carry no logos or markings?",
+      "answer": "The site names SpaceX, NASA and other organizations by name only, and uses no logos, insignia or official artwork. Its models are plain shapes in flat colors, and its NASA imagery carries no NASA insignia."
+    },
+    "failure": {
+      "question": "Does the site show a failure as it happens?",
+      "answer": "Not at once. The site has no live measurement of a booster, a stage or a ship, so if one is lost, its Predicted position keeps following the plan until a source reports the loss: Launch Library 2, which can lag by minutes, or SpaceX's own mission status, which has lagged by hours. Once a loss is reported, the vehicle's trajectory ends there, and the time and place are marked approximate."
+    },
+    "timing": {
+      "question": "Where does the countdown come from?",
+      "answer": "T-zero comes first from SpaceX's own countdown, the one its website shows. If that is not available, the site uses the time Launch Library 2 has scheduled, and the mission page says that scheduled timing is in use. If neither can be relied on, the page says “$t(countdown.timingUnavailable)” and stops the clock rather than guess."
+    },
+    "stream": {
+      "question": "Why does the site show an event before my stream does?",
+      "answer": "Streams run 10 to 40 seconds behind the event, by a different amount for each viewer. The site shows the present moment, not the stream's, so it can be ahead of what you are watching."
+    },
+    "batches": {
+      "question": "Why do satellites disappear after they are deployed?",
+      "answer": "A group of satellites deployed together to join a constellation, such as a Starlink group, is a payload batch. The site shows a batch once, at its deployment, and does not follow it afterward. Only some payloads are followed: by default, crew and cargo capsules and a mission's single primary spacecraft, such as Orion or Roman."
+    },
+    "ended": {
+      "question": "When does a mission end?",
+      "answer": "A mission is Upcoming until liftoff and Active from T-zero. It is Ended when nothing the site shows is still flying: every booster, stage and ship has landed, re-entered or passed its last planned event, and every followed payload has landed, re-entered or reached its destination. A Starlink mission ends after its last deployment, because nothing is published about its second stage after that. An Ended mission stays available as a replay. If its operator still runs it, its page says so and links to the operator's site."
+    },
+    "plan": {
+      "question": "Where does an Upcoming mission's path come from?",
+      "answer": "From its published plan: the times SpaceX gives for its events, and the typical flight of that kind of rocket on that kind of mission. Where the target orbit is not published, it may be taken from an earlier, similar launch's measured orbit, and the page names that launch and its date, as in “Orbit taken from Starlink Group 15-18, launched 2026-10-24.” After a Starlink launch, the second stage's orbit may be corrected from its own satellites' measured orbit, as CelesTrak publishes it, and the page says so."
+    },
+    "history": {
+      "question": "Why do past missions start on {{date}}?",
+      "answer": "Because SpaceX publishes no event timeline for its earlier missions. Where SpaceX's page for a later mission has none either, its event times come from Launch Library 2's timeline, and the mission page says so."
+    },
+    "imagery": {
+      "question": "Is the Earth on the globe today's Earth?",
+      "answer": "No. By day the globe shows NASA's Blue Marble, a picture of Earth's land and seas from August 2004; by night, NASA's Black Marble, the lights of Earth's cloud-free nights in 2016. Neither shows today's weather. Day and night are drawn for where the Sun was at the moment on show. The Moon is NASA's color map, made for looks rather than science."
+    }
+  },
+  "credits": {
+    "title": "Credits · Open Launch Tracker",
+    "description": "$t(credits.lede)",
+    "heading": "Credits",
+    "lede": "Open Launch Tracker is built from other people's data, imagery and code.",
+    "intro": "Each is credited here, as its source asks where it asks. Its own data and models are under CC BY 4.0, and its code under the GNU GPL, version 3 only; what is listed here keeps its own terms.",
+    "data": {
+      "heading": "Data",
+      "spacex": {
+        "name": "SpaceX",
+        "text": "Mission lists, event timelines, countdowns and webcast links, from the files SpaceX's own website, spacex.com, loads."
+      },
+      "launchLibrary2": {
+        "name": "Launch Library 2, by The Space Devs",
+        "text": "Launch times, launch and landing site positions, droneship distances, outcomes, and past missions' event timelines."
+      },
+      "celestrak": {
+        "name": "CelesTrak",
+        "text": "Measured orbits of satellites after launch, used to shape upcoming missions' orbits and to correct a past mission's second stage."
+      },
+      "horizons": {
+        "name": "JPL Horizons",
+        "text": "NASA's Jet Propulsion Laboratory: Solar System Dynamics Group, Horizons On-Line Ephemeris System ({{link}}). Roman's measured positions, and the Moon's positions from its ephemeris DE441."
+      },
+      "orionAsFlown": {
+        "name": "NASA's as-flown trajectories of Orion",
+        "text": "Artemis I: “Artemis I PostFlight As Flow (Orion/AsFlown)”, NASA, Johnson Space Center, Flight Operations Directorate. Artemis II: the Artemis II best estimated trajectory, revision F, by NASA, Johnson Space Center, Flight Operations Directorate, Navigation Team, as NASA's Navigation and Ancillary Information Facility (NAIF) at JPL distributes it."
+      },
+      "openStreetMap": {
+        "name": "OpenStreetMap",
+        "text": "One launch pad's position, SLC-4E's, and checks of others.",
+        "asked": "Contains information from {{link}}, which is made available here under the {{secondLink}}. © OpenStreetMap contributors.",
+        "link": "OpenStreetMap",
+        "secondLink": "Open Database License (ODbL)"
+      },
+      "wikimedia": {
+        "name": "Wikidata and Wikipedia",
+        "text": "Launch pad positions from Wikidata, available under CC0. Dimensions of the vehicles and of SpaceX's droneships, read from Wikipedia, and sentences quoted from Wikipedia in the project's data files, whose text is available under {{link}}.",
+        "link": "CC BY-SA 4.0"
+      },
+      "publicRecords": {
+        "name": "US government records",
+        "text": "Droneship areas from SpaceX's filings with the Federal Communications Commission, and hazard areas from the US Coast Guard's notices to mariners."
+      }
+    },
+    "dataToCome": {
+      "heading": "Data to come",
+      "gcat": {
+        "name": "GCAT",
+        "text": "Jonathan McDowell's General Catalog of Artificial Space Objects, under CC BY 4.0, for the orbits of past stages and ships.",
+        "asked": "Data from GCAT (J. McDowell, {{link}})."
+      },
+      "spaceTrack": {
+        "name": "Space-Track",
+        "text": "US Space Command's catalog, for past orbits, decay messages and re-entry predictions."
+      }
+    },
+    "imagery": {
+      "heading": "Imagery",
+      "earthDay": {
+        "name": "Earth by day",
+        "text": "Blue Marble: Next Generation, August 2004.",
+        "asked": "NASA Earth Observatory."
+      },
+      "earthNight": {
+        "name": "Earth at night",
+        "text": "Black Marble 2016.",
+        "asked": "NASA Earth Observatory images by Joshua Stevens, using Suomi NPP VIIRS data from Miguel Román, NASA GSFC."
+      },
+      "moon": {
+        "name": "The Moon",
+        "text": "CGI Moon Kit, 2025 color map.",
+        "asked": "NASA's Scientific Visualization Studio, with Ernie Wright (STC) and Noah Petro (NASA/GSFC)."
+      },
+      "nasaGuidelines": "NASA's imagery is used under NASA's {{link}}, which ask that NASA be acknowledged as the source.",
+      "nasaGuidelinesLink": "Images and Media Usage Guidelines"
+    },
+    "models": {
+      "heading": "3D models",
+      "text": "Every 3D model on the site is the project's own, made by a script from published dimensions. None is a third party's, so none needs a credit here. They are under CC BY 4.0, like the data."
+    },
+    "software": {
+      "heading": "Software",
+      "cesium": {
+        "name": "CesiumJS",
+        "text": "{{version}}, the 3D globe. The site uses none of Cesium's paid services.",
+        "asked": "Copyright 2011–2026 CesiumJS Contributors, under the {{link}}.",
+        "link": "Apache License, version 2.0"
+      },
+      "fdlibm": {
+        "name": "FDLIBM",
+        "text": "Sun Microsystems' mathematics library, whose functions the site's flight model is ported from. Its notices, as its license asks that they be kept:"
+      },
+      "otherCode": "The site is also built with other open-source libraries, each under its own license."
+    }
+  },
+  "privacy": {
+    "title": "Privacy · Open Launch Tracker",
+    "description": "$t(privacy.lede)",
+    "heading": "Privacy",
+    "lede": "Open Launch Tracker has no accounts and no sign-in. It shows no advertising, and it collects no analytics unless you allow them.",
+    "intro": "This page says what your browser keeps for the site, what it asks for, and from where.",
+    "analytics": {
+      "heading": "Analytics",
+      "notWired": "The site collects no analytics: it does not measure what you do on it.",
+      "intro": "Analytics are off unless you turn them on. On your first visit a short notice asks whether you allow anonymous usage analytics, by PostHog. Until you allow them, nothing is collected and PostHog is not loaded. Your choice is kept in this browser, and you can change it here at any time.",
+      "choiceName": "Anonymous usage analytics",
+      "stateOff": "Off. Nothing is collected, and PostHog is not loaded.",
+      "stateOffNow": "Off. Nothing more is collected.",
+      "stateOn": "On. Anonymous usage is collected from now on.",
+      "kept": "Your choice is kept in this browser.",
+      "notKept": "This browser is not keeping your choice: it lasts until this page is closed or reloaded.",
+      "sentLead": "What is sent",
+      "sent": "{{lead}}, once you allow analytics, and nothing else: each page you open; each mission you open, by its id; and, once for each mission you watch, each of the replay controls you use, by its name. There are no recordings of your screen, no clicks or key presses, and nothing you type.",
+      "withEach": "With each of these, PostHog's library also sends its standard properties, which say nothing about who you are: the page's address and, for a page view, its title, and the page before it, how far that one was scrolled and how long it was open; your browser and operating system, with their versions, the browser's own description of itself (its user agent), the kind of device and, on a phone or tablet, its model, and the size of your screen and window; your language and time zone; where you came from, for this page and for the start of your visit: the address of the page you came from, any campaign tags in the address you arrived at, and, from a search engine that passes them on, its name and the words you searched for; random ids that it keeps in your browser, for this browser, this visit, this tab and this page view, so that one visitor's pages, and one visit's, can be counted together; and details of its own, such as its version. The site never tells PostHog who you are, and PostHog keeps no profile of you.",
+      "where": "They are sent to PostHog's servers in the United States, at {{host}}.",
+      "ipLead": "Your IP address",
+      "ip": "{{lead}} reaches PostHog with each request, as it reaches any server your browser asks. PostHog discards it before the event is saved, so it is not stored with the events; before it is discarded, PostHog may use it to add an approximate location, such as the country and city, to them.",
+      "keptLead": "What PostHog keeps in your browser",
+      "keptByPosthog": "{{lead}}, while analytics are on. In local storage, {{link}}: its random ids for this browser and for the current visit, when it was first started here and when the visit began, a count it uses to pace what it sends, and, for your first visit with analytics on and for the current visit, the address of the first page and the full address of the page you came from, which can hold campaign tags and, from a search engine, the words you searched for; and {{secondLink}}, which records that you allowed analytics. In session storage, for this tab only, items whose names begin as the first one's does: the tab's id, the page you came from, the campaign tags in the address you arrived at, and, from a search engine that passed them on, its name and the words you searched for. When you switch analytics off, the site removes them all, in this tab and in any other tab of the site that is open.",
+      "noAds": "There is no advertising, and no other tracker of any kind."
+    },
+    "kept": {
+      "heading": "What your browser keeps",
+      "intro": "The site keeps your choices in your browser's storage, on your device. They are settings, not analytics: none is sent anywhere, and none says who you are. Where your browser refuses storage, as some do in private windows, everything works and your choices last until the page is closed.",
+      "localLead": "Kept until you clear the site's data",
+      "local": "{{lead}}, in local storage, each written when you make a choice, or, for the last, when the timeline's hint is first shown:",
+      "keyColumn": "Key",
+      "holdsColumn": "What it holds",
+      "holds": {
+        "units": "“metric” or “imperial”",
+        "nightImagery": "“on” or “off”, for $t(settings.nightImagery)",
+        "dataSaver": "“on” or “off”, for $t(settings.dataSaver)",
+        "vehicleMarkers": "“on” or “off”, for $t(settings.vehicleMarkers)",
+        "vehicleModels": "“on” or “off”, for $t(settings.vehicleModels)",
+        "vehicleModelSize": "the size of 3D models, in pixels",
+        "vehicleLighting": "the light on 3D models: “camera”, “sun-dim-night” or “sun-only”",
+        "timelineScale": "the timeline's scale, such as “to-scale”",
+        "timelineHint": "“shown”, written the first time the timeline's hint is shown, so you see it once",
+        "analytics": "“on” or “off”, your answer about analytics, written when you give it"
+      },
+      "probe": "When the settings open, the site also writes {{link}} and removes it at once, to learn whether your browser keeps anything.",
+      "sessionLead": "Kept for this tab only",
+      "session": "{{lead}}, in session storage: {{link}}, where you left each of the three missions you most recently left, so that coming back puts you there again. For each it holds the moment on show, whether the clock was live, running or paused, the replay speed, the view center and the camera's zoom and angle. Each lasts 24 hours after it was last on show, and all go when you close the tab.",
+      "framework": "The site's framework, SvelteKit, also keeps, for the back button, where each page was scrolled to and, for the home page, the text in its find field and which months of Ended missions were open. It keeps them in session storage, for this tab only, under names that begin with {{link}}, and writes them when you leave the site, reload a page or switch to another tab.",
+      "connectionHint": "To decide whether Data saver starts on, the site reads once whether your browser asks to save data or reports a slow connection. That is sent nowhere either."
+    },
+    "requests": {
+      "heading": "What your browser asks for",
+      "twoPlaces": "Your browser asks for files from two places, and nowhere else:",
+      "twoPlacesBesidesAnalytics": "Apart from analytics, which your browser sends to PostHog only if you allow them, it asks for files from two places, and nowhere else:",
+      "siteLead": "this site",
+      "site": "{{lead}}: its pages, the 3D globe's program and data, the starfield, the vehicles' 3D models, Earth's imagery up to a middling sharpness, and the Moon's map;",
+      "dataHostLead": "the site's data host",
+      "dataHost": "{{lead}}, {{host}}: the published files of each mission, which say where its vehicles are and what state it is in, and Earth's sharpest imagery, unless Data saver is on.",
+      "onePlace": "Your browser asks for files from this site alone, and nowhere else: its pages, the 3D globe's program and data, the starfield, the vehicles' 3D models, Earth's imagery, the Moon's map, and the published files of each mission, which say where its vehicles are and what state it is in.",
+      "onePlaceBesidesAnalytics": "Apart from analytics, which your browser sends to PostHog only if you allow them, it asks for files from this site alone, and nowhere else: its pages, the 3D globe's program and data, the starfield, the vehicles' 3D models, Earth's imagery, the Moon's map, and the published files of each mission, which say where its vehicles are and what state it is in.",
+      "cookiesAndCadence": "The site sets no cookies, and its requests for the published files carry none. While you watch a mission in its live window, your browser reads its small status file about every {{live}} seconds, and about every {{otherwise}} seconds otherwise; less often when a read fails, and not at all while the tab is hidden.",
+      "links": "Links to a mission's official stream or its operator's site go to those sites only when you follow them, and those sites have their own privacy terms.",
+      "noConvex": "The site's data is gathered by scheduled jobs, which read SpaceX's website, Launch Library 2 and the other sources and publish what they find as files. Your browser reads only those files. It never connects to the database the jobs run on, or to any source.",
+      "analytics": "If you allow analytics, your browser also sends them to PostHog, at {{host}}, as “{{heading}}” says above."
+    },
+    "host": {
+      "heading": "What the host may record",
+      "cloudflare": "The site and its data files are served by Cloudflare. To serve them, Cloudflare handles each request your browser makes, which includes your IP address."
+    }
+  },
+  "analytics": {
+    "question": "May this site collect anonymous usage analytics?",
+    "what": "If you allow it, the site collects anonymous usage with PostHog, such as which missions are opened and whether the replay controls are used. Nothing is collected unless you allow it.",
+    "later": "You can change your answer at any time on the {{link}}, which says what is collected.",
+    "laterLink": "Privacy page",
+    "allow": "Allow",
+    "dontAllow": "Don't allow",
+    "nowOn": "Analytics are on.",
+    "nowOff": "Analytics are off."
+  },
+  "units": {
+    "name": "Units",
+    "metric": "Metric",
+    "imperial": "Imperial"
+  },
+  "settings": {
+    "name": "Settings",
+    "nightImagery": "City lights at night",
+    "nightImageryHint": "NASA's imagery of Earth at night, shown on Earth's night side. Switched off, the night side is the day imagery, dimmed.",
+    "dataSaver": "Data saver",
+    "dataSaverHint": "Maps stay less sharp up close, so less is downloaded. Starts on when your browser asks to save data or reports a slow connection.",
+    "on": "On",
+    "off": "Off",
+    "vehicleMarkers": "Markers",
+    "vehicleModels": "3D models",
+    "vehicleDisplayHint": "How each vehicle is drawn on the globe. With both on, the marker stands beside the model, or on top of a model drawn wide. A vehicle that has no model on show keeps its marker.",
+    "vehicleDisplayBothOff": "Both are off, so markers are still drawn: a vehicle is never left with nothing to show where it is.",
+    "modelSize": "Size of 3D models",
+    "modelSizeValue": "{{pixels}} px",
+    "modelSizeSpoken": "{{pixels}} pixels",
+    "modelSizeHint": "How long a whole rocket is drawn, in pixels, stacked as at launch and seen from 25 km. Every stage is drawn to that one scale, so a stage alone is shorter. Models are drawn larger than life wherever their real size would be smaller than this.",
+    "modelLighting": "Light on 3D models",
+    "lightingCamera": "Camera",
+    "lightingDayAndNight": "Day and night",
+    "lightingSunOnly": "Sun only",
+    "modelLightingHint": "Camera: every model looks the same by day and by night. Day and night: lit by the Sun by day, and by a dimmer camera light in Earth's shadow. Sun only: lit by the Sun alone, so dark gray in Earth's shadow.",
+    "kept": "Your choices are kept in this browser.",
+    "notKept": "This browser is not keeping your choices: they last until this page is closed or reloaded.",
+    "close": "Done"
+  },
+  "clock": {
+    "beforeTZero": "T-{{time}}",
+    "fromTZero": "T+{{time}}"
+  },
+  "position": {
+    "predicted": "Predicted",
+    "predictedApproximate": "Predicted, approximate",
+    "tracked": "Tracked",
+    "trackedApproximate": "Tracked, approximate",
+    "predictedNote": "Predicted positions show the plan, not confirmed status.",
+    "lastMeasured": "Last measured {{date}}",
+    "asFlown": "{{source}} as-flown"
+  },
+  "view3d": {
+    "canvasLabel": "3D view of Earth",
+    "canvasLabelMission": "3D view of Earth, with the trajectories of these vehicles: {{vehicles, list}}.",
+    "canvasLabelCentered": "$t(view3d.canvasLabelMission) The view center is {{center}}.",
+    "canvasLabelPreview": "{{label}} Shown in preview: the plan for a moment that has not happened yet, with each vehicle's live position marked.",
+    "canvasLabelPreviewProjected": "{{label}} Shown in preview: projected from the last measurement, for a moment that has not happened yet, with each vehicle's live position marked.",
+    "canvasLabelPreviewMixed": "{{label}} Shown in preview: the plan, and where a position is Tracked its projection from the last measurement, for a moment that has not happened yet, with each vehicle's live position marked.",
+    "keys": "With this view in focus, the arrow keys take the view round its center, the plus key moves it nearer and the minus key farther.",
+    "marker": {
+      "predicted": "{{vehicles, list}} · $t(position.predicted)",
+      "predictedApproximate": "{{vehicles, list}} · $t(position.predictedApproximate)",
+      "tracked": "{{vehicles, list}} · $t(position.tracked)\n$t(position.lastMeasured)",
+      "trackedApproximate": "{{vehicles, list}} · $t(position.trackedApproximate)\n$t(position.lastMeasured)",
+      "trackedAsFlown": "{{vehicles, list}} · $t(position.tracked)\n$t(position.asFlown)",
+      "trackedAsFlownApproximate": "{{vehicles, list}} · $t(position.trackedApproximate)\n$t(position.asFlown)",
+      "live": "$t(viewing.live): {{marker}}",
+      "preview": "$t(viewing.preview): {{marker}}"
+    },
+    "frame": {
+      "earth": "Earth",
+      "l2": "Sun-Earth L2",
+      "moon": "Moon",
+      "sun": "Toward the Sun",
+      "l2Center": "the Sun-Earth L2 point",
+      "moonCenter": "the Moon"
+    },
+    "loading": "Loading the 3D view…",
+    "noWebgl": "The 3D view needs WebGL, which this browser or device does not provide.",
+    "failed": "The 3D view could not be shown. Reload the page to try again.",
+    "imageryCredit": "Earth imagery: NASA Earth Observatory",
+    "moonImageryCredit": "Moon imagery: NASA's Scientific Visualization Studio"
+  },
+  "outOfView": {
+    "name": "Out of view",
+    "words_one": "{{vehicles, list}} is out of view.",
+    "words_other": "{{vehicles, list}} are out of view."
+  },
+  "unavailable": {
+    "notStarted": "Unavailable until the mission clock starts.",
+    "liveBeforeTimeline": "Unavailable: live is still before the start of the timeline, so there is no moment to hold. Choose a moment on the timeline to see it in preview.",
+    "noEarlierEvent": "Unavailable: there is no earlier event to go to.",
+    "noLaterEvent": "Unavailable: there is no later event to go to.",
+    "liveSpeed": "Unavailable while live, which always runs at one second a second. Leave live to choose a speed for a replay or a preview.",
+    "liveInHold": "Unavailable: the mission clock is in a hold, so live is already stopped, and runs again by itself when the hold ends. Choose a moment on the timeline to see a replay or a preview.",
+    "liveSpeedInHold": "Unavailable while live, which is stopped in a hold. Leave live to choose a speed for a replay or a preview.",
+    "alreadyLive": "Unavailable: the view is already live.",
+    "noPosition": "Unavailable: {{vehicle}} has no position at this moment.",
+    "eventsFollowed": "Unavailable: the list of events is following the mission.",
+    "timelineFollowed": "Unavailable: the timeline is following the mission."
+  },
+  "home": {
+    "heading": "Launch vehicles and spacecraft, live and in replay",
+    "summary": "This site will show where the vehicles of each mission are on a globe, live during its launch and in replay afterwards, and say whether each position is Predicted or Tracked.",
+    "missionsUnreadable": "The list of missions could not be read. Reload the page to try again.",
+    "noUpcoming": "No mission is Upcoming right now.",
+    "noActive": "No mission is Active right now.",
+    "noEnded": "No mission has Ended yet.",
+    "tZeroLabel": "T-zero:",
+    "tZeroNotYetKnown": "T-zero not yet known",
+    "missionCount_one": "{{formatted}} mission",
+    "missionCount_other": "{{formatted}} missions",
+    "notReviewed": "A mission generated automatically has not been reviewed. Its page says so.",
+    "find": "Find an Ended mission by name",
+    "findClear": "Clear the name",
+    "endedFound": "{{shown}} of {{total}}",
+    "endedFoundStatus_one": "{{shown}} of {{total}} Ended missions has a matching name.",
+    "endedFoundStatus_other": "{{shown}} of {{total}} Ended missions have a matching name.",
+    "endedNoneFound": "No Ended mission has “{{text}}” in its name."
+  },
+  "missionPage": {
+    "title": "Mission · $t(site.name)",
+    "titleOf": "{{name}} · $t(site.name)",
+    "description": "A mission on Open Launch Tracker: where its vehicles are on a globe, live and in replay, with every position marked Predicted or Tracked.",
+    "heading": "Mission",
+    "needsJavaScript": "This page needs JavaScript. A mission page reads the mission named in its address from the site's published files, in your browser, and can show nothing of it otherwise.",
+    "loading": "Loading the mission…",
+    "loaded": "{{name}} is on show.",
+    "home": "Back to the home page",
+    "tryAgain": "Try again",
+    "trying": "Trying again…",
+    "sameProblem": "Tried again: nothing has changed.",
+    "triesAgain": "This page tries again by itself while it stays open: after a minute or two, then less often while the problem lasts, but at least every five minutes.",
+    "reload": "Reload this page",
+    "newTab": "{{link}} (opens in a new tab)",
+    "problem": {
+      "noMission": {
+        "heading": "This address names no mission",
+        "body": "A mission page's address names its mission after “id=”, as in “id=starship-flight-15”. This one names none, or names one in a form no mission has."
+      },
+      "notFound": {
+        "heading": "Mission not found",
+        "body": "No mission is published under the name in this address. The address may be mistyped, or the mission may not be published yet."
+      },
+      "unreachable": {
+        "heading": "This mission's files cannot be reached",
+        "body": "This site reads each mission from published files, and they did not answer. Your connection may be down, or the files may be unavailable for a moment."
+      },
+      "malformed": {
+        "heading": "This mission cannot be shown",
+        "mission": "Its mission file, which describes the mission, is not in the form this site reads. Nothing from the file is shown.",
+        "status": "Its status file, which carries T-zero and the mission's state, is not in the form this site reads. Nothing from the file is shown.",
+        "trajectory": "Its trajectory file, which carries each vehicle's trajectory, is not in the form this site reads. Nothing from the file is shown."
+      },
+      "newerVersion": {
+        "heading": "This copy of the site is out of date",
+        "body": "This mission's files are in a newer form than this copy of the site understands. Reload the page to get the current site."
+      },
+      "inconsistent": {
+        "heading": "This mission's files do not agree",
+        "body": "The files published for this mission do not belong together, so showing them could mislead. That can happen for a moment while they are being replaced."
+      },
+      "trajectoriesNotFound": {
+        "heading": "This mission's trajectories are being replaced",
+        "body": "The trajectory file that this mission's status file names is not there. That happens for a moment when a trajectory file is replaced, until the status file names the new file."
+      }
+    },
+    "notShown": {
+      "announce": "{{name}}: this page cannot yet show its current state.",
+      "intro": "This page cannot yet show this mission's current state.",
+      "vehicleLost": "A vehicle is reported lost, and its trajectory runs on past the time of the loss, or it has none. Shown as it is, the vehicle would carry on along its plan after it was lost.",
+      "outcomeNotUnderstood": "An outcome is reported for it that this version of the site cannot describe.",
+      "noTZero": "Its files give no T-zero, which a mission that has lifted off must have.",
+      "leftOut": "So no mission clock, position, trajectory or event is shown here. What follows is true of the mission whatever its state.",
+      "launchSite": "Launch site",
+      "kind": {
+        "booster": "Booster",
+        "upper-stage": "Upper stage",
+        "ship": "Ship",
+        "payload": "Payload",
+        "payload-batch": "Payload batch"
+      }
+    },
+    "notes": {
+      "label": "Notes on this mission",
+      "streamLink": "Official stream, on {{host}}",
+      "operator": "This site no longer refreshes this mission, but its operator still runs it.",
+      "operatorLink": "Where it stands today: the operator's site, {{host}}",
+      "scheduledTiming": "Scheduled timing is in use: T-zero is the time Launch Library 2 gives for this mission, not one from the operator's own mission clock.",
+      "trajectoriesNotPublished": "No trajectories are published for this mission yet. No position is shown, and an event that takes its time from a trajectory is not listed.",
+      "flyingOnNotShown_one": "The launch is over. {{payloads, list}} flies on, and its position is not shown yet.",
+      "flyingOnNotShown_other": "The launch is over. {{payloads, list}} fly on, and their positions are not shown yet.",
+      "mayBeOutOfDate": "This mission's status file could not be read for a while, so what is shown may be out of date. This page keeps trying.",
+      "missionFileBehind": "A newer description of this mission is published than this page has been able to read, so what is shown may be out of date. This page keeps trying.",
+      "statusGone": "This mission's status file is no longer where this page reads it. What is shown is the last it could read, and may be out of date. Reloading the page may find where it is now.",
+      "reload": "This mission's files have changed in a way this copy of the site cannot read. What is shown is the last it could read. Reload the page to get the current site."
+    }
+  },
+  "lifecycle": {
+    "Upcoming": "Upcoming",
+    "Active": "Active",
+    "Ended": "Ended"
+  },
+  "viewing": {
+    "live": "Live",
+    "liveInHold": "Live, in a hold",
+    "replay": "Replay",
+    "preview": "Preview",
+    "aheadOfLive": "{{span}} ahead of live",
+    "ahead": "{{span}} ahead",
+    "previewAhead": "$t(viewing.preview), {{span}} ahead of live.",
+    "previewNotice": "This moment has not happened yet. What is shown is the plan for it.",
+    "previewNoticeProjected": "This moment has not happened yet. What is shown is projected from the last measurement.",
+    "previewNoticeMixed": "This moment has not happened yet. What is shown is the plan for it, and, where a position is Tracked, its projection from the last measurement.",
+    "previewBrief": "$t(viewing.preview), not yet happened"
+  },
+  "player": {
+    "heading": "Replay controls",
+    "timeline": "Timeline",
+    "timelineInPreview": "{{clock}}, in preview",
+    "timelineKeys": "An arrow key moves a step along the timeline, and with Shift one second of the mission clock.",
+    "liveMarkHint": "The mark named Live is the live moment. What lies after it has not happened yet: a moment chosen there is shown in preview, as the plan.",
+    "followTimeline": "Resume following",
+    "followTimelineNamed": "Resume following the mission on the timeline",
+    "followTimelineHint": "The timeline scrolls by itself again, to keep the moment on show in view.",
+    "wholeMission": "Whole mission",
+    "timelineHint": {
+      "name": "Hint for the timeline",
+      "lead": "Timeline.",
+      "fingerScrolls": "Swipe it to scroll, tap to pick a moment.",
+      "finger": "Tap it to pick a moment.",
+      "mouse": "Drag to pick a moment.",
+      "close": "Got it"
+    },
+    "scale": {
+      "name": "Timeline scale",
+      "kind": {
+        "compressed": "Compressed, not to scale",
+        "to-scale": "To scale",
+        "even-gaps": "Even gaps, not to scale"
+      },
+      "hint": {
+        "compressed": "The timeline is not to scale: the launch, and the end of a mission that ends with an event, are given room, and the time between is squeezed.",
+        "to-scale": "The timeline is to scale: equal lengths are equal times.",
+        "even-gaps": "The timeline is not to scale: every long stretch between two events is drawn as short as a brief one."
+      }
+    },
+    "run": "Run",
+    "pause": "Pause",
+    "previousEvent": "Previous event",
+    "previousEventNamed": "Previous event: {{events, list}}, {{clock}}",
+    "previousEventInPreview": "Previous event, in preview: {{events, list}}, {{clock}}",
+    "nextEvent": "Next event",
+    "nextEventNamed": "Next event: {{events, list}}, {{clock}}",
+    "nextEventInPreview": "Next event, in preview: {{events, list}}, {{clock}}",
+    "speed": "Speed",
+    "speedInHold": "Stopped",
+    "goLive": "Go to live",
+    "key": {
+      "heading": "Key",
+      "predicted": "$t(position.predicted): the plan, not confirmed status",
+      "tracked": "$t(position.tracked): from measurements",
+      "approximate": "Outer ring: an approximate position",
+      "fadingLine": "Fading line: the trajectory goes on past what is drawn",
+      "preview": "In brackets: a position in preview, not yet reached",
+      "notFlown": "On the timeline: an event not flown",
+      "flownDifferently": "On the timeline: an event flown differently from the plan"
+    }
+  },
+  "textView": {
+    "state": "Mission state",
+    "viewing": "Viewing",
+    "sheetMore": "More",
+    "sheetMoreHint": "Moves the text up over the globe, so that more of it is in view.",
+    "sheetLess": "Less",
+    "sheetLessHint": "Moves the text back down, so that more of the globe is in view.",
+    "next": "Next:",
+    "nextInPreview": "Next, in preview:",
+    "nextEvents": "{{events, list}}",
+    "nextNone": "No later event",
+    "vehicles": "Vehicles",
+    "centerView": "Center view",
+    "centerViewOn": "Center view on {{vehicle}}",
+    "centerEarth": "Earth",
+    "centerAgain": "Press again to center the view on Earth.",
+    "centerHeld": "{{vehicle}} has no position at this moment. The view stays where its trajectory ends. Press again to center the view on Earth.",
+    "centerHeldBeforeStart": "{{vehicle}} has no position at this moment. The view stays where its trajectory starts. Press again to center the view on Earth.",
+    "centerL2": "L2",
+    "centerViewOnL2": "Center view on the Sun-Earth L2 point",
+    "centerOnL2": "Center on L2",
+    "centerL2Says": "The Sun-Earth L2 point, about 1.5 million km beyond Earth from the Sun, with {{vehicle}}'s path drawn in the frame that turns with the Sun and Earth.",
+    "centerMoon": "Moon",
+    "centerViewOnMoon": "Center view on the Moon",
+    "centerOnMoon": "Center on the Moon",
+    "centerMoonSays": "The Moon, with {{vehicle}}'s path drawn in the frame that turns with the Moon about Earth.",
+    "phase": "Phase",
+    "position": "Position",
+    "altitude": "Altitude",
+    "speed": "Speed",
+    "rowPlanned": "Planned",
+    "rowProjected": "Projected",
+    "rowEarthCentered": "Earth-centered",
+    "rowPayloadBatch": "Payload batch",
+    "rowShownAt": "Shown at its deployment",
+    "rowShownAtClock": "Shown at {{clock}}",
+    "rowRidesOn": "Rides on {{carrier}}",
+    "rowUntilTheyPart": "Until they part",
+    "rowUntilClock": "Until {{clock}}",
+    "phasePlanned": "Planned phase",
+    "altitudePlanned": "Planned altitude",
+    "speedPlanned": "Planned speed",
+    "phaseProjected": "Projected phase",
+    "altitudeProjected": "Projected altitude",
+    "speedProjected": "Projected speed",
+    "distanceFromEarth": "Distance from Earth's center",
+    "distanceFromEarthProjected": "Projected distance from Earth's center",
+    "speedFromEarth": "Speed relative to Earth's center",
+    "speedFromEarthProjected": "Projected speed relative to Earth's center",
+    "distanceFromL2": "From L2: {{distance}}",
+    "distanceFromL2Projected": "Projected from L2: {{distance}}",
+    "distanceFromMoon": "From the Moon's center: {{distance}}",
+    "distanceFromMoonProjected": "Projected from the Moon's center: {{distance}}",
+    "aboveMoon": "Above the Moon's surface: {{distance}}",
+    "aboveMoonProjected": "Projected above the Moon's surface: {{distance}}",
+    "speedFromMoon": "Speed relative to the Moon: {{speed}}",
+    "speedFromMoonProjected": "Projected speed relative to the Moon: {{speed}}",
+    "trip": "Trip to L2",
+    "tripMade": "Trip to L2: {{percent}} made",
+    "atStart": "At its starting point",
+    "atRest": "At rest at the end of its trajectory",
+    "atRestInPlan": "In the plan, at rest by this moment",
+    "atRestOnDroneship": "At rest on a droneship at the end of its trajectory",
+    "atRestOnDroneshipInPlan": "In the plan, at rest on a droneship by this moment",
+    "atRestOnDroneshipWithin": "At rest on a droneship at the end of its trajectory, within about {{within}} of where it is shown",
+    "atRestOnDroneshipWithinInPlan": "In the plan, at rest on a droneship by this moment, within about {{within}} of where it is shown",
+    "beforeStart": "Before the start of its trajectory: no position is shown.",
+    "pastEnd": "Past the end of its trajectory: no position is shown.",
+    "pastEndInPlan": "In the plan, its trajectory has ended by this moment: no position is shown.",
+    "lost": "Lost, {{reporter}}, at about {{clock}}. Its trajectory ends there. The time and the place are approximate, and no position is shown after it.",
+    "lostByCorrection": "Lost, {{reporter}}. Its trajectory ends at about {{clock}}. The time and the place are approximate, and no position is shown after it.",
+    "unknown": "Its position cannot be shown.",
+    "noTrajectory": "No trajectory is published for it, so no position is shown.",
+    "ridesOn": "Rides on {{carrier}} until they part ({{event}}). No trajectory of its own is published.",
+    "ridesOnAt": "Rides on {{carrier}} until they part ({{event}}, {{clock}}). No trajectory of its own is published.",
+    "payloadBatch": "A payload batch, shown once at its deployment. It has no trajectory afterwards.",
+    "payloadBatchAt": "A payload batch, shown once at its deployment ({{event}}, {{clock}}). It has no trajectory afterwards.",
+    "trajectoriesUnreadable": "This mission's trajectories could not be read, so no vehicle's position can be shown, and the events they carry are not listed.",
+    "trajectoriesMismatch": "This mission's trajectories do not match its vehicles and events, so no vehicle's position can be shown, and the events they carry are not listed.",
+    "notReviewed": "This mission was generated automatically and has not been reviewed.",
+    "launchHeadingKnownOnlyAs": {
+      "northeast": "Heading known only as northeasterly.",
+      "southeast": "Heading known only as southeasterly.",
+      "southwest": "Heading known only as southwesterly.",
+      "northwest": "Heading known only as northwesterly."
+    },
+    "launchHeadingEstimatedAs": {
+      "north": "Heading estimated only as northward.",
+      "east": "Heading estimated only as eastward.",
+      "south": "Heading estimated only as southward.",
+      "west": "Heading estimated only as westward."
+    },
+    "drawnOnlyToStaging": {
+      "alone": "Drawn only as far as staging; the rest of the flight is not drawn.",
+      "estimatedAs": {
+        "north": "Drawn only as far as staging, on a heading estimated only as northward; the rest of the flight is not drawn.",
+        "east": "Drawn only as far as staging, on a heading estimated only as eastward; the rest of the flight is not drawn.",
+        "south": "Drawn only as far as staging, on a heading estimated only as southward; the rest of the flight is not drawn.",
+        "west": "Drawn only as far as staging, on a heading estimated only as westward; the rest of the flight is not drawn."
+      }
+    },
+    "orbitTakenFrom": "Orbit taken from {{name}}, launched {{date}}.",
+    "orbitFromMeasurement": "Orbit from its satellites' measured orbit (CelesTrak).",
+    "typicalTiming": "Typical timing is in use: no timeline was published for this mission, so its events are at the typical times of its vehicle profile.",
+    "launchLibrary2Timing": "The event times come from Launch Library 2's timeline, as the operator's page for this mission has none.",
+    "measures": "Altitude is above the WGS 84 ellipsoid. Speed is relative to the ground.",
+    "clock": "Mission clock",
+    "times": "Times",
+    "tZero": "T-zero",
+    "tZeroPlanned": "T-zero, planned",
+    "tZeroBeforeHold": "T-zero, before the hold",
+    "tZeroUnknown": "Not yet known",
+    "tZeroUnavailable": "Unavailable",
+    "timesInHold": "While the countdown is in a hold, a moment on the mission clock has no time of day: T-zero moves when the countdown resumes.",
+    "tZeroToTheMinute": "T-zero is known only to the minute, so these times of day are given to the minute. Times on the mission clock count from liftoff and are not affected.",
+    "momentOnShow": "Moment on show",
+    "copyLink": "Copy a link to this moment",
+    "copyLinkShort": "Copy link",
+    "copyLinkShortNamed": "Copy link to this moment",
+    "shareLink": "Share",
+    "shareLinkNamed": "Share a link to this moment",
+    "copied": "Copied",
+    "linkCopied": "Link copied.",
+    "linkRefused": "The browser would not copy the link. Press and hold it to copy it.",
+    "linkRefusedSelected": "The browser would not copy the link. It is selected below: copy it from there.",
+    "linkField": "Link to this moment",
+    "linkDone": "Done",
+    "events": "Events",
+    "eventsArea": "List of events, which scrolls",
+    "followEvents": "Resume following",
+    "followEventsNamed": "Resume following the mission in the list of events",
+    "followEventsHint": "The list of events scrolls by itself again, to keep the next event in view.",
+    "event": "Event",
+    "eventVehicles": "{{vehicles, list}}",
+    "eventStatus": "Status",
+    "passed": "Passed",
+    "aheadOfLive": "Ahead of live",
+    "ahead": "Ahead",
+    "notFlown": "Not flown",
+    "flownDifferently": "Flown differently from the plan",
+    "planReached": "The plan had come this far by this moment.",
+    "announcements": "What has just changed"
+  },
+  "countdown": {
+    "hold": "In a hold at {{clock}}.",
+    "holdMeans": "The mission clock is stopped. When the countdown resumes, T-zero moves and the clock runs again.",
+    "scrubbed": "The launch attempt planned for {{local}} ({{utc}}) was scrubbed, {{reporter}}.",
+    "scrubbedMeans": "No countdown is running. The mission stays Upcoming, and gets a new T-zero when one is published.",
+    "scrubbedNotNamed": "A launch attempt was scrubbed, {{reporter}}. The report does not say which attempt.",
+    "scrubbedNotNamedMeans": "The T-zero published for this mission may be the one that was canceled, so no countdown is shown. The mission stays Upcoming, and gets a new T-zero when one is published.",
+    "withEarlierScrubs": "{{means}} {{earlier}}",
+    "earlierScrubsToo_one": "{{count}} earlier attempt was scrubbed too.",
+    "earlierScrubsToo_other": "{{count}} earlier attempts were scrubbed too.",
+    "earlierScrub_one": "An earlier launch attempt, planned for {{local}} ({{utc}}), was scrubbed, {{reporter}}.",
+    "earlierScrub_other": "{{count}} earlier launch attempts were scrubbed. The latest, planned for {{local}} ({{utc}}), was scrubbed, {{reporter}}.",
+    "earlierScrubNotNamed_one": "An earlier launch attempt was scrubbed, {{reporter}}.",
+    "earlierScrubNotNamed_other": "{{count}} earlier launch attempts were scrubbed, the latest {{reporter}}.",
+    "toNewTZero": "{{scrub}} The countdown shown is to a new T-zero.",
+    "timingUnavailable": "Live timing unavailable.",
+    "timingUnavailableMeans": "The mission clock and the animation are stopped, and no T-zero is shown. The vehicles are shown where they start. This page keeps checking, and carries on by itself when timing returns.",
+    "said": "{{lead}} {{body}}"
+  },
+  "announce": {
+    "timelineHint": "A hint for the timeline: {{hint}}",
+    "holdMoved": "The hold is now at {{clock}}.",
+    "holdEnded": "The hold has ended. T-zero is now {{local}} ({{utc}}). The moment on show keeps its place on the mission clock.",
+    "holdEndedLive": "The hold has ended. T-zero is now {{local}} ({{utc}}). Live is at {{clock}}.",
+    "timingReturned": "Live timing is back. T-zero is {{local}} ({{utc}}).",
+    "timingReturnedInHold": "Live timing is back.",
+    "newTZero": "A new T-zero is published: {{local}} ({{utc}}). The countdown is running again.",
+    "viewingLive": "Live.",
+    "viewingReplay": "Replay.",
+    "viewingPreview": "Preview. This moment has not happened yet: what is shown is the plan for it.",
+    "viewingPreviewProjected": "Preview. This moment has not happened yet: what is shown is projected from the last measurement.",
+    "viewingPreviewMixed": "Preview. This moment has not happened yet: what is shown is the plan for it, and, where a position is Tracked, its projection from the last measurement.",
+    "liveReachedPreview": "Live has reached the moment on show. It is a replay now.",
+    "tZeroMoved": "T-zero has moved to {{local}} ({{utc}}). The plan moves with it: the moment on show keeps its place on the mission clock.",
+    "tZeroMovedLive": "T-zero has moved to {{local}} ({{utc}}). The plan moves with it. Live is now at {{clock}}.",
+    "eventPlanned": "In the plan: {{event}}, {{clock}}.",
+    "eventsPlanned_one": "{{count}} event in the plan, which has not happened yet: {{event}}, {{clock}}.",
+    "eventsPlanned_other": "{{count}} events in the plan, none of which has happened yet. The last: {{event}}, {{clock}}.",
+    "arrivedInPreview": "{{clock}}, in preview. In the plan: {{events, list}}.",
+    "vehiclePhasePlanned": "In the plan: {{vehicles, list}}: {{phase}}, {{position}}.",
+    "vehiclePhaseProjected": "Projected from the last measurement: {{vehicles, list}}: {{phase}}, {{position}}.",
+    "eventPassed": "{{event}}, {{clock}}.",
+    "eventNotFlown": "{{event}}, planned for {{clock}}, was not flown.",
+    "eventFlownDifferently": "{{event}}, planned for {{clock}}, was flown differently from the plan.",
+    "eventsPassed": "{{count}} events passed. The last: {{event}}, {{clock}}.",
+    "eventsNotAsPlanned": "In the same time, not flown as planned: {{events, list}}.",
+    "arrived": "{{clock}}: {{events, list}}.",
+    "vehiclePhase": "{{vehicles, list}}: {{phase}}, {{position}}.",
+    "vehiclesBeforeStart": "{{vehicles, list}}: before the start of the trajectory, no position is shown.",
+    "vehiclesPastEnd": "{{vehicles, list}}: past the end of the trajectory, no position is shown.",
+    "vehiclesPastEndInPlan": "In the plan: {{vehicles, list}}: past the end of the trajectory by this moment, no position is shown.",
+    "vehiclesAtRestInPlan": "In the plan: {{vehicles, list}}: at rest at the end of the trajectory by this moment, {{position}}.",
+    "vehiclesLost": "{{vehicles, list}}: lost, {{reporter}}, at about {{clock}}. The time and the place are approximate.",
+    "vehiclesLostByCorrection": "{{vehicles, list}}: lost, {{reporter}}. The trajectory ends at about {{clock}}. The time and the place are approximate.",
+    "outcomeAsPlanned": "{{vehicle}}, {{event}}: as planned, {{reporter}}.",
+    "outcomeAsPlannedAt": "{{vehicle}}, {{event}}: as planned, {{reporter}}, at {{when}}.",
+    "outcomeNotAsPlanned": "{{vehicle}}: not as planned, {{reporter}}.",
+    "outcomeNotAsPlannedAt": "{{vehicle}}: not as planned, {{reporter}}, at {{when}}.",
+    "restoredPaused": "Back where you left this mission: {{clock}}, paused.",
+    "restoredRunning": "Back where you left this mission: {{clock}}, running.",
+    "centered": "The view center is {{center}}.",
+    "eventsFollowed": "The list of events follows the mission again.",
+    "timelineFollowed": "The timeline follows the mission again.",
+    "centerHeld": "{{vehicle}} has no position now. The view stays where its trajectory ends.",
+    "centerHeldBeforeStart": "{{vehicle}} has no position now. The view stays where its trajectory starts.",
+    "centerHeldInPlan": "In the plan, {{vehicle}} has no position by this moment. The view stays where its trajectory ends.",
+    "centerGone": "{{vehicle}} is no longer in this mission's trajectories. The view center is Earth.",
+    "outOfViewAlone": "{{vehicle}} is out of view. The button after the 3D view centers the view on it.",
+    "outOfView_one": "{{vehicles, list}} is out of view. The button after the 3D view centers the view on {{target}}.",
+    "outOfView_other": "{{vehicles, list}} are out of view. The button after the 3D view centers the view on {{target}}."
+  },
+  "outcome": {
+    "reported": "Reported: {{outcome}}",
+    "localAndUtc": "{{local}} ({{utc}})",
+    "name": {
+      "lost": "Lost",
+      "as-planned": "As planned",
+      "not-as-planned": "Not as planned"
+    },
+    "asPlanned": "{{event}}: as planned, {{reporter}}.",
+    "asPlannedAt": "{{event}}: as planned, {{reporter}}, at {{when}}.",
+    "withPlannedTime": "{{said}} The plan's time: {{clock}}.",
+    "notAsPlanned": "Not as planned, {{reporter}}.",
+    "notAsPlannedAt": "Not as planned, {{reporter}}, at {{when}}.",
+    "withWhereItEnded": "{{said}} Where it ended is shown by the end of its corrected trajectory."
+  },
+  "reporter": {
+    "launch-library-2": "according to Launch Library 2",
+    "spacex-mission-list": "according to SpaceX's mission list",
+    "spacex-countdown": "according to SpaceX's countdown",
+    "hand-correction": "according to published reports",
+    "hand-entered-report": "according to published reports",
+    "other": "according to the source “{{source}}”"
+  },
+  "eventStanding": {
+    "notFlown": "{{event}} (not flown)",
+    "flownDifferently": "{{event}} (flown differently from the plan)"
+  },
+  "event": {
+    "go-for-propellant-load": "Go for propellant load",
+    "crew-access-arm-retraction": "Crew access arm retracts",
+    "launch-escape-system-armed": "Launch escape system armed",
+    "fuel-load-start": "Fuel load starts",
+    "lox-load-start": "Liquid oxygen load starts",
+    "engine-chill-start": "Engine chill starts",
+    "internal-power-transition": "Switch to internal power",
+    "propellant-load-complete": "Propellant load complete",
+    "final-prelaunch-checks-start": "Final prelaunch checks start",
+    "tank-pressurization-start": "Tank pressurization starts",
+    "go-for-launch": "Go for launch",
+    "flame-diverter-activation": "Flame diverter activation",
+    "ignition-sequence-start": "Ignition sequence starts",
+    "liftoff": "Liftoff",
+    "tower-clear": "Tower clear",
+    "supersonic": "Supersonic",
+    "max-q": "Max Q",
+    "main-engine-cutoff": "Main engine cutoff",
+    "side-booster-separation": "Side booster separation",
+    "service-module-fairing-jettison": "Service module fairing jettison",
+    "launch-abort-system-jettison": "Launch abort system jettison",
+    "stage-separation": "Stage separation",
+    "engine-nozzle-extension": "Engine nozzle extension",
+    "solar-arrays-open": "Solar arrays open",
+    "hot-staging": "Hot staging",
+    "flip": "Flip",
+    "second-engine-start-1": "Second engine start 1",
+    "second-engine-cutoff-1": "Second engine cutoff 1",
+    "second-engine-start-2": "Second engine start 2",
+    "second-engine-cutoff-2": "Second engine cutoff 2",
+    "second-engine-start-3": "Second engine start 3",
+    "second-engine-cutoff-3": "Second engine cutoff 3",
+    "second-engine-start-4": "Second engine start 4",
+    "second-engine-cutoff-4": "Second engine cutoff 4",
+    "second-engine-start-5": "Second engine start 5",
+    "second-engine-cutoff-5": "Second engine cutoff 5",
+    "fairing-separation": "Fairing separation",
+    "boostback-burn-start": "Boostback burn starts",
+    "boostback-burn-end": "Boostback burn ends",
+    "hot-stage-jettison": "Hot-stage jettison",
+    "entry-burn-start": "Entry burn starts",
+    "entry-burn-end": "Entry burn ends",
+    "orbital-insertion-burn-start": "Orbital insertion burn starts",
+    "orbital-insertion-burn-end": "Orbital insertion burn ends",
+    "in-space-engine-relight": "In-space engine relight",
+    "deployment": "Deployment",
+    "deployment-start": "Deployment starts",
+    "deployment-end": "Deployment ends",
+    "nosecone-opening-start": "Nosecone opening starts",
+    "return-check-1": "Return check 1",
+    "return-check-2": "Return check 2",
+    "return-check-3": "Return check 3",
+    "hatch-closure": "Hatch closure",
+    "undocking": "Undocking",
+    "departure-burn-0": "Departure burn 0",
+    "departure-burn-1": "Departure burn 1",
+    "departure-burn-2": "Departure burn 2",
+    "departure-burn-3": "Departure burn 3",
+    "deorbit-burn-start": "Deorbit burn starts",
+    "deorbit-burn-end": "Deorbit burn ends",
+    "trunk-jettison": "Trunk jettison",
+    "service-module-jettison": "Service module jettison",
+    "nosecone-closure": "Nosecone closure",
+    "entry": "Entry",
+    "transonic": "Transonic",
+    "subsonic": "Subsonic",
+    "drogue-parachutes-open": "Drogue parachutes open",
+    "main-parachutes-open": "Main parachutes open",
+    "landing-burn-start": "Landing burn starts",
+    "landing-flip": "Landing flip",
+    "landing-burn-engines-3-to-2": "Landing burn: three engines to two",
+    "landing-burn-engines-2-to-1": "Landing burn: two engines to one",
+    "landing-burn-end": "Landing burn ends",
+    "landing": "Landing",
+    "splashdown": "Splashdown",
+    "catch": "Catch"
+  },
+  "phase": {
+    "ascent": "Ascent",
+    "boostback": "Boostback",
+    "entry burn": "Entry burn",
+    "coast": "Coast",
+    "burn": "Burn",
+    "insertion burn": "Insertion burn",
+    "departure burn": "Departure burn",
+    "deorbit burn": "Deorbit burn",
+    "orbit": "Orbit",
+    "entry": "Entry",
+    "descent": "Descent",
+    "landing": "Landing"
+  },
+  "sourceState": {
+    "heading": "Sources",
+    "source": {
+      "spacex-countdown": "SpaceX timing",
+      "spacex-mission-list": "SpaceX mission list",
+      "spacex-mission-detail": "SpaceX mission details",
+      "spacex-vehicle-tracker": "SpaceX vehicle tracker",
+      "launch-library-2": "Launch Library 2",
+      "celestrak": "CelesTrak",
+      "jpl-horizons": "JPL Horizons"
+    },
+    "line": {
+      "ok": "{{source}}: OK, updated {{age}} ago",
+      "late": "{{source}}: late, updated {{age}} ago",
+      "not-answering": "{{source}}: not answering, updated {{age}} ago"
+    }
+  },
+  "status": {
+    "title": "Status · $t(site.name)",
+    "heading": "Status of the sources",
+    "description": "When each source of Open Launch Tracker's data last answered, and whether it is answering on time.",
+    "needsJavaScript": "This page needs JavaScript. It reads the state of the sources from the site's published files, in your browser, and can show nothing of it otherwise.",
+    "summary": {
+      "allOk_one": "The one source being read is OK.",
+      "allOk_other": "All {{count}} sources being read are OK.",
+      "allOkWhenRead_one": "The one source being read was OK when last read.",
+      "allOkWhenRead_other": "All {{count}} sources being read were OK when last read.",
+      "pressing_one": "{{count}} of {{total}} sources is late or not answering.",
+      "pressing_other": "{{count}} of {{total}} sources are late or not answering.",
+      "pressingWhenRead_one": "{{count}} of {{total}} sources was late or not answering when last read.",
+      "pressingWhenRead_other": "{{count}} of {{total}} sources were late or not answering when last read.",
+      "changed_one": "{{count}} of {{total}} sources is late, not answering or answering in a form the site does not read.",
+      "changed_other": "{{count}} of {{total}} sources are late, not answering or answering in a form the site does not read.",
+      "changedWhenRead_one": "{{count}} of {{total}} sources was late, not answering or answering in a form the site does not read when last read.",
+      "changedWhenRead_other": "{{count}} of {{total}} sources were late, not answering or answering in a form the site does not read when last read.",
+      "none": "No source has been read yet."
+    },
+    "asOf": "Read {{age}} ago. This page reads the state of the sources again every minute while it stays open.",
+    "notPublished": "The state of the sources is not published yet.",
+    "unreadable": "The state of the sources cannot be shown right now: the file that holds it could not be read. This page tries again by itself while it stays open.",
+    "stale": "The file that holds the state of the sources could not be read for a while, so what is shown may be out of date. This page keeps trying.",
+    "newerVersion": "The file that holds the state of the sources has changed in a way this copy of the site cannot read. Reload the page to get the current site.",
+    "line": {
+      "shape-changed": "{{source}}: answering in a form the site does not read; showing its last good data",
+      "not-read-yet": "{{source}}: not read yet",
+      "read-only-while-active": "{{source}}: read only while a mission is Active"
+    },
+    "meaning": {
+      "heading": "What the states mean",
+      "intro": "The site's data comes from other people's services, read by scheduled jobs, each on a schedule of its own and faster while a mission is in its live window. This page says when each one last answered. When a source stops answering, the site keeps showing the last good data it has, and a mission page shows the same lines while the mission is in its live window.",
+      "schedule": "Each source is read on a schedule of its own: SpaceX's countdown every minute in a live window and every 10 minutes otherwise, SpaceX's mission list and mission details every hour, Launch Library 2 every 30 minutes in a live window and every 12 hours otherwise, and JPL Horizons once a day. CelesTrak is asked for a launch's orbit data once, when it has come due, about every two days; its job looks twice a day, so a CelesTrak that has not answered for days has missed no read. This page judges each source by its schedule outside live windows, with a few minutes more for the file it reads to be written.",
+      "ok": {
+        "name": "OK",
+        "text": "The source answered at its last expected read."
+      },
+      "late": {
+        "name": "Late",
+        "text": "It has missed one read."
+      },
+      "notAnswering": {
+        "name": "Not answering",
+        "text": "It has missed two or more."
+      },
+      "closing": "So “late” can mean minutes for one source and hours for another."
+    }
+  }
+}

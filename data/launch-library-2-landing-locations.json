@@ -1,0 +1,150 @@
+{
+  "about": "Launch Library 2's landing locations, by The Space Devs, each by its id and its name exactly as the service writes them, with what each is in this project's data: a fixed site of sites.json (siteId), a droneship, or an area of ocean. The flight model's launchLibrary2Outcomes reads it to compare a landing's location with a vehicle's planned end point. A location is looked up by its id, and its name must be the one written here, so a renamed location, one not listed, or one given without an id is not read as any place: the outcome is not given and the location is reported. A location known to be given as a default, rather than where a vehicle ended, is left out, so that a landing there is never read as at the planned place: Orbital Launch Mount B (id 53) is left out for that reason (data/README.md, 'Outcomes from Launch Library 2'). Each entry says what it is and where its id is evidenced. See data/README.md.",
+  "credit": "Launch Library 2, by The Space Devs (https://thespacedevs.com).",
+  "coverage": "Every landing location in the backfill of 2026-11-15 (UTC), the three responses of SpaceX's launches from 2025-07-17 (offsets 0, 100 and 200; the responses are not kept in this repository), except two. 'Unknown' (id 12) names no place. 'Orbital Launch Mount B' (id 53) is a default (about). Each entry's evidence gives the response it is evidenced in (source), the launch and the field it is from, and a short quotation of that field's id and name, exactly as the response writes them; every landing location in those responses carries its id, and one landing gives no location (null).",
+  "locations": [
+    {
+      "id": 4,
+      "name": "Landing Zone 1",
+      "siteId": "lz-1",
+      "reasoning": "sites.json takes Landing Zone 1's position from Launch Library 2's landing location 4 (its position.sourceFields).",
+      "evidence": {
+        "source": "https://ll.thespacedevs.com/2.3.0/launches/previous/?lsp__name=SpaceX&mode=detailed&net__gte=2025-07-17T00:00:00Z&limit=100&ordering=-net&offset=0&format=json",
+        "launch": "4651fd8a-43de-4166-bf8f-c168b3bd1d2c",
+        "launchName": "Falcon Heavy | NROL-97",
+        "field": "rocket.launcher_stage[1].landing.landing_location",
+        "quote": "\"landing_location\":{\"id\":4,\"name\":\"Landing Zone 1\""
+      }
+    },
+    {
+      "id": 5,
+      "name": "Landing Zone 2",
+      "siteId": "lz-2",
+      "reasoning": "sites.json takes Landing Zone 2's position from Launch Library 2's landing location 5 (its position.sourceFields).",
+      "evidence": {
+        "source": "https://ll.thespacedevs.com/2.3.0/launches/previous/?lsp__name=SpaceX&mode=detailed&net__gte=2025-07-17T00:00:00Z&limit=100&ordering=-net&offset=0&format=json",
+        "launch": "4651fd8a-43de-4166-bf8f-c168b3bd1d2c",
+        "launchName": "Falcon Heavy | NROL-97",
+        "field": "rocket.launcher_stage[2].landing.landing_location",
+        "quote": "\"landing_location\":{\"id\":5,\"name\":\"Landing Zone 2\""
+      }
+    },
+    {
+      "id": 7,
+      "name": "Landing Zone 4",
+      "siteId": "lz-4",
+      "reasoning": "sites.json takes Landing Zone 4's position from Launch Library 2's landing location 7 (its position.sourceFields).",
+      "evidence": {
+        "source": "https://ll.thespacedevs.com/2.3.0/launches/previous/?lsp__name=SpaceX&mode=detailed&net__gte=2025-07-17T00:00:00Z&limit=100&ordering=-net&offset=0&format=json",
+        "launch": "da43dc2c-00af-4cc1-8ef1-90a60b2eb9e5",
+        "launchName": "Falcon 9 Block 5 | SDA Tranche 1 Transport Layer A",
+        "field": "rocket.launcher_stage[0].landing.landing_location",
+        "quote": "\"landing_location\":{\"id\":7,\"name\":\"Landing Zone 4\""
+      }
+    },
+    {
+      "id": 62,
+      "name": "Landing Zone 40",
+      "siteId": "lz-40",
+      "reasoning": "sites.json takes LZ-40's position from Launch Library 2's landing location 62 (its position.sourceFields).",
+      "evidence": {
+        "source": "https://ll.thespacedevs.com/2.3.0/launches/previous/?lsp__name=SpaceX&mode=detailed&net__gte=2025-07-17T00:00:00Z&limit=100&ordering=-net&offset=0&format=json",
+        "launch": "bf2c3027-a314-403e-a416-2bfd5d165ad1",
+        "launchName": "Falcon 9 Block 5 | Dragon CRS-2 SpX-35",
+        "field": "rocket.launcher_stage[0].landing.landing_location",
+        "quote": "\"landing_location\":{\"id\":62,\"name\":\"Landing Zone 40\""
+      }
+    },
+    {
+      "id": 1,
+      "name": "Of Course I Still Love You",
+      "kind": "droneship",
+      "reasoning": "A droneship, a landing of type ASDS in every response. data/droneship-positions.json gives typical positions by pad and kind of orbit and names no ship.",
+      "evidence": {
+        "source": "https://ll.thespacedevs.com/2.3.0/launches/previous/?lsp__name=SpaceX&mode=detailed&net__gte=2025-07-17T00:00:00Z&limit=100&ordering=-net&offset=0&format=json",
+        "launch": "6aa7b90b-e5ed-45d8-a52e-04fbf399d178",
+        "launchName": "Falcon 9 Block 5 | USSF-627",
+        "field": "rocket.launcher_stage[0].landing.landing_location",
+        "quote": "\"landing_location\":{\"id\":1,\"name\":\"Of Course I Still Love You\""
+      }
+    },
+    {
+      "id": 3,
+      "name": "Just Read the Instructions",
+      "kind": "droneship",
+      "reasoning": "A droneship, a landing of type ASDS in every response. data/droneship-positions.json gives typical positions by pad and kind of orbit and names no ship.",
+      "evidence": {
+        "source": "https://ll.thespacedevs.com/2.3.0/launches/previous/?lsp__name=SpaceX&mode=detailed&net__gte=2025-07-17T00:00:00Z&limit=100&ordering=-net&offset=0&format=json",
+        "launch": "2c5686ec-b0fd-4987-935d-587e3c85fa2d",
+        "launchName": "Falcon 9 Block 5 | GPS III SV10",
+        "field": "rocket.launcher_stage[0].landing.landing_location",
+        "quote": "\"landing_location\":{\"id\":3,\"name\":\"Just Read the Instructions\""
+      }
+    },
+    {
+      "id": 17,
+      "name": "A Shortfall of Gravitas",
+      "kind": "droneship",
+      "reasoning": "A droneship, a landing of type ASDS in every response. data/droneship-positions.json gives typical positions by pad and kind of orbit and names no ship.",
+      "evidence": {
+        "source": "https://ll.thespacedevs.com/2.3.0/launches/previous/?lsp__name=SpaceX&mode=detailed&net__gte=2025-07-17T00:00:00Z&limit=100&ordering=-net&offset=0&format=json",
+        "launch": "3b430f81-0ff1-4d85-8a1a-cef0de326198",
+        "launchName": "Falcon 9 Block 5 | Bandwagon 5 (Dedicated Mid-Inclination Rideshare)",
+        "field": "rocket.launcher_stage[0].landing.landing_location",
+        "quote": "\"landing_location\":{\"id\":17,\"name\":\"A Shortfall of Gravitas\""
+      }
+    },
+    {
+      "id": 6,
+      "name": "Atlantic Ocean",
+      "kind": "ocean",
+      "reasoning": "An area of ocean, not a site of sites.json or a droneship.",
+      "evidence": {
+        "source": "https://ll.thespacedevs.com/2.3.0/launches/previous/?lsp__name=SpaceX&mode=detailed&net__gte=2025-07-17T00:00:00Z&limit=100&ordering=-net&offset=0&format=json",
+        "launch": "4651fd8a-43de-4166-bf8f-c168b3bd1d2c",
+        "launchName": "Falcon Heavy | NROL-97",
+        "field": "rocket.launcher_stage[0].landing.landing_location",
+        "quote": "\"landing_location\":{\"id\":6,\"name\":\"Atlantic Ocean\""
+      }
+    },
+    {
+      "id": 16,
+      "name": "Gulf of Mexico",
+      "kind": "ocean",
+      "reasoning": "An area of ocean, not a site of sites.json or a droneship.",
+      "evidence": {
+        "source": "https://ll.thespacedevs.com/2.3.0/launches/previous/?lsp__name=SpaceX&mode=detailed&net__gte=2025-07-17T00:00:00Z&limit=100&ordering=-net&offset=0&format=json",
+        "launch": "7d1afb26-6f9c-429b-9ccf-29012fd1e519",
+        "launchName": "Starship | Starlink Group 31-1 (Starship Flight 14)",
+        "field": "rocket.launcher_stage[0].landing.landing_location",
+        "quote": "\"landing_location\":{\"id\":16,\"name\":\"Gulf of Mexico\""
+      }
+    },
+    {
+      "id": 18,
+      "name": "Pacific Ocean",
+      "kind": "ocean",
+      "reasoning": "An area of ocean, not a site of sites.json or a droneship.",
+      "evidence": {
+        "source": "https://ll.thespacedevs.com/2.3.0/launches/previous/?lsp__name=SpaceX&mode=detailed&net__gte=2025-07-17T00:00:00Z&limit=100&ordering=-net&offset=0&format=json",
+        "launch": "bf2c3027-a314-403e-a416-2bfd5d165ad1",
+        "launchName": "Falcon 9 Block 5 | Dragon CRS-2 SpX-35",
+        "field": "rocket.spacecraft_stage[0].landing.landing_location",
+        "quote": "\"landing_location\":{\"id\":18,\"name\":\"Pacific Ocean\""
+      }
+    },
+    {
+      "id": 32,
+      "name": "Indian Ocean",
+      "kind": "ocean",
+      "reasoning": "An area of ocean, not a site of sites.json or a droneship.",
+      "evidence": {
+        "source": "https://ll.thespacedevs.com/2.3.0/launches/previous/?lsp__name=SpaceX&mode=detailed&net__gte=2025-07-17T00:00:00Z&limit=100&ordering=-net&offset=0&format=json",
+        "launch": "ac897b9f-44d2-4ff4-8416-1a0a076e98a2",
+        "launchName": "Starship | Flight 13",
+        "field": "rocket.spacecraft_stage[0].landing.landing_location",
+        "quote": "\"landing_location\":{\"id\":32,\"name\":\"Indian Ocean\""
+      }
+    }
+  ]
+}

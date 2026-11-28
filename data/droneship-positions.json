@@ -1,0 +1,522 @@
+{
+  "about": "Typical droneship positions: one row for each pad, kind of orbit and direction flown that the sources divide missions into. No provider publishes where a droneship sits for a given mission, so a mission record's droneship end takes its typical position from a row here, marked approximate, with the row's stated uncertainty and basis. A 'published' row is at the center a source published, the center of the area SpaceX's radio-license filings with the FCC give the ship, with a radius of 75 km; an 'inferred' row has no published position and is laid along the mission's launch direction at Launch Library 2's default distance. Each row's uncertainty says how far the real ship may be from that position, as far as the sources say, or that this is unknown; the acceptance bar's 2 km for a droneship holds a built landing to the row's position, not to the real ship. Rows the sources could not support are listed as missing in data/README.md. Every figure comes from a research report of 2026-11-14, whose marks of what it did not verify are carried into each row's notConfirmed. A quote or quotes holds only words the report gives as that source's own; asReported holds figures in a source's notation that the report does not quote; launchLibrary2 is the project's reading of Launch Library 2's records, through the report. See data/README.md for the conventions, and 'Landing positions' in docs/spec/flight-model.md.",
+  "height": {
+    "heightAboveEllipsoidM": 0,
+    "published": false,
+    "source": "estimate",
+    "reasoning": "A placeholder: no height was looked up. A droneship's deck stands a few meters above the sea, and the sea's surface differs from the WGS 84 ellipsoid by some tens of meters (not looked up for these waters). 0 m puts the ship on the ellipsoid, the surface the globe is drawn on when no terrain is loaded; an error of that size is nothing beside the rows' uncertainties of tens of kilometers. The height at which a vehicle lands on the deck belongs to the vehicle profile."
+  },
+  "rows": [
+    {
+      "id": "slc-40-starlink-53-degree-shell-northeast",
+      "padSiteId": "slc-40",
+      "kindOfOrbit": "starlink-53-degree-shell",
+      "kindOfOrbitDescription": "Starlink satellites for the 53° shell (in part Group 10), flown northeast, up the coast of the Carolinas.",
+      "directionFlown": "northeast",
+      "basis": "published",
+      "center": {
+        "latitudeDeg": 32.580278,
+        "longitudeDeg": -75.880556,
+        "source": "https://apps.fcc.gov/els/GetAtt.html?id=268191",
+        "sourceFields": "FCC special temporary authorization 0126-EX-ST-2021 (SpaceX, effective 2021-02-28): the center of the droneship's area.",
+        "quote": "Starlink RF Mission 5-2",
+        "asReported": "NL 32-34-49; WL 75-52-50",
+        "asReportedNote": "The coordinates in the filing's own notation, as the research report gives them for this filing. They are not a quotation: the report does not quote the filing's words around them.",
+        "note": "The research report states that this filing uses the same wording as filing 0494-EX-ST-2021, whose words are quoted in the row slc-40-geostationary-transfer, with this center and the same radius of 75 km.",
+        "derivation": "Degrees, minutes and seconds (N or NL north, W or WL west) converted to decimal degrees and rounded to 6 decimal places (about 0.1 m).",
+        "datum": "The filing does not state a datum. NAD 83, the usual one for FCC coordinates, and WGS 84 differ by a meter or two here, far below the row's uncertainty.",
+        "notConfirmed": "Taken from a research report of 2026-11-14 (not kept in this repository), whose author read this source on that day; not re-read for this file, which was written without network requests. Carrying a center filed in 2021 to the missions of 2025-26 is an inference: no filing from 2024 or later was found."
+      },
+      "otherSources": [
+        {
+          "source": "https://apps.fcc.gov/els/GetAtt.html?id=268075",
+          "quote": "Starlink RF Mission 2-2",
+          "note": "FCC special temporary authorization 0123-EX-ST-2021 (effective 2021-02-28), which the research report says states the identical center. SpaceX reuses a center across missions of one kind, so the two filings are one independent position.",
+          "notConfirmed": "The research report matched this filing to this address by the size of a file a page-fetch helper saved, not by its contents."
+        },
+        {
+          "source": "https://spaceflightnow.com/2021/04/07/spacex-launches-its-100th-mission-from-floridas-space-coast/",
+          "quote": "about 400 miles (630 kilometers) northeast of Cape Canaveral",
+          "note": "A distance and a rough direction, not a position; the reporter's narration, not attributed to SpaceX. The center is 633 km from SLC-40 at 44°.",
+          "notConfirmed": "The research report read this page only through a page-fetch helper, which summarizes; the quotation and figures are as the helper gave them, not checked against the page's own text."
+        },
+        {
+          "source": "https://spaceflightnow.com/2020/06/04/spacex-sets-new-mark-in-rocket-reuse-10-years-after-first-falcon-9-launch/",
+          "quote": "roughly 230 miles (370 kilometers) east of Charleston",
+          "note": "A distance from a town, which the research report works out as about 642 km from the pad; it gives no coordinates, so it is not counted as a published position.",
+          "notConfirmed": "The research report read this page only through a page-fetch helper, which summarizes; the quotation and figures are as the helper gave them, not checked against the page's own text."
+        },
+        {
+          "source": "https://spaceflightnow.com/2025/08/27/spacex-completes-400th-falcon-booster-landing-on-a-drone-ship/",
+          "quote": "east of the Carolinas",
+          "note": "Shows that Group 10 missions still flew northeast in 2025.",
+          "notConfirmed": "The research report read this page only through a page-fetch helper, which summarizes; the quotation and figures are as the helper gave them, not checked against the page's own text."
+        }
+      ],
+      "launchLibrary2": "The project's reading of Launch Library 2's records, through the research report: 600.0 on the Starlink Group 10 landings, the Atlantic default, which does not divide the northeast flights from the southeast ones.",
+      "uncertainty": {
+        "kind": "radius",
+        "radiusM": 75000,
+        "source": "estimate",
+        "reasoning": "The project's rule, a strict reading of the table's radii (docs/spec/flight-model.md, \"Landing positions\"): 40 km only where at least two independent published positions for the row exist and lie within 40 km of the entered one; 75 km, a filing's own radius, where the row rests on one filing or on filings that share one center; unknown for an inferred row. Here two filings share one center, so the row rests on one published position; the press gives a distance (630 km) and a distance from a town (370 km east of Charleston) but no other position, so nothing independent narrows the filing's 75 km."
+      },
+      "restsOn": {
+        "filings": 2,
+        "of": "FCC filings of 2021 that state one identical center, so one independent position."
+      },
+      "hazardAreas": [
+        {
+          "mission": "Starlink 10-4",
+          "notice": "Broadcast Notice to Mariners CCGD7 BNM 9088-24, issued 2024-07-21, area B",
+          "source": "https://web.archive.org/web/20250723012845/https://www.navcen.uscg.gov/broadcast-notice-to-mariners-message?guid=61471239",
+          "read": "2026-11-15",
+          "quote": "Eastern Range OP X2326 Falcon 9 STARLINK 10-4: … B. From 32-00-00N/076-41-00W To 32-39-00N/076-21-00W",
+          "derived": {
+            "centerFromPad": "649.2 km at 44.67°",
+            "extent": "224 km long and 61 km wide; its axis crosses 633 km from the pad at 44.12°",
+            "filedCenter": "inside, 0.3 km from the axis"
+          },
+          "note": "A hazard area the U.S. Coast Guard published for the Space Force's Eastern Range, in the paragraph 'Space Launch Operations, which may be hazardous to surface vessels, will be conducted within…'. The notice does not say what the area is for; that it is the booster's recovery area is the research pass's inference, from its being the one area away from the coast, 508 to 765 km out, where the ship is reported, and from the filed center above lying in it. Its figures are the research pass's, on WGS 84 by Vincenty's formulas: the center is the area's area-weighted centroid, the axis the line joining the midpoints of its two short ends.",
+          "notConfirmed": "Read on 2026-11-15 by a research pass outside this repository (its report is kept outside it), not re-read for this file, which was written without network requests. The research pass decoded the 2026 notices from their PDFs with its own script and checked every vertex against the text; it did not view the pages. The notices are not kept in this repository.",
+          "sourceNote": "The Internet Archive's capture of 2025-07-23 of https://www.navcen.uscg.gov/broadcast-notice-to-mariners-message?guid=61471239, which refuses automated reads."
+        },
+        {
+          "mission": "Starlink G10-48",
+          "notice": "Local Notice to Mariners, Southeast District, 2026-03-11, area A",
+          "source": "https://www.navcen.uscg.gov/sites/default/files/pdf/lnms/lnm07102026.pdf",
+          "read": "2026-11-15",
+          "quote": "HAZARD AREAS FOR STARLINK G10-48: A. FROM 31-57-00N/077-01-00W TO 32-23-00N/076-52-00W",
+          "derived": {
+            "centerFromPad": "629.9 km at 44.40°",
+            "extent": "256 km long and about 72 km wide; its axis crosses 633 km from the pad at 43.98°",
+            "filedCenter": "inside, 1.1 km from the axis"
+          },
+          "note": "A hazard area the U.S. Coast Guard published for the Space Force's Eastern Range, in the paragraph 'Space Launch Operations, which may be hazardous to surface vessels, will be conducted within…'. The notice does not say what the area is for; that it is the booster's recovery area is the research pass's inference, from its being the one area away from the coast, 508 to 765 km out, where the ship is reported, and from the filed center above lying in it. Its figures are the research pass's, on WGS 84 by Vincenty's formulas: the center is the area's area-weighted centroid, the axis the line joining the midpoints of its two short ends.",
+          "notConfirmed": "Read on 2026-11-15 by a research pass outside this repository (its report is kept outside it), not re-read for this file, which was written without network requests. The research pass decoded the 2026 notices from their PDFs with its own script and checked every vertex against the text; it did not view the pages. The notices are not kept in this repository."
+        },
+        {
+          "mission": "Starlink G10-33",
+          "notice": "Local Notice to Mariners, Southeast District, 2026-03-18, area A",
+          "source": "https://www.navcen.uscg.gov/sites/default/files/pdf/lnms/lnm07112026.pdf",
+          "read": "2026-11-15",
+          "quote": "FOR STARLINK G10-33: A. FROM 31-57-00N/077-01-00W TO 32-23-00N/076-52-00W",
+          "derived": {
+            "centerFromPad": "629.9 km at 44.40° (the same area as G10-48's, vertex for vertex)",
+            "extent": "as G10-48's",
+            "filedCenter": "inside, 1.1 km from the axis"
+          },
+          "note": "A hazard area the U.S. Coast Guard published for the Space Force's Eastern Range, in the paragraph 'Space Launch Operations, which may be hazardous to surface vessels, will be conducted within…'. The notice does not say what the area is for; that it is the booster's recovery area is the research pass's inference, from its being the one area away from the coast, 508 to 765 km out, where the ship is reported, and from the filed center above lying in it. Its figures are the research pass's, on WGS 84 by Vincenty's formulas: the center is the area's area-weighted centroid, the axis the line joining the midpoints of its two short ends.",
+          "notConfirmed": "Read on 2026-11-15 by a research pass outside this repository (its report is kept outside it), not re-read for this file, which was written without network requests. The research pass decoded the 2026 notices from their PDFs with its own script and checked every vertex against the text; it did not view the pages. The notices are not kept in this repository."
+        },
+        {
+          "mission": "Starlink G10-44",
+          "notice": "Local Notice to Mariners, Southeast District, 2026-03-25, area A",
+          "source": "https://www.navcen.uscg.gov/sites/default/files/pdf/lnms/lnm07122026.pdf",
+          "read": "2026-11-15",
+          "quote": "FOR STARLINK G10-44: A. FROM 31-30-00N/077-22-00W TO 32-23-00N/076-52-00W",
+          "derived": {
+            "centerFromPad": "611.8 km at 44.36°",
+            "extent": "316 km long, reaching 59 km farther southwest than G10-48's; its axis crosses 633 km from the pad at 44.11°",
+            "filedCenter": "inside, 0.9 km from the axis"
+          },
+          "note": "A hazard area the U.S. Coast Guard published for the Space Force's Eastern Range, in the paragraph 'Space Launch Operations, which may be hazardous to surface vessels, will be conducted within…'. The notice does not say what the area is for; that it is the booster's recovery area is the research pass's inference, from its being the one area away from the coast, 508 to 765 km out, where the ship is reported, and from the filed center above lying in it. Its figures are the research pass's, on WGS 84 by Vincenty's formulas: the center is the area's area-weighted centroid, the axis the line joining the midpoints of its two short ends.",
+          "notConfirmed": "Read on 2026-11-15 by a research pass outside this repository (its report is kept outside it), not re-read for this file, which was written without network requests. The research pass decoded the 2026 notices from their PDFs with its own script and checked every vertex against the text; it did not view the pages. The notices are not kept in this repository."
+        },
+        {
+          "mission": "Starlink G10-58",
+          "notice": "Local Notice to Mariners, Southeast District, 2026-04-02, area A",
+          "source": "https://www.navcen.uscg.gov/sites/default/files/pdf/lnms/lnm07132026.pdf",
+          "read": "2026-11-15",
+          "quote": "FOR STARLINK G10-58: A. FROM 31-57-00N/077-01-00W TO 32-23-00N/076-52-00W",
+          "derived": {
+            "centerFromPad": "629.9 km at 44.40° (the same area as G10-48's, vertex for vertex)",
+            "extent": "as G10-48's",
+            "filedCenter": "inside, 1.1 km from the axis"
+          },
+          "note": "A hazard area the U.S. Coast Guard published for the Space Force's Eastern Range, in the paragraph 'Space Launch Operations, which may be hazardous to surface vessels, will be conducted within…'. The notice does not say what the area is for; that it is the booster's recovery area is the research pass's inference, from its being the one area away from the coast, 508 to 765 km out, where the ship is reported, and from the filed center above lying in it. Its figures are the research pass's, on WGS 84 by Vincenty's formulas: the center is the area's area-weighted centroid, the axis the line joining the midpoints of its two short ends.",
+          "notConfirmed": "Read on 2026-11-15 by a research pass outside this repository (its report is kept outside it), not re-read for this file, which was written without network requests. The research pass decoded the 2026 notices from their PDFs with its own script and checked every vertex against the text; it did not view the pages. The notices are not kept in this repository."
+        }
+      ],
+      "hazardAreasNote": "Five Coast Guard hazard areas for northeast Starlink Group 10 missions, three of them distinct (2024; 2026, used for three missions; and 2026 for G10-44), all lying about 44° from SLC-40, 612 to 649 km out, about 256 by 72 km. This row's filed center, 633.45 km at 44.15° on the ellipsoid, lies inside each of them, 0.3 to 1.1 km from its axis; a point 633.45 km out at 40.5°, the mission's derived launch direction, lies outside each, 2.4 to 5.9 km beyond its northwest edge. So they are evidence that the center fits Group 10 northeast missions of 2024 to 2026; they are areas, not positions, and come from the same planning as the filing, so they are not counted as independent positions for the row's uncertainty, which stays 75 km. None is for sl-10-42: its notice could not be read."
+    },
+    {
+      "id": "slc-40-starlink-43-degree-shell-southeast",
+      "padSiteId": "slc-40",
+      "kindOfOrbit": "starlink-43-degree-shell",
+      "kindOfOrbitDescription": "Starlink satellites for the 43° shell (Group 6), flown southeast, northeast of the Bahamas.",
+      "directionFlown": "southeast",
+      "basis": "published",
+      "center": {
+        "latitudeDeg": 25.693611,
+        "longitudeDeg": -75.095,
+        "source": "https://apps.fcc.gov/oetcf/els/reports/STA_Print.cfm?mode=current&application_seq=126467",
+        "sourceFields": "The FCC's report of the special temporary authorization for Starlink 6-28 (2023): its center and radius.",
+        "asReported": "25 41 37 N, 75 5 42 W",
+        "asReportedNote": "The coordinates in the filing's own notation, as the research report gives them for this filing. They are not a quotation: the report does not quote the filing's words around them.",
+        "derivation": "Degrees, minutes and seconds (N or NL north, W or WL west) converted to decimal degrees and rounded to 6 decimal places (about 0.1 m).",
+        "datum": "The filing does not state a datum. NAD 83, the usual one for FCC coordinates, and WGS 84 differ by a meter or two here, far below the row's uncertainty.",
+        "notConfirmed": "Taken from a research report of 2026-11-14 (not kept in this repository), whose author read this source on that day; not re-read for this file, which was written without network requests. The research report read this page only through a page-fetch helper, which summarizes; the quotation and figures are as the helper gave them, not checked against the page's own text. A search summary gave the same values. The radius the helper reported is 75 km. Carrying a center filed in 2023 to the missions of 2025-26 is an inference."
+      },
+      "otherSources": [
+        {
+          "source": "https://spaceflightnow.com/2023/06/12/falcon-9-starlink-5-11-coverage/",
+          "quote": "around 400 miles (640 kilometers) downrange",
+          "note": "A distance, not a position, for Starlink 5-11, which the same article describes as \"heading southeast\" to a 43-degree orbit. The center is 630 km from SLC-40 at 119°.",
+          "notConfirmed": "The research report read this page only through a page-fetch helper, which summarizes; the quotation and figures are as the helper gave them, not checked against the page's own text."
+        },
+        {
+          "source": "https://spaceflightnow.com/2026/02/24/live-coverage-spacex-to-launch-29-starlink-satellites-on-falcon-9-rocket-from-cape-canaveral-8/",
+          "quote": "northeast of The Bahamas",
+          "note": "Shows the same area still in use in 2026, without a distance.",
+          "notConfirmed": "The research report read this page only through a page-fetch helper, which summarizes; the quotation and figures are as the helper gave them, not checked against the page's own text."
+        }
+      ],
+      "launchLibrary2": "The project's reading of Launch Library 2's records, through the research report: 600.0 on all 23 Group 6 landings swept, the Atlantic default.",
+      "uncertainty": {
+        "kind": "radius",
+        "radiusM": 75000,
+        "source": "estimate",
+        "reasoning": "The project's rule, a strict reading of the table's radii (docs/spec/flight-model.md, \"Landing positions\"): 40 km only where at least two independent published positions for the row exist and lie within 40 km of the entered one; 75 km, a filing's own radius, where the row rests on one filing or on filings that share one center; unknown for an inferred row. Here one filing gives the position; the press gives a distance of 640 km, which agrees with the center's 630 km but is not a position, so nothing independent narrows the filing's 75 km."
+      },
+      "restsOn": {
+        "filings": 1,
+        "of": "One FCC filing (2023)."
+      }
+    },
+    {
+      "id": "slc-40-starlink-53-degree-shell-southeast",
+      "padSiteId": "slc-40",
+      "kindOfOrbit": "starlink-53-degree-shell",
+      "kindOfOrbitDescription": "Starlink satellites for the 53° shell (Group 10), flown southeast on the route over the Bahamas, in use since February 2025.",
+      "directionFlown": "southeast",
+      "basis": "inferred",
+      "alongLaunchDirection": {
+        "downrangeDistanceM": 600000,
+        "source": "https://lldev.thespacedevs.com/2.3.0/launches/previous/?lsp__name=SpaceX&mode=detailed&limit=100&ordering=-net&format=json",
+        "alsoSources": [
+          "https://lldev.thespacedevs.com/2.3.0/launches/previous/?lsp__name=SpaceX&mode=detailed&limit=100&ordering=-net&format=json&offset=100"
+        ],
+        "credit": "Launch Library 2, by The Space Devs (https://thespacedevs.com).",
+        "sourceFields": "downrange_distance of each droneship landing, embedded in each launch under rocket.launcher_stage[].landing, for the launches of 2025-08-01 to 2026-11-13.",
+        "derivation": "Launch Library 2's default for the Atlantic droneships, 600.0, read as kilometers. The mission's launch direction over the ground (launchDirection.azimuthGroundRelativeDeg in its record) gives the bearing from the pad: the position is the point that distance from the pad along the geodesic leaving the pad at that azimuth, on the WGS 84 ellipsoid.",
+        "notConfirmed": "Taken from a research report of 2026-11-14 (not kept in this repository), whose author read this source on that day; not re-read for this file, which was written without network requests. Launch Library 2 states no unit and no source for downrange_distance. The research report read it as kilometers because, for six landings on land, it matches the distance between Launch Library 2's own points for the pad and the landing zone (such as 0.4 for Landing Zone 4 from SLC-4E, whose Launch Library 2 points are 0.400 km apart; the points entered in data/sites.json are 431 m apart, since SLC-4E's entered point is OpenStreetMap's). The value is a default set for each droneship, not a measurement of any mission: the Starlink values never vary, while the independent figures for the same kinds of mission do, by 30 to 85 km."
+      },
+      "otherSources": [
+        {
+          "source": "https://satnews.com/2025/02/18/spacexs-falcon-9-launches-starlink-smallsats-from-the-cape-and-lands-in-the-bahamas-for-the-first-time/",
+          "quote": "north of Exuma, south of Eleuthera and west of Cat Island",
+          "note": "Place names only. The research report reads them as about 24.5° N, 76.0° W, about 645 km from SLC-40 at 134°, to perhaps 50 km; that reading is its own inference and is not entered.",
+          "notConfirmed": "The research report read this page only through a page-fetch helper, which summarizes; the quotation and figures are as the helper gave them, not checked against the page's own text."
+        },
+        {
+          "source": "https://www.yahoo.com/news/articles/spacex-launch-tonight-feature-rare-141000570.html",
+          "quote": "off the coast of the Bahamas",
+          "note": "Orlando Sentinel, 2026-02-19, Starlink 10-36.",
+          "notConfirmed": "The research report read this page only through a page-fetch helper, which summarizes; the quotation and figures are as the helper gave them, not checked against the page's own text."
+        },
+        {
+          "source": "https://fox35orlando.com/news/spacex-makes-history-after-launching-rocket-from-florida-landing-booster-bahamas",
+          "quote": "launching into a southeast trajectory",
+          "note": "Attributed there to SpaceX; it gives the direction, not a position.",
+          "notConfirmed": "The research report read this page only through a page-fetch helper, which summarizes; the quotation and figures are as the helper gave them, not checked against the page's own text."
+        }
+      ],
+      "launchLibrary2": "The project's reading of Launch Library 2's records, through the research report: 600.0, the Atlantic default, the same value as on the northeast flights of the same shell.",
+      "uncertainty": {
+        "kind": "unknown",
+        "reasoning": "No source publishes a position for this kind of mission, so there is nothing to compare the inferred one with, and how far the ship sits from it is not known. The project's rule: a row with no published position is placed along the mission's launch direction at Launch Library 2's default distance, marked inferred, with its uncertainty unknown."
+      },
+      "restsOn": {
+        "launchLibrary2Default": {
+          "landingsCarryingIt": 60,
+          "of": "The Atlantic default, 600.0, is carried by 60 of the 62 Starlink Group 6 and Group 10 droneship landings from SLC-40 and LC-39A in Launch Library 2's records of 2025-08-01 to 2026-11-13 (the other two carry 605.0), and by some landings of other kinds, which the research report did not count. This describes the default, not this row's kind of mission: it is one value set for the ships, repeated, not a set of measurements."
+        }
+      }
+    },
+    {
+      "id": "slc-40-geostationary-transfer",
+      "padSiteId": "slc-40",
+      "kindOfOrbit": "geostationary-transfer",
+      "kindOfOrbitDescription": "Geostationary transfer orbits, flown about due east. This kind of orbit is inferred: the filing that gives the position does not say what its mission was, and the research report takes it for a geostationary transfer launch because its center lies due east of the pad.",
+      "directionFlown": "any",
+      "basis": "published",
+      "center": {
+        "latitudeDeg": 28.414722,
+        "longitudeDeg": -74.020833,
+        "source": "https://apps.fcc.gov/els/GetAtt.html?id=272576",
+        "sourceFields": "FCC special temporary authorization 0494-EX-ST-2021 (SpaceX, call sign WG9XHP, effective 2021-05-21).",
+        "quotes": [
+          "Autonomous Drone Ship, within 40.5 nautical miles, within 75 km, centered around NL 28-24-53; WL 74-01-15",
+          "SpaceX F9 Mission 1441"
+        ],
+        "derivation": "Degrees, minutes and seconds (N or NL north, W or WL west) converted to decimal degrees and rounded to 6 decimal places (about 0.1 m).",
+        "datum": "The filing does not state a datum. NAD 83, the usual one for FCC coordinates, and WGS 84 differ by a meter or two here, far below the row's uncertainty.",
+        "notConfirmed": "Taken from a research report of 2026-11-14 (not kept in this repository), whose author read this source on that day; not re-read for this file, which was written without network requests. That Mission 1441 was a geostationary transfer launch is an inference from its center lying due east of the pad (642 km at 90°). Carrying a center filed in 2021 to the missions of 2025-26 is an inference too."
+      },
+      "note": "A 2016 press figure for JCSAT-16, \"nearly 400 miles east\" of Cape Canaveral (about 640 km), agrees with the center's distance, but it is known only from a search summary, was never read on its page and has no address recorded, so it is not entered as a source.",
+      "launchLibrary2": "The project's reading of Launch Library 2's records, through the research report: 650.0, 650.0 and 655.0 on three geostationary transfer missions of 2025-26, set by hand.",
+      "uncertainty": {
+        "kind": "radius",
+        "radiusM": 75000,
+        "source": "estimate",
+        "reasoning": "The project's rule, a strict reading of the table's radii (docs/spec/flight-model.md, \"Landing positions\"): 40 km only where at least two independent published positions for the row exist and lie within 40 km of the entered one; 75 km, a filing's own radius, where the row rests on one filing or on filings that share one center; unknown for an inferred row. Here one filing gives the position, and nothing independent narrows its 75 km."
+      },
+      "restsOn": {
+        "filings": 1,
+        "of": "One FCC filing (2021)."
+      }
+    },
+    {
+      "id": "slc-40-medium-earth-orbit",
+      "padSiteId": "slc-40",
+      "kindOfOrbit": "medium-earth-orbit",
+      "kindOfOrbitDescription": "Medium Earth orbits: GPS III (55°) and O3b mPower (equatorial).",
+      "directionFlown": "any",
+      "basis": "inferred",
+      "alongLaunchDirection": {
+        "downrangeDistanceM": 600000,
+        "source": "https://lldev.thespacedevs.com/2.3.0/launches/previous/?lsp__name=SpaceX&mode=detailed&limit=100&ordering=-net&format=json",
+        "alsoSources": [
+          "https://lldev.thespacedevs.com/2.3.0/launches/previous/?lsp__name=SpaceX&mode=detailed&limit=100&ordering=-net&format=json&offset=100"
+        ],
+        "credit": "Launch Library 2, by The Space Devs (https://thespacedevs.com).",
+        "sourceFields": "downrange_distance of each droneship landing, embedded in each launch under rocket.launcher_stage[].landing, for the launches of 2025-08-01 to 2026-11-13.",
+        "derivation": "Launch Library 2's default for the Atlantic droneships, 600.0, read as kilometers. The mission's launch direction over the ground (launchDirection.azimuthGroundRelativeDeg in its record) gives the bearing from the pad: the position is the point that distance from the pad along the geodesic leaving the pad at that azimuth, on the WGS 84 ellipsoid.",
+        "notConfirmed": "Taken from a research report of 2026-11-14 (not kept in this repository), whose author read this source on that day; not re-read for this file, which was written without network requests. Launch Library 2 states no unit and no source for downrange_distance. The research report read it as kilometers because, for six landings on land, it matches the distance between Launch Library 2's own points for the pad and the landing zone (such as 0.4 for Landing Zone 4 from SLC-4E, whose Launch Library 2 points are 0.400 km apart; the points entered in data/sites.json are 431 m apart, since SLC-4E's entered point is OpenStreetMap's). The value is a default set for each droneship, not a measurement of any mission: the Starlink values never vary, while the independent figures for the same kinds of mission do, by 30 to 85 km."
+      },
+      "launchLibrary2": "The project's reading of Launch Library 2's records, through the research report: for this kind's landings, values set by hand, not the Atlantic default of 600.0: 570.0 on two GPS III landings and 660.0 on one O3b mPower landing. The row uses the ship's default all the same, as the project's rule for rows with no published position says, and these values are kept here only as Launch Library 2's own.",
+      "uncertainty": {
+        "kind": "unknown",
+        "reasoning": "No source publishes a position for this kind of mission, so there is nothing to compare the inferred one with, and how far the ship sits from it is not known. The project's rule: a row with no published position is placed along the mission's launch direction at Launch Library 2's default distance, marked inferred, with its uncertainty unknown."
+      },
+      "restsOn": {
+        "launchLibrary2Default": {
+          "landingsCarryingIt": 60,
+          "of": "The Atlantic default, 600.0, is carried by 60 of the 62 Starlink Group 6 and Group 10 droneship landings from SLC-40 and LC-39A in Launch Library 2's records of 2025-08-01 to 2026-11-13 (the other two carry 605.0), and by some landings of other kinds, which the research report did not count. This describes the default, not this row's kind of mission: it is one value set for the ships, repeated, not a set of measurements."
+        },
+        "missionsOfThisKind": {
+          "count": 3,
+          "of": "Landings of this kind in Launch Library 2's records read by the research report: two GPS III, one O3b mPower. None carries the default."
+        }
+      }
+    },
+    {
+      "id": "slc-40-other-low-earth-orbit",
+      "padSiteId": "slc-40",
+      "kindOfOrbit": "other-low-earth-orbit",
+      "kindOfOrbitDescription": "Low Earth orbits other than Starlink's and the Space Station's, such as BlueBird, Amazon Leo, Bandwagon and Starfall.",
+      "directionFlown": "any",
+      "basis": "inferred",
+      "alongLaunchDirection": {
+        "downrangeDistanceM": 600000,
+        "source": "https://lldev.thespacedevs.com/2.3.0/launches/previous/?lsp__name=SpaceX&mode=detailed&limit=100&ordering=-net&format=json",
+        "alsoSources": [
+          "https://lldev.thespacedevs.com/2.3.0/launches/previous/?lsp__name=SpaceX&mode=detailed&limit=100&ordering=-net&format=json&offset=100"
+        ],
+        "credit": "Launch Library 2, by The Space Devs (https://thespacedevs.com).",
+        "sourceFields": "downrange_distance of each droneship landing, embedded in each launch under rocket.launcher_stage[].landing, for the launches of 2025-08-01 to 2026-11-13.",
+        "derivation": "Launch Library 2's default for the Atlantic droneships, 600.0, read as kilometers. The mission's launch direction over the ground (launchDirection.azimuthGroundRelativeDeg in its record) gives the bearing from the pad: the position is the point that distance from the pad along the geodesic leaving the pad at that azimuth, on the WGS 84 ellipsoid.",
+        "notConfirmed": "Taken from a research report of 2026-11-14 (not kept in this repository), whose author read this source on that day; not re-read for this file, which was written without network requests. Launch Library 2 states no unit and no source for downrange_distance. The research report read it as kilometers because, for six landings on land, it matches the distance between Launch Library 2's own points for the pad and the landing zone (such as 0.4 for Landing Zone 4 from SLC-4E, whose Launch Library 2 points are 0.400 km apart; the points entered in data/sites.json are 431 m apart, since SLC-4E's entered point is OpenStreetMap's). The value is a default set for each droneship, not a measurement of any mission: the Starlink values never vary, while the independent figures for the same kinds of mission do, by 30 to 85 km."
+      },
+      "launchLibrary2": "The project's reading of Launch Library 2's records, through the research report: for this kind's landings, one or two of each, mixed values: BlueBird 635.0 and Starfall 650.0, set by hand, and Amazon Leo and Bandwagon 600.0, the Atlantic default. The row uses the ship's default all the same, as the project's rule for rows with no published position says, and these values are kept here only as Launch Library 2's own.",
+      "uncertainty": {
+        "kind": "unknown",
+        "reasoning": "No source publishes a position for this kind of mission, so there is nothing to compare the inferred one with, and how far the ship sits from it is not known. The project's rule: a row with no published position is placed along the mission's launch direction at Launch Library 2's default distance, marked inferred, with its uncertainty unknown."
+      },
+      "restsOn": {
+        "launchLibrary2Default": {
+          "landingsCarryingIt": 60,
+          "of": "The Atlantic default, 600.0, is carried by 60 of the 62 Starlink Group 6 and Group 10 droneship landings from SLC-40 and LC-39A in Launch Library 2's records of 2025-08-01 to 2026-11-13 (the other two carry 605.0), and by some landings of other kinds, which the research report did not count. This describes the default, not this row's kind of mission: it is one value set for the ships, repeated, not a set of measurements."
+        }
+      }
+    },
+    {
+      "id": "lc-39a-any",
+      "padSiteId": "lc-39a",
+      "kindOfOrbit": "any",
+      "kindOfOrbitDescription": "Any mission from LC-39A that lands on a droneship.",
+      "directionFlown": "any",
+      "basis": "inferred",
+      "alongLaunchDirection": {
+        "downrangeDistanceM": 600000,
+        "source": "https://lldev.thespacedevs.com/2.3.0/launches/previous/?lsp__name=SpaceX&mode=detailed&limit=100&ordering=-net&format=json",
+        "alsoSources": [
+          "https://lldev.thespacedevs.com/2.3.0/launches/previous/?lsp__name=SpaceX&mode=detailed&limit=100&ordering=-net&format=json&offset=100"
+        ],
+        "credit": "Launch Library 2, by The Space Devs (https://thespacedevs.com).",
+        "sourceFields": "downrange_distance of each droneship landing, embedded in each launch under rocket.launcher_stage[].landing, for the launches of 2025-08-01 to 2026-11-13.",
+        "derivation": "Launch Library 2's default for the Atlantic droneships, 600.0, read as kilometers. The mission's launch direction over the ground (launchDirection.azimuthGroundRelativeDeg in its record) gives the bearing from the pad: the position is the point that distance from the pad along the geodesic leaving the pad at that azimuth, on the WGS 84 ellipsoid.",
+        "notConfirmed": "Taken from a research report of 2026-11-14 (not kept in this repository), whose author read this source on that day; not re-read for this file, which was written without network requests. Launch Library 2 states no unit and no source for downrange_distance. The research report read it as kilometers because, for six landings on land, it matches the distance between Launch Library 2's own points for the pad and the landing zone (such as 0.4 for Landing Zone 4 from SLC-4E, whose Launch Library 2 points are 0.400 km apart; the points entered in data/sites.json are 431 m apart, since SLC-4E's entered point is OpenStreetMap's). The value is a default set for each droneship, not a measurement of any mission: the Starlink values never vary, while the independent figures for the same kinds of mission do, by 30 to 85 km."
+      },
+      "note": "The research report suggests that a mission from LC-39A could use the SLC-40 row of its kind, since the ship does not depend on which pad is used; but SLC-40 is 5.8 km away, more than the acceptance bar's 2 km, and no source gives a position for LC-39A's missions, so under the project's rule for rows with no published position this row lays the distance from LC-39A. Which a mission from LC-39A uses is for the piece that chooses a row.",
+      "launchLibrary2": "The project's reading of Launch Library 2's records, through the research report: 600.0, the Atlantic default, on eight Starlink Group 6 and Group 10 landings from LC-39A, and 550.0, set by hand, on one, IMAP's.",
+      "uncertainty": {
+        "kind": "unknown",
+        "reasoning": "No source publishes a position for this kind of mission, so there is nothing to compare the inferred one with, and how far the ship sits from it is not known. The project's rule: a row with no published position is placed along the mission's launch direction at Launch Library 2's default distance, marked inferred, with its uncertainty unknown."
+      },
+      "restsOn": {
+        "launchLibrary2Default": {
+          "landingsCarryingIt": 60,
+          "of": "The Atlantic default, 600.0, is carried by 60 of the 62 Starlink Group 6 and Group 10 droneship landings from SLC-40 and LC-39A in Launch Library 2's records of 2025-08-01 to 2026-11-13 (the other two carry 605.0), and by some landings of other kinds, which the research report did not count. This describes the default, not this row's kind of mission: it is one value set for the ships, repeated, not a set of measurements."
+        },
+        "missionsOfThisKind": {
+          "count": 9,
+          "of": "Droneship missions from LC-39A in the research report's sweep of SpaceX's mission files, 2025-08 to 2026-11: five Starlink Group 6, three Group 10 and one science mission (IMAP). Eight of their landings carry the default."
+        }
+      }
+    },
+    {
+      "id": "slc-4e-starlink-groups-4-6-7-southeast",
+      "padSiteId": "slc-4e",
+      "kindOfOrbit": "starlink-groups-4-6-7",
+      "kindOfOrbitDescription": "Starlink Groups 4, 6 and 7 from Vandenberg (2022-23), flown southeast, off Baja California.",
+      "directionFlown": "southeast",
+      "basis": "published",
+      "center": {
+        "latitudeDeg": 29.792222,
+        "longitudeDeg": -116.705648,
+        "source": "https://apps.fcc.gov/oetcf/els/reports/STA_Print.cfm?mode=current&application_seq=118080",
+        "alsoSources": [
+          "https://apps.fcc.gov/oetcf/els/reports/STA_Print.cfm?mode=current&application_seq=125518",
+          "https://apps.fcc.gov/oetcf/els/reports/STA_Print.cfm?mode=current&application_seq=128764",
+          "https://apps.fcc.gov/oetcf/els/reports/STA_Print.cfm?mode=current&application_seq=128766"
+        ],
+        "sourceFields": "The FCC's reports of the special temporary authorizations for Starlink 4-29 (2022), 6-27, 7-10 and 7-11 (2023): their centers, each with a radius of 75 km.",
+        "asReported": [
+          "29 47 54 N, 116 40 39 W",
+          "29 41 52 N, 116 41 19 W",
+          "29 52 50 N, 116 45 3 W"
+        ],
+        "asReportedNote": "The coordinates of Starlink 4-29, 6-27 and 7-10 (which 7-11 shares) in the filings' own notation, as the research report gives them. They are not quotations: the report does not quote the filings' words around them.",
+        "derivation": "The mean of the three distinct centers (Starlink 7-10 and 7-11 share the third), each converted from degrees, minutes and seconds to decimal degrees, averaged in latitude and in longitude, and rounded to 6 decimal places. The centers lie 11 to 21 km apart and 640 to 660 km from the pad at 144° to 145°; the mean is 651 km from SLC-4E at 144.5°. The research report gives the mean as 29.80° N, 116.68° W, which is 2.6 km from the mean of the centers it lists; the mean worked out from the centers is entered.",
+        "datum": "The filing does not state a datum. NAD 83, the usual one for FCC coordinates, and WGS 84 differ by a meter or two here, far below the row's uncertainty.",
+        "notConfirmed": "Taken from a research report of 2026-11-14 (not kept in this repository), whose author read this source on that day; not re-read for this file, which was written without network requests. The research report read this page only through a page-fetch helper, which summarizes; the quotation and figures are as the helper gave them, not checked against the page's own text. The 7-11 values also matched a search summary. These groups flew in 2022-23; carrying the position to any later group is an inference."
+      },
+      "otherSources": [
+        {
+          "source": "https://spaceflightnow.com/2023/07/20/falcon-9-punches-through-fog-on-first-west-coast-launch-of-starlink-2nd-generation-satellites/",
+          "quote": "about 410 miles (660km) downrange",
+          "notConfirmed": "The research report read this page only through a page-fetch helper, which summarizes; the quotation and figures are as the helper gave them, not checked against the page's own text."
+        },
+        {
+          "source": "https://spaceflightnow.com/2023/10/21/live-coverage-spacex-falcon-9-to-launch-21-starlink-satellites-from-california/",
+          "quote": "about 400 miles downrange (644km)... offshore of Baja California",
+          "notConfirmed": "The research report read this page only through a page-fetch helper, which summarizes; the quotation and figures are as the helper gave them, not checked against the page's own text."
+        }
+      ],
+      "uncertainty": {
+        "kind": "radius",
+        "radiusM": 40000,
+        "source": "estimate",
+        "reasoning": "The project's rule, a strict reading of the table's radii (docs/spec/flight-model.md, \"Landing positions\"): 40 km only where at least two independent published positions for the row exist and lie within 40 km of the entered one; 75 km, a filing's own radius, where the row rests on one filing or on filings that share one center; unknown for an inferred row. Here three filings give three distinct centers, each within 11 km of the entered mean (independentPositions). Two press figures, 644 and 660 km downrange, agree with their distances but are not positions. Each filing allows 75 km around its center.",
+        "independentPositions": [
+          {
+            "filing": "Starlink 4-29 (2022)",
+            "source": "https://apps.fcc.gov/oetcf/els/reports/STA_Print.cfm?mode=current&application_seq=118080",
+            "distanceFromEnteredM": 2805
+          },
+          {
+            "filing": "Starlink 6-27 (2023)",
+            "source": "https://apps.fcc.gov/oetcf/els/reports/STA_Print.cfm?mode=current&application_seq=125518",
+            "distanceFromEnteredM": 10598
+          },
+          {
+            "filing": "Starlink 7-10 and 7-11 (2023), one shared center",
+            "source": "https://apps.fcc.gov/oetcf/els/reports/STA_Print.cfm?mode=current&application_seq=128764",
+            "distanceFromEnteredM": 10721
+          }
+        ],
+        "derivation": "Each distance is the great-circle distance on WGS 84 from the filing's center to the entered position, by Vincenty's inverse method, to the meter."
+      },
+      "restsOn": {
+        "filings": 4,
+        "of": "FCC filings of 2022-23 with three distinct centers."
+      }
+    },
+    {
+      "id": "slc-4e-starlink-groups-11-15-17",
+      "padSiteId": "slc-4e",
+      "kindOfOrbit": "starlink-groups-11-15-17",
+      "kindOfOrbitDescription": "Starlink Groups 11, 15 and 17 from Vandenberg (2025-26), the commonest Pacific droneship missions.",
+      "directionFlown": "any",
+      "basis": "inferred",
+      "alongLaunchDirection": {
+        "downrangeDistanceM": 574000,
+        "source": "https://lldev.thespacedevs.com/2.3.0/launches/previous/?lsp__name=SpaceX&mode=detailed&limit=100&ordering=-net&format=json",
+        "alsoSources": [
+          "https://lldev.thespacedevs.com/2.3.0/launches/previous/?lsp__name=SpaceX&mode=detailed&limit=100&ordering=-net&format=json&offset=100"
+        ],
+        "credit": "Launch Library 2, by The Space Devs (https://thespacedevs.com).",
+        "sourceFields": "downrange_distance of each droneship landing, embedded in each launch under rocket.launcher_stage[].landing, for the launches of 2025-08-01 to 2026-11-13.",
+        "derivation": "Launch Library 2's default for the Pacific droneships, 574.0, read as kilometers. The mission's launch direction over the ground (launchDirection.azimuthGroundRelativeDeg in its record) gives the bearing from the pad: the position is the point that distance from the pad along the geodesic leaving the pad at that azimuth, on the WGS 84 ellipsoid.",
+        "notConfirmed": "Taken from a research report of 2026-11-14 (not kept in this repository), whose author read this source on that day; not re-read for this file, which was written without network requests. Launch Library 2 states no unit and no source for downrange_distance. The research report read it as kilometers because, for six landings on land, it matches the distance between Launch Library 2's own points for the pad and the landing zone (such as 0.4 for Landing Zone 4 from SLC-4E, whose Launch Library 2 points are 0.400 km apart; the points entered in data/sites.json are 431 m apart, since SLC-4E's entered point is OpenStreetMap's). The value is a default set for each droneship, not a measurement of any mission: the Starlink values never vary, while the independent figures for the same kinds of mission do, by 30 to 85 km."
+      },
+      "otherSources": [
+        {
+          "source": "https://spaceflightnow.com/2026/07/25/live-coverage-spacex-falcon-9-to-launch-starlink-satellites-from-west-coast/",
+          "quote": "stationed about 380 miles downrange in the Pacific Ocean",
+          "note": "For Starlink 17-51: about 611.6 km, 37.6 km beyond the default used here. The reporter's narration, not attributed to SpaceX.",
+          "notConfirmed": "The research report read this page only through a page-fetch helper, which summarizes; the quotation and figures are as the helper gave them, not checked against the page's own text."
+        }
+      ],
+      "note": "No filing was found for these groups, and the research report did not establish which direction they fly relative to Groups 4, 6 and 7, so the row does not divide by direction.",
+      "launchLibrary2": "The project's reading of Launch Library 2's records, through the research report: 574.0, the Pacific default, on all 77 landings of these groups.",
+      "uncertainty": {
+        "kind": "unknown",
+        "reasoning": "No source publishes a position for this kind of mission, so there is nothing to compare the inferred one with, and how far the ship sits from it is not known. The project's rule: a row with no published position is placed along the mission's launch direction at Launch Library 2's default distance, marked inferred, with its uncertainty unknown."
+      },
+      "restsOn": {
+        "launchLibrary2Default": {
+          "landingsCarryingIt": 84,
+          "of": "The Pacific default, 574.0, is carried by all 77 Starlink Group 11, 15 and 17 droneship landings and by 7 USSF launches in Launch Library 2's records of 2025-08-01 to 2026-11-13. This describes the default, not this row's kind of mission: it is one value set for the ship, repeated, not a set of measurements."
+        },
+        "missionsOfThisKind": {
+          "count": 79,
+          "of": "Droneship missions of these groups in the research report's sweep of SpaceX's mission files, 2025-08 to 2026-11 (53 of Group 17, 14 of Group 15, 12 of Group 11); Launch Library 2's records read by the report hold 77 of their landings."
+        }
+      }
+    },
+    {
+      "id": "slc-4e-polar-and-sun-synchronous",
+      "padSiteId": "slc-4e",
+      "kindOfOrbit": "polar-and-sun-synchronous",
+      "kindOfOrbitDescription": "Polar and Sun-synchronous orbits from Vandenberg: Transporter, SDA, NROL and USSF launches.",
+      "directionFlown": "any",
+      "basis": "inferred",
+      "alongLaunchDirection": {
+        "downrangeDistanceM": 574000,
+        "source": "https://lldev.thespacedevs.com/2.3.0/launches/previous/?lsp__name=SpaceX&mode=detailed&limit=100&ordering=-net&format=json",
+        "alsoSources": [
+          "https://lldev.thespacedevs.com/2.3.0/launches/previous/?lsp__name=SpaceX&mode=detailed&limit=100&ordering=-net&format=json&offset=100"
+        ],
+        "credit": "Launch Library 2, by The Space Devs (https://thespacedevs.com).",
+        "sourceFields": "downrange_distance of each droneship landing, embedded in each launch under rocket.launcher_stage[].landing, for the launches of 2025-08-01 to 2026-11-13.",
+        "derivation": "Launch Library 2's default for the Pacific droneships, 574.0, read as kilometers. The mission's launch direction over the ground (launchDirection.azimuthGroundRelativeDeg in its record) gives the bearing from the pad: the position is the point that distance from the pad along the geodesic leaving the pad at that azimuth, on the WGS 84 ellipsoid.",
+        "notConfirmed": "Taken from a research report of 2026-11-14 (not kept in this repository), whose author read this source on that day; not re-read for this file, which was written without network requests. Launch Library 2 states no unit and no source for downrange_distance. The research report read it as kilometers because, for six landings on land, it matches the distance between Launch Library 2's own points for the pad and the landing zone (such as 0.4 for Landing Zone 4 from SLC-4E, whose Launch Library 2 points are 0.400 km apart; the points entered in data/sites.json are 431 m apart, since SLC-4E's entered point is OpenStreetMap's). The value is a default set for each droneship, not a measurement of any mission: the Starlink values never vary, while the independent figures for the same kinds of mission do, by 30 to 85 km."
+      },
+      "otherSources": [
+        {
+          "source": "https://en.wikipedia.org/wiki/Autonomous_spaceport_drone_ship",
+          "quote": "about 370 km (230 mi) downrange",
+          "note": "The first Pacific landing, 2017; an attempt in 2016 was \"about 320 km (200 mi)\". Too old to stand for today's missions.",
+          "notConfirmed": "Taken from a research report of 2026-11-14 (not kept in this repository), whose author read this source on that day; not re-read for this file, which was written without network requests."
+        }
+      ],
+      "launchLibrary2": "The project's reading of Launch Library 2's records, through the research report: for this kind's landings, mixed values: 574.0, the Pacific default, on 7 USSF launches, and values set by hand on the rest: Transporter 600.0 (3), SDA 650.0 (3), NROL-172 610.0 (1). The row uses the ship's default all the same, as the project's rule for rows with no published position says, and these values are kept here only as Launch Library 2's own.",
+      "uncertainty": {
+        "kind": "unknown",
+        "reasoning": "No source publishes a position for this kind of mission, so there is nothing to compare the inferred one with, and how far the ship sits from it is not known. The project's rule: a row with no published position is placed along the mission's launch direction at Launch Library 2's default distance, marked inferred, with its uncertainty unknown."
+      },
+      "restsOn": {
+        "launchLibrary2Default": {
+          "landingsCarryingIt": 84,
+          "of": "The Pacific default, 574.0, is carried by all 77 Starlink Group 11, 15 and 17 droneship landings and by 7 USSF launches in Launch Library 2's records of 2025-08-01 to 2026-11-13. This describes the default, not this row's kind of mission: it is one value set for the ship, repeated, not a set of measurements."
+        },
+        "missionsOfThisKind": {
+          "count": 14,
+          "of": "Landings of this kind in Launch Library 2's records read by the research report: 7 USSF, 3 Transporter, 3 SDA and 1 NROL-172. The report's sweep of SpaceX's mission files counts 13 national security and 3 rideshare droneship missions from SLC-4E."
+        }
+      }
+    }
+  ]
+}

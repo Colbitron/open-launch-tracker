@@ -1,0 +1,269 @@
+/*
+ * What a text page puts on its surface: its title, the lede under it,
+ * running text, sections and links. Every text page uses these, so they are
+ * here rather than in each page; what one page alone has, such as the FAQ's
+ * list of questions or the key on About, is styled in that page. The
+ * layout (+layout.svelte) imports this file, so it is loaded with the text
+ * pages only, and every rule is under .text-page, so it reaches nothing on
+ * a globe page after a visitor goes back to one.
+ *
+ * The scale: 13 (--text-s), 15 (--text-m), 17 (--text-read), 22
+ * (--text-l), and 30 to 44 CSS pixels (--text-title). The viewer's own
+ * interface typeface; no font is downloaded. Nothing here moves.
+ */
+
+.text-page h1 {
+  margin-block: 0;
+  font-size: var(--text-title);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.text-page main p,
+.text-page main ul,
+.text-page main ol {
+  font-size: var(--text-read);
+  line-height: 1.6;
+}
+
+.text-page main p {
+  margin-block: var(--space-m) 0;
+  text-wrap: pretty;
+}
+
+/* The sentence or two under the title: larger and quieter than the text. */
+.text-page main p.lede {
+  margin-block-start: var(--space-s);
+  color: var(--color-text-muted);
+  font-size: var(--text-lede);
+  line-height: 1.4;
+}
+
+/* A section, or a question of the FAQ: a hairline, then its heading, as
+   the home page's lists and the mission page's sources are set apart. */
+.text-page main h2 {
+  margin-block: var(--space-xl) 0;
+  padding-block-start: var(--space-l);
+  border-block-start: 1px solid var(--color-border);
+  font-size: var(--text-l);
+  font-weight: 600;
+  line-height: 1.25;
+  text-wrap: balance;
+  /* A heading reached by a link within the page clears the window's edge. */
+  scroll-margin-block-start: var(--space-m);
+}
+
+.text-page main h2 + p {
+  margin-block-start: var(--space-xs);
+}
+
+/* A link in running text is in the accent and underlined, so the color
+   alone never says "link". */
+.text-page main a {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.text-page main a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.text-page main ul,
+.text-page main ol {
+  margin-block: var(--space-s) 0;
+  padding-inline-start: 1.25rem;
+}
+
+.text-page main li + li {
+  margin-block-start: 0.25rem;
+}
+
+/* Something said aside: smaller and quieter than the text it follows. */
+.text-page main p.note {
+  margin-block-start: var(--space-xs);
+  color: var(--color-text-muted);
+  font-size: var(--text-m);
+  line-height: 1.5;
+}
+
+/*
+ * A ledger: names down the start, what is said of each beside it, as
+ * Credits' entries are. Each entry is a div holding a dt and a dd, set
+ * apart by a hairline; from 40rem the name and the words are two columns,
+ * and below it the name is above.
+ */
+.text-page main dl.ledger {
+  margin-block: var(--space-m) 0;
+  font-size: var(--text-read);
+  line-height: 1.6;
+}
+
+.text-page main .ledger .entry {
+  padding-block: var(--space-m);
+  border-block-start: 1px solid var(--color-border);
+}
+
+.text-page main .ledger .entry:last-child {
+  padding-block-end: 0;
+}
+
+.text-page main .ledger dt {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.text-page main .ledger dd {
+  margin: 0.25rem 0 0;
+}
+
+.text-page main .ledger dd > * {
+  margin-block: 0;
+}
+
+.text-page main .ledger dd > * + * {
+  margin-block-start: 0.375rem;
+}
+
+/* The words a source asks to be credited with, or a notice its license
+   asks to be kept: set apart as a quotation, so that what is the source's
+   wording is told from what is the site's. */
+.text-page main .asked {
+  padding-inline-start: var(--space-s);
+  border-inline-start: 0.125rem solid var(--color-control-edge);
+}
+
+/* Where the source is: its own address, as a link, at the entry's end. */
+.text-page main .ledger .where {
+  font-size: var(--text-m);
+  line-height: 1.5;
+}
+
+@media (min-width: 40rem) {
+  .text-page main .ledger .entry {
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 1fr);
+    column-gap: var(--space-l);
+    align-items: baseline;
+  }
+
+  .text-page main .ledger dd {
+    margin: 0;
+  }
+}
+
+/* A name to be matched letter for letter, such as an item in the
+   browser's storage. A name that takes two lines keeps its box on both. */
+.text-page main code {
+  padding: 0.1em 0.3em;
+  border-radius: 0.25rem;
+  background-color: var(--color-control);
+  font-family: var(--font-code);
+  font-size: 0.875em;
+  overflow-wrap: anywhere;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/*
+ * A table of two columns, such as what the browser keeps, on Privacy: each
+ * row's first cell is its header, a name in code. Below 40rem each row is
+ * its name over what it holds, and the header row is kept for assistive
+ * technology only.
+ */
+.text-page main table.kept {
+  inline-size: 100%;
+  margin-block: var(--space-m) 0;
+  border-collapse: collapse;
+  font-size: var(--text-m);
+  line-height: 1.5;
+}
+
+.text-page main .kept th,
+.text-page main .kept td {
+  padding: var(--space-xs) 0;
+  border-block-start: 1px solid var(--color-border);
+  font-weight: 400;
+  text-align: start;
+  vertical-align: baseline;
+}
+
+.text-page main .kept thead th {
+  border-block-start: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-s);
+}
+
+.text-page main .kept tbody th {
+  padding-inline-end: var(--space-m);
+  white-space: nowrap;
+}
+
+.text-page main .kept code {
+  font-size: var(--text-s);
+}
+
+@media (width < 40rem) {
+  .text-page main .kept thead {
+    position: absolute;
+    clip-path: inset(50%);
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+  }
+
+  .text-page main .kept tr,
+  .text-page main .kept th,
+  .text-page main .kept td {
+    display: block;
+  }
+
+  .text-page main .kept tbody th {
+    padding-block-end: 0;
+    white-space: normal;
+  }
+
+  .text-page main .kept td {
+    padding-block-start: 0.25rem;
+    border-block-start: 0;
+  }
+}
+
+/* ---- A box that holds a control: the privacy page's switch ---- */
+
+.text-page main .boxed {
+  box-sizing: border-box;
+  max-inline-size: var(--measure-read);
+  margin-block-start: var(--space-m);
+  padding: var(--space-m);
+  border: 1px solid var(--color-control-edge);
+  border-radius: var(--radius);
+}
+
+.text-page main .boxed > :first-child {
+  margin-block-start: 0;
+}
+
+.text-page main .boxed .hint {
+  margin-block-start: var(--space-xs);
+  color: var(--color-text-muted);
+  font-size: var(--text-m);
+  line-height: 1.5;
+}
+
+/* The choice about analytics: its name, and its switch at the row's end,
+   or under the name where the two do not fit on one line, as a choice in
+   the settings is laid out. */
+.text-page main .choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs) var(--space-s);
+  font-size: var(--text-read);
+}
+
+.text-page main .choice > span {
+  font-weight: 600;
+}

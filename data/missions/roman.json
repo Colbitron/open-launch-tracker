@@ -1,0 +1,842 @@
+{
+  "about": "The mission record for SpaceX's Falcon Heavy launch of NASA's Nancy Grace Roman Space Telescope, SpaceX's roman, on 2026-08-30, written by hand on 2026-11-16 and checked whole against its sources: adopted from the history runner's generated record (data/README.md, 'Adopting a generated mission'), every one of its 29 events checked against SpaceX's mission detail as saved on 2026-11-14 by the sweep of SpaceX's timelines, kept outside this repository (data/README.md, 'Where the wordings came from'), with the facts the generated record lacks entered from NASA's, NASA/JPL's and SpaceX's own words and figures, each with its source. Everything above 'flown' is the plan; 'flown' holds the facts known as flown, kept apart from it, among them the comparison of the second stage's Predicted trajectory with NASA/JPL's ephemeris of Roman. Its vehicle profile is vehicle-profiles/falcon-heavy-earth-departure.json. See data/README.md for the conventions.",
+  "mission": {
+    "title": "Roman Space Telescope Mission",
+    "spacexLink": "roman",
+    "source": "https://content.spacex.com/api/spacex-website/launches-page-tiles",
+    "sourceField": "title, of the entry whose link is roman",
+    "note": "SpaceX's own title, as its mission list gives it and as the generated record names the mission (packages/flight-model/README.md, 'The naming rule')."
+  },
+  "rocket": {
+    "name": "Falcon Heavy",
+    "vehicleProfileId": "falcon-heavy-earth-departure",
+    "source": "https://content.spacex.com/api/spacex-website/launches-page-tiles",
+    "sourceField": "vehicle, of the entry whose link is roman",
+    "quote": "\"vehicle\": \"Falcon Heavy\"",
+    "note": "The profile is Falcon Heavy's with a second stage that leaves Earth's orbit, as Roman's did: two burns, the second leaving the parking orbit, and no third (SpaceX's timeline, entries 40129 to 40138)."
+  },
+  "tZero": {
+    "utc": "2026-08-30T11:26:04Z",
+    "precision": "second",
+    "source": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='-211'&OBJ_DATA='YES'&MAKE_EPHEM='YES'&EPHEM_TYPE='VECTORS'&CENTER='500@399'&REF_PLANE='FRAME'&REF_SYSTEM='ICRF'&START_TIME='2026-08-30 11:58'&STOP_TIME='2026-08-30 12:30'&STEP_SIZE='1 m'&TIME_TYPE='UT'&OUT_UNITS='KM-S'&VEC_TABLE='2'&CSV_FORMAT='YES'&VEC_LABELS='NO'",
+    "sourceField": "the header's BACKGROUND, for target -211",
+    "quote": "It launched 2026-Aug-30 11:26:04 UTC on a Falcon Heavy from Kennedy Space Center (LC-39A)",
+    "read": "2026-11-16",
+    "alsoSources": [
+      {
+        "source": "https://ll.thespacedevs.com/2.3.0/launches/previous/?lsp__name=SpaceX&mode=detailed&net__gte=2025-07-17T00:00:00Z&limit=100&ordering=-net&offset=0&format=json",
+        "sourceField": "net",
+        "fetched": "2026-11-15T04:51:51Z",
+        "read": "2026-11-16",
+        "credit": "Launch Library 2, by The Space Devs (https://thespacedevs.com).",
+        "quotes": ["\"net\":\"2026-08-30T11:26:04Z\""],
+        "launchLibrary2Launch": "521f3a1c-f977-4306-9b7f-495858719adf",
+        "note": "Launch Library 2's net for the launch matched to this mission in the history runner's CSV, fetched at 2026-11-15T04:51:51Z and read on 2026-11-16, kept outside this repository: the same second, but the project's rule takes a net only to the minute (packages/flight-model/README.md, 'T-zero and its precision'), so it supports the minute here and agrees with Horizons' second."
+      },
+      {
+        "source": "https://www.nasa.gov/news-release/nasas-dark-universe-seeking-nancy-grace-roman-space-telescope-launches/",
+        "quote": "The mission launched at 7:26 a.m. EDT Sunday aboard a SpaceX Falcon Heavy rocket from Launch Complex 39A at the agency's Kennedy Space Center in Florida.",
+        "note": "NASA's release 26-071 of 2026-08-30: 11:26 UTC, to the minute. A research pass of 2026-11-16, kept outside this repository, read these pages on that day; the quotations are as it gives them, and nothing else of the pages is kept here."
+      },
+      {
+        "source": "https://content.spacex.com/api/spacex-website/missions/roman",
+        "sourceField": "paragraphs[0]",
+        "quote": "On Sunday, August 30 at 7:26 a.m. ET Falcon Heavy launched NASA’s",
+        "note": "SpaceX's own text, to the minute."
+      }
+    ],
+    "note": "NASA/JPL Horizons' header for target -211, revised 2026-11-10, as the query in source returned it on 2026-11-16, the same query that gave departureOrbit's states: a primary source, to the second. Launch Library 2's net gives the same second; NASA, SpaceX and Spaceflight Now give the minute, 7:26 a.m. EDT, 11:26 UTC, which the second lies in. The record claims the second on Horizons' header, a primary source, although SpaceX, NASA and Launch Library 2 agree only on the minute. Until 2026-11-16 the record claimed the minute, with the same instant, 11:26:04: every event and trajectory is on the mission clock, so neither moved, and the comparison with Horizons under flown always used 11:26:04; only the status file's tZeroPrecision changed, and with it how the page shows T-zero and the times of day that count from it."
+  },
+  "launchSiteId": "lc-39a",
+  "launchSiteSource": {
+    "source": "https://content.spacex.com/api/spacex-website/missions/roman",
+    "sourceField": "paragraphs[0]",
+    "quote": "from Launch Complex 39A (LC-39A) at NASA’s Kennedy Space Center in Florida."
+  },
+  "launchDirection": {
+    "direction": "northeast",
+    "azimuthInertialDeg": 71.5,
+    "azimuthGroundRelativeDeg": 70.5,
+    "source": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='-211'&OBJ_DATA='YES'&MAKE_EPHEM='YES'&EPHEM_TYPE='VECTORS'&CENTER='500@399'&REF_PLANE='FRAME'&REF_SYSTEM='ICRF'&START_TIME='2026-08-30 11:58'&STOP_TIME='2026-08-30 12:30'&STEP_SIZE='1 m'&TIME_TYPE='UT'&OUT_UNITS='KM-S'&VEC_TABLE='2'&CSV_FORMAT='YES'&VEC_LABELS='NO'",
+    "derivation": "From the departure orbit's inclination, 33.62° to Earth's equator (departureOrbit), and LC-39A's geodetic latitude, 28.60823° (data/sites.json), for a direct ascent into the orbit's plane with no dogleg, as sl-10-42's record derives its own: sin Az = cos i / cos φ has two solutions, 71.54° (northeast) and 108.46° (southeast). The orbit's plane rules out the southeast one: at the deployment Roman was crossing the equator southward, 0.8° S, with its ascending node at 136.73° W in the flight model's inertial frame, where a launch to the northeast from LC-39A at T-zero would put it at 135.18° W, and one to the southeast at 153.97° E (packages/flight-model/README.md, 'The target orbit's plane'; the 1.56° between the first and Roman's is in flown.asFlownComparison). 71.54° is the heading in the inertial frame at the parking orbit's speed, 7.791 km/s at 189.3 km; removing Earth's eastward turning at the pad, 408 m/s, gives the heading over the ground, 70.54°. Both rounded to the nearest 0.5°, as sl-10-42's are. With the geocentric latitude, 28.4467°, the inertial heading is 71.28°. It is the climb's heading only: the flight as built is not a direct ascent, since the second stage's first burn yaws about 1.1° off it, onto a parking orbit at 33.38° to 33.40°, and its departure burn turns the plane by 0.25°, so as to reach Roman's ascending node (departureOrbit, notConfirmed; packages/flight-model/README.md, 'Aiming the plane at NASA's').",
+    "otherSources": [
+      {
+        "source": "https://www.maxq.app/launches/falcon-heavy-nancy-grace-roman-space-telescope",
+        "quote": "Falcon Heavy leaves LC-39A on a heading of 70°, toward the east-northeast.",
+        "note": "An enthusiast's page, from element sets published before the launch ('Pre-launch TLEs from Dillon's Space Page. Estimated before flight'); within 1° of the heading over the ground derived here. A research pass of 2026-11-16, kept outside this repository, read these pages on that day; the quotations are as it gives them, and nothing else of the pages is kept here."
+      }
+    ],
+    "notConfirmed": "No source publishes Roman's launch azimuth in words, or how its plane was reached. These values are derived from NASA/JPL's ephemeris, not read, as the heading of a direct ascent onto the departure orbit's inclination, which the climb flies; the second stage's yaw after it is the model's estimate. The spec names this source for Roman's direction (docs/spec/flight-model.md, 'Launch direction and target orbit')."
+  },
+  "targetOrbit": {
+    "basis": "The parking orbit the second stage's first burn reaches and coasts on for 965 s until its second burn, from which it departs (departureOrbit). One source read gives its size and inclination: Jonathan McDowell's GCAT launch table, the spec's history source for stages that never received a catalog number, giving 'approximate perigee, apogee and inclination, some marked as guesses' (docs/spec/data-sources.md, 'GCAT'), gives 182 by 183 km at 33.6° (otherSources), and the figures entered are not its. NASA's press kit for the launch gives no parking orbit, burn figures, C3 or apogee (the research report of 2026-11-16, which read the whole kit), and SpaceX's timeline gives the burns' times only.",
+    "perigeeAltitudeM": 189300,
+    "apogeeAltitudeM": 189300,
+    "inclinationDeg": 33.62,
+    "source": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='-211'&OBJ_DATA='YES'&MAKE_EPHEM='YES'&EPHEM_TYPE='VECTORS'&CENTER='500@399'&REF_PLANE='FRAME'&REF_SYSTEM='ICRF'&START_TIME='2026-08-30 11:58'&STOP_TIME='2026-08-30 12:30'&STEP_SIZE='1 m'&TIME_TYPE='UT'&OUT_UNITS='KM-S'&VEC_TABLE='2'&CSV_FORMAT='YES'&VEC_LABELS='NO'",
+    "published": false,
+    "derivation": "The departure orbit's perigee altitude and inclination (departureOrbit), taken as the parking orbit's: a burn that begins level, at the parking orbit's perigee, as the research report of 2026-11-16 reads the ephemeris ('perigee about 190 km ... assuming the second burn sits at its perigee'), puts the departure orbit's perigee near where it begins, A single altitude, as sl-10-42's Wikipedia figure is: the builder solves the first burn so that the coast after it is level, at an apsis, at this altitude when the second burn starts (packages/flight-model/README.md, 'What a vehicle profile holds'), and the profile's cutoff altitude, 195 km above the ellipsoid, makes that apsis the parking orbit's lowest point. GCAT gives its inclination as 33.6° (otherSources), which is not entered; the 33.62° entered, the departure orbit's, is only where the builder's search starts: since the departure orbit gives a node, the builder solves the parking orbit's inclination so that the departure burn, turning the plane back to 33.62°, reaches it (departureOrbit, notConfirmed). As built on 2026-11-16, the parking orbit is 188.7 to 189.3 km by 191.7 to 199.1 km at 33.38° to 33.40°, osculating, through the coast, and 191.7 by 195.0 km at 33.40° as averaged over a revolution; these change with the profile. Both differ from GCAT's 182 by 183 km at 33.6°: in the same convention, heights above the equatorial radius, the built orbit is 7 to 16 km higher and about 0.2° less inclined (otherSources, derivation).",
+    "notConfirmed": "Derived, not read: the one figure published, GCAT's, is not entered (otherSources). That the second burn began at the parking orbit's perigee, that the parking orbit was nearly circular, and that it was less inclined than the departure orbit, are assumptions, the research report's and the model's. GCAT's figure, if right, bears out the second, contradicts the third, and puts the parking orbit about 7 km below the departure orbit's perigee rather than at it; nothing read says where in the parking orbit the burn began.",
+    "otherSources": [
+      {
+        "perigeeAltitudeM": 182000,
+        "apogeeAltitudeM": 183000,
+        "inclinationDeg": 33.6,
+        "source": "https://planet4589.org/space/gcat/tsv/launch/launch.tsv",
+        "read": "2026-11-16",
+        "sourceFields": "The row whose Launch_Tag is 2026-199 and whose Flight is 'Roman Space Telescope', in the file headed '# Updated 2026 Nov 15 1017:30': its Perigee, 182, its Apogee, 183, and its Inc, 33.6. The row gives no epoch for the orbit and names no object: it is the launch's row, not the stage's or the payload's, and its citation column, Cite, is '-' (its LTCite, 'Wire', is for the launch time).",
+        "quotes": [
+          "Perigee in km for the initial insertion (parking) orbit.",
+          "for orbital flights, the apogee of the initial insertion orbit.",
+          "Oribital inclination of initial insertion orbit.",
+          "It is conventional in space situational awareness contexts to quote perigee and apogee heights relative to a fictitious perfectly spherical Earth with radius equal to the equatorial radius.",
+          "Earth orbits are given with respect to the equator of date (strictly, TEME equator)."
+        ],
+        "quotesFrom": "The first three from GCAT's definitions of the launch table's columns, https://planet4589.org/space/gcat/web/launch/lcols.html, as written there; the other two from its 'Orbital Parameters and Coordinate Frames', https://planet4589.org/space/gcat/web/intro/frames.html; both read on 2026-11-16.",
+        "convention": "Heights above a sphere of Earth's equatorial radius, as targetOrbit's are (data/README.md, 'Departure orbits'), and the inclination to the equator of date, as the record's is. Whether the figures are mean or osculating GCAT does not say: its frames page explains that osculating and mean perigees differ, and its notes on the catalog's orbits send detailed analysis to 'the Space-Track TLEs or other sources', whose element sets are mean elements, but for this row it names no source.",
+        "perigeeDifferenceM": -7300,
+        "apogeeDifferenceM": -6300,
+        "inclinationDifferenceDeg": -0.02,
+        "derivation": "From the figures entered, 189.3 km, 189.3 km and 33.62°. Against the parking orbit as built on 2026-11-16, in the same convention: 182 km against 188.7 to 189.3 km in perigee and 183 km against 191.7 to 199.1 km in apogee, osculating through the coast, or 191.7 by 195.0 km averaged over a revolution, so 7 to 16 km lower; and 33.6° against 33.38° to 33.40° osculating, 33.40° averaged, about 0.2° more inclined, more than GCAT's rounding to a tenth of a degree allows. The profile's first cutoff, 195 km, is above the ellipsoid at 32.7° N, 188.8 km above the equatorial radius; GCAT's 182 km is about 188 km above the ellipsoid there (packages/flight-model/README.md, 'Roman', 'What GCAT's parking orbit asks of the builder').",
+        "notEntered": "The figures entered and the model's steering are kept, as built, although the spec names GCAT: GCAT's row, 182 by 183 km at 33.6°, gives no source, time or object, and the builder cannot fly it. The record says plainly that it differs from GCAT's figure and why, and Roman's departure, the part NASA measured, stays exact. Why the builder cannot fly it: with this builder a parking orbit at 182 by 183 km cannot be flown, since the departure burn, a steady thrust in one direction, cannot then reach the departure orbit's perigee, 189.3 km, from Horizons; and a parking orbit at 33.6° cannot be brought to Roman's node within the first burn's thrust law (packages/flight-model/README.md, 'Roman', 'What GCAT's parking orbit asks of the builder').",
+        "notConfirmed": "One figure with no source, epoch or object given, in a catalog the spec calls approximate, 'some marked as guesses' (docs/spec/data-sources.md, 'GCAT'); the research report of 2026-11-16, kept outside this repository, grades GCAT 'enthusiast' and calls it '(expert, but personal)'. GCAT's definitions say of the Perigee and Inc columns 'This column (added Jul 2026) does not yet have the values filled in.', though in the table read, the launches of 2026 to 14 November, 144 of the 269 orbital and deep-space launches have figures and none of the 288 others, 138 of the 258 successful orbital launches and 49 of the 51 in August and September; 55 of the 144 perigees are multiples of 10 km, such as 150 km. By the spec's rule, 'For a past mission, use its own payloads' measured orbit where one exists, and GCAT's approximate orbit otherwise.' (docs/spec/flight-model.md, 'Launch direction and target orbit'; docs/adr/0004-upper-stages-and-ships-stay-predicted.md names GCAT for uncataloged stages' orbits too), the departure orbit follows the first clause, Roman's measured orbit from Horizons; but no measured orbit of the payload exists before its deployment, and the parking orbit is derived instead of taken from GCAT, because the builder cannot fly GCAT's figure. So keeping the build, chosen on 2026-11-16 with GCAT's figure named, means not using the source the spec names for this orbit, and the parking orbit is a recorded exception to the rule (packages/flight-model/README.md, 'Roman', 'What GCAT's parking orbit asks of the builder'). The same row gives the launch time as '2026 Aug 30 1125:49', 15 s before the record's T-zero, the instant Launch Library 2 gives as the launch window's opening (the research report of 2026-11-16, kept outside this repository), so how carefully the row was made is not known."
+      }
+    ]
+  },
+  "departureOrbit": {
+    "basis": "The orbit Roman's second burn put the second stage and its payload on: a very eccentric orbit, still bound to Earth by its own gravity alone, on which the Sun's pull and mid-course corrections, the first on 2026-08-31, carry Roman on toward Sun-Earth L2. For a past mission the spec uses its own payload's measured orbit (docs/spec/flight-model.md, 'Launch direction and target orbit'); Roman's is in NASA/JPL's ephemeris from 25 s after its deployment.",
+    "c3WithOblatenessM2PerS2": -663500,
+    "perigeeAltitudeM": 189300,
+    "inclinationDeg": 33.62,
+    "ascendingNode": {
+      "longitudeDeg": -136.73,
+      "toleranceDeg": 0.001,
+      "toleranceReasoning": "0.001°, about 69 m, chosen on 2026-11-16: 17 times looser than the worst miss a successful build can have, so an honest rebuild never trips it, and tight enough to catch someone loosening the solver so it stops one step early, which would miss by 0.0017°. The build lands 0.0000026° from the node, a build that cannot get within 0.00006° fails to build, and ten trials did not move it; the record's node is rounded to 0.01° and Roman's real plane drifts about 0.02° in half an hour, so the check is that the build hits the recorded target, not a claim of meter accuracy against the real flight. What the check says: that the built second stage ends on the node this record gives, as the C3 check says it ends on the record's C3; like that check it tests the solver and the file's rounding, not the physics. What it does not say: that the stage was within 69 m of Roman's real plane. The node entered is Horizons' 136.7315° W rounded to 0.01°, 0.0015° from Horizons' own figure, and Roman's osculating node drifts about 0.02° through the half hour read (derivation). Measured with this builder on 2026-11-16, in trials kept outside this repository: the osculating node at the stage's last point, the deployment, where the bar checks it, lies 0.0000026° from this node as built and 0.0000019° after the file's rounding; ten trials, each changing a figure of the profile or of this record by half its last digit, left it 0.0000026° off as built and 0.0000018° to 0.0000030° after the file; the builder's aim stops within a microradian, 0.000057°, or the build fails, and its secant search, five ascents, is 0.0017° off one step before its last. At the deployment's radius, 7,132 km, 0.001° of node is 69 m to the side of Roman's plane. It replaces 0.2°, the project's earlier choice, the acceptance bar's tolerance for the inclination, which is unchanged (packages/flight-model/README.md, 'Roman')."
+    },
+    "source": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='-211'&OBJ_DATA='YES'&MAKE_EPHEM='YES'&EPHEM_TYPE='VECTORS'&CENTER='500@399'&REF_PLANE='FRAME'&REF_SYSTEM='ICRF'&START_TIME='2026-08-30 11:58'&STOP_TIME='2026-08-30 12:30'&STEP_SIZE='1 m'&TIME_TYPE='UT'&OUT_UNITS='KM-S'&VEC_TABLE='2'&CSV_FORMAT='YES'&VEC_LABELS='NO'",
+    "read": "2026-11-16",
+    "published": false,
+    "derivation": "NASA/JPL Horizons' states for target -211, the Roman Space Telescope, geocentric (center 500@399), in the ICRF, read on 2026-11-16 at 19:37 UTC every minute from 11:58:00 to 12:30:00 UTC on 2026-08-30, the first being the first the ephemeris has ('No ephemeris for target ... prior to A.D. 2026-AUG-30 11:59:09.1827 TDB', 11:58:00 UTC, 25 s after the deployment at T+00:31:31). Each was turned into the flight model's inertial frame, whose axes are Earth's at T-zero (packages/flight-model/README.md, 'Reference frames'), by Earth's orientation at T-zero, 11:26:04 UTC, as Horizons itself gives it: the positions, in the ICRF, of three points on the WGS 84 ellipsoid at 0° N 0° E, 0° N 90° E and the north pole, each the Moon's geocentric position less its position from the point (four more reads, the first at https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='301'&EPHEM_TYPE='VECTORS'&CENTER='coord@399'&COORD_TYPE='GEODETIC'&SITE_COORD='0,0,0'&REF_PLANE='FRAME'&REF_SYSTEM='ICRF'&TLIST='2026-08-30 11:26:04'&TIME_TYPE='UT'&OUT_UNITS='KM-S'&VEC_TABLE='2'), which carry precession, nutation, Earth's rotation and polar motion as Horizons models them. In that frame the figures are two-body, Earth only, with μ = 398,600.4418 km³/s² and the WGS 84 equatorial radius, except C3, which counts Earth's oblateness, J2 = 1.0826267 × 10⁻³ (WGS 84), in the energy, as the flight model's coast does: v² − 2μ/r + 2μJ₂R²P₂(sin φ)/r³ (packages/flight-model/README.md, 'Roman'). The research report of 2026-11-16 derived its figures from the same ephemeris in the ecliptic frame of J2000, turned to the equator of J2000, not of the date: its inclination, 33.65°, is to that equator, which lies about 0.15° from the equator of 2026; to Earth's own equator the plane is at 33.62°. Its C3, −0.625 km²/s² at 12:00, is two-body, which swings as the oblateness term falls away with distance; counted with it, C3 is the same at every minute read. At 11:58:00 UTC: radius 7,181.3 km, 10.507 km/s, C3 counted with the oblateness −0.66355 km²/s² (two-body −0.61617), eccentricity 0.98985, perigee 189.31 km, inclination 33.6185°, ascending node at 136.73° W in the flight model's inertial frame, 0.80° S and moving south. Through the half hour read, C3 counted with the oblateness stays within 0.00010 km²/s² of its value at 11:58:00, spreading over 0.00017 km²/s² in all (−0.66361 to −0.66344), the perigee altitude within 1.02 km (189.31 to 190.33 km) and the inclination within 0.011° (33.607° to 33.619°); the two-body C3 runs from −0.616 km²/s² at 11:58 to −0.663 at 12:30, as the oblateness term falls away. The values entered are those at 11:58:00, the ephemeris' first state, 25 s after the deployment, to which the second stage's trajectory is matched at the deployment itself (packages/flight-model/README.md, 'Roman'); over those 25 s, by the minute-by-minute change, the perigee moves by under 0.1 km and the inclination by under 0.001°. The ascending node, ascendingNode.longitudeDeg, is Roman's at 11:58:00 UTC, 136.7315° W in the flight model's inertial frame, whose x axis points to longitude 0 at T-zero, 11:26:04 UTC (packages/flight-model/README.md, 'Reference frames'), so tied to T-zero to the second; it moves by 0.02° through the half hour read, and by about 0.0002° over the 25 s back to the deployment. Entered to 0.01°, as 136.73° W. The node is aimed at because, unaimed, the built path lay 135 to 185 km from Roman's, the orbit's plane turned 2.18°, about a quarter of it the climb's known flaw and the rest unexplained; since the data exists, the builder steers the departure orbit onto Roman's real plane, at the cost of more work and a steering that is an estimate. What was built steers the second stage's first burn and its departure burn, not the departure burn alone.",
+    "notConfirmed": "No source publishes Roman's injection: no C3, perigee or apogee (NASA's press kit, read whole by the research pass of 2026-11-16). These figures are derived, not read. The ephemeris' first segment is a file named 'RST_EPH_PRED_NOMNVR_2026242_2026270_01', which reads as a prediction with no maneuver; Horizons' header says 'Post-launch trajectory from GSFC FDF. Last tracking data was November 08. Prediction thereafter.', so whether its first hours come from tracking or from a prediction made just after the launch is not known. It is Roman's orbit, not the stage's: the payload's separation pushed the two apart by an amount no source gives. The node is derived, not published, as the rest are. The builder reaches it by two turns of the plane, the model's estimate, found by searching one family of steering, the parking orbit's inclination, and not shown to be the least (packages/flight-model/README.md, 'Aiming the plane at NASA's'). The climb keeps its launch plane and the first burn's end position stays in it, but the first burn yaws: at its cutoff the parking orbit's plane is tilted 1.08° from the orbit the same burn reaches unaimed, its node 136.36° W against 134.45° W and its inclination 33.38° against 33.62°. The departure burn then turns the plane a further 0.25° back up to 33.62°, spending 48 m/s of its 3,200 m/s across the plane and 0.2 m/s more in all; a burn about 140° past the ascending node, where Roman's is, moves the node with the inclination. Yawing the first burn alone onto the node, its end held at 33.62°, would need more than its engine gives in its published 268 s. That steering is the model's estimate: no source says how Roman's plane came about, whether by a yawed or doglegged climb, by the second stage's guidance, or otherwise. GCAT gives the parking orbit at 33.6° (targetOrbit, otherSources), the departure orbit's inclination to its tenth of a degree and not the model's 33.38°: if that is right, the plane was not turned at the departure burn as the model turns it, and GCAT does not say how it was reached either. Before the node was aimed, on 2026-11-16, the stage's node lay 2.18° east of Roman's and its path 135 to 185 km from Roman's (flown.asFlownComparison, before)."
+  },
+  "viewCenters": ["sun-earth-l2"],
+  "vehicles": [
+    {
+      "id": "side-booster-1",
+      "kind": "booster",
+      "role": "side-booster",
+      "name": "Falcon Heavy side booster 1",
+      "serial": "B1072",
+      "serialSource": {
+        "source": "https://ll.thespacedevs.com/2.3.0/launches/previous/?lsp__name=SpaceX&mode=detailed&net__gte=2025-07-17T00:00:00Z&limit=100&ordering=-net&offset=0&format=json",
+        "fetched": "2026-11-15T04:51:51Z",
+        "note": "Launch Library 2's landing records for this launch, with MaxQ's page agreeing (https://www.maxq.app/launches/falcon-heavy-nancy-grace-roman-space-telescope), as the research report of 2026-11-16 read them: B1072, on its third flight, landed on LZ-2. Enthusiast sources only; NASA says only 'One side booster completed its first flight. The other completed its third flight after previously supporting the GOES-U and Viasat-3 F3 missions.', and SpaceX, that the boosters previously launched those missions, neither saying which landed where.",
+        "notConfirmed": "Which serial landed on which zone rests on Launch Library 2 and MaxQ alone. The trajectories do not depend on it."
+      },
+      "plannedEndPoint": {
+        "kind": "fixed-site",
+        "siteId": "lz-2",
+        "event": "landing"
+      },
+      "roleReasoning": "Side booster 1 is the one bound for the landing zone SpaceX names first (data/README.md, 'Roles'): 'will land on SpaceX’s Landing Zones 2 and 40 (LZ-2 and LZ-40)' names LZ-2 first.",
+      "landingSource": {
+        "source": "https://content.spacex.com/api/spacex-website/missions/roman",
+        "sourceField": "paragraphs[1]",
+        "quote": "Following stage separation, Falcon Heavy’s two side boosters will land on SpaceX’s Landing Zones 2 and 40 (LZ-2 and LZ-40) at Cape Canaveral Space Force Station in Florida.",
+        "note": "Written before the launch and not changed, so in the future tense."
+      }
+    },
+    {
+      "id": "side-booster-2",
+      "kind": "booster",
+      "role": "side-booster",
+      "name": "Falcon Heavy side booster 2",
+      "serial": "B1104",
+      "serialSource": {
+        "source": "https://ll.thespacedevs.com/2.3.0/launches/previous/?lsp__name=SpaceX&mode=detailed&net__gte=2025-07-17T00:00:00Z&limit=100&ordering=-net&offset=0&format=json",
+        "fetched": "2026-11-15T04:51:51Z",
+        "note": "As for side booster 1: B1104, on its first flight, landed on LZ-40, by Launch Library 2's landing records and MaxQ's page, as the research report of 2026-11-16 read them.",
+        "notConfirmed": "Enthusiast sources only, as for side booster 1."
+      },
+      "plannedEndPoint": {
+        "kind": "fixed-site",
+        "siteId": "lz-40",
+        "event": "landing"
+      },
+      "roleReasoning": "The zone SpaceX names second, LZ-40.",
+      "landingSource": {
+        "source": "https://content.spacex.com/api/spacex-website/missions/roman",
+        "sourceField": "paragraphs[1]",
+        "quote": "Following stage separation, Falcon Heavy’s two side boosters will land on SpaceX’s Landing Zones 2 and 40 (LZ-2 and LZ-40) at Cape Canaveral Space Force Station in Florida."
+      }
+    },
+    {
+      "id": "center-core",
+      "kind": "booster",
+      "role": "center-core",
+      "name": "Falcon Heavy center core",
+      "serial": "B1105",
+      "serialSource": {
+        "source": "https://ll.thespacedevs.com/2.3.0/launches/previous/?lsp__name=SpaceX&mode=detailed&net__gte=2025-07-17T00:00:00Z&limit=100&ordering=-net&offset=0&format=json",
+        "fetched": "2026-11-15T04:51:51Z",
+        "note": "Launch Library 2's launch record, as the research report of 2026-11-16 read it: 'The Falcon Heavy center core B1105 will be expended', with a landing location 'Atlantic Ocean'. Wikipedia: 'The Falcon Heavy center core was expended'. NASA and SpaceX say nothing of the core's fate.",
+        "notConfirmed": "Enthusiast sources only."
+      },
+      "plannedEndPoint": {
+        "kind": "separation",
+        "event": "stage-separation",
+        "reasoning": "No source gives where or when the expended core came down, so its trajectory ends at stage separation, where SpaceX's timeline stops following it, since an estimated fall proved beyond the acceptance bar (packages/flight-model/README.md, 'A Falcon Heavy')."
+      }
+    },
+    {
+      "id": "upper-stage",
+      "kind": "upper-stage",
+      "name": "Falcon Heavy second stage",
+      "plannedEndPoint": {
+        "kind": "departure-orbit",
+        "event": "deployment",
+        "reasoning": "The stage's second burn left the parking orbit for the departure orbit, and no source follows it after its payload's deployment: CelesTrak's catalog lists the rocket body, 2026-199B, with its orbit centered on the Sun and no elements. So its trajectory ends at the deployment, on the departure orbit, as a Starlink mission's second stage ends at its last deployment (docs/spec/product.md, 'Mission lifecycle'). The builder aims the stage at the departure orbit's ascending node, Roman's, by a steering that is the model's estimate (departureOrbit, notConfirmed); with the node reached, the built path lies 89 to 93 km from Roman's from the second cutoff to the deployment, all but 0.3 km of it along the orbit, the stage 8.5 s ahead (flown.asFlownComparison)."
+      }
+    },
+    {
+      "id": "roman-space-telescope",
+      "kind": "payload",
+      "name": "Roman Space Telescope",
+      "nameSource": {
+        "source": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='-211'&OBJ_DATA='YES'&MAKE_EPHEM='YES'&EPHEM_TYPE='VECTORS'&CENTER='500@399'&REF_PLANE='FRAME'&REF_SYSTEM='ICRF'&START_TIME='2026-08-30 11:58'&STOP_TIME='2026-08-30 12:30'&STEP_SIZE='1 m'&TIME_TYPE='UT'&OUT_UNITS='KM-S'&VEC_TABLE='2'&CSV_FORMAT='YES'&VEC_LABELS='NO'",
+        "quote": "Nancy Grace Roman Space Telescope",
+        "note": "NASA/JPL Horizons' name for target -211, in the header the query in source returned on 2026-11-16; the glossary calls it the Roman Space Telescope ('Vehicle')."
+      },
+      "afterDeployment": "Roman is the mission's single primary spacecraft, so it is Followed by default (docs/spec/product.md, 'What is followed'), and its positions after its deployment come from NASA/JPL Horizons, target -211, and are Tracked (docs/spec/data-sources.md, 'JPL Horizons'). Since milestone 7 they are published from data/tracked-positions/roman.json, beside this record and not in it, so this record still gives Roman no planned end point (packages/flight-model/README.md, \"Roman's Tracked positions\"). The lifecycle rule does not count payloads (packages/flight-model/src/publishing/lifecycle.ts), so the settings file keeps the mission Active until the maintainer ends it (data/settings.json). Nothing here reads this field."
+    }
+  ],
+  "events": [
+    {
+      "name": "go-for-propellant-load",
+      "missionClockSeconds": -3180,
+      "vehicleIds": [
+        "side-booster-1",
+        "side-booster-2",
+        "center-core",
+        "upper-stage"
+      ],
+      "wording": "SpaceX Launch Director verifies go for propellant load",
+      "source": "https://content.spacex.com/api/spacex-website/missions/roman",
+      "timeline": "preLaunchTimeline",
+      "entryId": 14951,
+      "spacexTime": "- 00:53:00"
+    },
+    {
+      "name": "fuel-load-start",
+      "missionClockSeconds": -3000,
+      "vehicleIds": ["side-booster-1", "side-booster-2", "center-core"],
+      "wording": "1st stage RP-1 (rocket grade kerosene) loading begins",
+      "source": "https://content.spacex.com/api/spacex-website/missions/roman",
+      "timeline": "preLaunchTimeline",
+      "entryId": 14952,
+      "spacexTime": "- 00:50:00"
+    },
+    {
+      "name": "lox-load-start",
+      "missionClockSeconds": -2700,
+      "vehicleIds": ["side-booster-1", "side-booster-2", "center-core"],
+      "wording": "1st stage LOX (liquid oxygen) loading begins",
+      "source": "https://content.spacex.com/api/spacex-website/missions/roman",
+      "timeline": "preLaunchTimeline",
+      "entryId": 14953,
+      "spacexTime": "- 00:45:00"
+    },
+    {
+      "name": "fuel-load-start",
+      "missionClockSeconds": -2100,
+      "vehicleIds": ["upper-stage"],
+      "wording": "2nd stage RP-1 (rocket grade kerosene) loading begins",
+      "source": "https://content.spacex.com/api/spacex-website/missions/roman",
+      "timeline": "preLaunchTimeline",
+      "entryId": 14954,
+      "spacexTime": "- 00:35:00"
+    },
+    {
+      "name": "lox-load-start",
+      "missionClockSeconds": -1110,
+      "vehicleIds": ["upper-stage"],
+      "wording": "2nd stage LOX loading begins",
+      "source": "https://content.spacex.com/api/spacex-website/missions/roman",
+      "timeline": "preLaunchTimeline",
+      "entryId": 14955,
+      "spacexTime": "- 00:18:30"
+    },
+    {
+      "name": "engine-chill-start",
+      "missionClockSeconds": -420,
+      "vehicleIds": [
+        "side-booster-1",
+        "side-booster-2",
+        "center-core",
+        "upper-stage"
+      ],
+      "wording": "Falcon Heavy begins engine chill",
+      "source": "https://content.spacex.com/api/spacex-website/missions/roman",
+      "timeline": "preLaunchTimeline",
+      "entryId": 14956,
+      "spacexTime": "- 00:07:00"
+    },
+    {
+      "name": "final-prelaunch-checks-start",
+      "missionClockSeconds": -59,
+      "vehicleIds": [
+        "side-booster-1",
+        "side-booster-2",
+        "center-core",
+        "upper-stage"
+      ],
+      "wording": "Flight computer commanded to begin final pre-launch checks",
+      "source": "https://content.spacex.com/api/spacex-website/missions/roman",
+      "timeline": "preLaunchTimeline",
+      "entryId": 14957,
+      "spacexTime": "- 00:00:59"
+    },
+    {
+      "name": "go-for-launch",
+      "missionClockSeconds": -45,
+      "vehicleIds": [
+        "side-booster-1",
+        "side-booster-2",
+        "center-core",
+        "upper-stage"
+      ],
+      "wording": "SpaceX Launch Director verifies go for launch",
+      "source": "https://content.spacex.com/api/spacex-website/missions/roman",
+      "timeline": "preLaunchTimeline",
+      "entryId": 14958,
+      "spacexTime": "- 00:00:45"
+    },
+    {
+      "name": "tank-pressurization-start",
+      "missionClockSeconds": -20,
+      "vehicleIds": [
+        "side-booster-1",
+        "side-booster-2",
+        "center-core",
+        "upper-stage"
+      ],
+      "wording": "Propellant tanks pressurize for flight",
+      "source": "https://content.spacex.com/api/spacex-website/missions/roman",
+      "timeline": "preLaunchTimeline",
+      "entryId": 14959,
+      "spacexTime": "- 00:00:20"
+    },
+    {
+      "name": "ignition-sequence-start",
+      "missionClockSeconds": -6,
+      "vehicleIds": ["side-booster-1", "side-booster-2", "center-core"],
+      "wording": "Engine controller commands engine ignition sequence to start",
+      "source": "https://content.spacex.com/api/spacex-website/missions/roman",
+      "timeline": "preLaunchTimeline",
+      "entryId": 14960,
+      "spacexTime": "- 00:00:06"
+    },
+    {
+      "name": "liftoff",
+      "missionClockSeconds": 0,
+      "vehicleIds": [
+        "side-booster-1",
+        "side-booster-2",
+        "center-core",
+        "upper-stage"
+      ],
+      "wording": "Falcon Heavy liftoff",
+      "source": "https://content.spacex.com/api/spacex-website/missions/roman",
+      "timeline": "preLaunchTimeline",
+      "entryId": 14961,
+      "spacexTime": "- 00:00:00"
+    },
+    {
+      "name": "max-q",
+      "missionClockSeconds": 68,
+      "vehicleIds": [
+        "side-booster-1",
+        "side-booster-2",
+        "center-core",
+        "upper-stage"
+      ],
+      "wording": "Max Q (moment of peak mechanical stress on the rocket)",
+      "source": "https://content.spacex.com/api/spacex-website/missions/roman",
+      "timeline": "postLaunchTimeline",
+      "entryId": 40121,
+      "spacexTime": "00:01:08"
+    },
+    {
+      "name": "main-engine-cutoff",
+      "missionClockSeconds": 144,
+      "vehicleIds": ["side-booster-1", "side-booster-2"],
+      "wording": "Side booster engine cutoff (BECO) ",
+      "source": "https://content.spacex.com/api/spacex-website/missions/roman",
+      "timeline": "postLaunchTimeline",
+      "entryId": 40122,
+      "spacexTime": "00:02:24"
+    },
+    {
+      "name": "side-booster-separation",
+      "missionClockSeconds": 147,
+      "vehicleIds": ["side-booster-1", "side-booster-2", "center-core"],
+      "wording": "Side boosters separate",
+      "source": "https://content.spacex.com/api/spacex-website/missions/roman",
+      "timeline": "postLaunchTimeline",
+      "entryId": 40123,
+      "spacexTime": "00:02:27"
+    },
+    {
+      "name": "flip",
+      "missionClockSeconds": 152,
+      "vehicleIds": ["side-booster-1", "side-booster-2"],
+      "wording": "Side boosters flip",
+      "source": "https://content.spacex.com/api/spacex-website/missions/roman",
+      "timeline": "postLaunchTimeline",
+      "entryId": 40124,
+      "spacexTime": "00:02:32"
+    },
+    {
+      "name": "boostback-burn-start",
+      "missionClockSeconds": 163,
+      "vehicleIds": ["side-booster-1", "side-booster-2"],
+      "wording": "Side boosters boostback burn begins",
+      "source": "https://content.spacex.com/api/spacex-website/missions/roman",
+      "timeline": "postLaunchTimeline",
+      "entryId": 40125,
+      "spacexTime": "00:02:43"
+    },
+    {
+      "name": "boostback-burn-end",
+      "missionClockSeconds": 228,
+      "vehicleIds": ["side-booster-1", "side-booster-2"],
+      "wording": "Side boosters boostback burn ends",
+      "source": "https://content.spacex.com/api/spacex-website/missions/roman",
+      "timeline": "postLaunchTimeline",
+      "entryId": 40126,
+      "spacexTime": "00:03:48"
+    },
+    {
+      "name": "main-engine-cutoff",
+      "missionClockSeconds": 231,
+      "vehicleIds": ["center-core"],
+      "wording": "1st stage main engine cutoff (MECO)",
+      "source": "https://content.spacex.com/api/spacex-website/missions/roman",
+      "timeline": "postLaunchTimeline",
+      "entryId": 40127,
+      "spacexTime": "00:03:51"
+    },
+    {
+      "name": "stage-separation",
+      "missionClockSeconds": 234,
+      "vehicleIds": ["center-core", "upper-stage"],
+      "wording": "1st and 2nd stages separate",
+      "source": "https://content.spacex.com/api/spacex-website/missions/roman",
+      "timeline": "postLaunchTimeline",
+      "entryId": 40128,
+      "spacexTime": "00:03:54"
+    },
+    {
+      "name": "second-engine-start-1",
+      "missionClockSeconds": 240,
+      "vehicleIds": ["upper-stage"],
+      "wording": "2nd stage engine starts (SES-1)",
+      "source": "https://content.spacex.com/api/spacex-website/missions/roman",
+      "timeline": "postLaunchTimeline",
+      "entryId": 40129,
+      "spacexTime": "00:04:00"
+    },
+    {
+      "name": "fairing-separation",
+      "missionClockSeconds": 255,
+      "vehicleIds": ["upper-stage"],
+      "wording": "Fairing separation",
+      "source": "https://content.spacex.com/api/spacex-website/missions/roman",
+      "timeline": "postLaunchTimeline",
+      "entryId": 40130,
+      "spacexTime": "00:04:15"
+    },
+    {
+      "name": "entry-burn-start",
+      "missionClockSeconds": 379,
+      "vehicleIds": ["side-booster-1", "side-booster-2"],
+      "wording": "Side boosters entry burn begins",
+      "source": "https://content.spacex.com/api/spacex-website/missions/roman",
+      "timeline": "postLaunchTimeline",
+      "entryId": 40131,
+      "spacexTime": "00:06:19"
+    },
+    {
+      "name": "entry-burn-end",
+      "missionClockSeconds": 389,
+      "vehicleIds": ["side-booster-1", "side-booster-2"],
+      "wording": "Side boosters entry burn ends",
+      "source": "https://content.spacex.com/api/spacex-website/missions/roman",
+      "timeline": "postLaunchTimeline",
+      "entryId": 40132,
+      "spacexTime": "00:06:29"
+    },
+    {
+      "name": "landing-burn-start",
+      "missionClockSeconds": 443,
+      "vehicleIds": ["side-booster-1", "side-booster-2"],
+      "wording": "Side boosters landing burns start",
+      "source": "https://content.spacex.com/api/spacex-website/missions/roman",
+      "timeline": "postLaunchTimeline",
+      "entryId": 40133,
+      "spacexTime": "00:07:23\t"
+    },
+    {
+      "name": "landing",
+      "missionClockSeconds": 460,
+      "vehicleIds": ["side-booster-1", "side-booster-2"],
+      "wording": "Side boosters landing",
+      "source": "https://content.spacex.com/api/spacex-website/missions/roman",
+      "timeline": "postLaunchTimeline",
+      "entryId": 40134,
+      "spacexTime": "00:07:40"
+    },
+    {
+      "name": "second-engine-cutoff-1",
+      "missionClockSeconds": 508,
+      "vehicleIds": ["upper-stage"],
+      "wording": "2nd stage engine cutoff (SECO-1)",
+      "source": "https://content.spacex.com/api/spacex-website/missions/roman",
+      "timeline": "postLaunchTimeline",
+      "entryId": 40135,
+      "spacexTime": "00:08:28"
+    },
+    {
+      "name": "second-engine-start-2",
+      "missionClockSeconds": 1473,
+      "vehicleIds": ["upper-stage"],
+      "wording": "2nd stage engine starts (SES-2)",
+      "source": "https://content.spacex.com/api/spacex-website/missions/roman",
+      "timeline": "postLaunchTimeline",
+      "entryId": 40136,
+      "spacexTime": "00:24:33"
+    },
+    {
+      "name": "second-engine-cutoff-2",
+      "missionClockSeconds": 1592,
+      "vehicleIds": ["upper-stage"],
+      "wording": "2nd stage engine cutoff (SECO-2)",
+      "source": "https://content.spacex.com/api/spacex-website/missions/roman",
+      "timeline": "postLaunchTimeline",
+      "entryId": 40137,
+      "spacexTime": "00:26:32"
+    },
+    {
+      "name": "deployment",
+      "missionClockSeconds": 1891,
+      "vehicleIds": ["upper-stage", "roman-space-telescope"],
+      "wording": "Roman deploys ",
+      "source": "https://content.spacex.com/api/spacex-website/missions/roman",
+      "timeline": "postLaunchTimeline",
+      "entryId": 40138,
+      "spacexTime": "00:31:31"
+    }
+  ],
+  "ignoredTimelineEntries": [],
+  "flown": {
+    "about": "Facts known as flown, from NASA's and SpaceX's accounts after the launch, as the research pass of 2026-11-16 read them, and the comparison of the second stage's Predicted trajectory with NASA/JPL's ephemeris of Roman. Nothing here changes the plan above: the events keep their published times.",
+    "outcomes": [
+      {
+        "vehicleId": "side-booster-1",
+        "outcome": "Landed on Landing Zone 2, as NASA reported.",
+        "plannedEndReached": {
+          "event": "landing",
+          "sources": [
+            {
+              "source": "https://science.nasa.gov/mission/roman-space-telescope/roman-launch/",
+              "quote": "Falcon Heavy's two side boosters completed their returns toward Florida, landing at Landing Zone 2 and Landing Zone 40.",
+              "note": "Also in NASA's launch blog's post of 7:34 a.m. EDT (https://science.nasa.gov/blogs/roman/). It names both zones, not which booster landed on which; each booster's own zone is the one its serial's sources give (vehicles), and both were landed on. A research pass of 2026-11-16, kept outside this repository, read these pages on that day; the quotations are as it gives them, and nothing else of the pages is kept here."
+            }
+          ]
+        },
+        "flownTimes": {
+          "published": false,
+          "reasoning": "No source gives the landings' time to the minute or better, so the outcome is published without one and every event keeps its published time."
+        }
+      },
+      {
+        "vehicleId": "side-booster-2",
+        "outcome": "Landed on Landing Zone 40, as NASA reported.",
+        "plannedEndReached": {
+          "event": "landing",
+          "sources": [
+            {
+              "source": "https://science.nasa.gov/mission/roman-space-telescope/roman-launch/",
+              "quote": "Falcon Heavy's two side boosters completed their returns toward Florida, landing at Landing Zone 2 and Landing Zone 40.",
+              "note": "Also in NASA's launch blog's post of 7:34 a.m. EDT (https://science.nasa.gov/blogs/roman/). It names both zones, not which booster landed on which; each booster's own zone is the one its serial's sources give (vehicles), and both were landed on. A research pass of 2026-11-16, kept outside this repository, read these pages on that day; the quotations are as it gives them, and nothing else of the pages is kept here."
+            }
+          ]
+        },
+        "flownTimes": {
+          "published": false,
+          "reasoning": "No source gives the landings' time to the minute or better, so the outcome is published without one and every event keeps its published time."
+        }
+      },
+      {
+        "vehicleId": "upper-stage",
+        "outcome": "Deployed Roman, as NASA reported, after its second burn and a five-minute coast.",
+        "plannedEndReached": {
+          "event": "deployment",
+          "sources": [
+            {
+              "source": "https://science.nasa.gov/blogs/roman/",
+              "quote": "Roman separated from the Falcon Heavy's second stage at 7:57 a.m. EDT and is flying on its own.",
+              "note": "NASA's launch blog, its post of 7:58 a.m. EDT on 2026-08-30. A research pass of 2026-11-16, kept outside this repository, read these pages on that day; the quotations are as it gives them, and nothing else of the pages is kept here."
+            },
+            {
+              "source": "https://www.nasa.gov/news-release/nasas-dark-universe-seeking-nancy-grace-roman-space-telescope-launches/",
+              "quote": "separating from the observatory 31 minutes into the flight",
+              "note": "A research pass of 2026-11-16, kept outside this repository, read these pages on that day; the quotations are as it gives them, and nothing else of the pages is kept here."
+            }
+          ],
+          "reportedTime": {
+            "utc": "2026-08-30T11:57Z",
+            "precision": "minute",
+            "published": true,
+            "source": "https://science.nasa.gov/blogs/roman/",
+            "quote": "Roman separated from the Falcon Heavy's second stage at 7:57 a.m. EDT",
+            "note": "7:57 a.m. EDT is 11:57 UTC; the planned deployment, T+00:31:31, is 11:57:35 UTC."
+          }
+        },
+        "flownTimes": {
+          "published": false,
+          "reasoning": "NASA's blog confirms the burns' times only to within its own words ('about four minutes after launch' for SES-1, 'around two minutes' for the second burn, 'a five-minute coast'), and its key-milestones post is a copy of SpaceX's list, so the events keep SpaceX's published times."
+        }
+      }
+    ],
+    "asFlownComparison": {
+      "about": "The second stage's Predicted trajectory set beside NASA/JPL's ephemeris of Roman near its deployment: evidence for judging the trajectory, not an acceptance rule, and nothing builds from it or reads it. Roman and the stage flew together until the deployment and then on nearly the same orbit, apart only by the payload's separation, which no source gives, so Roman's path is the nearest measure of where the stage was. Built on 2026-11-16 from this record, with the second stage aimed at departureOrbit's ascending node, and vehicle-profiles/falcon-heavy-earth-departure.json; the figures change with either. The comparison before the node was aimed is kept under before.",
+      "source": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='-211'&EPHEM_TYPE='VECTORS'&CENTER='500@399'&REF_PLANE='FRAME'&REF_SYSTEM='ICRF'&START_TIME='2026-08-30 11:58'&STOP_TIME='2026-08-30 12:30'&STEP_SIZE='1 m'&TIME_TYPE='UT'&OUT_UNITS='KM-S'&VEC_TABLE='2'&CSV_FORMAT='YES'",
+      "read": "2026-11-16",
+      "method": "Each Horizons state turned into the flight model's inertial frame as departureOrbit's derivation says. The stage's last point, at the deployment, T+00:31:31, flown on under gravity with Earth's oblateness, as the builder coasts, to each Horizons time, and the two compared there: their distance apart, split along Roman's radius, its direction of motion and its orbit's normal, and their velocities' difference. To set them side by side at the deployment and at SECO-2, Roman's first state is flown back the same way, assuming no push at the separation. The trajectory as published, after the file's rounding, gives the same figures to the stated precision.",
+      "atDeployment": {
+        "missionClockSeconds": 1891,
+        "stage": {
+          "latitudeDeg": -0.05,
+          "longitudeDeg": 35.45,
+          "altitudeKm": 754.0
+        },
+        "roman": {
+          "latitudeDeg": 0.33,
+          "longitudeDeg": 34.87,
+          "altitudeKm": 728.6,
+          "note": "Roman's 11:58:00 state flown back 25 s."
+        },
+        "apartKm": 89.4
+      },
+      "atSecondEngineCutoff2": {
+        "missionClockSeconds": 1592,
+        "stage": {
+          "latitudeDeg": 14.49,
+          "longitudeDeg": 13.9,
+          "altitudeKm": 207.9
+        },
+        "roman": {
+          "latitudeDeg": 14.91,
+          "longitudeDeg": 13.17,
+          "altitudeKm": 203.4,
+          "note": "Roman's 11:58:00 state flown back 324 s, through no burn: where the stage would have been at its second cutoff on Roman's orbit."
+        },
+        "apartKm": 93.2
+      },
+      "apart": [
+        {
+          "utc": "2026-08-30T11:52:36Z",
+          "missionClockSeconds": 1592,
+          "apartKm": 93.2,
+          "radialKm": 4.0,
+          "alongTrackKm": 93.1,
+          "crossTrackKm": 0.2,
+          "velocityApartMPerS": 76.8
+        },
+        {
+          "utc": "2026-08-30T11:54:24Z",
+          "missionClockSeconds": 1700,
+          "apartKm": 92.4,
+          "radialKm": 12.2,
+          "alongTrackKm": 91.6,
+          "crossTrackKm": 0.1,
+          "velocityApartMPerS": 74.2
+        },
+        {
+          "utc": "2026-08-30T11:56:04Z",
+          "missionClockSeconds": 1800,
+          "apartKm": 91.0,
+          "radialKm": 19.2,
+          "alongTrackKm": 89.0,
+          "crossTrackKm": 0.1,
+          "velocityApartMPerS": 70.1
+        },
+        {
+          "utc": "2026-08-30T11:57:35Z",
+          "missionClockSeconds": 1891,
+          "apartKm": 89.4,
+          "radialKm": 24.9,
+          "alongTrackKm": 85.9,
+          "crossTrackKm": 0.1,
+          "velocityApartMPerS": 65.4
+        },
+        {
+          "utc": "2026-08-30T11:58:00Z",
+          "missionClockSeconds": 1916,
+          "apartKm": 88.9,
+          "radialKm": 26.3,
+          "alongTrackKm": 85.0,
+          "crossTrackKm": 0.1,
+          "velocityApartMPerS": 64.0
+        },
+        {
+          "utc": "2026-08-30T12:00:00Z",
+          "missionClockSeconds": 2036,
+          "apartKm": 86.4,
+          "radialKm": 32.2,
+          "alongTrackKm": 80.2,
+          "crossTrackKm": 0.1,
+          "velocityApartMPerS": 57.1
+        },
+        {
+          "utc": "2026-08-30T12:05:00Z",
+          "missionClockSeconds": 2336,
+          "apartKm": 79.4,
+          "radialKm": 41.5,
+          "alongTrackKm": 67.8,
+          "crossTrackKm": 0.0,
+          "velocityApartMPerS": 41.3
+        },
+        {
+          "utc": "2026-08-30T12:10:00Z",
+          "missionClockSeconds": 2636,
+          "apartKm": 73.0,
+          "radialKm": 45.5,
+          "alongTrackKm": 57.1,
+          "crossTrackKm": -0.1,
+          "velocityApartMPerS": 29.8
+        },
+        {
+          "utc": "2026-08-30T12:20:00Z",
+          "missionClockSeconds": 3236,
+          "apartKm": 63.1,
+          "radialKm": 47.1,
+          "alongTrackKm": 42.0,
+          "crossTrackKm": -0.2,
+          "velocityApartMPerS": 17.1
+        },
+        {
+          "utc": "2026-08-30T12:30:00Z",
+          "missionClockSeconds": 3836,
+          "apartKm": 56.2,
+          "radialKm": 45.9,
+          "alongTrackKm": 32.4,
+          "crossTrackKm": -0.3,
+          "velocityApartMPerS": 11.0
+        }
+      ],
+      "apartNote": "Positive radialKm is the stage farther from Earth, positive alongTrackKm the stage ahead, by 8.5 s of Roman's motion, and positive crossTrackKm the stage on the side of Roman's orbit's normal. The rows before 11:58:00 set the stage beside Roman's orbit flown back, assuming no push at the separation.",
+      "orbits": {
+        "matchedByConstruction": "C3 (−0.6635 km²/s² both), perigee (189.30 km for the stage at the deployment, 189.23 km for Roman flown back to it), inclination (33.6200° and 33.6185°, the record's 33.62° being rounded) and now the ascending node (136.730° W and 136.732° W, the record's 136.73° being rounded): the second stage is aimed at departureOrbit, which comes from this ephemeris, so these agree because they were made to, and test nothing.",
+        "notMatched": "Where along the orbit the perigee lies, which follows from the burn's place and time, and agrees now that the plane does: the stage's argument of perigee 147.33° against Roman's 147.34°; and the stage's place along the orbit at a given time: it is 8.5 s ahead of Roman, about 85 to 93 km, from the second cutoff to the deployment, falling to 7.6 s and 32 km at 12:30 as the orbits' small differences in radius part them."
+      },
+      "whatItShows": "With the node aimed, the sideways gap is gone: the stage's path runs 0.1 to 0.3 km to the side of Roman's. What is left is the stage 8.5 s ahead along the orbit, 89 to 93 km from Roman's path from the second cutoff to the deployment, 89 km at 11:58 and 56 km at 12:30, 46 km of it then the stage higher. The 8.5 s is unexplained: SpaceX's timeline says 'All Times Approximate' and gives whole seconds, T-zero is to the second, the payload's separation push is not published, and nothing read gives the burns' flown times; nothing was moved to meet it, and it is a known limit of the record (packages/flight-model/README.md, 'Roman', 'Known limits').",
+      "whatItDoesNotShow": "Anything of the ascent before the second cutoff, the side boosters or the center core: Horizons begins 25 s after the deployment. Whether the ephemeris' first segment, a file named as a prediction with no maneuver, is tracking or a prediction made just after the launch is not known (departureOrbit, notConfirmed). The stage's own orbit after the separation is not published (CelesTrak lists it with its orbit centered on the Sun and no elements), so the comparison is with Roman's. Nothing here was used to build or move the trajectory; that the C3, perigee, inclination and node agree is by construction, the node by the choice to aim it.",
+      "before": {
+        "atDeployment": {
+          "missionClockSeconds": 1891,
+          "stage": {
+            "latitudeDeg": 0.95,
+            "longitudeDeg": 36.12,
+            "altitudeKm": 753.9
+          },
+          "roman": {
+            "latitudeDeg": 0.33,
+            "longitudeDeg": 34.87,
+            "altitudeKm": 728.6,
+            "note": "Roman's 11:58:00 state flown back 25 s."
+          }
+        },
+        "atSecondEngineCutoff2": {
+          "missionClockSeconds": 1592,
+          "stage": {
+            "latitudeDeg": 15.41,
+            "longitudeDeg": 14.46,
+            "altitudeKm": 208.1
+          },
+          "roman": {
+            "latitudeDeg": 14.91,
+            "longitudeDeg": 13.17,
+            "altitudeKm": 203.4,
+            "note": "Roman's 11:58:00 state flown back 324 s, through no burn: where the stage would have been at its second cutoff on Roman's orbit."
+          },
+          "apartKm": 154.2
+        },
+        "apart": [
+          {
+            "utc": "2026-08-30T11:58:00Z",
+            "missionClockSeconds": 1916,
+            "apartKm": 175.9,
+            "radialKm": 24.6,
+            "alongTrackKm": 85.9,
+            "crossTrackKm": 151.5,
+            "velocityApartMPerS": 89.9
+          },
+          {
+            "utc": "2026-08-30T12:00:00Z",
+            "missionClockSeconds": 2036,
+            "apartKm": 180.0,
+            "radialKm": 30.4,
+            "alongTrackKm": 81.5,
+            "crossTrackKm": 157.6,
+            "velocityApartMPerS": 72.7
+          },
+          {
+            "utc": "2026-08-30T12:05:00Z",
+            "missionClockSeconds": 2336,
+            "apartKm": 183.4,
+            "radialKm": 39.8,
+            "alongTrackKm": 69.9,
+            "crossTrackKm": 164.8,
+            "velocityApartMPerS": 43.3
+          },
+          {
+            "utc": "2026-08-30T12:10:00Z",
+            "missionClockSeconds": 2636,
+            "apartKm": 179.6,
+            "radialKm": 44.1,
+            "alongTrackKm": 59.9,
+            "crossTrackKm": 163.5,
+            "velocityApartMPerS": 34.0
+          },
+          {
+            "utc": "2026-08-30T12:20:00Z",
+            "missionClockSeconds": 3236,
+            "apartKm": 160.9,
+            "radialKm": 46.1,
+            "alongTrackKm": 45.6,
+            "crossTrackKm": 147.3,
+            "velocityApartMPerS": 40.6
+          },
+          {
+            "utc": "2026-08-30T12:30:00Z",
+            "missionClockSeconds": 3836,
+            "apartKm": 135.4,
+            "radialKm": 45.3,
+            "alongTrackKm": 36.5,
+            "crossTrackKm": 122.2,
+            "velocityApartMPerS": 47.2
+          }
+        ],
+        "apartNote": "Positive radialKm is the stage farther from Earth, positive alongTrackKm the stage ahead, by 8.6 s of Roman's motion at every time read, and positive crossTrackKm the stage on the side of Roman's orbit's normal.",
+        "orbits": {
+          "matchedByConstruction": "C3 (−0.6635 km²/s² both), perigee (189.30 km for the stage at the deployment, 189.23 km for Roman flown back to it) and inclination (33.6200° and 33.6185°, the record's 33.62° being rounded): the second stage's departure burn is solved to meet departureOrbit, which comes from this ephemeris, so these agree because they were made to, and test nothing.",
+          "notMatched": "Where the orbit's plane crosses the equator and where along it the perigee lies, which follow from the launch direction, the launch time and the builder's ascent: the stage's ascending node is at 134.56° W, Roman's at 136.73° W, 2.18° east of it; and the stage's perigee lies 1.82° earlier along the orbit, its argument of perigee 145.53° against 147.34°."
+        },
+        "whatItShows": "The stage's path runs about 135 to 185 km from Roman's through the deployment and the half hour after it, most of it to the side (122 to 165 km) and the rest ahead (37 to 86 km, 8.6 s) and above (25 to 46 km); at its second cutoff, over the Sahel, it is 154 km from where Roman's orbit puts the stage. Most of it is the plane's 2.18°: a launch straight from the pad at T-zero onto this inclination would cross the equator northward at 135.18° W (packages/flight-model/README.md, 'The target orbit's plane'); the builder's ascent, flown in a plane fixed to the turning Earth, crosses 0.62° east of that, a known limit of the builder (packages/flight-model/README.md, 'Known limits'), and Roman's orbit crossed 1.56° west of it, as Earth turns in about 6.2 minutes. Nothing read says why the flight's plane lay there: a yawed or doglegged ascent would do it, and no source gives Roman's ascent.",
+        "about": "The comparison as it stood on 2026-11-16 before the node was aimed, with the second stage's plane left to the launch direction for a direct ascent; Roman's node then, 136.73° W, is now departureOrbit's ascendingNode.longitudeDeg."
+      }
+    }
+  }
+}

@@ -1,0 +1,271 @@
+{
+  "about": "The vehicle profile for a Falcon 9 whose booster lands on a droneship with no boostback, and whose second stage reaches orbit in two burns, deploys its payload and stays in orbit, as on Starlink Group 10-42 (sl-10-42): for each vehicle, the state the trajectory builder needs at each event a trajectory carries, how the vehicle moves between events, and each event's typical time for missions with no published timeline (see 'Vehicle profiles' in docs/spec/flight-model.md). SpaceX publishes event times only, and its Falcon User's Guide gives thrust, throttle and dimensions but no mass, altitude or speed, so almost every number here is an estimate, made from physics and the published figures, and chosen so that the trajectories built from it are physically consistent and within the flyability bounds of packages/flight-model/src/testing/falcon-9.ts at sl-10-42's published times. See data/README.md for the conventions, and packages/flight-model/README.md for how the builder uses each kind of state.",
+  "id": "falcon-9-droneship",
+  "rocket": "Falcon 9",
+  "missionKind": "The booster lands on a droneship far downrange with no boostback: after stage separation it coasts, lights an entry burn high in the atmosphere, falls, and lands with a landing burn. The second stage burns to a transfer orbit, coasts to its highest point, burns briefly onto the target orbit, deploys its payload and stays in orbit. One deployment.",
+  "typicalTimes": "Each event's typicalMissionClockSeconds is its planned time on sl-10-42, the only published timeline of this kind of mission in the repository, with the timeline entry it comes from. SpaceX's Falcon User's Guide gives a sample timeline for a low Earth orbit mission (Table 10-4, printed p. 85, https://www.spacex.com/assets/media/falcon-users-guide-2025-05-09.pdf, read for this project on 2026-11-14 from a copy kept outside this repository): Max Q at T+67 s, main engine cutoff at T+145 s, stage separation at T+148 s, the second stage's first start at T+156 s, fairing separation at T+195 s, its first cutoff at T+514 s and its second burn from T+3086 s to T+3090 s, with the caution 'Note: each flight profile is unique and will differ from these examples.' (p. 84); it gives no booster recovery events. sl-10-42's times through the first cutoff are within a few seconds of the guide's, except the fairing's, 16 s earlier.",
+  "statesAndMotions": "As in vehicle-profiles/starship-both-stages-caught.json, whose statesAndMotions describes every kind of state and motion; this profile uses 'launch-pad', 'given', 'follows-from-flight', 'aim-above-end', 'planned-end', 'transfer-to-target-orbit', 'target-orbit' and 'within-phase' states, and 'powered', 'unpowered', 'powered-aiming', 'landing-burn', 'powered-ascent', 'coasting' and 'powered-to-orbit' motions. A 'powered-aiming' phase here is the booster's entry burn, aimed so that its fall reaches an 'aim-above-end' position, a height above the planned end moved along the booster's approach to it (offsetAlong 'approach'), at the landing burn's time. A 'powered-to-orbit' burn onto a target too nearly circular to reach from where the burn ends is flown onto the least eccentric orbit of the target's size and inclination (packages/flight-model/README.md, the table of motions).",
+  "beforeSeparation": {
+    "about": "The booster and the second stage fly together from liftoff until stage separation, so both trajectories share these states. The builder lays the given states in the plane the vehicles climb in: the launch plane yawed to pass through the booster's droneship where the mission can be flown so, about 3.5° to the right of it on sl-10-42, at 44.0° from the pad, and the launch plane itself otherwise (packages/flight-model/README.md, 'The trajectory builder'). Their altitudes, distances, speeds and angles are the same in either plane.",
+    "vehicleKinds": ["booster", "upper-stage"],
+    "events": [
+      {
+        "event": "liftoff",
+        "typicalMissionClockSeconds": 0,
+        "source": "data/snapshots/spacex/sl-10-42/mission-detail.json",
+        "timeline": "preLaunchTimeline",
+        "entryId": 14882,
+        "state": {
+          "kind": "launch-pad"
+        }
+      },
+      {
+        "event": "max-q",
+        "typicalMissionClockSeconds": 72,
+        "source": "data/snapshots/spacex/sl-10-42/mission-detail.json",
+        "timeline": "postLaunchTimeline",
+        "entryId": 37665,
+        "phaseBefore": {
+          "name": "ascent",
+          "motion": "powered",
+          "ballisticCoefficientKgPerM2": 34000,
+          "source": "estimate",
+          "reasoning": "The whole rocket: about 570 t at liftoff and about 180 t at main engine cutoff (the masses Wikipedia gives, see packages/flight-model/src/testing/falcon-9.ts), over a drag coefficient of about 0.5 on the 10.5 m² of the 3.66 m diameter ('Diameter 3.66 m (12 ft)', the Falcon User's Guide, Table 2-1, printed p. 9, https://www.spacex.com/assets/media/falcon-users-guide-2025-05-09.pdf): from about 108,000 down to about 34,000 kg/m². The lower value is used throughout the climb; it overstates drag early, when the rocket is heavy, which matters only to the thrust the powered flight report infers, and there by under 0.1 g. The trajectory itself is a path between given states and does not depend on it."
+        },
+        "state": {
+          "kind": "given",
+          "altitudeM": 12000,
+          "downrangeDistanceM": 4000,
+          "groundRelativeSpeedMPerS": 420,
+          "flightPathAngleDeg": 58,
+          "source": "estimate",
+          "reasoning": "No altitude or speed at Max Q has been published for a Falcon 9 Block 5 to a source read for this repository. These numbers come from a point-mass simulation of the first stage's burn, made for this profile and kept outside this repository, with the guide's 7,605 kN at liftoff ('for a total thrust of 7,605 kN (1,710,000 lbf) at liftoff', §2.3, printed p. 8) rising to Wikipedia's 8,227 kN in vacuum, Wikipedia's specific impulse of 283 s at sea level and 312 s in vacuum and its masses, the 1976 standard atmosphere and a gravity turn: those runs whose dynamic pressure peaked between T+66 s and T+70 s were at T+72 s 11.7 to 13.2 km up, 3 to 5 km downrange, at 350 to 490 m/s and 52° to 62° above the horizon, and dynamic pressure peaked at 21 to 34 kPa. The numbers here lie in that range: dynamic pressure is about 27.5 kPa. They are also chosen so that the thrust the powered flight report infers at liftoff, from this path, is 1.41 g, inside the 1.35 to 1.46 g that the guide's 7,605 kN gives the rocket's range of masses at liftoff; since the path is a polynomial between given states, the thrust at liftoff moves with the time of Max Q, by about 0.04 g a second, so a Max Q more than about a second earlier or two later than T+72 s would leave that range with these states."
+        }
+      },
+      {
+        "event": "main-engine-cutoff",
+        "typicalMissionClockSeconds": 146,
+        "source": "data/snapshots/spacex/sl-10-42/mission-detail.json",
+        "timeline": "postLaunchTimeline",
+        "entryId": 37666,
+        "phaseBefore": {
+          "name": "ascent",
+          "motion": "powered",
+          "ballisticCoefficientKgPerM2": 34000,
+          "source": "estimate",
+          "reasoning": "As for the climb to Max Q."
+        },
+        "state": {
+          "kind": "given",
+          "altitudeM": 60000,
+          "downrangeDistanceM": 75000,
+          "groundRelativeSpeedMPerS": 2250,
+          "flightPathAngleDeg": 24,
+          "source": "estimate",
+          "reasoning": "No Block 5 altitude or speed at main engine cutoff has been published to a source read for this repository. An older Falcon 9, on CRS-6 in 2015, was 'at this point, Falcon 9 is 80 kilometers (50 miles) high, traveling at 10 times the speed of sound', with cutoff at about 158 s (NASA's press kit, https://www.nasa.gov/wp-content/uploads/2018/07/spacex_nasa_crs-6_presskit-2.pdf, p. 6), a different configuration and a later cutoff; and Wikipedia's Falcon 9 first-stage landing tests page gives a booster at separation 'traveling about 8,350 km/h' on JCSAT-14 in 2016 (from a page-fetch helper's summary, not confirmed verbatim), a geostationary mission. The point-mass simulation described at Max Q, run to cutoff at T+146 s, gives 50 to 69 km up, 60 to 80 km downrange, 2,000 to 2,300 m/s and 17° to 35° above the horizon, depending on the pitch program, with 25 to 40 t of the first stage's propellant left: a check that the 146 s of burn fit the guide's thrust and Wikipedia's 395.7 to 410.9 t of propellant while leaving enough for the entry and landing burns. That 25 to 40 t is the simulation's, not this profile's estimate, and it does not fit the booster the fall below assumes: a booster of 25 to 30 t at landing that has made the entry burn's 620 m/s and the landing burn's 350 m/s at a specific impulse of about 300 s weighed about 35 to 42 t at the entry burn's start, so it had only about 9 to 20 t of propellant left at cutoff. The profile's estimate is the falling booster's 25 to 30 t, which sets its ballistic coefficient; the simulation, which does not know how far the real burn is throttled or how much it holds back, says only that some propellant is left. These numbers lie in the middle of those ranges, and three more conditions fix them. (1) The thrust the powered flight report infers stays at or under the 6 g the guide allows a payload (Table 5-3, printed p. 33): it is 4.31 g at cutoff, under the 4.9 g that nine engines at 8,227 kN give the lightest rocket of about 172 t; a cutoff at 2,450 m/s would need more than the engines can give. (2) The booster's ballistic flight carries it far enough along the launch direction that its entry burn need not push it on that way: at 2,150 m/s and 28° it fell short, and the burn had to speed it up. The guide's entry burn slows the stage ('ENTRY BURN: Engines light again to slow down first stage', Figure 10-11, printed p. 84); this one slows it from 2,257 to 2,005 m/s (see the entry burn's entry). (3) The entry burn starts in the atmosphere, near the 'reentry burn (from approximately 70 to 40 km (43 to 25 mi) altitude)' of CRS-4 in 2014 (Wikipedia's landing tests page): here at 56.8 km. The booster then climbs to 108.0 km at T+4:12."
+        }
+      },
+      {
+        "event": "stage-separation",
+        "typicalMissionClockSeconds": 149,
+        "source": "data/snapshots/spacex/sl-10-42/mission-detail.json",
+        "timeline": "postLaunchTimeline",
+        "entryId": 37667,
+        "phaseBefore": {
+          "name": "ascent",
+          "motion": "unpowered",
+          "ballisticCoefficientKgPerM2": 34000,
+          "source": "estimate",
+          "reasoning": "From main engine cutoff to stage separation, 3 s of coasting at about 60 km with the engines off, under gravity and drag alone. The coefficient is the climb's; at 60 km and 2,250 m/s the drag is about 0.05 m/s², so it hardly matters."
+        },
+        "state": {
+          "kind": "follows-from-flight"
+        }
+      }
+    ]
+  },
+  "afterSeparation": {
+    "booster": {
+      "about": "The booster from stage separation to its landing: it coasts, flips (not modeled: the model has no attitude) and falls back towards the atmosphere, lights its entry burn, falls through the thick of the air slowed by drag, and lands on the droneship with its landing burn.",
+      "events": [
+        {
+          "event": "entry-burn-start",
+          "typicalMissionClockSeconds": 360,
+          "source": "data/snapshots/spacex/sl-10-42/mission-detail.json",
+          "timeline": "postLaunchTimeline",
+          "entryId": 37670,
+          "phaseBefore": {
+            "name": "coast",
+            "motion": "unpowered",
+            "ballisticCoefficientKgPerM2": 1700,
+            "source": "estimate",
+            "reasoning": "The booster's own coefficient, as in its fall below. Above about 70 km its drag is under 0.1 m/s², so it hardly matters there; the builder writes this stretch in the inertial frame while drag stays under that, and names the rest of it 'entry', in the Earth-fixed frame, from about T+5:44."
+          },
+          "state": {
+            "kind": "follows-from-flight"
+          }
+        },
+        {
+          "event": "entry-burn-end",
+          "typicalMissionClockSeconds": 382,
+          "source": "data/snapshots/spacex/sl-10-42/mission-detail.json",
+          "timeline": "postLaunchTimeline",
+          "entryId": 37671,
+          "phaseBefore": {
+            "name": "entry burn",
+            "motion": "powered-aiming",
+            "ballisticCoefficientKgPerM2": 1700,
+            "source": "estimate",
+            "reasoning": "The entry burn, at a constant acceleration solved, not given, so that the fall after it reaches the aim above the droneship at the landing burn's published time: 2.93 g falling to 2.82 g of thrust (drag taken away), 620 m/s, from 56.8 to 40.8 km up, slowing the booster from 2,257 m/s to 2,005 m/s relative to the ground. It is the model's stand-in for an entry burn, not a real one, and its thrust and direction should not be read as an entry burn's. The droneship's published position lies about 39 km to the right of the launch plane; the vehicles climb in that plane yawed to pass through the droneship, so the booster climbs and coasts towards it, and Earth's turning beneath it carries it only 1.5 km to the right of that line by the burn's start, which the burn takes back with 59 m/s across the plane of its orbit. It leans 7.0° to 11.3° from vertical and points 122° to 106° from the velocity relative to inertial space, more back than sideways, where a real entry burn points back along the velocity, about 180°. Over the ground the booster's track runs at about 44° from the pad, turning slowly to about 46.7° as Earth turns beneath it, until the entry burn, turns about 1.6° back during the burn's 22 s, and then runs at about 45° to 46° into the ship. Before the climb was yawed, the burn carried the booster the whole 39 km across, at 4.16 to 4.22 g and 899 m/s, 674 m/s of it across the plane, and the track turned about 19° during it (packages/flight-model/README.md, 'Known limits'). Its size does not match the booster this profile describes either: three Merlins at the guide's least throttle, 57 % of 845 kN, give about 1,445 kN, 4.9 to 5.9 g on the 25 to 30 t booster of the fall below; 2.9 g is below that, and passes the bounds because their floor, 1.95 g, is three engines throttled down on the heaviest booster the bounds allow, about 75.6 t (packages/flight-model/src/testing/falcon-9.ts), and the masses conflict as the cutoff's entry says. The burn is a constant acceleration solved to reach a place at a time, with nothing to make it retrograde or the size of three engines' thrust. Wikipedia's Falcon 9 Block 5 page gives 'Yes (only 3 engines for boostback/reentry/landing burns)' in its specifications table, and three of nine engines were relit for the first entry burn tested, in 2013 (Wikipedia's landing tests page). The coefficient is the booster's own, as in its fall."
+          },
+          "state": {
+            "kind": "follows-from-flight"
+          }
+        },
+        {
+          "event": "landing-burn-start",
+          "typicalMissionClockSeconds": 476,
+          "source": "data/snapshots/spacex/sl-10-42/mission-detail.json",
+          "timeline": "postLaunchTimeline",
+          "entryId": 37672,
+          "phaseBefore": {
+            "name": "entry",
+            "motion": "unpowered",
+            "ballisticCoefficientKgPerM2": 1700,
+            "source": "estimate",
+            "reasoning": "The fall from the entry burn's end to the landing burn, under gravity and drag alone: the coefficient decides how fast the booster is falling, and how much sideways speed it still has, when the landing burn starts. The booster on its way down is its empty 22.2 to 25.6 t (Wikipedia's two pages) with a few metric tons of propellant, about 25 to 30 t, an estimate that the propellant the simulation at cutoff leaves does not fit (see the cutoff's entry), falling engines first with its grid fins out ('Four grid fins near the top of the first stage', the guide, §2.3, p. 8) on the 10.5 m² of its 3.66 m diameter. A coefficient of 1,700 kg/m² is a drag coefficient of about 1.5 at 27 t: high for a bare cylinder end on, plausible with the fins and some angle of attack. With it the booster is at 2,005 m/s at the burn's end, slows at up to 4.8 g near 18 km, passes below Mach 1 at about T+7:33, and reaches the landing burn 1.93 km up at 202 m/s, 56 m/s of it across the ground. Which coefficients build within the bounds, with the aim below: 1,650 to 1,800 kg/m², measured on 2026-11-16 with the climb yawed, as on 2026-11-15 before it. At 1,600 the landing burn's least thrust is 1.20 g, under the 1.24 g a single engine throttled down can give, and it leans 22.7°; at 1,850 the landing burn leans 21.6°, more than the 20° a landing burn may lean; at 1,500 the entry burn no longer slows the booster. The real booster steers with its grid fins, which the model does not have, so this narrow range is the model's, not the vehicle's."
+          },
+          "state": {
+            "kind": "aim-above-end",
+            "heightAboveSiteM": 1925,
+            "downrangeOfSiteM": -330,
+            "source": "estimate",
+            "reasoning": "An assumption of this profile, for this kind of mission: where the entry burn aims the fall, 1,925 m above the droneship and 330 m short of it along the booster's approach, the heading at the droneship of the line from where the entry burn starts (offsetAlong 'approach'), which the burn's acceleration is solved to reach at the landing burn's published time. The droneship lies about 39 km to the side of the launch plane, and the vehicles climb in a plane yawed to pass through it, so the booster comes in at about 45.9°, 5.4° from the launch direction; the fall arrives still moving that way at about 56 m/s, and the landing burn's sideways thrust carries it the last 330 m as it slows. Offset along the launch direction instead, by the same 330 m at the same height, the landing burn now leans 17.6° too; before the climb was yawed, when the booster came in across the launch direction, the best aim found that way left it leaning about 35°, since it had then also to stop the booster's drift across the launch direction and bring it back. The height sets how hard the burn must brake. Both are chosen so that the planned landing burn meets the bounds in packages/flight-model/src/testing/falcon-9.ts, not for any reason the model can show: with them it leans at most 17.6° and ends on 1.65 g. The window is narrow: 50 m farther short along the approach makes it lean 21.5°, and 100 m nearer or farther 30° to 36°; 50 m higher makes its thrust fall to 1.20 g on the way, under 1.24 g, and 100 m lower makes it end on 1.58 g, under 1.60 g (a sweep on 2026-11-16, with the climb yawed; the aim was chosen on 2026-11-15, before it).",
+            "offsetAlong": "approach"
+          }
+        },
+        {
+          "event": "landing",
+          "typicalMissionClockSeconds": 499,
+          "source": "data/snapshots/spacex/sl-10-42/mission-detail.json",
+          "timeline": "postLaunchTimeline",
+          "entryId": 37673,
+          "phaseBefore": {
+            "name": "landing",
+            "motion": "landing-burn",
+            "ballisticCoefficientKgPerM2": 1700,
+            "source": "estimate",
+            "reasoning": "The landing burn, from the plan's landing-burn start to the landing, 23 s, arriving at rest on the deck with its thrust still above the booster's weight: a Falcon 9 booster cannot hover, since one engine at its least throttle, 57 % of 845 kN ('Throttle capability Yes (190,000 lbf to 108,300 lbf sea level)' and 'up to 845 kN (190,000 lbf) thrust per engine at sea level', the guide, Table 2-1 and §2.3), pushes even the heaviest landed booster at 1.60 g. Here the thrust runs from 1.29 g at ignition to 1.65 g at touchdown (gravity and drag taken away), leans at most 17.6° from vertical, and comes down the last 100 m within 0.15 m of the deck's vertical, at 0.12 m/s sideways; the bounds are in packages/flight-model/src/testing/falcon-9.ts. The thrust rising through the burn is what one engine at a steady throttle does as the booster lightens; the model's thrust law gives the shape, not the engine. The coefficient is the fall's."
+          },
+          "state": {
+            "kind": "planned-end",
+            "heightAboveSiteM": 0,
+            "source": "estimate",
+            "reasoning": "The droneship's typical position stands for the booster on its deck: the deck stands a few meters above the sea and the booster's base on its legs a little above that, neither looked up, and both nothing beside the position's uncertainty of tens of kilometers."
+          }
+        }
+      ]
+    },
+    "upper-stage": {
+      "about": "The second stage from stage separation: a short coast, its first burn to a transfer orbit with the fairing's separation in it, a coast of about 45 minutes to the orbit's highest point, a burn of a second onto the target orbit, and a coast to its payload's deployment, after which the stage is not followed.",
+      "events": [
+        {
+          "event": "second-engine-start-1",
+          "typicalMissionClockSeconds": 156,
+          "source": "data/snapshots/spacex/sl-10-42/mission-detail.json",
+          "timeline": "postLaunchTimeline",
+          "entryId": 37668,
+          "phaseBefore": {
+            "name": "coast",
+            "motion": "unpowered",
+            "ballisticCoefficientKgPerM2": 12000,
+            "source": "estimate",
+            "reasoning": "The 7 s from stage separation to the second stage's first start, under gravity and drag alone. The stage with its payload and fairing, about 113 to 137 t (Wikipedia's masses, see packages/flight-model/src/testing/falcon-9.ts), over a drag coefficient of about 0.5 on the 21 m² of the 5.2 m fairing ('5.2 m (17.2 ft) in outer diameter', the guide, §4.1, printed p. 16): about 12,000 kg/m². At 63 to 70 km the drag is under 0.1 m/s², so it hardly matters."
+          },
+          "state": {
+            "kind": "follows-from-flight"
+          }
+        },
+        {
+          "event": "fairing-separation",
+          "typicalMissionClockSeconds": 179,
+          "source": "data/snapshots/spacex/sl-10-42/mission-detail.json",
+          "timeline": "postLaunchTimeline",
+          "entryId": 37669,
+          "state": {
+            "kind": "within-phase",
+            "reasoning": "Within the first burn: the fairing's halves leave the stage, which the model does not resolve; the burn's thrust and steering go on through it unchanged. 'with deployment of the fairing typically taking place early in second stage flight' (the guide, §10.6, printed p. 83)."
+          }
+        },
+        {
+          "event": "second-engine-cutoff-1",
+          "typicalMissionClockSeconds": 520,
+          "source": "data/snapshots/spacex/sl-10-42/mission-detail.json",
+          "timeline": "postLaunchTimeline",
+          "entryId": 37674,
+          "phaseBefore": {
+            "name": "ascent",
+            "motion": "powered-ascent",
+            "ballisticCoefficientKgPerM2": 12000,
+            "thrustToWeightAtStart": 0.8,
+            "propellantFractionBurned": 0.86,
+            "source": "estimate",
+            "reasoning": "The first burn, defined by its thrust: the Merlin Vacuum's 981 kN ('981 kN (Vacuum) (220,500 lbf)', the guide, Table 2-1) on a stage of about 125 t at ignition (Wikipedia's 3.9 to 4.0 t empty and 92.7 to 107.5 t of propellant, the 1.9 t fairing and 29 satellites of up to 800 kg each) is 0.80 g, inside the 0.47 to 0.89 g the masses allow. It burns 86 % of that mass, about 107.5 t, the top propellant figure cited here, chosen on 2026-11-18 so that the profile reaches the orbits flown from SLC-4E (packages/flight-model/README.md). At 82 %, the figure until 2026-11-18, the burn unthrottled gave at most about 5,972 m/s over its 364 s, against the 5,903 sl-10-42 needed and about 6,010 and 6,250 m/s for 70° and 97.6° from SLC-4E, which need more since they get less of Earth's turning; from SLC-4E it reached 64° and no more. At 86 %, with sl-10-42's timeline, rule 1 lays 70° from SLC-4E from a burned share of 0.83 and 97.6° from 0.85. What it costs, plainly: 0.80 g over 364 s burning 86 % of the mass implies an engine efficiency of 339 s (0.80 × 364 / 0.86), against the Merlin Vacuum's 348 s, so the engine is taken as burning a little more than it would; and with the heaviest load the burn leaves no propellant reserve for the second burn or the stage's own disposal. The thrust grows as the stage lightens, to a ceiling the builder solves, 2.88 g, at which the engine throttles: above the 2.11 g the Merlin Vacuum gives the heaviest stage at its least throttle, 64 % ('220,500 lbf to 140,679 lbf', Table 2-1), so the throttle is one the engine can hold. The burn is 'five to six minutes' (the guide, §10.6, p. 83): 6 min 4 s here. For sl-10-42, burned shares from 0.813 and thrusts from 0.73 to 0.885 g also build within the bounds, the rest as given (a sweep on 2026-11-18): below them the burn, unthrottled, cannot give the change of speed the ascent needs, and the ascent is refused as having too little thrust; above 0.885 g the thrust at ignition is past what the masses allow. The burn gives 5,892 m/s here, turning the stage back from the climb's yaw to the launch plane. The coefficient is the stage's before the fairing leaves; above 70 km the drag is negligible."
+          },
+          "state": {
+            "kind": "transfer-to-target-orbit",
+            "altitudeM": 190000,
+            "source": "estimate",
+            "reasoning": "Where the first burn ends: 190 km, on an orbit of about 181 by 278 km at 53.16°, whose highest point the stage reaches at the second burn. No altitude for this cutoff has been published to a source read here. The altitude sets the second burn's size: from 150 to 210 km the second burn gives 40 to 22 m/s, 4.1 to 2.3 g over its second, all inside the bounds; 190 km gives 28 m/s at 2.88 g."
+          }
+        },
+        {
+          "event": "second-engine-start-2",
+          "typicalMissionClockSeconds": 3250,
+          "source": "data/snapshots/spacex/sl-10-42/mission-detail.json",
+          "timeline": "postLaunchTimeline",
+          "entryId": 37675,
+          "phaseBefore": {
+            "name": "coast",
+            "motion": "coasting",
+            "reasoning": "The coast to the second burn, on the transfer orbit, under gravity with Earth's oblateness. Above 180 km the drag is under 10⁻³ m/s²."
+          },
+          "state": {
+            "kind": "follows-from-flight"
+          }
+        },
+        {
+          "event": "second-engine-cutoff-2",
+          "typicalMissionClockSeconds": 3251,
+          "source": "data/snapshots/spacex/sl-10-42/mission-detail.json",
+          "timeline": "postLaunchTimeline",
+          "entryId": 37676,
+          "phaseBefore": {
+            "name": "insertion burn",
+            "motion": "powered-to-orbit",
+            "reasoning": "The second burn, of the plan's one second, at a constant acceleration solved, not given, to put the stage on the target orbit. sl-10-42's target, from one published altitude, is circular, 279 by 279 km, which no burn from where this one ends can reach exactly; it is flown onto the least eccentric orbit of that size and inclination, 278.3 by 279.7 km at 53.16° as averaged over a revolution (packages/flight-model/README.md). Here 2.88 g, 28 m/s, 1 m/s of it across the orbit's plane: within what the Merlin Vacuum gives a near-empty stage, 2.11 to 5.44 g."
+          },
+          "state": {
+            "kind": "target-orbit",
+            "reasoning": "On the mission record's target orbit, or, where that is too nearly circular to reach, the least eccentric orbit of its size and inclination."
+          }
+        },
+        {
+          "event": "deployment",
+          "typicalMissionClockSeconds": 3811,
+          "source": "data/snapshots/spacex/sl-10-42/mission-detail.json",
+          "timeline": "postLaunchTimeline",
+          "entryId": 37677,
+          "phaseBefore": {
+            "name": "coast",
+            "motion": "coasting",
+            "reasoning": "On the target orbit until the deployment, under gravity with Earth's oblateness. The payloads leave the stage without changing its motion, which the model does not resolve, and the stage's trajectory ends there: it is not followed afterwards."
+          },
+          "state": {
+            "kind": "follows-from-flight"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "about": "The table of known orbits, rule 2 of 'Launch direction and target orbit' in docs/spec/flight-model.md ('Otherwise use the table of known orbits in the data folder.'), for an Upcoming mission. Each row is a typical orbit for one family of missions from one pad, with the booster returning one way and the launch flown in one direction: none is measured for the mission it is used for. Its launch headings are not entered: the flight model derives them from the row's orbit, pad and direction (launchDirectionFromOrbit), as the mission records derive theirs, so a row cannot disagree with its own orbit. Its droneship, for a booster landing on one, is a row of droneship-positions.json, named by droneshipRowId. See data/README.md, 'The table of known orbits'.",
+  "schema": "The schema is the project's choice, made on 2026-11-17.",
+  "families": [
+    {
+      "id": "starlink-group-10",
+      "description": "Starlink Group 10 missions.",
+      "linkPattern": "sl-10-[0-9]+",
+      "linkPatternReasoning": "SpaceX's link for a Starlink Group 10 mission is sl-10-N, as sl-10-42's is (data/missions/sl-10-42.json, mission.spacexLink); the flight model's naming rule reads the group from a link of that form (packages/flight-model/src/generating/mission-name.ts, STARLINK_LINK)."
+    }
+  ],
+  "rows": [
+    {
+      "id": "slc-40-starlink-group-10-droneship-northeast",
+      "padSiteId": "slc-40",
+      "familyId": "starlink-group-10",
+      "boosterReturn": "droneship",
+      "directionFlown": "northeast",
+      "directionFlownSource": {
+        "source": "data/missions/sl-10-42.json",
+        "sourceField": "launchDirection.direction",
+        "recordSources": [
+          {
+            "source": "https://spaceflightnow.com/2026/07/09/live-coverage-spacex-to-launch-falcon-9-rocket-on-record-breaking-36th-flight/",
+            "quote": "The rocket flew on a north-easterly trajectory upon leaving the pad."
+          },
+          {
+            "source": "https://nextspaceflight.com/launches/details/8292/",
+            "quote": "Northeast",
+            "note": "Next Spaceflight's 'General Trajectory' field."
+          }
+        ],
+        "recordNote": "Both pages read on 2026-11-15 by a page-fetch helper, as the record says (launchDirection.note); not re-read for this file, which was written without network requests.",
+        "note": "The direction sl-10-42 flew, the one mission of the family in the repository. Group 10 missions from SLC-40 also fly the other way: the repository records a southeast route over the Bahamas for the same shell, in the southeast row of droneship-positions.json (slc-40-starlink-53-degree-shell-southeast, its kindOfOrbitDescription: \"Starlink satellites for the 53° shell (Group 10), flown southeast on the route over the Bahamas, in use since February 2025.\", with Starlink 10-36 of 2026-02-19 among its sources), and sl-10-42's record says that row is for the route over the Bahamas, \"which this mission did not fly\" (the booster's rowReasoning). So one mission flying northeast is all this row rests on."
+      },
+      "default": true,
+      "defaultReasoning": "A choice between two known routes, not a finding. Group 10 missions from SLC-40 fly northeast up the coast or southeast over the Bahamas (directionFlownSource.note), SpaceX's files give no heading, and nothing the project reads before launch says which route a mission flies; the Coast Guard's notices to mariners name a mission and its hazard areas before it flies (droneship-positions.json, the northeast row's hazardAreas), but nothing reads them yet (data-sources.md, \"To verify\"). Marked the default, an Upcoming mission of the family would be drawn northeast, with its droneship off the Carolinas, and one that flies the Bahamas route would be about 100° off. Northeast is the default, rather than southeast or the ascent only as far as staging, because Starlink 10-42 flew it; the table is only the fallback after the spec's first rule, the most recent similar mission with measured orbit data.",
+      "targetOrbit": {
+        "perigeeAltitudeM": 279000,
+        "apogeeAltitudeM": 279000,
+        "inclinationDeg": 53.16,
+        "source": "data/missions/sl-10-42.json",
+        "sourceField": "targetOrbit",
+        "recordSources": [
+          {
+            "source": "https://en.wikipedia.org/wiki/List_of_Starlink_and_Starshield_launches",
+            "sourceFields": "The row for Group 10-42 (No. 405): its Orbit columns, Altitude and Inclination.",
+            "quotes": ["279 km (173 mi)", "53.16°"],
+            "note": "Read on 2026-11-15 by a page-fetch helper, as the record says (targetOrbit.note); not re-read for this file. The table gives one altitude, which the record takes as both perigee and apogee."
+          }
+        ],
+        "orbitKind": "insertion",
+        "orbitKindReasoning": "Used as the record uses it: the orbit sl-10-42's second stage reaches by its payload batch's deployment, and the builder flies it there. The record's one source does not say whether its altitude is the insertion altitude or another (sl-10-42.json, targetOrbit.note), so 'insertion' says how the figure is used, not what its source says it is.",
+        "notConfirmed": "One mission's orbit, from one source, stands for the family's. No second source is entered: the figures are the record's exactly, and nothing in the repository gives another orbit for a Group 10 mission."
+      },
+      "droneshipRowId": "slc-40-starlink-53-degree-shell-northeast",
+      "droneshipRowReasoning": "The row sl-10-42's booster end was taken from (data/missions/sl-10-42.json, the booster's chosenRow and rowReasoning): SLC-40, the Starlink 53° shell, which that row's kindOfOrbitDescription says Group 10 is in part, and northeast."
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+packages:
+  - packages/*
+
+catalog:
+  '@eslint/js': 10.0.1
+  '@sveltejs/adapter-static': 4.0.1
+  '@sveltejs/kit': 3.2.0
+  '@sveltejs/vite-plugin-svelte': 7.3.1
+  '@types/node': 24.19.2
+  cesium: 1.147.0
+  convex: 1.49.0
+  eslint: 10.15.0
+  eslint-plugin-svelte: 3.24.1
+  i18next: 27.1.1
+  posthog-js: 1.449.2
+  prettier: 3.10.1
+  prettier-plugin-svelte: 4.1.1
+  svelte: 5.57.3
+  svelte-check: 4.7.8
+  typescript: 6.0.3
+  typescript-eslint: 8.72.2
+  vite: 8.3.8
+  vitest: 5.1.0
+
+# The cesium package is a shell around these four, which it asks for by
+# range. They are held at the versions CesiumJS 1.147.0 was built with, so
+# that the pin above is the whole of CesiumJS and the code Vite bundles
+# matches the workers copied from the cesium package's own build. Change
+# them together with the catalog entry; the site's build stops if they do
+# not match what cesium asks for (packages/site/cesium-assets.ts).
+overrides:
+  '@cesium/core': 0.1.1
+  '@cesium/engine': 26.5.0
+  '@cesium/gltf': 0.1.1
+  '@cesium/widgets': 16.3.1
+  # minimatch before 11.0.1 has a denial-of-service advisory
+  # (GHSA-g3hv-75wg-m249), in the lint tooling only. ESLint 10.15.0 asks for
+  # a fixed one; typescript-eslint 8.72.2 still asks for ^10.2.2, and its
+  # first release that asks for ^11 also adds a rule this code does not yet
+  # pass. Its one use of minimatch, for allowDefaultProject, which this
+  # project does not set, is the same in that release. Remove this once
+  # typescript-eslint is raised to 8.73.0 or later.
+  '@typescript-eslint/typescript-estree>minimatch': ^11.0.5
+
+engineStrict: true
+
+# esbuild, which Convex bundles functions with, finds its binary through its
+# platform package. Its install script only re-checks that binary and speeds
+# up its command-line wrapper, so it is not run.
+allowBuilds:
+  esbuild: false
+  # posthog-js depends on core-js, whose install script only prints a
+  # message asking for funding.
+  core-js: false

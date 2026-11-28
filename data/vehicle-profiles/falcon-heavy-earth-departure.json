@@ -1,0 +1,450 @@
+{
+  "about": "The vehicle profile for a Falcon Heavy whose two side boosters return to landing zones, whose center core is expended, and whose second stage leaves Earth's orbit: its first burn reaches a parking orbit, and after a coast its second burn puts it on a very eccentric orbit that leaves Earth, toward the Sun-Earth L2 point, as on SpaceX's launch of the Nancy Grace Roman Space Telescope (roman, 2026-08-30). It is vehicle-profiles/falcon-heavy.json, word for word, but for the second stage after its first cutoff: the boosters, the center core, the climb, the second stage's first burn and its thrust law are that profile's, and the flight model's tests check that they stay so (packages/flight-model/src/builder/roman.test.ts). See data/README.md for the conventions, and packages/flight-model/README.md, 'Roman', for how the builder flies it and what Roman's trajectories built from it come to.",
+  "id": "falcon-heavy-earth-departure",
+  "rocket": "Falcon Heavy",
+  "missionKind": "The side boosters, the center core and the second stage's first burn fly as in vehicle-profiles/falcon-heavy.json. The second stage's first burn ends in a parking orbit, the mission record's targetOrbit, which it coasts on to its second burn; that burn, steady thrust in one inertial direction on a stage lightening as it burns, puts it on the mission record's departureOrbit, a very eccentric orbit that leaves Earth; it coasts on it to its payload's deployment, where its trajectory ends, since no source follows it further. This is how Roman's second stage flew, by SpaceX's timeline and NASA's account: two burns and a coast between them, with no third burn.",
+  "typicalTimes": "Each event's typicalMissionClockSeconds is its time in SpaceX's timeline for its Falcon Heavy launch of the Nancy Grace Roman Space Telescope (roman, 2026-08-30), with the entry it comes from (source, timeline and entryId), as read in the sweep of 2026-11-14; no copy of SpaceX's file is kept in this repository. Unlike vehicle-profiles/falcon-heavy.json, the second stage's second burn and the deployment are Roman's own: SES-2 at 00:24:33, SECO-2 at 00:26:32 and the deployment at 00:31:31 (entries 40136, 40137 and 40138).",
+  "statesAndMotions": "As in vehicle-profiles/falcon-heavy.json, with one state and one motion more for the second stage: a 'powered-to-departure' burn, ending at a 'departure-orbit' state, which puts the stage on the mission record's departureOrbit. Its thrust is steady, in one direction fixed in the inertial frame, on a stage lightening at the rate its engine burns at the phase's specificImpulseS, so that its acceleration grows through the burn; the thrust's size and its two angles are solved, not given, so that the stage reaches the departure orbit's C3, counted with Earth's oblateness, perigee and inclination at its last event. The first burn's 'transfer-to-target-orbit' state aims, as for any burn into orbit, at the target orbit's mean altitude, here the parking orbit's, at the second burn's start. That profile's text, for the rest: As in vehicle-profiles/starship-both-stages-caught.json, whose statesAndMotions describes every kind of state and motion; this profile uses 'launch-pad', 'given', 'follows-from-flight', 'aim-above-end', 'planned-end', 'transfer-to-target-orbit', 'target-orbit' and 'within-phase' states, and 'powered', 'unpowered', 'powered-aiming', 'landing-burn', 'powered-ascent', 'coasting' and 'powered-to-orbit' motions. Two things are new with it. 'roles' tells its boosters apart: a mission record gives each booster its role, 'side-booster' or 'center-core', and afterSeparation is keyed by role for boosters and by kind for the second stage. 'stillTogether' lists the vehicles that fly on together after the first separation, the center core and the second stage, to their own. A side booster's return is two 'powered-aiming' stretches in turn, the boostback burn aimed at the entry burn's start and the entry burn aimed at the landing burn's start; the center core has no flight of its own after stage separation, and its mission record gives it a planned end of the kind 'separation'.",
+  "simulation": {
+    "about": "The climb's given states, before the side boosters separate and after, are estimates from a point-mass simulation made for this profile on 2026-11-16 and kept outside this repository, as the Falcon 9 profile's were. It flies the stack in the launch plane over a spherical Earth turning beneath it, launched at 80° from LC-39A, with an exponential atmosphere (density scale 8.5 km, pressure scale 7.2 km), a drag coefficient of 0.5 on 31.5 m² (three 3.66 m cores) before the side boosters separate and 21.2 m² (the 5.2 m fairing) after, and a pitch kick of 5.5° or 6° at T+10 s followed by a gravity turn.",
+    "sourcedInputs": [
+      {
+        "figure": "the whole rocket's mass at liftoff, 1,420,000 kg",
+        "source": "https://en.wikipedia.org/wiki/Falcon_Heavy",
+        "quote": "1,420,000 kg (3,130,000 lb)",
+        "sourceFields": "The infobox's Mass.",
+        "notConfirmed": "The quotation is a page-fetch helper's report of the infobox, read on 2026-11-16, and no copy of the page is kept. A review recalls the page giving 1,420,788 kg; nothing saved for this project confirms either wording, and none was fetched again to check."
+      },
+      {
+        "figure": "the thrust at liftoff, 22,819 kN",
+        "source": "https://www.spacex.com/assets/media/falcon-users-guide-2025-05-09.pdf",
+        "quote": "Each of the 27 first stage engines produces 845 kN (190,000 lbf) of thrust at sea level, for a total of 22,819 kN (5,130,000 lbf) of thrust at liftoff.",
+        "sourceFields": "§2.2, printed p. 7, read for this project on 2026-11-14 from a copy kept outside the repository, as the Falcon 9 profile reads it."
+      },
+      {
+        "figure": "each core's thrust in vacuum, 8,200 kN, and its specific impulse, 282 s at sea level and 311 s in vacuum",
+        "source": "https://en.wikipedia.org/wiki/Falcon_Heavy",
+        "quotes": [
+          "vac: 8,200 kN (1,800,000 lbf) each",
+          "SL: 282 s (2.77 km/s)",
+          "vac: 311 s (3.05 km/s)"
+        ],
+        "sourceFields": "The infobox's Boosters."
+      },
+      {
+        "figure": "each core's propellant, 410,900 kg, its gross mass less its empty mass, one end of a range",
+        "source": "https://en.wikipedia.org/wiki/Falcon_9_Full_Thrust",
+        "quotes": ["433,100 kg (954,800 lb)", "22,200 kg (48,900 lb)"],
+        "sourceFields": "The Rocket specifications table's first-stage gross and empty masses.",
+        "derivation": "433,100 − 22,200 = 410,900 kg.",
+        "notConfirmed": "These are Falcon 9's first-stage figures. The Falcon Heavy page gives no mass for one core in the text a page-fetch helper read verbatim on 2026-11-16; a side booster or a center core is a Falcon 9 first stage strengthened for its place, so its masses differ by an amount no source read gives.",
+        "range": "Wikipedia's pages disagree, as packages/flight-model/src/testing/falcon-9.ts records: a Falcon 9 first stage's empty mass is 22,200 kg on its Falcon 9 Block 5 and Full Thrust pages and 25,600 kg on its Falcon 9 page, and its propellant 395,700 to 410,900 kg across them, so one core's loaded mass is 417.9 to 436.5 t. The simulation takes 22.2 t and 410.9 t, the Full Thrust page's."
+      },
+      {
+        "figure": "the engines' least throttle, 57 % of full thrust",
+        "source": "https://www.spacex.com/assets/media/falcon-users-guide-2025-05-09.pdf",
+        "quote": "Throttle capability Yes (190,000 lbf to 108,300 lbf sea level)",
+        "sourceFields": "Table 2-1, printed p. 9, as packages/flight-model/src/testing/falcon-9.ts reads it."
+      },
+      {
+        "figure": "the times of Max Q, the side boosters' cutoff and separation, and the center core's cutoff and separation",
+        "source": "https://content.spacex.com/api/spacex-website/missions/roman",
+        "sourceFields": "postLaunchTimeline entries 40121, 40122, 40123, 40127 and 40128."
+      }
+    ],
+    "assumptions": "Not sourced, and chosen as follows. Every core burns at full thrust to T+20 s and at 75 % from T+20 s to T+80 s; the side boosters then burn at full thrust to their cutoff at T+2:24, and the center core at its least throttle, 57 %, to the side boosters' separation, and then at the one steady throttle that empties it at its cutoff at T+3:51, 59 %, within its range. After the side boosters' separation the center core is steered along its velocity, as before it. (An earlier version of this profile steered it 5° below its velocity, a steer fitted so that the second stage could reach orbit under a thrust law that wrongly counted the fairing after it left; with that corrected it was not needed, and it was removed.) The runs kept were the two whose dynamic pressure peaked between T+64 s and T+72 s, near the published Max Q at T+1:08, and that left the side boosters 40 to 65 t of propellant at their cutoff for their return: both left 64 t. The center core then cuts off at 148.6 to 167.5 km climbing at 13.8° to 17.7°; from the run with a pitch kick of 6°, which the profile uses, the second stage's ascent can be solved, and from the one with 5.5° it cannot. Each given state is the run with a pitch kick of 6°, its time the published one; the state at the side boosters' separation is not the simulation's but follows from the state at their cutoff by integrating the stack's 3 s with the center core's thrust, 1.06 g, as the simulation has it then, so that the two states fit each other to the meter, which a path between given states 3 s apart needs.",
+    "results": "With a pitch kick of 5.5° and 6°: Max Q (dynamic pressure 25.4 to 26.1 kPa) at T+64.5 to T+66.0 s; at T+1:08, 13.8 to 13.9 km up, 4.4 to 4.8 km downrange, 461 to 465 m/s, 56.7° to 59.3°; at the side boosters' cutoff, 64.6 to 68.4 km, 73.7 to 78.4 km, 2,267 to 2,303 m/s, 25.9° to 29.8°, at 4.74 g; at the center core's cutoff, 148.6 to 167.5 km, 309 to 325 km, 3,992 to 4,079 m/s, 13.8° to 17.7°.",
+    "massesAcrossTheirRanges": "Across those ranges, and the second stage's (3.9 to 4.0 t empty and 92.67 to 107.5 t of propellant, the same pages) and the fairing's (1.7 t on the Full Thrust page, about 1.9 t on the Falcon 9 page), Wikipedia's 1,420 t at liftoff less three cores leaves 110.5 to 166.3 t above the cores, and that less the second stage and its fairing leaves a remainder of -2.9 to 68.0 t: the published figures do not fix it, and at one end they do not even fit together. The profile takes one end of each range, so its second stage at ignition, 120.7 t, and the remainder of 7.5 t in it, follow from subtraction, not from any published mass of a stage or a payload."
+  },
+  "roles": {
+    "side-booster": {
+      "kind": "booster",
+      "about": "One of the two side boosters, which separate from the center core at side-booster-separation and return to a landing zone each. Both fly the same profile; a mission record gives each its own planned end."
+    },
+    "center-core": {
+      "kind": "booster",
+      "about": "The center core, which flies on with the second stage after the side boosters leave and separates from it at stage-separation. It is expended: SpaceX's timelines give it no event after stage separation, and Launch Library 2 lists the center core of each of the three swept Falcon Heavy missions as expended in the Atlantic Ocean (reports/olt-m5-refused, outside this repository, from Launch Library 2's rocket.launcher_stage)."
+    }
+  },
+  "beforeSeparation": {
+    "about": "All four vehicles fly together from liftoff until the side boosters separate: both side boosters, the center core and the second stage on it, so all four trajectories share these states. The given states are laid in the launch plane; no vehicle ends on a droneship, so the climb is not yawed (packages/flight-model/README.md, 'The climb's yaw').",
+    "vehicleKinds": ["booster", "upper-stage"],
+    "events": [
+      {
+        "event": "liftoff",
+        "typicalMissionClockSeconds": 0,
+        "source": "https://content.spacex.com/api/spacex-website/missions/roman",
+        "timeline": "preLaunchTimeline",
+        "entryId": 14961,
+        "state": {
+          "kind": "launch-pad"
+        }
+      },
+      {
+        "event": "max-q",
+        "typicalMissionClockSeconds": 68,
+        "source": "https://content.spacex.com/api/spacex-website/missions/roman",
+        "timeline": "postLaunchTimeline",
+        "entryId": 40121,
+        "phaseBefore": {
+          "name": "ascent",
+          "motion": "powered",
+          "ballisticCoefficientKgPerM2": 27000,
+          "source": "estimate",
+          "reasoning": "The whole rocket: 1,420 t at liftoff and about 425 t at the side boosters' cutoff (the simulation's mass then), over a drag coefficient of about 0.5 on the 31.5 m² of three cores of 3.66 m ('Diameter 3.66 m (12 ft)', the guide, Table 2-1, printed p. 9): from about 90,000 down to about 27,000 kg/m². The lower value is used throughout the climb, as the Falcon 9 profile uses its own: it overstates drag early, which matters only to the thrust the powered flight report infers; the trajectory is a path between given states and does not depend on it."
+        },
+        "state": {
+          "kind": "given",
+          "altitudeM": 13800,
+          "downrangeDistanceM": 4800,
+          "groundRelativeSpeedMPerS": 465,
+          "flightPathAngleDeg": 56.7,
+          "source": "estimate",
+          "reasoning": "No altitude or speed at Max Q has been published for a Falcon Heavy to a source read for this repository. The simulation's run with a pitch kick of 6° at the published time, T+1:08 (see simulation): 13.8 km up, 4.8 km downrange, 465 m/s, 56.7° above the horizon; the other run kept gives 13.9 km, 4.4 km, 461 m/s and 59.3°. With these the thrust the powered flight report infers at liftoff, from the path between the pad and this state, is 1.66 g against the 1.64 g that the guide's 22,819 kN gives Wikipedia's 1,420 t."
+        }
+      },
+      {
+        "event": "main-engine-cutoff",
+        "typicalMissionClockSeconds": 144,
+        "source": "https://content.spacex.com/api/spacex-website/missions/roman",
+        "timeline": "postLaunchTimeline",
+        "entryId": 40122,
+        "phaseBefore": {
+          "name": "ascent",
+          "motion": "powered",
+          "ballisticCoefficientKgPerM2": 27000,
+          "source": "estimate",
+          "reasoning": "As for the climb to Max Q."
+        },
+        "state": {
+          "kind": "given",
+          "altitudeM": 64600,
+          "downrangeDistanceM": 78400,
+          "groundRelativeSpeedMPerS": 2303,
+          "flightPathAngleDeg": 25.9,
+          "source": "estimate",
+          "reasoning": "The side boosters' cutoff (SpaceX's 'Side booster engine cutoff (BECO)'), which concerns only them: the center core flies through it, burning. The simulation's run with a pitch kick of 6° at T+2:24: 64.6 km up, 78.4 km downrange, 2,303 m/s and 25.9°; the other run kept gives 68.4 km, 73.7 km, 2,267 m/s and 29.8°. The simulation has the stack at 4.74 g just before it, under the guide's 6 g limit for a payload (Table 5-3, printed p. 33); the powered flight report infers 4.44 g from the path. The side boosters have 64 t of propellant left then, in the simulation, which their return uses (see their boostback)."
+        }
+      },
+      {
+        "event": "side-booster-separation",
+        "typicalMissionClockSeconds": 147,
+        "source": "https://content.spacex.com/api/spacex-website/missions/roman",
+        "timeline": "postLaunchTimeline",
+        "entryId": 40123,
+        "phaseBefore": {
+          "name": "ascent",
+          "motion": "powered",
+          "ballisticCoefficientKgPerM2": 27000,
+          "source": "estimate",
+          "reasoning": "The 3 s from the side boosters' cutoff to their separation, with the center core still burning at its least throttle: powered, not unpowered as a Falcon 9's 3 s from cutoff to separation are, since one of the cores burns. The coefficient is the climb's."
+        },
+        "state": {
+          "kind": "given",
+          "altitudeM": 67598,
+          "downrangeDistanceM": 84592,
+          "groundRelativeSpeedMPerS": 2321.7,
+          "flightPathAngleDeg": 25.31,
+          "source": "estimate",
+          "reasoning": "Not the simulation's own state, but the state at the side boosters' cutoff carried through the 3 s to their separation under the center core's thrust, 1.06 g of the whole stack's weight at its least throttle, as the simulation has it, with gravity and the Earth's curvature, integrated in steps of a millisecond, so that this state and that one fit each other to about a meter. Two given states 3 s apart that do not fit make the path between them accelerate at many g: with states rounded to 100 m, it was 14 g."
+        }
+      }
+    ],
+    "stillTogether": [
+      {
+        "about": "The center core and the second stage on it fly on together from the side boosters' separation to stage separation, so both trajectories share these states too.",
+        "vehicles": ["center-core", "upper-stage"],
+        "events": [
+          {
+            "event": "main-engine-cutoff",
+            "typicalMissionClockSeconds": 231,
+            "source": "https://content.spacex.com/api/spacex-website/missions/roman",
+            "timeline": "postLaunchTimeline",
+            "entryId": 40127,
+            "phaseBefore": {
+              "name": "ascent",
+              "motion": "powered",
+              "ballisticCoefficientKgPerM2": 13500,
+              "source": "estimate",
+              "reasoning": "The center core with the second stage and what it carries, its fairing and the remainder of the liftoff mass: about 143 t at cutoff (22.2 t empty and the 120.7 t above it, see the second stage's first burn), over a drag coefficient of about 0.5 on the 21.2 m² of the 5.2 m fairing ('5.2 m (17.2 ft) in outer diameter', the guide, §4.1, printed p. 16): about 13,500 kg/m². Above 70 km the drag is small; the trajectory is a path between given states and does not depend on it."
+            },
+            "state": {
+              "kind": "given",
+              "altitudeM": 148600,
+              "downrangeDistanceM": 325400,
+              "groundRelativeSpeedMPerS": 4079,
+              "flightPathAngleDeg": 13.78,
+              "source": "estimate",
+              "reasoning": "The center core's cutoff (SpaceX's '1st stage main engine cutoff (MECO)'), the same canonical event as the side boosters' cutoff, of another vehicle. No source gives this state: it is the simulation's run with a pitch kick of 6°, at T+3:51, 148.6 km up, 325.4 km downrange, 4,079 m/s and 13.78°, and it is conditional on the builder's solver finding the second stage's ascent from it, which it does; from the other run kept, with a pitch kick of 5.5° (167.5 km, 17.7°), it does not. The second stage's ascent from this state uses 3,516 m/s of the 3,557 m/s its burn gives. That it reaches orbit is not evidence that the profile is faithful: the masses that set the burn's change of speed are known only within ranges across which it spans about 2,150 to 4,200 m/s (see the simulation's massesAcrossTheirRanges and the first burn), many times the margin. An earlier version of this profile steered the center core 5° below its velocity, to 140.9 km at 10.45°, a steer fitted so that the second stage could reach orbit under a thrust law that wrongly counted the fairing after it left; it was removed once that was corrected. The center core empties at this cutoff in the simulation, at 59 % throttle after the side boosters leave, within its 57 % to 100 %, as a core that is expended may."
+            }
+          },
+          {
+            "event": "stage-separation",
+            "typicalMissionClockSeconds": 234,
+            "source": "https://content.spacex.com/api/spacex-website/missions/roman",
+            "timeline": "postLaunchTimeline",
+            "entryId": 40128,
+            "phaseBefore": {
+              "name": "ascent",
+              "motion": "unpowered",
+              "ballisticCoefficientKgPerM2": 13500,
+              "source": "estimate",
+              "reasoning": "From the center core's cutoff to stage separation, 3 s of coasting at about 141 km with the engines off, under gravity and drag alone, as a Falcon 9's 3 s from cutoff to separation are. The coefficient is the climb's; at 141 km the drag is negligible."
+            },
+            "state": {
+              "kind": "follows-from-flight"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "afterSeparation": {
+    "side-booster": {
+      "about": "A side booster from its separation to its landing on a landing zone, flown with the Falcon 9 droneship profile's physics where it applies: it coasts, flips (not modeled: the model has no attitude), burns back towards the coast (the boostback), coasts over the top of its arc, lights its entry burn, falls through the thick of the air slowed by drag, and lands with its landing burn. 'Its side boosters landed safely on Landing Zones 1 and 2 a few minutes later.' (Wikipedia's Falcon Heavy page, of its first flight); 'Side boosters land at LZ-1 and LZ-2' (SpaceX's nrol97 timeline, as data/sites.json records it). The three burns are on three engines: 'Yes (only 3 engines for boostback/reentry/landing burns)' (Wikipedia's Falcon 9 Full Thrust page, its specifications table).",
+      "events": [
+        {
+          "event": "flip",
+          "typicalMissionClockSeconds": 152,
+          "source": "https://content.spacex.com/api/spacex-website/missions/roman",
+          "timeline": "postLaunchTimeline",
+          "entryId": 40124,
+          "phaseBefore": {
+            "name": "coast",
+            "motion": "unpowered",
+            "ballisticCoefficientKgPerM2": 1700,
+            "source": "estimate",
+            "reasoning": "The 5 s from separation to the flip, under gravity and drag alone, which the builder writes in the inertial frame at about 70 km, where drag is small. The coefficient is the Falcon 9 booster's own on its way down (data/vehicle-profiles/falcon-9-droneship.json, its fall before the landing burn), since a side booster is a Falcon 9 first stage with its grid fins, and it hardly matters this high. The flip is the end of this stretch rather than an event within it, since no event can fall within an unpowered stretch (packages/flight-model/README.md, 'Known limits')."
+          },
+          "state": {
+            "kind": "follows-from-flight"
+          }
+        },
+        {
+          "event": "boostback-burn-start",
+          "typicalMissionClockSeconds": 163,
+          "source": "https://content.spacex.com/api/spacex-website/missions/roman",
+          "timeline": "postLaunchTimeline",
+          "entryId": 40125,
+          "phaseBefore": {
+            "name": "coast",
+            "motion": "unpowered",
+            "ballisticCoefficientKgPerM2": 1700,
+            "source": "estimate",
+            "reasoning": "The 11 s from the flip to the boostback burn, as the stretch before."
+          },
+          "state": {
+            "kind": "follows-from-flight"
+          }
+        },
+        {
+          "event": "boostback-burn-end",
+          "typicalMissionClockSeconds": 228,
+          "source": "https://content.spacex.com/api/spacex-website/missions/roman",
+          "timeline": "postLaunchTimeline",
+          "entryId": 40126,
+          "phaseBefore": {
+            "name": "boostback",
+            "motion": "powered-aiming",
+            "ballisticCoefficientKgPerM2": 1700,
+            "source": "estimate",
+            "reasoning": "The boostback burn, at a constant acceleration solved, not given, so that the fall after it reaches the entry burn's aim at the entry burn's published time: 4.63 g of thrust (drag taken away) for its 65 s, 2,949 m/s, turning the booster from 2,091 m/s over the ground east-north-east, climbing at 854 m/s, 82.4 km up and 115 km from its landing zone, to 868 m/s over the ground back towards the coast, still climbing at 230 m/s, 117.9 km up. It is the model's stand-in for a boostback burn, a constant acceleration, as the Falcon 9 profile's entry burn is. Its size fits the propellant the simulation leaves: a booster of 22.2 t empty with 64 t of propellant left at the side boosters' cutoff (see their cutoff), burning on three engines at Wikipedia's 311 s in vacuum, has 86.3 t at separation and 32.8 t after a burn of 2,949 m/s, so about 53.5 t, which three engines at full thrust (3 × 8,200 / 9 kN, about 898 kg/s) burn in about 60 s, against the published 65 s; its real thrust would rise from about 3.2 g to about 8.5 g as it lightens, where the model's is one value. That leaves about 10.6 t for the entry and landing burns, which use about 7 t at about 300 s, and about 3.6 t at landing. The coefficient is the booster's own."
+          },
+          "state": {
+            "kind": "follows-from-flight"
+          }
+        },
+        {
+          "event": "entry-burn-start",
+          "typicalMissionClockSeconds": 379,
+          "source": "https://content.spacex.com/api/spacex-website/missions/roman",
+          "timeline": "postLaunchTimeline",
+          "entryId": 40131,
+          "phaseBefore": {
+            "name": "coast",
+            "motion": "unpowered",
+            "ballisticCoefficientKgPerM2": 1700,
+            "source": "estimate",
+            "reasoning": "The fall from the boostback's end over the top of the arc to the entry burn, under gravity and drag alone; the builder writes it in the inertial frame while drag is small, and names the rest 'entry', in the Earth-fixed frame, from about T+6:03. The coefficient is the booster's own."
+          },
+          "state": {
+            "kind": "aim-above-end",
+            "heightAboveSiteM": 45000,
+            "downrangeOfSiteM": -25000,
+            "offsetAlong": "approach",
+            "source": "estimate",
+            "reasoning": "An assumption of this profile, for this kind of mission: where the boostback aims the booster's fall, 45 km above its landing zone and 25 km short of it along its approach, the heading at the zone of the line from where the boostback starts (offsetAlong 'approach'), which the burn is solved to reach at the entry burn's published time. 45 km is inside the 'reentry burn (from approximately 70 to 40 km (43 to 25 mi) altitude)' of CRS-4 in 2014 that the Falcon 9 profile cites (Wikipedia's Falcon 9 first-stage landing tests page). No source read gives the distance offshore. Both were chosen from a sweep on 2026-11-16, with the landing burn's aim below, from among the aims with which the entry burn points back along the velocity relative to inertial space, at least 150° from it, as a real entry burn points, about 180°, and the bounds that packages/flight-model/src/testing/falcon-9.ts sets on a Falcon 9 booster's entry and landing burns hold: most combinations of 35 to 50 km up and 20 to 27.5 km short, with the landing burn's aim 1,300 to 1,700 m up and 100 to 250 m short, do; 45 km and 25 km lie in the middle, and give 153° to 162°. Aimed directly above the zone, the booster arrives still flying back towards the coast at several hundred meters a second, and the 10 s entry burn would need more than 10 g to stop it short of the zone, which the builder refuses; aimed 5 km to 45 km short, from 20 to 60 km up, the trajectory meets the acceptance bar wherever the burns can be flown. The booster reaches it falling at 1,195 m/s with 864 m/s across the ground, after the top of its arc, about 120.7 km up at about T+4:12."
+          }
+        },
+        {
+          "event": "entry-burn-end",
+          "typicalMissionClockSeconds": 389,
+          "source": "https://content.spacex.com/api/spacex-website/missions/roman",
+          "timeline": "postLaunchTimeline",
+          "entryId": 40132,
+          "phaseBefore": {
+            "name": "entry burn",
+            "motion": "powered-aiming",
+            "ballisticCoefficientKgPerM2": 1700,
+            "source": "estimate",
+            "reasoning": "The entry burn, at a constant acceleration solved, not given, so that the fall after it reaches the landing burn's aim at its published time: 3.90 g falling to 3.65 g of thrust (drag taken away) for its 10 s, 372 m/s, pointing 153° to 162° from the velocity relative to inertial space, from 45.0 to 34.2 km up, slowing the booster from 1,475 m/s to 1,162 m/s relative to the ground. It is the model's stand-in for an entry burn, as the Falcon 9 profile's is, and its size does not match three engines: three Merlins at the guide's least throttle, 57 % of 845 kN, give the 32.8 t that the boostback leaves 4.5 g, so 3.9 g is less than they can give, as the Falcon 9 profile's entry burn is. The coefficient is the booster's own."
+          },
+          "state": {
+            "kind": "follows-from-flight"
+          }
+        },
+        {
+          "event": "landing-burn-start",
+          "typicalMissionClockSeconds": 443,
+          "source": "https://content.spacex.com/api/spacex-website/missions/roman",
+          "timeline": "postLaunchTimeline",
+          "entryId": 40133,
+          "phaseBefore": {
+            "name": "entry",
+            "motion": "unpowered",
+            "ballisticCoefficientKgPerM2": 1700,
+            "source": "estimate",
+            "reasoning": "The fall from the entry burn's end to the landing burn, under gravity and drag alone, 54 s from 34.2 km. The coefficient is the Falcon 9 booster's own on its way down, an estimate there: the booster on its way down weighs about 29 t here, against that profile's 25 to 30 t, so the same coefficient fits it."
+          },
+          "state": {
+            "kind": "aim-above-end",
+            "heightAboveSiteM": 1400,
+            "downrangeOfSiteM": -200,
+            "offsetAlong": "approach",
+            "source": "estimate",
+            "reasoning": "An assumption of this profile: where the entry burn aims the fall, 1,400 m above the landing zone and 200 m short of it along the booster's approach. The Falcon 9 profile aims its booster 1,925 m above its droneship and 330 m short, for a landing burn of 23 s; a side booster's landing burn is 17 s (00:07:23 to 00:07:40), and from 1,925 m and 330 m short it leaves its thrust at 0.87 g on the way, under the 1.24 g a single engine throttled down gives, and its lean at up to 74°. From the sweep described at the entry burn's aim, most combinations of 1,300 to 1,700 m above and 100 to 250 m short meet the Falcon 9 bounds on a landing burn; 1,400 m and 200 m are a choice within them. The booster arrives 1.40 km up, 0.20 km from the zone, falling at 210 m/s with 42 m/s across the ground."
+          }
+        },
+        {
+          "event": "landing",
+          "typicalMissionClockSeconds": 460,
+          "source": "https://content.spacex.com/api/spacex-website/missions/roman",
+          "timeline": "postLaunchTimeline",
+          "entryId": 40134,
+          "phaseBefore": {
+            "name": "landing",
+            "motion": "landing-burn",
+            "ballisticCoefficientKgPerM2": 1700,
+            "source": "estimate",
+            "reasoning": "The landing burn, from the plan's landing-burn start to the landing, 17 s, arriving at rest on the landing zone with its thrust still above the booster's weight, since a Falcon 9 booster cannot hover (see the Falcon 9 profile's landing). Here the thrust runs from 2.19 g at ignition to 1.77 g at touchdown (gravity and drag taken away), leans at most 14.4° from vertical, and comes down the last 100 m within 0.45 m of the zone's vertical, at 0.45 m/s sideways: within the Falcon 9 bounds, 1.24 to 6 g throughout, 1.60 to 3.88 g at the end, 20° of lean, and within 17 m of the vertical, at 2 m/s sideways and 5° of lean, in the last 100 m. The coefficient is the fall's."
+          },
+          "state": {
+            "kind": "planned-end",
+            "heightAboveSiteM": 0,
+            "source": "estimate",
+            "reasoning": "The landing zone's position from data/sites.json, which the trajectory ends at exactly, at rest; the booster's base on its legs stands a little above the pad, which is nothing beside the zone's own size."
+          }
+        }
+      ]
+    },
+    "center-core": {
+      "about": "The center core has no flight of its own after stage separation, where its trajectory ends: SpaceX's timelines give it no event after it, and no source read gives where or when it comes down. A mission record gives it a planned end of the kind 'separation', at stage-separation. The model's other way to end it, a fall to an impact, would need an impact time and place that no source gives, or a fall the model would make up, with no burn, where a center core expended may still light its engines.",
+      "events": []
+    },
+    "upper-stage": {
+      "about": "The second stage from stage separation: a short coast, its first burn to a parking orbit with the fairing's separation in it, a coast on the parking orbit to its lowest point, a burn of 119 s onto the departure orbit, which leaves Earth, and a coast of 299 s to its payload's deployment, after which the stage is not followed. The first coast, the first burn and its thrust law are vehicle-profiles/falcon-heavy.json's, word for word, but for where the first burn ends, which is this profile's; the figures in those shared entries' reasoning are for that profile's test plan, and Roman's are in packages/flight-model/README.md, 'Roman'. Its thrust law is worked from the published figures for Falcon's second stage: the Merlin Vacuum's 981 kN ('981 kN (Vacuum) (220,500 lbf)', the guide, Table 2-1, printed p. 9) and least throttle, 64 % ('220,500 lbf to 140,679 lbf', the same table), and Wikipedia's 348 s ('348 s (3.41 km/s)', its Falcon Heavy page, the infobox's Second stage). Wikipedia's Falcon Heavy page gives the stage's thrust as 934 kN; the guide's figure is used, as the Falcon 9 profile uses it.",
+      "events": [
+        {
+          "event": "second-engine-start-1",
+          "typicalMissionClockSeconds": 240,
+          "source": "https://content.spacex.com/api/spacex-website/missions/roman",
+          "timeline": "postLaunchTimeline",
+          "entryId": 40129,
+          "phaseBefore": {
+            "name": "coast",
+            "motion": "unpowered",
+            "ballisticCoefficientKgPerM2": 11400,
+            "source": "estimate",
+            "reasoning": "The 6 s from stage separation to the second stage's first start, under gravity and drag alone. The stage with its fairing and the remainder of the liftoff mass above it, 120.7 t (see the first burn), over a drag coefficient of about 0.5 on the 21.2 m² of the 5.2 m fairing: about 11,400 kg/m². At 141 km the drag is negligible."
+          },
+          "state": {
+            "kind": "follows-from-flight"
+          }
+        },
+        {
+          "event": "fairing-separation",
+          "typicalMissionClockSeconds": 255,
+          "source": "https://content.spacex.com/api/spacex-website/missions/roman",
+          "timeline": "postLaunchTimeline",
+          "entryId": 40130,
+          "state": {
+            "kind": "within-phase",
+            "reasoning": "Within the first burn: the fairing's halves leave the stage, which the model does not resolve; the burn's thrust and steering go on through it unchanged."
+          }
+        },
+        {
+          "event": "second-engine-cutoff-1",
+          "typicalMissionClockSeconds": 508,
+          "source": "https://content.spacex.com/api/spacex-website/missions/roman",
+          "timeline": "postLaunchTimeline",
+          "entryId": 40135,
+          "phaseBefore": {
+            "name": "ascent",
+            "motion": "powered-ascent",
+            "ballisticCoefficientKgPerM2": 11400,
+            "thrustToWeightAtStart": 0.841,
+            "propellantFractionBurned": 0.647,
+            "source": "estimate",
+            "reasoning": "The first burn, defined by its thrust, worked from published figures, not fitted, at one end of each published mass range. What is above the cores at ignition is Wikipedia's 1,420 t at liftoff less three times Falcon 9's first stage, 433.1 t (see the simulation's inputs): 120.7 t. That is Falcon 9's second stage, 111.5 t loaded ('111,500 kg (245,800 lb)', Wikipedia's Falcon 9 Full Thrust page, its specifications table), its 1.7 t fairing ('1,700 kg (3,700 lb)', the same table), and 7.5 t that the subtraction leaves: a remainder, not a payload's published mass, which across the published ranges runs from -2.9 to 68.0 t (the simulation's massesAcrossTheirRanges). The fairing leaves 15 s into the burn (00:04:15), so the thrust law is referred to the 119.0 t without it: the Merlin Vacuum's 981 kN on 119.0 t is 0.841 g, 1.4 % more than on the 120.7 t of the first 15 s, which overstates the burn's change of speed by under 2 m/s. At 981 kN and 348 s it burns 287.5 kg/s, so in the 268 s from SES-1 (00:04:00) to SECO-1 (00:08:28) it burns 77.0 t, 0.647 of the 119.0 t, leaving 42.0 t, 30.5 t of it propellant for the second burn. Counting the fairing to the end instead, as this entry first did, was wrong, and cost the burn about 87 m/s. The thrust grows as the stage lightens, to a ceiling the builder solves, 2.03 g, at which the engine throttles: above the 1.52 g the Merlin Vacuum gives 42.0 t at its least throttle, 64 %, and below the 2.38 g it gives at full thrust, so the throttle is one the engine can hold. The burn gives 3,557 m/s, and the ascent from the center core's cutoff (see it) uses 3,516 m/s, pitching below the horizontal to take out the center core's climb; across the published mass ranges, with the same thrust and burn time, the burn's change of speed spans about 2,150 to 4,200 m/s, so that it reaches orbit is no evidence of fidelity. The coefficient is the stage's before the fairing leaves; above 140 km the drag is negligible."
+          },
+          "state": {
+            "kind": "transfer-to-target-orbit",
+            "altitudeM": 195000,
+            "source": "estimate",
+            "reasoning": "Where the first burn ends: 195 km above the ellipsoid, 188.8 km above the equatorial radius at the cutoff's 32.7° N, an estimate; no altitude for this cutoff has been published to a source read here. The one parking orbit published, GCAT's 182 by 183 km at 33.6°, heights above the equatorial radius, is named in the mission record's targetOrbit and not entered: this profile cannot fly it to Horizons' departure orbit (packages/flight-model/README.md, 'Roman', 'What GCAT's parking orbit asks of the builder'). The builder solves the first burn so that the coast after it is level, at an apsis, at the parking orbit's altitude, the mission record's targetOrbit, when the second burn starts, 965 s later. For Roman's record, whose parking orbit is at 189.3 km (taken from its departure orbit's perigee), a cutoff at 195 km makes that apsis the parking orbit's lowest point, so the second burn starts at its perigee, as the research report of 2026-11-16 read NASA/JPL's ephemeris ('perigee about 190 km ... assuming the second burn sits at its perigee'), and the parking orbit nearly circular: 188.7 to 189.3 km by 191.7 to 199.1 km, osculating, through the coast, 191.7 by 195.0 km as averaged over a revolution, as built with the plane aimed at Roman's node (packages/flight-model/README.md, 'Roman'). With the plane aimed, cutoffs from 186 km to at least 215 km build Roman's second stage and meet the acceptance bar and Falcon Heavy's bounds, and 185 km and below cannot be solved, the first burn needing 15 to 16 m/s more than with the plane left to the launch direction, at cutoffs from 186 to 230 km. That is a thin margin: at 195 km the first burn gives 3,535 m/s of the 3,557 m/s its thrust law gives at full thrust, 22 m/s to spare, and the cutoff has about 9 km of room below it: at 186 km the first burn gives 3,556 m/s, and at 185 km it cannot be solved. It rests on the same unsourced masses vehicle-profiles/falcon-heavy.json warns of, across whose published ranges the burn's change of speed spans about 2,150 to 4,200 m/s, so it is no measure of the real stage's margin, and that the stage reaches Roman's node is no evidence of fidelity. Before the plane was aimed, cutoffs from 182 to 210 km built; below 182 km the first burn could not be solved. Below 195 km the apsis is the parking orbit's highest point instead, and its perigee falls to about 146 km at 182 km; vehicle-profiles/falcon-heavy.json's 190 km, the Falcon 9 profile's, gives 173 to 182 km. Across the range the second burn changes little: 1.775 to 1.784 g at ignition, 3,185 to 3,213 m/s, before the plane was aimed, and much the same after."
+          }
+        },
+        {
+          "event": "second-engine-start-2",
+          "typicalMissionClockSeconds": 1473,
+          "source": "https://content.spacex.com/api/spacex-website/missions/roman",
+          "timeline": "postLaunchTimeline",
+          "entryId": 40136,
+          "phaseBefore": {
+            "name": "coast",
+            "motion": "coasting",
+            "reasoning": "The coast on the parking orbit, 965 s from SECO-1 at 00:08:28 to SES-2 at 00:24:33, under gravity with Earth's oblateness; Space.com's preview called it 'a 16-minute cruise period'. The first burn is solved so that this coast reaches the parking orbit's lowest point, at the mission record's targetOrbit altitude, when the second burn starts. Above 150 km the builder has no air."
+          },
+          "state": {
+            "kind": "follows-from-flight"
+          }
+        },
+        {
+          "event": "second-engine-cutoff-2",
+          "typicalMissionClockSeconds": 1592,
+          "source": "https://content.spacex.com/api/spacex-website/missions/roman",
+          "timeline": "postLaunchTimeline",
+          "entryId": 40137,
+          "phaseBefore": {
+            "name": "departure burn",
+            "motion": "powered-to-departure",
+            "specificImpulseS": 348,
+            "source": "https://en.wikipedia.org/wiki/Falcon_Heavy",
+            "sourceField": "The infobox's Second stage, its specific impulse.",
+            "quote": "348 s (3.41 km/s)",
+            "reasoning": "The second burn, 119 s from SES-2 at 00:24:33 to SECO-2 at 00:26:32 (NASA's launch blog: 'The burn is expected to last around two minutes.'), from the parking orbit onto the mission record's departure orbit, a very eccentric orbit that leaves Earth. Its thrust is steady, in one direction fixed in the inertial frame, and its size and direction are solved, not given; the stage lightens as the Merlin Vacuum burns at its 348 s, so its acceleration grows as a₀/(1 − fτ) over the fraction τ of the burn, f = a₀T/(Isp·g₀) being the share of its mass it burns. For Roman: 1.78 g at ignition, on the 42.0 t the first burn's thrust law leaves (see it), so 734 kN, 75 % of the Merlin Vacuum's 981 kN, above its least throttle, 64 %; rising to 4.54 g at cutoff, on 16.4 t, having burned 25.6 t of the 30.5 t of propellant the law leaves; 3,200 m/s, 48 m/s of it across the orbit's plane, which turns the plane by 0.25° from the parking orbit's, about 0.22° less inclined, onto Roman's node; the first burn has already yawed about 1.1° off the launch plane's orbit onto that parking orbit, so the two burns together, the model's estimate, reach the node (packages/flight-model/README.md, 'Aiming the plane at NASA's'), pointing within 3.9° of the velocity; with the plane left to the launch direction it spent 6.3 m/s across the plane. The thrust law and the masses were not changed for the burn; the first burn's end, an estimate, was set at 195 km rather than vehicle-profiles/falcon-heavy.json's 190 km so that the burn starts at the parking orbit's perigee (see it). By the law's own masses the 16.4 t left is the stage, 4.0 t, the 7.5 t remainder of the first burn's entry, and 4.9 t of propellant; Roman, 9,174 kg at launch by a secondhand figure (Jonathan McDowell, as Wikipedia's Roman page cites him), is 1.7 t more than that remainder, within the ranges the published masses span. That the thrust was steady, rather than throttled or burned to depletion, and that its direction was fixed, rather than steered as Falcon's guidance steers, are the model's assumptions; no source gives either."
+          },
+          "state": {
+            "kind": "departure-orbit",
+            "reasoning": "On the mission record's departure orbit: its C3, counted with Earth's oblateness, its perigee and its inclination, matched at the stage's last event, the deployment."
+          }
+        },
+        {
+          "event": "deployment",
+          "typicalMissionClockSeconds": 1891,
+          "source": "https://content.spacex.com/api/spacex-website/missions/roman",
+          "timeline": "postLaunchTimeline",
+          "entryId": 40138,
+          "phaseBefore": {
+            "name": "coast",
+            "motion": "coasting",
+            "reasoning": "On the departure orbit, 299 s from SECO-2 to the deployment (NASA's blog: 'Roman remains attached to the second stage during a five-minute coast.'), under gravity with Earth's oblateness. The payload leaves the stage at the deployment without changing its motion, which the model does not resolve, and the stage's trajectory ends there: no source follows it afterwards."
+          },
+          "state": {
+            "kind": "follows-from-flight"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,487 @@
+{
+  "about": "Launch and landing sites: fixed sites. The spec treats a fixed site's position as exact ('Landing positions' in docs/spec/flight-model.md): a trajectory must end exactly there, and the site never marks it approximate. That is a rule for trajectories, not a claim that the coordinates are known to the meter; each position's notes say how well its sources agree. Listed so far: the pad Starship Flight 15 needs, the pad Starship Flights 10 and 11 launched from, and the pads and landing zones a Falcon 9 uses, and the pad SLS launched Artemis I and II from. A position's otherSources give the other published positions compared with it, each with its distance from it. See data/README.md for the conventions.",
+  "sites": [
+    {
+      "id": "starbase-pad-2",
+      "name": "Starbase Pad 2",
+      "otherNames": [
+        "Orbital Launch Pad 2 (OLP-2)",
+        "Orbital Launch Mount B",
+        "Pad 2, Starbase"
+      ],
+      "operator": "SpaceX",
+      "kinds": ["launch-pad", "catch-tower"],
+      "kindsSource": {
+        "source": "data/snapshots/spacex/starship-flight-15/mission-detail.json",
+        "quote": "The upcoming flight is planned to be the first to return both Starship and Super Heavy to the launch site for catch.",
+        "note": "The pad's tower catches vehicles returning to it. The mission list entry for Starship Flight 15 gives launchSite 'Pad 2, Starbase' and returnSite 'Mechazilla', SpaceX's name for its catch towers (data/snapshots/spacex/starship-flight-15/mission-list-entry.json)."
+      },
+      "position": {
+        "latitudeDeg": 25.99677,
+        "longitudeDeg": -97.15799,
+        "source": "https://lldev.thespacedevs.com/2.3.0/pads/235/?format=json",
+        "sourceHost": "lldev.thespacedevs.com is The Space Devs' development host for Launch Library 2, not its production host, ll.thespacedevs.com. The production host was not read, so the two have not been compared for this pad.",
+        "credit": "Launch Library 2, by The Space Devs (https://thespacedevs.com).",
+        "sourceFields": "The latitude and longitude fields of Launch Library 2's pad 235, 'Orbital Launch Pad 2'.",
+        "datum": "WGS 84, assumed: Launch Library 2 does not state a datum.",
+        "notConfirmed": "Taken from a research report whose page-fetch helper read these fields; not re-read for this file. A search summary of https://lldev.thespacedevs.com/2.3.0/pads/235/?format=api gave 25.996603, -97.158251 for the same pad, about 30 m away; that pair was not read directly and is not used.",
+        "precision": "Two published positions for this pad differ by about 30 m (see notConfirmed), so the position is known to tens of meters, not exactly. That cannot be seen at the 3D view's scale. The trajectory builder still treats this point as exact, as the spec requires of a fixed site, so that every trajectory starting or ending here uses the same point."
+      },
+      "height": {
+        "heightAboveEllipsoidM": 0,
+        "published": false,
+        "source": "estimate",
+        "reasoning": "No source found gives the pad's height. The pad stands on the coast, a few meters above sea level, and sea level differs from the WGS 84 ellipsoid by some tens of meters in most places (not looked up for Starbase). An error of that size cannot be seen at the 3D view's scale, and 0 m puts the pad on the ellipsoid, the surface the globe is drawn on when no terrain is loaded. Use 0 m until a published height or a geoid model gives a better value."
+      },
+      "catchTower": {
+        "positionPublished": false,
+        "assumedPosition": "The pad's position and height above.",
+        "reasoning": "No source found gives the tower's own coordinates or its height. The tower stands beside the launch mount, tens of meters from it, which cannot be seen at the 3D view's scale. The height at which the tower catches a vehicle belongs to the vehicle profile, not to the site."
+      }
+    },
+    {
+      "id": "starbase-pad-1",
+      "name": "Starbase Pad 1",
+      "otherNames": [
+        "Orbital Launch Pad 1 (OLP-1)",
+        "Orbital Launch Mount A",
+        "Pad 1, Starbase"
+      ],
+      "operator": "SpaceX",
+      "kinds": ["launch-pad"],
+      "kindsSource": {
+        "source": "https://ll.thespacedevs.com/2.3.0/launches/previous/?lsp__name=SpaceX&mode=detailed&net__gte=2025-07-17T00:00:00Z&limit=100&ordering=-net&offset=100&format=json",
+        "sourceFields": "The pad of the launches 'Starship | Flight 10' and 'Starship | Flight 11': Launch Library 2's pad 188, 'Orbital Launch Pad 1', at the location 'SpaceX Starbase, TX, USA'.",
+        "note": "Starship Flights 10 and 11 launched from this pad; SpaceX's mission list, as read on 2026-11-14, gives their launchSite as 'Pad 1, Starbase' (data/spacex-site-names.json). That list gives returnSite 'Mechazilla', SpaceX's name for its catch towers, on three earlier Starship entries from this pad, so its tower has caught vehicles; 'catch-tower' is left out of kinds until a mission the project builds returns to it and a source kept with that mission says so. Flights 10 and 11 did not: their returnSite is 'Expended'.",
+        "notConfirmed": "The response was saved on 2026-11-15, outside this repository, and read in place for this entry on 2026-11-16; the address was not requested again."
+      },
+      "position": {
+        "latitudeDeg": 25.9962,
+        "longitudeDeg": -97.154423,
+        "source": "https://ll.thespacedevs.com/2.3.0/launches/previous/?lsp__name=SpaceX&mode=detailed&net__gte=2025-07-17T00:00:00Z&limit=100&ordering=-net&offset=100&format=json",
+        "sourceHost": "ll.thespacedevs.com is Launch Library 2's production host, unlike the development host that Starbase Pad 2's position was read from. The development host was not read for this pad, so the two have not been compared.",
+        "credit": "Launch Library 2, by The Space Devs (https://thespacedevs.com).",
+        "sourceFields": "The latitude and longitude fields of pad 188, 'Orbital Launch Pad 1', on the launches 'Starship | Flight 10' and 'Starship | Flight 11' in this response, at the precision given (4 decimal places in latitude, about 6 m, and 6 in longitude).",
+        "datum": "WGS 84, assumed: Launch Library 2 does not state a datum.",
+        "otherSources": [
+          {
+            "latitudeDeg": 25.996166666667,
+            "longitudeDeg": -97.154444444445,
+            "source": "https://www.wikidata.org/wiki/Q123524133",
+            "sourceFields": "The coordinate location (P625) of the item 'Orbital Launch Pad 1', written 25°59'46.2\"N, 97°9'16.0\"W (to a tenth of an arcsecond, about 3 m), here in the decimal form the page's map link gives.",
+            "differenceM": 4,
+            "derivation": "Great-circle distance on WGS 84 from this site's position (Vincenty's inverse method), to the meter: 4.3 m.",
+            "notConfirmed": "Read on 2026-11-16 through a page-fetch helper, which summarizes. The statement has no reference. The item for Starbase Pad 2 (Q136503437) carries the very same coordinate, 363 m from Launch Library 2's point for Pad 2, so at least one of the two was copied rather than measured, most likely Pad 2's, since Pad 1's was entered when its item was created, on 2023-11-24, and agrees with Launch Library 2's. Wikidata's point and Launch Library 2's may share an origin, so their agreement may not be independent; this was not established."
+          },
+          {
+            "latitudeDeg": 25.996111111111,
+            "longitudeDeg": -97.154166666667,
+            "source": "https://commons.wikimedia.org/wiki/File:Orbital_Launch_Mount_1_(cropped).jpg",
+            "sourceFields": "The photograph's 'Object location', the place of the launch mount it depicts, written 25° 59′ 46″ N, 97° 09′ 15″ W, in whole arcseconds; converted to decimal degrees here. The file 'Starbase OLM construction 08-2021.jpg', of the same mount under construction, gives the same object location.",
+            "differenceM": 28,
+            "derivation": "Great-circle distance on WGS 84 from this site's position (Vincenty's inverse method), to the meter: 27.5 m.",
+            "notConfirmed": "Read on 2026-11-16 through a page-fetch helper, which summarizes. An uploader's placing of the object, with no stated method; whole arcseconds round it by up to about 15 m in latitude and 14 m in longitude, so it agrees with Launch Library 2's point within its own rounding."
+          },
+          {
+            "latitudeDeg": 25.9961265,
+            "longitudeDeg": -97.1547359,
+            "source": "https://www.openstreetmap.org/way/968227813",
+            "sourceFields": "The footprint of 'Starbase Integration Tower 1' (man_made=tower, tower:type=launch_tower, height 143), a closed way of four nodes about 12 m on a side: 8595665802 at 25.9962042, -97.1547486; 9366109566 at 25.9961432, -97.1546499; 8595665804 at 25.9960477, -97.1547229; 8595665805 at 25.9961121, -97.1548224, each read from its own page.",
+            "credit": "© OpenStreetMap contributors (https://www.openstreetmap.org/copyright), data under the Open Database License.",
+            "derivation": "The area centroid of the four nodes, computed for this file (the mean of the four agrees within a meter). Distance: great-circle on WGS 84 from this site's position (Vincenty's inverse method), to the meter: 32.4 m.",
+            "differenceM": 32,
+            "notConfirmed": "Read on 2026-11-16 through a page-fetch helper, which summarizes. It measures the tower, which stands beside the launch mount, not the mount: it lies 32 m west-southwest of Launch Library 2's point and 57 m west of the Commons point for the mount, so the 32 m is mostly the distance from tower to mount, not a disagreement about the pad. Wikidata's item for the tower (Q121522345), whose point is 4.5 m from this centroid and which names this way, is not counted separately."
+          }
+        ],
+        "notConfirmed": "The response was saved on 2026-11-15, outside this repository, and read in place for this entry on 2026-11-16; the address was not requested again. Points for Starbase's launch site as a whole are not entered, since they do not measure the pad: Wikidata's 'Starbase Launch Site' (Q117433755) lies 101 m from this position, and the German Wikipedia's map marker for Starbase 68 m. No FAA document was read: faa.gov refused the automated read of its Starship page (HTTP 403).",
+        "precision": "Launch Library 2's point agrees with Wikidata's within 4 m, which may share its origin, and with a Commons uploader's point for the mount within 28 m, inside that point's rounding; OpenStreetMap's outline of the tower beside the mount is 32 m away. So the pad's position is known to about 30 m, not exactly. That cannot be seen at the 3D view's scale. The trajectory builder still treats this point as exact, as the spec requires of a fixed site, so that every trajectory starting or ending here uses the same point."
+      },
+      "height": {
+        "heightAboveEllipsoidM": 0,
+        "published": false,
+        "source": "estimate",
+        "reasoning": "No source found gives the pad's height. OpenStreetMap's tower beside the mount (https://www.openstreetmap.org/way/968227813) carries ele=2.5, which OpenStreetMap uses for meters above sea level, with no source; how far sea level lies from the WGS 84 ellipsoid here was not looked up (some tens of meters in most places), so it cannot be turned into a height above the ellipsoid. 0 m puts the pad on the ellipsoid, the surface the globe is drawn on when no terrain is loaded, as Starbase Pad 2 is. An error of tens of meters cannot be seen at the 3D view's scale today, but will matter once terrain is shown; a published height or a geoid model should replace this value before then."
+      }
+    },
+    {
+      "id": "slc-40",
+      "name": "Space Launch Complex 40",
+      "otherNames": ["SLC-40", "Cape Canaveral Space Force Station SLC-40"],
+      "operator": "SpaceX",
+      "kinds": ["launch-pad"],
+      "kindsSource": {
+        "source": "https://lldev.thespacedevs.com/2.3.0/pads/?search=Space%20Launch%20Complex%204&limit=30&format=json",
+        "sourceFields": "Launch Library 2 lists SLC-40 among its pads in this response.",
+        "notConfirmed": "Taken from a research report of 2026-11-14 (not kept in this repository), whose author read this source on that day; not re-read for this file, which was written without network requests."
+      },
+      "position": {
+        "latitudeDeg": 28.56194122,
+        "longitudeDeg": -80.57735736,
+        "source": "https://lldev.thespacedevs.com/2.3.0/pads/?search=Space%20Launch%20Complex%204&limit=30&format=json",
+        "sourceHost": "lldev.thespacedevs.com is The Space Devs' development host for Launch Library 2, not its production host, ll.thespacedevs.com. The production host was not read.",
+        "credit": "Launch Library 2, by The Space Devs (https://thespacedevs.com).",
+        "sourceFields": "The latitude and longitude fields of the pad the research report identifies as SLC-40 in this response, at the precision given.",
+        "datum": "WGS 84, assumed: Launch Library 2 does not state a datum.",
+        "otherSources": [
+          {
+            "latitudeDeg": 28.5619,
+            "longitudeDeg": -80.5772,
+            "source": "https://www.wikidata.org/wiki/Q948471",
+            "sourceFields": "The coordinates of the item for Space Launch Complex 40.",
+            "differenceM": 16,
+            "derivation": "Great-circle distance on WGS 84 from this site's position, computed by the research report and checked for this file (Vincenty's inverse method), to the meter.",
+            "notConfirmed": "Read through Wikipedia's page summary API (https://en.wikipedia.org/api/rest_v1/page/summary/), which gives the coordinates Wikidata holds for the page; the research report names the Wikidata item, not the page title, and rounds nothing further. Wikidata's point is rounded (to 4 decimal places or whole arcseconds), so it is good to about 15 m at best."
+          },
+          {
+            "latitudeDeg": 28.561996,
+            "longitudeDeg": -80.5771864,
+            "source": "https://www.openstreetmap.org/node/11196304937",
+            "sourceFields": "The position of the node for SpaceX's tower at the pad.",
+            "credit": "© OpenStreetMap contributors (https://www.openstreetmap.org/copyright), data under the Open Database License.",
+            "differenceM": 18,
+            "derivation": "Great-circle distance on WGS 84 from this site's position, computed by the research report and checked for this file (Vincenty's inverse method), to the meter.",
+            "notConfirmed": "OpenStreetMap and Launch Library 2 may share an origin (both could have been traced from the same imagery), so their agreement may not be independent; this was not established."
+          },
+          {
+            "latitudeDeg": 28.5622436,
+            "longitudeDeg": -80.5771279,
+            "source": "https://www.openstreetmap.org/way/321303471",
+            "sourceFields": "The area centroid of the polygon 'Falcon 9 launchpad' (21 by 33 m, added 2023-12-30), computed by the research report.",
+            "credit": "© OpenStreetMap contributors (https://www.openstreetmap.org/copyright), data under the Open Database License.",
+            "differenceM": 40,
+            "derivation": "Great-circle distance on WGS 84 from this site's position, computed by the research report and checked for this file (Vincenty's inverse method), to the meter.",
+            "notConfirmed": "The polygon outlines the pad's deck; its centroid may measure the deck's footprint rather than the launch mount, which is why it is 40 m from the other sources. OpenStreetMap and Launch Library 2 may share an origin (both could have been traced from the same imagery), so their agreement may not be independent; this was not established."
+          }
+        ],
+        "notConfirmed": "Taken from a research report of 2026-11-14 (not kept in this repository), whose author read this source on that day; not re-read for this file, which was written without network requests.",
+        "precision": "Launch Library 2's point agrees with Wikidata's within 16 m and with OpenStreetMap's tower node within 18 m; OpenStreetMap's deck outline is 40 m away. So the position is known to about 40 m, not exactly. That cannot be seen at the 3D view's scale. The trajectory builder still treats this point as exact, as the spec requires of a fixed site, so that every trajectory starting or ending here uses the same point."
+      },
+      "height": {
+        "heightAboveEllipsoidM": 0,
+        "published": false,
+        "source": "estimate",
+        "reasoning": "A placeholder: no height was looked up for this pad, neither its height above sea level nor how far sea level lies from the WGS 84 ellipsoid here (some tens of meters in most places). 0 m puts it on the ellipsoid, the surface the globe is drawn on when no terrain is loaded, as Starbase Pad 2 is. The trajectory builder adds a site's height to the start or end of every trajectory there, so an error of tens of meters, which cannot be seen at the 3D view's scale today, will matter once terrain is shown; a published height or a geoid model should replace this value before then."
+      }
+    },
+    {
+      "id": "lc-39a",
+      "name": "Launch Complex 39A",
+      "otherNames": ["LC-39A", "Pad 39A", "Kennedy Space Center LC-39A"],
+      "operator": "SpaceX",
+      "kinds": ["launch-pad"],
+      "kindsSource": {
+        "source": "https://lldev.thespacedevs.com/2.3.0/pads/?search=Space%20Launch%20Complex%204&limit=30&format=json",
+        "sourceFields": "Launch Library 2 lists LC-39A among its pads in this response.",
+        "notConfirmed": "Taken from a research report of 2026-11-14 (not kept in this repository), whose author read this source on that day; not re-read for this file, which was written without network requests."
+      },
+      "position": {
+        "latitudeDeg": 28.60822681,
+        "longitudeDeg": -80.60428186,
+        "source": "https://lldev.thespacedevs.com/2.3.0/pads/?search=Space%20Launch%20Complex%204&limit=30&format=json",
+        "sourceHost": "lldev.thespacedevs.com is The Space Devs' development host for Launch Library 2, not its production host, ll.thespacedevs.com. The production host was not read.",
+        "credit": "Launch Library 2, by The Space Devs (https://thespacedevs.com).",
+        "sourceFields": "The latitude and longitude fields of the pad the research report identifies as LC-39A in this response, at the precision given.",
+        "datum": "WGS 84, assumed: Launch Library 2 does not state a datum.",
+        "otherSources": [
+          {
+            "latitudeDeg": 28.60833333,
+            "longitudeDeg": -80.60444444,
+            "source": "https://www.wikidata.org/wiki/Q24256513",
+            "sourceFields": "The coordinates of the item for Launch Complex 39A.",
+            "differenceM": 20,
+            "derivation": "Great-circle distance on WGS 84 from this site's position, computed by the research report and checked for this file (Vincenty's inverse method), to the meter.",
+            "notConfirmed": "Read through Wikipedia's page summary API (https://en.wikipedia.org/api/rest_v1/page/summary/), which gives the coordinates Wikidata holds for the page; the research report names the Wikidata item, not the page title, and rounds nothing further. Wikidata's point is rounded (to 4 decimal places or whole arcseconds), so it is good to about 15 m at best."
+          },
+          {
+            "latitudeDeg": 28.6083191,
+            "longitudeDeg": -80.6041219,
+            "source": "https://www.openstreetmap.org/way/568771622",
+            "sourceFields": "The area centroid of the polygon 'Launch Pad 39A' (36 by 21 m), computed by the research report.",
+            "credit": "© OpenStreetMap contributors (https://www.openstreetmap.org/copyright), data under the Open Database License.",
+            "differenceM": 19,
+            "derivation": "Great-circle distance on WGS 84 from this site's position, computed by the research report and checked for this file (Vincenty's inverse method), to the meter.",
+            "notConfirmed": "OpenStreetMap and Launch Library 2 may share an origin (both could have been traced from the same imagery), so their agreement may not be independent; this was not established."
+          }
+        ],
+        "notConfirmed": "Taken from a research report of 2026-11-14 (not kept in this repository), whose author read this source on that day; not re-read for this file, which was written without network requests. OpenStreetMap's outline of the whole complex (© OpenStreetMap contributors, under the Open Database License) has its center 189 m south of the pad; it measures the complex, not the pad, and is not used.",
+        "precision": "Three sources agree within 32 m of each other (Launch Library 2 with Wikidata 20 m, with OpenStreetMap 19 m), so the position is known to about 30 m, not exactly. That cannot be seen at the 3D view's scale. The trajectory builder still treats this point as exact, as the spec requires of a fixed site. The pad is 5.8 km from SLC-40, so the two must not be confused."
+      },
+      "height": {
+        "heightAboveEllipsoidM": 0,
+        "published": false,
+        "source": "estimate",
+        "reasoning": "A placeholder: no height was looked up for this pad, neither its height above sea level nor how far sea level lies from the WGS 84 ellipsoid here (some tens of meters in most places). 0 m puts it on the ellipsoid, the surface the globe is drawn on when no terrain is loaded, as Starbase Pad 2 is. The trajectory builder adds a site's height to the start or end of every trajectory there, so an error of tens of meters, which cannot be seen at the 3D view's scale today, will matter once terrain is shown; a published height or a geoid model should replace this value before then."
+      }
+    },
+    {
+      "id": "slc-4e",
+      "name": "Space Launch Complex 4 East",
+      "otherNames": ["SLC-4E", "Vandenberg Space Force Base SLC-4E"],
+      "operator": "SpaceX",
+      "kinds": ["launch-pad"],
+      "kindsSource": {
+        "source": "https://lldev.thespacedevs.com/2.3.0/pads/?search=Space%20Launch%20Complex%204&limit=30&format=json",
+        "sourceFields": "Launch Library 2 lists SLC-4E among its pads in this response.",
+        "notConfirmed": "Taken from a research report of 2026-11-14 (not kept in this repository), whose author read this source on that day; not re-read for this file, which was written without network requests."
+      },
+      "landingZones": {
+        "siteIds": ["lz-4"],
+        "about": "The landing zones in the pad's area: the one a booster of a mission from this pad returns to when SpaceX's mission list says only \"Landing Zone\". A generator takes it as the planned return only where this lists exactly one (the flight model's README, \"Assembling a mission record\").",
+        "source": "https://ll.thespacedevs.com/2.3.0/launches/previous/?lsp__name=SpaceX&mode=detailed&net__gte=2025-07-17T00:00:00Z&limit=100&ordering=-net&offset=0&format=json",
+        "credit": "Launch Library 2, by The Space Devs (https://thespacedevs.com).",
+        "sourceFields": "In the landings of this response, read on 2026-11-15: landing location 7, \"Landing Zone 4\", whose location is 11, \"Vandenberg SFB, CA, USA\", the location of this pad, and that location's total_landing_count.",
+        "quotes": [
+          "\"name\":\"Vandenberg SFB, CA, USA\"",
+          "\"total_landing_count\":37",
+          "\"abbrev\":\"LZ-4\"",
+          "\"description\":\"LZ at Vandenberg\"",
+          "\"attempted_landings\":37"
+        ],
+        "reasoning": "Launch Library 2 counts 37 landings at Vandenberg, and 37 attempted at Landing Zone 4: every landing it records at Vandenberg is at LZ-4, and no landing location of its other than LZ-4 there has a landing. The count is the sum over a location's landing locations: Cape Canaveral SFS (location 12) has a total_landing_count of 83 in the same response, the 55, 20 and 8 attempted landings of Landing Zones 1, 2 and 40.",
+        "notConfirmed": "The counts show where landings happened, not every landing zone that exists: a landing location at Vandenberg with no landing would not appear in them. So a planned return to a landing zone from SLC-4E is taken as LZ-4 (data/README.md, \"Outcomes from Launch Library 2\")."
+      },
+      "position": {
+        "latitudeDeg": 34.6320341,
+        "longitudeDeg": -120.6106353,
+        "source": "https://www.openstreetmap.org/way/563078622",
+        "credit": "© OpenStreetMap contributors (https://www.openstreetmap.org/copyright), data under the Open Database License.",
+        "sourceFields": "The pad's polygon (28 by 17 m).",
+        "derivation": "The area centroid of the polygon, computed by the research report.",
+        "datum": "WGS 84, the datum OpenStreetMap uses.",
+        "otherSources": [
+          {
+            "latitudeDeg": 34.632,
+            "longitudeDeg": -120.611,
+            "source": "https://lldev.thespacedevs.com/2.3.0/pads/?search=Space%20Launch%20Complex%204&limit=30&format=json",
+            "sourceFields": "The latitude and longitude fields of the pad the research report identifies as SLC-4E in this response, which gives them to 3 decimal places only (a rounding of up to about 55 m in latitude).",
+            "credit": "Launch Library 2, by The Space Devs (https://thespacedevs.com).",
+            "differenceM": 34,
+            "derivation": "Great-circle distance on WGS 84 from this site's position, computed by the research report and checked for this file (Vincenty's inverse method), to the meter.",
+            "notConfirmed": "Agrees within its own rounding. OpenStreetMap and Launch Library 2 may share an origin (both could have been traced from the same imagery), so their agreement may not be independent; this was not established."
+          }
+        ],
+        "notConfirmed": "Taken from a research report of 2026-11-14 (not kept in this repository), whose author read this source on that day; not re-read for this file, which was written without network requests. This is the only full-precision source for the pad: Launch Library 2 gives 3 decimal places, and Wikidata's point for Space Launch Complex 4 is the whole complex, between 4E and 4W, 241.9 m from the point entered here (214 m from Launch Library 2's rounded point), and is not used. One crowd-mapped outline is not a confirmation.",
+        "precision": "One full-precision source, with a coarser one 34 m away, inside its rounding. So the position is known to about 50 m, not exactly. That cannot be seen at the 3D view's scale. The trajectory builder still treats this point as exact, as the spec requires of a fixed site."
+      },
+      "height": {
+        "heightAboveEllipsoidM": 0,
+        "published": false,
+        "source": "estimate",
+        "reasoning": "A placeholder: no height was looked up for this pad, neither its height above sea level nor how far sea level lies from the WGS 84 ellipsoid here (some tens of meters in most places). 0 m puts it on the ellipsoid, the surface the globe is drawn on when no terrain is loaded, as Starbase Pad 2 is. The trajectory builder adds a site's height to the start or end of every trajectory there, so an error of tens of meters, which cannot be seen at the 3D view's scale today, will matter once terrain is shown; a published height or a geoid model should replace this value before then."
+      }
+    },
+    {
+      "id": "lz-1",
+      "name": "Landing Zone 1",
+      "otherNames": ["LZ-1"],
+      "operator": "SpaceX",
+      "kinds": ["landing-zone"],
+      "kindsSource": {
+        "source": "https://content.spacex.com/api/spacex-website/missions/nrol97",
+        "quote": "Side boosters land at LZ-1 and LZ-2",
+        "note": "A SpaceX mission detail file's timeline wording, recorded in data/event-names.json from the sweep of 2026-11-14; no copy of the file is kept in this repository. Launch Library 2 also lists it as landing location 4."
+      },
+      "position": {
+        "latitudeDeg": 28.485712,
+        "longitudeDeg": -80.542963,
+        "source": "https://lldev.thespacedevs.com/2.3.0/landings/?type__abbrev=ASDS&limit=100&ordering=-id&format=json",
+        "sourceHost": "lldev.thespacedevs.com is The Space Devs' development host for Launch Library 2, not its production host, ll.thespacedevs.com. The production host was not read.",
+        "credit": "Launch Library 2, by The Space Devs (https://thespacedevs.com).",
+        "sourceFields": "landing_location.latitude and landing_location.longitude of landing location 4, as embedded in the landings of this response.",
+        "datum": "WGS 84, assumed: Launch Library 2 does not state a datum.",
+        "otherSources": [
+          {
+            "latitudeDeg": 28.4857353,
+            "longitudeDeg": -80.5429428,
+            "source": "https://www.openstreetmap.org/way/1248266805",
+            "sourceFields": "The area centroid of the landing zone's polygon (about 200 m wide), computed by the research report.",
+            "credit": "© OpenStreetMap contributors (https://www.openstreetmap.org/copyright), data under the Open Database License.",
+            "differenceM": 3,
+            "derivation": "Great-circle distance on WGS 84 from this site's position, computed by the research report and checked for this file (Vincenty's inverse method), to the meter.",
+            "notConfirmed": "OpenStreetMap and Launch Library 2 may share an origin (both could have been traced from the same imagery), so their agreement may not be independent; this was not established."
+          }
+        ],
+        "notConfirmed": "Taken from a research report of 2026-11-14 (not kept in this repository), whose author read this source on that day; not re-read for this file, which was written without network requests. Wikidata's point is one for Landing Zones 1 and 2 together, and is not used. OpenStreetMap and Launch Library 2 may share an origin (both could have been traced from the same imagery), so their agreement may not be independent; this was not established.",
+        "precision": "Two sources agree within 3 m, and Launch Library 2's and OpenStreetMap's separations of Landing Zones 1 and 2 (299 m and 298 m, both at 319°) agree with Wikipedia's 'approximately 1,017 feet (310 m) northwest' to 12 m. The trajectory builder treats this point as exact, as the spec requires of a fixed site."
+      },
+      "height": {
+        "heightAboveEllipsoidM": 0,
+        "published": false,
+        "source": "estimate",
+        "reasoning": "A placeholder: no height was looked up for this landing zone, neither its height above sea level nor how far sea level lies from the WGS 84 ellipsoid here (some tens of meters in most places). 0 m puts it on the ellipsoid, the surface the globe is drawn on when no terrain is loaded, as Starbase Pad 2 is. The trajectory builder adds a site's height to the start or end of every trajectory there, so an error of tens of meters, which cannot be seen at the 3D view's scale today, will matter once terrain is shown; a published height or a geoid model should replace this value before then."
+      }
+    },
+    {
+      "id": "lz-2",
+      "name": "Landing Zone 2",
+      "otherNames": ["LZ-2"],
+      "operator": "SpaceX",
+      "kinds": ["landing-zone"],
+      "kindsSource": {
+        "source": "https://content.spacex.com/api/spacex-website/missions/nrol95",
+        "quote": "1st stage lands on Landing Zone 2",
+        "note": "A SpaceX mission detail file's timeline wording, recorded in data/event-names.json from the sweep of 2026-11-14; no copy of the file is kept in this repository. Launch Library 2 also lists it as landing location 5."
+      },
+      "position": {
+        "latitudeDeg": 28.48775,
+        "longitudeDeg": -80.544964,
+        "source": "https://lldev.thespacedevs.com/2.3.0/landings/?type__abbrev=ASDS&limit=100&ordering=-id&format=json",
+        "sourceHost": "lldev.thespacedevs.com is The Space Devs' development host for Launch Library 2, not its production host, ll.thespacedevs.com. The production host was not read.",
+        "credit": "Launch Library 2, by The Space Devs (https://thespacedevs.com).",
+        "sourceFields": "landing_location.latitude and landing_location.longitude of landing location 5, as embedded in the landings of this response.",
+        "datum": "WGS 84, assumed: Launch Library 2 does not state a datum.",
+        "otherSources": [
+          {
+            "latitudeDeg": 28.4877608,
+            "longitudeDeg": -80.5449467,
+            "source": "https://www.openstreetmap.org/way/1248266799",
+            "sourceFields": "The area centroid of the landing zone's polygon (about 125 m wide), computed by the research report.",
+            "credit": "© OpenStreetMap contributors (https://www.openstreetmap.org/copyright), data under the Open Database License.",
+            "differenceM": 2,
+            "derivation": "Great-circle distance on WGS 84 from this site's position, computed by the research report and checked for this file (Vincenty's inverse method), to the meter.",
+            "notConfirmed": "OpenStreetMap and Launch Library 2 may share an origin (both could have been traced from the same imagery), so their agreement may not be independent; this was not established."
+          }
+        ],
+        "notConfirmed": "Taken from a research report of 2026-11-14 (not kept in this repository), whose author read this source on that day; not re-read for this file, which was written without network requests. Wikidata's point is one for Landing Zones 1 and 2 together, and is not used. OpenStreetMap and Launch Library 2 may share an origin (both could have been traced from the same imagery), so their agreement may not be independent; this was not established.",
+        "precision": "Two sources agree within 2 m; see Landing Zone 1 for the check of their separation. The trajectory builder treats this point as exact, as the spec requires of a fixed site."
+      },
+      "height": {
+        "heightAboveEllipsoidM": 0,
+        "published": false,
+        "source": "estimate",
+        "reasoning": "A placeholder: no height was looked up for this landing zone, neither its height above sea level nor how far sea level lies from the WGS 84 ellipsoid here (some tens of meters in most places). 0 m puts it on the ellipsoid, the surface the globe is drawn on when no terrain is loaded, as Starbase Pad 2 is. The trajectory builder adds a site's height to the start or end of every trajectory there, so an error of tens of meters, which cannot be seen at the 3D view's scale today, will matter once terrain is shown; a published height or a geoid model should replace this value before then."
+      }
+    },
+    {
+      "id": "lz-4",
+      "name": "Landing Zone 4",
+      "otherNames": ["LZ-4"],
+      "operator": "SpaceX",
+      "kinds": ["landing-zone"],
+      "kindsSource": {
+        "source": "https://content.spacex.com/api/spacex-website/missions/nrol136",
+        "quote": "1st stage lands on Landing Zone 4",
+        "note": "A SpaceX mission detail file's timeline wording, recorded in data/event-names.json from the sweep of 2026-11-14; no copy of the file is kept in this repository. Launch Library 2 also lists it as landing location 7."
+      },
+      "position": {
+        "latitudeDeg": 34.632994,
+        "longitudeDeg": -120.615193,
+        "source": "https://lldev.thespacedevs.com/2.3.0/landings/?type__abbrev=ASDS&limit=100&ordering=-id&format=json",
+        "sourceHost": "lldev.thespacedevs.com is The Space Devs' development host for Launch Library 2, not its production host, ll.thespacedevs.com. The production host was not read.",
+        "credit": "Launch Library 2, by The Space Devs (https://thespacedevs.com).",
+        "sourceFields": "landing_location.latitude and landing_location.longitude of landing location 7, as embedded in the landings of this response.",
+        "datum": "WGS 84, assumed: Launch Library 2 does not state a datum.",
+        "otherSources": [
+          {
+            "latitudeDeg": 34.6330429,
+            "longitudeDeg": -120.6151529,
+            "source": "https://www.openstreetmap.org/way/562306540",
+            "sourceFields": "The area centroid of the landing zone's polygon (86 by 85 m), computed by the research report.",
+            "credit": "© OpenStreetMap contributors (https://www.openstreetmap.org/copyright), data under the Open Database License.",
+            "differenceM": 7,
+            "derivation": "Great-circle distance on WGS 84 from this site's position, computed by the research report and checked for this file (Vincenty's inverse method), to the meter.",
+            "notConfirmed": "OpenStreetMap and Launch Library 2 may share an origin (both could have been traced from the same imagery), so their agreement may not be independent; this was not established."
+          }
+        ],
+        "notConfirmed": "Taken from a research report of 2026-11-14 (not kept in this repository), whose author read this source on that day; not re-read for this file, which was written without network requests. Wikidata's point for Space Launch Complex 4 is the whole complex, about 201 m away, and is not used. OpenStreetMap and Launch Library 2 may share an origin (both could have been traced from the same imagery), so their agreement may not be independent; this was not established.",
+        "precision": "Two sources agree within 7 m. The landing zone was built on the former pad SLC-4W, whose Launch Library 2 point is 61 m away. The trajectory builder treats this point as exact, as the spec requires of a fixed site."
+      },
+      "height": {
+        "heightAboveEllipsoidM": 0,
+        "published": false,
+        "source": "estimate",
+        "reasoning": "A placeholder: no height was looked up for this landing zone, neither its height above sea level nor how far sea level lies from the WGS 84 ellipsoid here (some tens of meters in most places). 0 m puts it on the ellipsoid, the surface the globe is drawn on when no terrain is loaded, as Starbase Pad 2 is. The trajectory builder adds a site's height to the start or end of every trajectory there, so an error of tens of meters, which cannot be seen at the 3D view's scale today, will matter once terrain is shown; a published height or a geoid model should replace this value before then."
+      }
+    },
+    {
+      "id": "lz-40",
+      "name": "LZ-40",
+      "otherNames": ["SLC-40 landing zone"],
+      "operator": "SpaceX",
+      "kinds": ["landing-zone"],
+      "kindsSource": {
+        "source": "https://content.spacex.com/api/spacex-website/missions/ng24",
+        "quote": "1st stage lands at LZ-40",
+        "note": "A SpaceX mission detail file's timeline wording, recorded in data/event-names.json from the sweep of 2026-11-14; no copy of the file is kept in this repository. Launch Library 2 also lists it as landing location 62."
+      },
+      "position": {
+        "latitudeDeg": 28.5634384,
+        "longitudeDeg": -80.5752619,
+        "source": "https://lldev.thespacedevs.com/2.3.0/landings/?type__abbrev=ASDS&limit=100&ordering=-id&format=json",
+        "sourceHost": "lldev.thespacedevs.com is The Space Devs' development host for Launch Library 2, not its production host, ll.thespacedevs.com. The production host was not read.",
+        "credit": "Launch Library 2, by The Space Devs (https://thespacedevs.com).",
+        "sourceFields": "landing_location.latitude and landing_location.longitude of landing location 62, as embedded in the landings of this response.",
+        "datum": "WGS 84, assumed: Launch Library 2 does not state a datum.",
+        "otherSources": [
+          {
+            "latitudeDeg": 28.563527,
+            "longitudeDeg": -80.5743417,
+            "source": "https://www.openstreetmap.org/way/321336672",
+            "sourceFields": "The centroid of the way named 'SLC-40 landing zone', computed by the research report.",
+            "credit": "© OpenStreetMap contributors (https://www.openstreetmap.org/copyright), data under the Open Database License.",
+            "differenceM": 91,
+            "derivation": "Great-circle distance on WGS 84 from this site's position, computed by the research report and checked for this file (Vincenty's inverse method), to the meter.",
+            "notConfirmed": "A weak source: an unclosed way of 13 nodes, 58 by 36 m, tagged highway=construction, created in 2015 as a path and named 'SLC-40 landing zone' only on 2026-01-19. It is not a confirmation."
+          }
+        ],
+        "notConfirmed": "Taken from a research report of 2026-11-14 (not kept in this repository), whose author read this source on that day; not re-read for this file, which was written without network requests. This position rests on one real source. A blog's report of an FAA environmental assessment describes 'a 400-foot-diameter concrete landing pad east of the SLC-40 pad', which roughly agrees in direction (this point is 264 m from SLC-40 at 51°) but gives no coordinates; it was read through a page-fetch helper, and the FAA's own page refused automated requests. The FAA's Final Environmental Assessment's figure of the proposed landing zone would settle the position; it has not been read.",
+        "precision": "Uncertain to about 100 m: one real source, and a weak outline 91 m away. That is the least well known of these sites, though still small at the 3D view's scale beside the 264 m between the landing zone and the pad. The trajectory builder still treats this point as exact, as the spec requires of a fixed site, so that every trajectory ending here uses the same point; a landing here is exact for the acceptance bar, not to the meter on the ground."
+      },
+      "height": {
+        "heightAboveEllipsoidM": 0,
+        "published": false,
+        "source": "estimate",
+        "reasoning": "A placeholder: no height was looked up for this landing zone, neither its height above sea level nor how far sea level lies from the WGS 84 ellipsoid here (some tens of meters in most places). 0 m puts it on the ellipsoid, the surface the globe is drawn on when no terrain is loaded, as Starbase Pad 2 is. The trajectory builder adds a site's height to the start or end of every trajectory there, so an error of tens of meters, which cannot be seen at the 3D view's scale today, will matter once terrain is shown; a published height or a geoid model should replace this value before then."
+      }
+    },
+    {
+      "id": "lc-39b",
+      "name": "Launch Complex 39B",
+      "otherNames": ["LC-39B", "Pad 39B", "Launch Pad 39B"],
+      "operator": "NASA",
+      "kinds": ["launch-pad"],
+      "kindsSource": {
+        "source": "https://www.nasa.gov/wp-content/uploads/2026/01/artemis-i-press-kit.pdf",
+        "quote": "Launch site: Launch Pad 39B at NASA’s Kennedy Space Center in Florida",
+        "note": "NASA's Artemis I press kit, PDF page 3, fetched on 2026-11-18. NASA's launch-day post for Artemis II says 'lifted off from Kennedy Space Center’s Launch Complex 39B in Florida' (https://www.nasa.gov/blogs/missions/2026/04/01/live-artemis-ii-launch-day-updates/), and NASA/JPL Horizons' object texts 'pad 39B' for Artemis I and 'pad LC-39B' for Artemis II. SLS launched from it on both missions."
+      },
+      "position": {
+        "latitudeDeg": 28.627183,
+        "longitudeDeg": -80.620895,
+        "source": "https://www.wikidata.org/wiki/Q24256506",
+        "sourceFields": "The coordinate location (P625) of the item 'Kennedy Space Center Launch Complex 39B', as https://www.wikidata.org/wiki/Special:EntityData/Q24256506.json gave it on 2026-11-18: latitude 28.627183, longitude -80.620895, precision 0.000001°, globe Earth (Q2). The statement cites no reference.",
+        "read": "2026-11-18",
+        "datum": "WGS 84, assumed: Wikidata's coordinates name the globe, Earth, not a datum.",
+        "otherSources": [
+          {
+            "latitudeDeg": 28.62722222,
+            "longitudeDeg": -80.62083333,
+            "source": "https://en.wikipedia.org/api/rest_v1/page/summary/Kennedy_Space_Center_Launch_Complex_39B",
+            "sourceFields": "The coordinates of Wikipedia's page summary for 'Kennedy Space Center Launch Complex 39B', read on 2026-11-18, which names the Wikidata item Q24256506 as the page's.",
+            "differenceM": 7,
+            "derivation": "Distance on the WGS 84 ellipsoid from this site's position (Vincenty's inverse method), to the meter.",
+            "notConfirmed": "Rounded to whole arcseconds (28°37′38″ N, 80°37′15″ W), so good to about 15 m at best; it is the page's own figure, not Wikidata's 28.627183, -80.620895, and where either comes from is not stated."
+          },
+          {
+            "latitudeDeg": 28.6271122,
+            "longitudeDeg": -80.6208484,
+            "source": "https://www.openstreetmap.org/way/1218638444",
+            "sourceFields": "The midpoint of the two ends of the way 'Flame diverter' (barrier wall, three nodes, 18 m long, version 3 of 2026-04-04), at the south end of the pad's flame trench, as https://api.openstreetmap.org/api/0.6/map?bbox=-80.6230,28.6255,-80.6190,28.6290 gave it on 2026-11-18.",
+            "credit": "© OpenStreetMap contributors (https://www.openstreetmap.org/copyright), data under the Open Database License.",
+            "differenceM": 9,
+            "derivation": "Distance on the WGS 84 ellipsoid from this site's position (Vincenty's inverse method), to the meter.",
+            "notConfirmed": "OpenStreetMap has no feature named for the pad itself in that area: a search of its names for 'Launch Pad 39B' and for 'Launch Complex 39B, Kennedy Space Center' found none. The flame diverter stands beneath the rocket, so it is the nearest mapped feature to where the rocket stands; that the rocket stands over this wall, and not farther along the trench, was not established. The trench itself (way 1218169056, 'flame_trench', 143 m long) has its centroid 87 m north of this site's position: it measures the trench, not the launch mount, and is not used."
+          }
+        ],
+        "notConfirmed": "Wikidata's statement cites no source, and Wikipedia's figure may share its origin, so the two are not shown to be independent. Launch Library 2, which gave LC-39A's position, was not read for this pad: the brief for this work did not allow it.",
+        "precision": "Wikidata's point, Wikipedia's and OpenStreetMap's flame diverter lie within 9 m of each other (7 m and 9 m from the point entered, 16 m from each other), so the position is known to about 15 m, not exactly. That cannot be seen at the 3D view's scale. The trajectory builder still treats this point as exact, as the spec requires of a fixed site. The pad is 2.66 km from LC-39A, so the two must not be confused."
+      },
+      "height": {
+        "heightAboveEllipsoidM": 0,
+        "published": false,
+        "source": "estimate",
+        "reasoning": "A placeholder: no height was looked up for this pad, neither its height above sea level nor how far sea level lies from the WGS 84 ellipsoid here (some tens of meters in most places). 0 m puts it on the ellipsoid, the surface the globe is drawn on when no terrain is loaded, as Starbase Pad 2 is. The trajectory builder adds a site's height to the start or end of every trajectory there, so an error of tens of meters, which cannot be seen at the 3D view's scale today, will matter once terrain is shown; a published height or a geoid model should replace this value before then."
+      }
+    }
+  ]
+}

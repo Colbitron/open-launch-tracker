@@ -1,0 +1,24 @@
+{
+  "about": "SpaceX's post-launch timeline lists SES-2 at 56:48, before SECO-2 at 53:50, so the cutoff falls before the start; the start's minute is read as a typo for 53. Written on 2026-11-16 from the research report on the 16 refused missions, which judges the evidence strong for which time is wrong and moderate for the exact second. The evidence favors 53:48 over 53:49: in SpaceX's other Starlink timelines a 2 s burn with deployment 665 s after SECO-2, which 53:48 gives, is on 10 missions, and a 1 s burn with 665 s, which 53:49 gives, on 1 (confirmed by an independent review on 2026-11-16); the item still carries ±1 s.",
+  "missionId": "sl-6-86",
+  "items": [
+    {
+      "kind": "event-repair",
+      "timeline": "postLaunchTimeline",
+      "entryId": 28155,
+      "replaces": {
+        "wording": "2nd stage engine starts (SES-2)",
+        "spacexTime": "00:56:48",
+        "missionClockSeconds": 3408
+      },
+      "event": {
+        "missionClockSeconds": 3228
+      },
+      "source": "estimate",
+      "reasoning": "SES-2's minute is a typo, 56 for 53: read so, the burn and the gaps to SECO-1 and to deployment are ones SpaceX's other Starlink timelines show; read the other way, they are not.",
+      "derivation": "SpaceX gives SES-2 to SECO-2 a burn of 1 or 2 s on every other Starlink mission, so either the start (56:48) or the cutoff (53:50) has one digit wrong. With the start read as 53:48, the satellites deploy 665 s after SECO-2, a gap that 22 other Starlink missions have (665 to 667 s), and SECO-1 to SES-2 is 2,710 s (other missions: 2,536 to 2,778 s). With the cutoff read as 56:50 instead, deployment follows it by 485 s, which no other Starlink mission has, and SECO-1 to SES-2 stays 2,890 s, which none has.",
+      "note": "Evidence: strong for which time is wrong, moderate for the exact second. 53:48 is the smallest edit (56 to 53), a 2 s burn. The other timelines are those of SpaceX's mission details read on 2026-11-14 (data/event-names.json, wordingSources.spacex-timelines-2026-11-14), kept outside this repository; this mission's is https://content.spacex.com/api/spacex-website/missions/sl-6-86, entries 28154 to 28157. Launch Library 2's timeline for the launch repeats SpaceX's two times, so it confirms neither reading.",
+      "notConfirmed": "The exact second: 53:49, a 1 s burn, is not ruled out, so the start is uncertain by ±1 s. The evidence favors 53:48: in SpaceX's other Starlink timelines a 2 s burn with deployment 665 s after SECO-2, which 53:48 gives, is on 10 missions, and a 1 s burn with 665 s, which 53:49 gives, on 1."
+    }
+  ]
+}

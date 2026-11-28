@@ -1,0 +1,82 @@
+{
+  "about": "The usual launch direction of each pad, as half of the compass, for rule 3 of 'Launch direction and target orbit' in docs/spec/flight-model.md ('Otherwise show the ascent only as far as staging'): an Upcoming mission no source gives a heading for is drawn as far as staging on an estimated heading, from Launch Library 2's orbit type where it implies one for the pad, and otherwise the middle of the pad's half here, marked approximate (the flight model's approximateLaunchDirection). A pad with no entry gets no heading, and a mission from it no trajectory. See data/README.md, 'Usual launch directions'.",
+  "schema": "The schema, the halves of the compass and the entries are the project's choices, made on 2026-11-18.",
+  "pads": [
+    {
+      "padSiteId": "slc-4e",
+      "half": "south",
+      "halfReasoning": "Every launch from the pad that Spaceflight Now's sentences give a direction for went southerly or south-easterly, all within the southern half of the compass, 90° to 270°; by those sentences none went north, east or west. One other line contradicts that: USSF-366's listing also carries NASASpaceflight's 'Rocket trajectory: Northeast flying parallel to the US East Coast.' beside Spaceflight Now's south-easterly sentence; it is taken as a source error, and the launch is counted by Spaceflight Now's sentence. The middle of the half, 180°, is the estimate, and the whole half its range.",
+      "source": "https://ll.thespacedevs.com/2.3.0/launches/previous/?lsp__name=SpaceX&mode=detailed&net__gte=2025-07-17T00:00:00Z&limit=100&ordering=-net&offset=0&format=json",
+      "alsoSources": [
+        "https://ll.thespacedevs.com/2.3.0/launches/previous/?lsp__name=SpaceX&mode=detailed&net__gte=2025-07-17T00:00:00Z&limit=100&ordering=-net&offset=100&format=json",
+        "https://ll.thespacedevs.com/2.3.0/launches/previous/?lsp__name=SpaceX&mode=detailed&net__gte=2025-07-17T00:00:00Z&limit=100&ordering=-net&offset=200&format=json"
+      ],
+      "credit": "Launch Library 2, by The Space Devs (https://thespacedevs.com). The words are Spaceflight Now's, in the descriptions of its webcasts' listings, which Launch Library 2 carries; no webcast was watched or read.",
+      "sourceFields": "vid_urls[].description of each launch from Space Launch Complex 4E (pad.name) in the three answers, read for Spaceflight Now's sentences that the mission 'will take a … trajectory', 'will follow a … trajectory', will head out 'on a … trajectory' or will follow the coast 'following a … path' upon departure from Vandenberg.",
+      "example": "The USSF-481 mission will take a southerly trajectory upon departure from Vandenberg.",
+      "statements": {
+        "launches": 105,
+        "withADirection": 75,
+        "byWord": {
+          "southerly": 51,
+          "south-easterly": 24
+        },
+        "netFrom": "2025-11-23T08:48:00Z",
+        "netTo": "2026-11-12T04:36:30Z",
+        "note": "Counted per launch, 'southeasterly' read as 'south-easterly'. The 51 southerly launches are 42 of Launch Library 2's orbit type LEO, 4 PO and 5 SSO; the 24 south-easterly ones are all LEO, among them USSF-627, USSF-432, USSF-153, USSF-366, NROL-179, NROL-172 and NROL-105. 30 launches have no such sentence; one of them, Pandora / Twilight, carries only SPACE AFFAIRS's 'Launch Inclination: South'. Other publishers' lines are not counted; USSF-366's NASASpaceflight line, 'Rocket trajectory: Northeast flying parallel to the US East Coast.', contradicts Spaceflight Now's south-easterly sentence for it and is taken as a source error."
+      },
+      "notConfirmed": "Counted on 2026-11-18 from the answers as saved on 2026-11-15 outside this repository, which was written without network requests; not re-read from the service."
+    },
+    {
+      "padSiteId": "slc-40",
+      "half": "east",
+      "halfReasoning": "Every launch from the pad that the source gives a direction for went north-easterly, easterly or south-easterly, all within the eastern half of the compass, 0° to 180°. The middle of the half, 90°, is the estimate, and the whole half its range.",
+      "source": "https://ll.thespacedevs.com/2.3.0/launches/previous/?lsp__name=SpaceX&mode=detailed&net__gte=2025-07-17T00:00:00Z&limit=100&ordering=-net&offset=0&format=json",
+      "alsoSources": [
+        "https://ll.thespacedevs.com/2.3.0/launches/previous/?lsp__name=SpaceX&mode=detailed&net__gte=2025-07-17T00:00:00Z&limit=100&ordering=-net&offset=100&format=json",
+        "https://ll.thespacedevs.com/2.3.0/launches/previous/?lsp__name=SpaceX&mode=detailed&net__gte=2025-07-17T00:00:00Z&limit=100&ordering=-net&offset=200&format=json"
+      ],
+      "credit": "Launch Library 2, by The Space Devs (https://thespacedevs.com). The words are Spaceflight Now's, in the descriptions of its webcasts' listings, which Launch Library 2 carries; no webcast was watched or read.",
+      "sourceFields": "vid_urls[].description of each launch from Space Launch Complex 40 (pad.name) in the three answers, read for Spaceflight Now's sentence that the booster or the mission 'will take a … trajectory', or that the Falcon 9 will head away 'on a … trajectory'.",
+      "example": "The first-stage Falcon 9 booster, serial number B1067, launching for a 37th time, will take a north-easterly trajectory on departure from Florida's Space Coast.",
+      "statements": {
+        "launches": 82,
+        "withADirection": 50,
+        "byWord": {
+          "north-easterly": 30,
+          "south-easterly": 17,
+          "easterly": 3
+        },
+        "netFrom": "2025-11-22T07:53:50Z",
+        "netTo": "2026-10-20T11:04:00Z",
+        "note": "Counted per launch, 'northeasterly' and 'southeasterly' read as hyphenated. 32 launches have no such sentence; two of them, Crew-13 and Sirius SXM-11, carry only NASASpaceflight's 'Rocket trajectory: Northeast hugging the east coast of the United States.' and 'Rocket trajectory: Straight East', both within the half, so 30 state no direction at all. Other publishers' lines are not counted."
+      },
+      "notConfirmed": "Counted on 2026-11-18 from the answers as saved on 2026-11-15 outside this repository, which was written without network requests; not re-read from the service."
+    },
+    {
+      "padSiteId": "lc-39a",
+      "half": "east",
+      "halfReasoning": "Every launch from the pad that the source gives a direction for went north-easterly or south-easterly, within the eastern half of the compass, 0° to 180°; only 5 launches give one, so the entry rests on few. The middle of the half, 90°, is the estimate, and the whole half its range.",
+      "source": "https://ll.thespacedevs.com/2.3.0/launches/previous/?lsp__name=SpaceX&mode=detailed&net__gte=2025-07-17T00:00:00Z&limit=100&ordering=-net&offset=0&format=json",
+      "alsoSources": [
+        "https://ll.thespacedevs.com/2.3.0/launches/previous/?lsp__name=SpaceX&mode=detailed&net__gte=2025-07-17T00:00:00Z&limit=100&ordering=-net&offset=100&format=json",
+        "https://ll.thespacedevs.com/2.3.0/launches/previous/?lsp__name=SpaceX&mode=detailed&net__gte=2025-07-17T00:00:00Z&limit=100&ordering=-net&offset=200&format=json"
+      ],
+      "credit": "Launch Library 2, by The Space Devs (https://thespacedevs.com). The words are Spaceflight Now's, in the descriptions of its webcasts' listings, which Launch Library 2 carries; no webcast was watched or read.",
+      "sourceFields": "vid_urls[].description of each launch from Launch Complex 39A (pad.name) in the three answers, read for Spaceflight Now's sentence that the booster or the mission 'will take a … trajectory'.",
+      "example": "The mission, designated Starlink 6-99, will take a south-easterly trajectory on departure from Florida's Space Coast.",
+      "statements": {
+        "launches": 14,
+        "withADirection": 5,
+        "byWord": {
+          "south-easterly": 4,
+          "north-easterly": 1
+        },
+        "netFrom": "2025-11-21T03:39:30Z",
+        "netTo": "2026-10-02T03:54:00Z",
+        "note": "Counted per launch. 9 launches have no such sentence."
+      },
+      "notConfirmed": "Counted on 2026-11-18 from the answers as saved on 2026-11-15 outside this repository, which was written without network requests; not re-read from the service."
+    }
+  ]
+}

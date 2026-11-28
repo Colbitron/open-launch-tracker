@@ -1,0 +1,34 @@
+{
+  "about": "SpaceX's SECO-2 entry has the time 00:54:444, which is not a time, so the generator leaves it out and SES-2 has no cutoff; read as 00:54:44, uncertain by ±1 s. Written on 2026-11-16 from the research report on the 16 refused missions, and corrected the same day after an independent review: the evidence is strong for the cause, a doubled digit, and moderate for the exact second.",
+  "missionId": "sl-10-17",
+  "items": [
+    {
+      "kind": "time-reading",
+      "timeline": "postLaunchTimeline",
+      "entryId": 20830,
+      "replaces": {
+        "wording": "2nd stage engine cutoff (SECO-2)",
+        "spacexTime": "00:54:444",
+        "missionClockSeconds": null
+      },
+      "event": {
+        "missionClockSeconds": 3284
+      },
+      "source": "estimate",
+      "reasoning": "SpaceX's SES-2 at 00:54:42 (entry 20829) plus the 2 s SES-2 to SECO-2 burn of Launch Library 2's timeline for this launch; 00:54:444 with its doubled 4 removed reads the same.",
+      "derivation": "Launch Library 2 gives no time for this SECO-2 that can be used as it stands: its SES-2 (54:26), SECO-2 (54:28) and deployment (1:03:48) all run 16 s earlier than SpaceX's SES-2 (00:54:42, entry 20829) and deployment (01:04:04, entry 20831). Its burn length is used instead: SpaceX's SES-2 plus Launch Library 2's 2 s burn is 00:54:44, 3,284 s, and its 560 s from SECO-2 to deployment then gives 01:04:04, SpaceX's own time for the deployment.",
+      "burnLengthFrom": {
+        "source": "https://ll.thespacedevs.com/2.3.0/launches/ed145de1-b768-43b5-8563-18ebc93b69b5/",
+        "sourceField": "timeline",
+        "quotes": [
+          "\"abbrev\":\"SES-2\" … \"relative_time\":\"PT54M26S\"",
+          "\"abbrev\":\"SECO-2\" … \"relative_time\":\"PT54M28S\"",
+          "\"abbrev\":\"Starlink Deployment\" … \"relative_time\":\"PT1H3M48S\""
+        ],
+        "credit": "Launch Library 2, by The Space Devs (https://thespacedevs.com)."
+      },
+      "note": "Evidence: strong for the cause, a doubled digit in 00:54:444; moderate for the exact second. SpaceX's mission detail is https://content.spacex.com/api/spacex-website/missions/sl-10-17, entries 20829 to 20831; the other timelines are those of SpaceX's mission details read on 2026-11-14 (data/event-names.json, wordingSources.spacex-timelines-2026-11-14), kept outside this repository.",
+      "notConfirmed": "The exact second: 00:54:43, a 1 s burn with deployment 561 s after SECO-2, fits as well, and SpaceX's other Starlink timelines favor it slightly: that pair is on 14 of them (an independent review counted 15), against 11 for the 2 s burn and 560 s that 00:54:44 gives. Launch Library 2's 2 s burn favors 00:54:44, so the cutoff is uncertain by ±1 s."
+    }
+  ]
+}

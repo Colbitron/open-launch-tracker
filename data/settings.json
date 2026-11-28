@@ -1,0 +1,17 @@
+{
+  "about": "The settings file: the maintainer's overrides, written by hand, since the MVP has no admin screen (docs/spec/product.md, 'What is followed'). So far it holds one kind, a mission's lifecycle (docs/spec/product.md, 'Mission lifecycle'): 'keep-active' keeps a mission Active, after everything its rocket flies has ended too, until the entry is removed or ended; 'end' makes it Ended from 'endsAt'. Each entry says who decided it, on what day and in whose words, under 'decided'. A mission with no entry follows the lifecycle rule alone. Convex publishes with its table of mission settings, changed by a command, and not with this file, which only the site's own build applies until it stops publishing; the two must give each mission the same lifecycle (packages/convex/README.md, 'The table of mission settings'). See data/README.md, 'The settings file'.",
+  "missions": [
+    {
+      "missionId": "roman",
+      "lifecycle": "keep-active",
+      "decided": {
+        "by": "maintainer",
+        "on": "2026-11-16",
+        "words": "Keep Roman Active until it is ended by hand",
+        "asked": "Roman stays Active until it is ended by hand, rather than showing Ended once its second stage deploys it, or being kept off staging until it is followed with NASA's tracked positions; the site could not yet hold that, so a small settings file was built that keeps a mission Active.",
+        "wordsStatus": "A statement of the decision. Only the lifecycle is compared with the table of mission settings, which keeps each decision as it was recorded there."
+      },
+      "note": "docs/spec/product.md, 'Mission lifecycle': Roman is kept Active through the settings until the maintainer ends it. Roman would end on arrival at L2 by the rule; the rule does not count followed payloads yet, so without this entry Roman is Ended from its second stage's deployment of Roman at T+00:31:31. To end it, end it in Convex with missionSettings:change, and here replace 'keep-active' with 'end' and give 'endsAt', with who decided, the day and the words under 'decided', or remove the entry, as the change did there."
+    }
+  ]
+}

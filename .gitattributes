@@ -1,0 +1,7 @@
+# Text files are stored and checked out with LF line endings whatever the
+# local Git settings, so a checkout cannot fail the formatting check or
+# alter LICENSE.
+* text=auto eol=lf
+
+# The snapshots are kept byte for byte.
+data/snapshots/** -text

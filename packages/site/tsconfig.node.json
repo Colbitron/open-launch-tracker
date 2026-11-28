@@ -1,0 +1,37 @@
+{
+  // The build tooling runs in Node, not in the browser, so it is type-checked
+  // apart from src: with Node's types and without the DOM.
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": [
+    "vite.config.ts",
+    "cesium-appearance-uniforms.test.ts",
+    "moon-tiles-manifest.test.ts",
+    "cesium-assets.ts",
+    "dev-live-states.ts",
+    "dev-sources-file.ts",
+    "published-files.ts",
+    "published-files.test.ts",
+    "published-bytes.test.ts",
+    "published-points.test.ts",
+    "staging-marker.ts",
+    "staging-marker.test.ts",
+    "third-party-notices.ts",
+    "fdlibm-notices.test.ts",
+    "stored-keys.test.ts",
+    "history-runner.ts",
+    "history-runner.test.ts",
+    "run-history.ts",
+    "vehicle-model-files.ts",
+    "vehicle-model-files.test.ts",
+    "make-vehicle-models.ts",
+    "tracked-positions-file.ts",
+    "make-tracked-positions.ts",
+    "vehicle-models-flight-15.test.ts",
+    "vehicle-models-starlink-10-42.test.ts",
+    "vehicle-models-falcon-heavy.test.ts",
+    "vehicle-models-artemis.test.ts"
+  ]
+}

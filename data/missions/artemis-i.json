@@ -1,0 +1,417 @@
+{
+  "about": "The mission record for NASA's Artemis I, the uncrewed first flight of SLS and Orion, launched on 2022-11-16: written by hand on 2026-11-18 from NASA's press kit, NASA's posts, NASA/JPL Horizons' text and NASA's as-flown trajectory of Orion, each fact with its source, and checked whole against the sources report of 2026-11-18, kept outside this repository. It covers the mission from liftoff to Orion's deployment from the upper stage and the stage's disposal burn, all Predicted: the solid rocket boosters, the core stage and the upper stage, which carries Orion to its deployment and is aimed to be at Orion's first measured state then. Orion's own trajectory begins at its deployment: Tracked from NASA's measured data, kept in data/tracked-positions/artemis-i.json, to its last measured state, and Predicted from there through entry interface to its splashdown (the vehicle's splashdown, and its last three events). Everything above 'flown' is the plan, but for the times that NASA's measured data gives or implies, the upper stage's second burn and Orion's deployment, service module jettison and entry interface, and for Orion's splashdown, which is at its flown time and its approximate point, each marked so with the plan's time beside it (events); 'flown' holds the other facts known as flown. Its vehicle profile is vehicle-profiles/sls-block-1-trans-lunar-injection.json. See data/README.md for the conventions.",
+  "mission": {
+    "title": "Artemis I",
+    "id": "artemis-i",
+    "source": "https://www.nasa.gov/wp-content/uploads/2026/01/artemis-i-press-kit.pdf",
+    "note": "NASA's name for the mission. It has no SpaceX link, so the record carries its own id, which is its file's name (data/README.md, 'A mission that is not SpaceX's')."
+  },
+  "rocket": {
+    "name": "SLS Block 1",
+    "vehicleProfileId": "sls-block-1-trans-lunar-injection",
+    "source": "https://www.nasa.gov/blogs/missions/2022/11/16/artemis-i-liftoff/",
+    "note": "NASA's Space Launch System in its first form, Block 1, with the interim cryogenic propulsion stage as its upper stage: 'Space Launch System rocket' in NASA's liftoff post. The profile is for a Block 1 whose upper stage sends Orion to the Moon."
+  },
+  "tZero": {
+    "utc": "2022-11-16T06:47:44Z",
+    "precision": "second",
+    "source": "NASA/JPL Horizons' object text for target -1023, Artemis I (https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='-1023'), revised 2026-04-07, as a research pass of 2026-11-16, kept outside this repository, read it",
+    "sourceField": "MAJOR EVENTS",
+    "quote": "Launched November 16 @ 06:47:44 UTC from pad 39B at the Kennedy Space Center.",
+    "read": "2026-11-16",
+    "alsoSources": [
+      {
+        "source": "https://www.nasa.gov/blogs/missions/2022/11/16/artemis-i-liftoff/",
+        "quote": "lifted off from Launch Complex 39B in Florida at 1:47 a.m. EST.",
+        "note": "NASA's liftoff post: 06:47 UTC, to the minute."
+      },
+      {
+        "source": "https://www.nasa.gov/wp-content/uploads/2026/01/artemis-i-press-kit.pdf",
+        "quote": "Launch time: 1:47 a.m. EST",
+        "note": "The kit's page 3, changed after the flight; its timeline still assumes 1:04 a.m."
+      }
+    ],
+    "note": "To the second on NASA/JPL Horizons' text alone, which quotes NASA; no NASA page read gives the second (the sources report of 2026-11-18, kept outside this repository, section 3). Roman's record claims the second on the same kind of source, and this record does the same."
+  },
+  "launchSiteId": "lc-39b",
+  "launchSiteSource": {
+    "source": "https://www.nasa.gov/blogs/missions/2022/11/16/artemis-i-liftoff/",
+    "quote": "lifted off from Launch Complex 39B in Florida at 1:47 a.m. EST."
+  },
+  "launchDirection": {
+    "direction": "northeast",
+    "azimuthInertialDeg": 79,
+    "azimuthGroundRelativeDeg": 78.5,
+    "source": "https://www.nasa.gov/wp-content/uploads/2022/08/post-tli-orion-asflown-20221213-eph-oem.zip",
+    "derivation": "From the plane of Orion's orbit at the first state of NASA's as-flown trajectory, 2022-11-16T08:44:51.150 UTC, as the spec says Artemis's direction is to be taken (docs/spec/flight-model.md, 'Launch direction and target orbit'). That state (departureOrbit.passesThrough), in the file's EME2000 frame, is on an orbit inclined 30.51°; turned into the flight model's inertial frame, whose axes are Earth's at T-zero, by the flight model's own conversion with Earth's orientation at T-zero from NASA/JPL Horizons (earthOrientationAtTZero), the inclination is 30.49° to Earth's equator of the date and the ascending node is at 146.67° W. LC-39B, at 80.62° W, is 66° past the node, on the plane's northward half, so the launch went northeast. The headings are those of a direct ascent onto 30.49° from LC-39B's geodetic latitude, 28.627° (data/sites.json), as sl-10-42's and Roman's records derive theirs: sin Az = cos i / cos φ gives 79.03° in the inertial frame; less Earth's turning at the parking orbit's mean radius, 472 m/s, on its circular speed there, 7,351 m/s, 78.29° over the ground. Both rounded to the nearest 0.5°. Flown on 78.5°, the core stage leaves the stack on a plane inclined 30.49°, averaged over a revolution, with its node at 146.00° W; when the second burn starts the built node is at 146.31° W, 0.36° from the measured plane's, which the second burn, aimed at the first measured state, then reaches for 11 m/s across the plane.",
+    "notConfirmed": "No source publishes Artemis I's launch azimuth. The plane is derived from the first measured state, after the trans-lunar injection; the file gives no uncertainty. The headings are a direct ascent's onto that plane's inclination, to the nearest 0.5°, and the burn that turns the built plane onto the measured one is the model's."
+  },
+  "targetOrbit": {
+    "basis": "The orbit the upper stage's perigee raise maneuver leaves it and Orion on, which they coast on for 34 minutes until the trans-lunar injection. NASA's press kit gives no figures for it.",
+    "perigeeAltitudeM": 185000,
+    "apogeeAltitudeM": 1786000,
+    "inclinationDeg": 30.49,
+    "source": "estimate",
+    "published": false,
+    "derivation": "Estimates, each from a published figure of another thing. The perigee, 185 km: the perigee Artemis II's kit gives after the same maneuver, 115 statute miles; it fits the kit's '22 seconds in duration' for Artemis I's, since the RL10's 110.1 kN gives a stack of about 57 t 43 m/s in 22 s, which at this orbit's highest point raises a perigee from about 25 km to about 180 km. The apogee, 1,786 km: the apogee, averaged over a revolution, of the orbit the core stage leaves the stack on as built from the graphic's speed and altitude at its cutoff (the profile's main-engine-cutoff), so that the maneuver raises the perigee only; the graphic has the maneuver 1,125 miles up, 1,810.5 km, 1.4% higher. The inclination, 30.49°: the departure orbit's, which the stack as built from launchDirection is on from the core stage's cutoff.",
+    "notConfirmed": "No source read gives Artemis I's parking orbit. The speeds on the kit's graphic at the maneuver, 14,640 and 14,740 mph at 1,125 miles, would put the perigee near 55 km before it and 214 km after if they are against the stars, which the graphic does not say; they are not used. Nothing measured covers it either: the upper stage's second burn is aimed at Orion's first measured state from wherever this orbit has the stage, so an error here is taken up by that burn's times and steering (events, second-engine-start-2)."
+  },
+  "earthOrientationAtTZero": {
+    "about": "Earth's orientation at T-zero, which fixes the flight model's inertial frame, whose axes are Earth's at T-zero, among the stars: the Moon's geometric position in the ICRF at T-zero, in kilometers, as NASA/JPL Horizons gives it from Earth's center and from three points of the WGS 84 ellipsoid. Each point's position is the Moon's from Earth's center less the Moon's from the point, and divided by Earth's equatorial or polar radius it is one of Earth's axes, with precession, nutation, Earth's rotation and polar motion as Horizons models them (packages/flight-model/README.md, 'From the ICRF to the inertial frame'). The reader works the axes out from these four positions; nothing derived from them is entered here. It is what turns a state NASA's file gives in a calendar-based frame (departureOrbit.passesThrough) into the flight model's frame, as Roman's record took its departure orbit from Horizons.",
+    "moonPositionsKm": {
+      "fromEarthCenter": [
+        -309266.7622097615, 219200.0494419122, 134999.4343477833
+      ],
+      "fromLongitude0Latitude0": [
+        -303396.9400388261, 216704.9233253504, 134986.5916527404
+      ],
+      "fromLongitude90Latitude0": [
+        -306771.6424483049, 225069.8856600179, 134993.8005771189
+      ],
+      "fromNorthPole": [-309280.738329192, 219199.8892489655, 128642.6973997033]
+    },
+    "source": "NASA/JPL Horizons, target 301 (the Moon), geometric states in the ICRF at T-zero, 2022-11-16 06:47:44 UTC, by four requests: https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='301'&EPHEM_TYPE='VECTORS'&REF_PLANE='FRAME'&REF_SYSTEM='ICRF'&TIME_TYPE='UT'&OUT_UNITS='KM-S'&VEC_TABLE='2'&CSV_FORMAT='YES'&MAKE_EPHEM='YES'&OBJ_DATA='NO'&CENTER='500@399'&TLIST='2022-11-16 06:47:44', and the same with CENTER='coord@399'&COORD_TYPE='GEODETIC' and SITE_COORD='0,0,0', '90,0,0' and '0,90,0' in place of CENTER='500@399'.",
+    "read": "2026-11-18T17:51:42Z to 17:52:13Z",
+    "readBy": "The project, by hand, each with status 200, apart from the work on this record, which made no Horizons request of its own. The four texts are kept as written, from the 'Ephemeris' banner to '$$EOE', in packages/flight-model/src/horizons/fixtures/moon-at-artemis-t-zero.ts, and a test holds these positions to them (packages/flight-model/src/builder/sls.test.ts).",
+    "ephemeris": "DE441, with Horizons' Earth orientation file eop.261117.p270213, as each text says."
+  },
+  "departureOrbit": {
+    "basis": "The orbit to the Moon that the upper stage's trans-lunar injection leaves it and Orion on, as flown: the orbit of Orion's first measured state, at its deployment (passesThrough), which the builder aims the burn to arrive at, so that the stage, carrying Orion, is where NASA's measured data first has Orion, when it first has it. It is a departure orbit, given by its energy, perigee and inclination and not its apogee (data/README.md, 'Departure orbits').",
+    "c3WithOblatenessM2PerS2": -2043772,
+    "perigeeAltitudeM": 515940,
+    "inclinationDeg": 30.4927,
+    "passesThrough": {
+      "about": "Orion's first measured state, the first line of NASA's as-flown trajectory, as the file gives it: the instant in UTC, the position in kilometers and the velocity in kilometers per second, Earth-centered. The upper stage's second burn is aimed so that the stage, carrying Orion, is at this state at the deployment, within a millimeter as built; the acceptance bar holds it within 10 m and 1 m/s, its tolerances where phases meet. Orion's own trajectory begins here, with this state as its first point.",
+      "event": "deployment",
+      "utc": "2022-11-16T08:44:51.150Z",
+      "frame": "EME2000",
+      "positionKm": [-2706.474978, 8923.779246, 5462.225803],
+      "velocityKmPerS": [-7.816727564, 2.38440084, 2.222359159],
+      "source": "https://www.nasa.gov/wp-content/uploads/2022/08/post-tli-orion-asflown-20221213-eph-oem.zip",
+      "quote": "2022-11-16T08:44:51.150 -2706.474978000000 8923.779246000000 5462.225803000000 -7.81672756400000 2.38440084000000 2.22235915900000",
+      "sourceFields": "CENTER_NAME = EARTH, REF_FRAME = EME2000, TIME_SYSTEM = UTC, START_TIME = 2022-11-16T08:44:51.150; the header's 'COMMENT Orion/ICPS Separation to EI Filtered 60s', in the ZIP's one member, Post_TLI_Orion_AsFlown_20221213_EPH_OEM.asc.",
+      "read": "2026-11-18, from the file fetched on 2026-11-16 by a research pass kept outside this repository (526,940 bytes zipped; the sources report of 2026-11-18, kept outside this repository, section 1).",
+      "frameNote": "The file names its frame EME2000, Earth's mean equator and equinox of J2000; the flight model's conversion is from the ICRF. The two differ by a fixed turn of about 0.02 arcseconds (NASA/JPL Horizons' own text, in each of the reads of earthOrientationAtTZero: 'The ICRF was aligned with the prior FK5/J2000 dynamical system at the ~0.02 arcsecond level but is not identical'), which is 1.0 m and 0.8 mm/s at this state, against the acceptance bar's 10 m and 1 m/s where phases meet; the file states no accuracy for the state. It is not applied: the state is taken as the ICRF's, as NAIF's own conversion of this kind of file takes it (packages/flight-model/README.md, 'SLS and Artemis I and II', 'The frame').",
+      "where": "4,434.5 km above the ellipsoid over 30.42° N, 79.39° W, 10,807 km from Earth's center, at 8,469.1 m/s, climbing at 36.6° above the horizontal."
+    },
+    "source": "https://www.nasa.gov/wp-content/uploads/2022/08/post-tli-orion-asflown-20221213-eph-oem.zip",
+    "sourceField": "The file's first state, 2022-11-16T08:44:51.150 UTC (passesThrough).",
+    "published": false,
+    "derivation": "The three figures are those of the orbit through passesThrough, in the flight model's inertial frame, by the flight model's own arithmetic (departureOrbitOf), which a test holds them to (packages/flight-model/src/builder/sls.test.ts): C3 counted with Earth's oblateness −2.043772 km²/s² (−2.0405 two-body, with μ = 398,600.4418 km³/s²), perigee 515.9 km above Earth's equatorial radius, inclination 30.4927° to Earth's equator at T-zero; its apogee is 377,417 km and its ascending node at 146.67° W. The first stretch of this work entered a perigee of 450 km, the highest its builder could reach with a burn at the kit's times held at a fixed angle to the velocity; aimed at the state, with the burn's times derived from it, the measured 515.9 km is reached and entered (flown.aimAtFirstMeasuredState).",
+    "notConfirmed": "The orbit is that of one measured state, for which the file states no accuracy: the stage is built to meet that state, not to be right to better than the state is. That the stage was at Orion's state at the deployment is the model's: the two were joined until then, and what the separation did to either is not published."
+  },
+  "viewCenters": ["moon"],
+  "vehicles": [
+    {
+      "id": "solid-rocket-booster-1",
+      "kind": "booster",
+      "role": "solid-rocket-booster",
+      "name": "SLS solid rocket booster 1",
+      "nameNote": "The sources do not tell the two boosters apart, so they are numbered without saying which is which.",
+      "plannedEndPoint": {
+        "kind": "separation",
+        "event": "side-booster-separation",
+        "reasoning": "No source follows the boosters after their separation, so each trajectory ends there, a planned end of the kind 'separation', as Falcon Heavy's expended center core has (packages/flight-model/README.md, 'A Falcon Heavy')."
+      }
+    },
+    {
+      "id": "solid-rocket-booster-2",
+      "kind": "booster",
+      "role": "solid-rocket-booster",
+      "name": "SLS solid rocket booster 2",
+      "plannedEndPoint": {
+        "kind": "separation",
+        "event": "side-booster-separation",
+        "reasoning": "No source follows the boosters after their separation, so each trajectory ends there, a planned end of the kind 'separation', as Falcon Heavy's expended center core has (packages/flight-model/README.md, 'A Falcon Heavy')."
+      }
+    },
+    {
+      "id": "core-stage",
+      "kind": "booster",
+      "role": "core-stage",
+      "name": "SLS core stage",
+      "plannedEndPoint": {
+        "kind": "separation",
+        "event": "stage-separation",
+        "reasoning": "No source follows the core stage after its separation, so its trajectory ends there, a planned end of the kind 'separation', as Falcon Heavy's expended center core has."
+      }
+    },
+    {
+      "id": "upper-stage",
+      "kind": "upper-stage",
+      "name": "Interim cryogenic propulsion stage",
+      "nameSource": {
+        "source": "https://www.nasa.gov/wp-content/uploads/2026/01/artemis-i-press-kit.pdf",
+        "quote": "interim cryogenic propulsion stage (ICPS)",
+        "note": "NASA's name for SLS's upper stage."
+      },
+      "plannedEndPoint": {
+        "kind": "departure-orbit",
+        "event": "second-engine-start-3",
+        "reasoning": "The stage is Predicted until its disposal burn, the last event any source times for it. It carries Orion to the deployment, where it is at Orion's first measured state (departureOrbit.passesThrough), and flies on from that state. Its trajectory ends when the disposal burn starts: no source gives the burn's length, size or direction, so none of it is flown. The evidence gives the burn one time and nothing else. The end is of the kind 'departure-orbit', on the orbit to the Moon that the trans-lunar injection left it on (departureOrbit). NASA's kit says the stage 'will enter an orbit around the Sun'; what flew was not looked for."
+      },
+      "approximateAfter": {
+        "event": "second-engine-start-1",
+        "reasoning": "Every point after the perigee raise maneuver starts is marked approximate, by the project's decision of 2026-11-18 (packages/flight-model/README.md, 'SLS and Artemis I and II', 'Marked approximate'). From there to the second burn the stage flies to and on the parking orbit, which is an estimate (targetOrbit), and its positions move with it by tens to hundreds of kilometers, and with the second burn's derived times; from the burn's end the aim holds it on the measured orbit, and the mark runs on to the deployment because that the stage was with Orion then is the model's; from the deployment to the disposal burn no source gives the stage's path. The climb before it, from the kit's planned figures, is not marked, as no other planned mission's is."
+      }
+    },
+    {
+      "id": "orion",
+      "kind": "payload",
+      "name": "Orion",
+      "nameSource": {
+        "source": "https://www.nasa.gov/blogs/missions/2022/11/16/artemis-i-liftoff/",
+        "quote": "the uncrewed Orion spacecraft",
+        "note": "NASA's liftoff post; the vehicle is entered under the spacecraft's name, as the glossary has it ('Vehicle')."
+      },
+      "beforeDeployment": "Orion has no trajectory before its deployment; the upper stage carries the stack until then (packages/flight-model/README.md, 'SLS and Artemis I and II', 'The vehicles and their ends').",
+      "afterDeployment": "Orion is the mission's capsule, flown without a crew, and its single primary spacecraft, so it is Followed by default (docs/spec/product.md, 'What is followed'). From its deployment its positions come from NASA's as-flown trajectory (https://www.nasa.gov/wp-content/uploads/2022/08/post-tli-orion-asflown-20221213-eph-oem.zip), measured, so Tracked, from the file's first state at 2022-11-16T08:44:51.150 UTC, which is the deployment (events), to its last at 2022-12-11T17:19:52.617 UTC, 20.5 s before entry interface; so Orion has no Predicted position before its measured ones, and nothing to join. The states the published trajectory holds are in data/tracked-positions/artemis-i.json, which a command writes from NASA's file (data/README.md, 'Tracked positions'). From its last measured state to its splashdown at 17:40:30 UTC on December 11 its positions are Predicted (splashdown).",
+      "splashdown": {
+        "about": "Where and when Orion's crew module came down, and the event at which it met the air: its trajectory ends here, Predicted from its last measured state, its entry flown with the vehicle profile's figures for the capsule (capsuleEntry) so that it is at this point at the splashdown's time. The point is approximate (docs/spec/product.md, 'A position we can only place roughly ... is also marked approximate'), and so is every point after entry interface, since the entry is steered to it. It is kept apart from plannedEndPoint, which is where a trajectory built from the vehicle profile ends (packages/flight-model/README.md, 'Orion's entry').",
+        "event": "splashdown",
+        "entryEvent": "entry",
+        "position": {
+          "approximate": true,
+          "latitudeDeg": 29.0,
+          "longitudeDeg": -117.8,
+          "source": "https://www.nasa.gov/blogs/missions/2022/12/08/artemis-i-flight-day-23-mission-teams-prepare-for-splashdown-select-landing-site/ for the place, and NASA's as-flown trajectory (https://www.nasa.gov/wp-content/uploads/2022/08/post-tli-orion-asflown-20221213-eph-oem.zip) for the track.",
+          "uncertainty": {
+            "kind": "radius",
+            "radiusM": 150000
+          },
+          "basis": "inferred",
+          "quote": "decided on a landing site in the Pacific Ocean near Guadalupe Island, south of the primary landing area",
+          "derivation": "Inferred, not published: no page read gives coordinates (Wikipedia's Artemis I page has 'Pacific Ocean off Baja California'). Orion's last measured state, 2022-12-11T17:19:52.617 UTC, is 146.7 km up over 27.85° S, 120.18° W, heading 2.5° east of north over the ground at 10.9 km/s, by the flight model's conversion: it came up from the south for a skip entry. Carried on along a geodesic, that track reaches the latitude of Guadalupe Island, 29.03° N (islandPosition), at 117.8° W, 6,295 km on, about 47 km east of the island; that point, at 29.0° N, is entered.",
+          "islandPosition": {
+            "latitudeDeg": 29.03083333,
+            "longitudeDeg": -118.28,
+            "source": "https://en.wikipedia.org/api/rest_v1/page/summary/Guadalupe_Island",
+            "sourceField": "coordinates: {'lat': 29.03083333, 'lon': -118.28}, of the page https://en.wikipedia.org/wiki/Guadalupe_Island at its revision 1385904329 of 2026-11-15T22:11:50Z",
+            "read": "2026-11-18T18:56:11Z, by one request with the client name OpenLaunchTracker/0.1, logged in the sources folder kept outside this repository",
+            "note": "Wikipedia's summary of its page on the island, secondhand; its text has the island '241 kilometres off the western coast of Mexico's Baja California peninsula'."
+          },
+          "uncertaintyNote": "The 150 km is the project's: 'near' is not a distance, and an entry's track bends, as Artemis II's splashdown point lies 75 km from its own last measured track carried on the same way.",
+          "notConfirmed": "NASA's words are of the site chosen three days before; the post after the splashdown names no place. The island's position is Wikipedia's, not a survey's or NASA's."
+        },
+        "time": "2022-12-11T17:40Z to the minute: NASA's post, 'splashdown in the Pacific Ocean at 9:40 PST, 12:40 EST' (https://www.nasa.gov/blogs/missions/2022/12/11/artemis-i-flight-day-26-orion-splashes-down-concluding-historic-artemis-i-mission/); the plan was 11:39:41 a.m. CST, and NASA/JPL Horizons' text has 17:40:30 UTC."
+      }
+    }
+  ],
+  "events": [
+    {
+      "name": "liftoff",
+      "missionClockSeconds": 0,
+      "vehicleIds": [
+        "solid-rocket-booster-1",
+        "solid-rocket-booster-2",
+        "core-stage",
+        "upper-stage"
+      ],
+      "wording": "Liftoff",
+      "source": "https://www.nasa.gov/wp-content/uploads/2026/01/artemis-i-press-kit.pdf",
+      "quote": "1:04 a.m. – Liftoff",
+      "time": "T-zero. The kit's clock time is its plan's; the flight's is tZero."
+    },
+    {
+      "name": "side-booster-separation",
+      "missionClockSeconds": 132,
+      "vehicleIds": [
+        "solid-rocket-booster-1",
+        "solid-rocket-booster-2",
+        "core-stage"
+      ],
+      "wording": "Solid Rocket Booster separation",
+      "source": "https://www.nasa.gov/wp-content/uploads/2026/01/artemis-i-press-kit.pdf",
+      "quote": "1:06:12 a.m. – Solid Rocket Booster separation (Mission Elapsed Time 00:02:12)",
+      "time": "Planned: the kit's text, PDF page 15, as an elapsed time from liftoff. NASA's liftoff post repeats it, 'Times may vary by several seconds'; no flown time is published for it."
+    },
+    {
+      "name": "service-module-fairing-jettison",
+      "missionClockSeconds": 191,
+      "vehicleIds": ["orion"],
+      "wording": "Service module fairing jettison",
+      "source": "https://www.nasa.gov/wp-content/uploads/2026/01/artemis-i-press-kit.pdf",
+      "quote": "1:07:11 a.m. – Service module fairing jettison (MET 00:03:11)",
+      "time": "Planned: the kit's text, PDF page 15, as an elapsed time from liftoff. NASA's liftoff post repeats it, 'Times may vary by several seconds'; no flown time is published for it."
+    },
+    {
+      "name": "launch-abort-system-jettison",
+      "missionClockSeconds": 196,
+      "vehicleIds": ["core-stage", "upper-stage", "orion"],
+      "wording": "Launch abort system jettison",
+      "source": "https://www.nasa.gov/wp-content/uploads/2026/01/artemis-i-press-kit.pdf",
+      "quote": "1:07:16 a.m. – Launch abort system jettison (MET 00:03:16)",
+      "time": "Planned: the kit's text, PDF page 15, as an elapsed time from liftoff. NASA's liftoff post repeats it, 'Times may vary by several seconds'; no flown time is published for it.",
+      "vehicleNote": "The launch abort system is Orion's, and its jettison is carried by the stages carrying Orion then, whose climb passes through NASA's published speed and altitude at it; Orion itself has no trajectory before its deployment."
+    },
+    {
+      "name": "main-engine-cutoff",
+      "missionClockSeconds": 483,
+      "vehicleIds": ["core-stage"],
+      "wording": "Core stage main engine cutoff commanded",
+      "source": "https://www.nasa.gov/wp-content/uploads/2026/01/artemis-i-press-kit.pdf",
+      "quote": "1:12:03 a.m. – Core stage main engine cutoff commanded (MET 00:08:03)",
+      "time": "Planned: the kit's text, PDF page 15, as an elapsed time from liftoff. NASA's liftoff post repeats it, 'Times may vary by several seconds'; no flown time is published for it."
+    },
+    {
+      "name": "stage-separation",
+      "missionClockSeconds": 495,
+      "vehicleIds": ["core-stage", "upper-stage"],
+      "wording": "Core Stage/ICPS separation",
+      "source": "https://www.nasa.gov/wp-content/uploads/2026/01/artemis-i-press-kit.pdf",
+      "quote": "1:12:15 a.m. – Core Stage/ICPS separation (MET 00:08:15)",
+      "time": "Planned: the kit's text, PDF page 15, as an elapsed time from liftoff. NASA's liftoff post repeats it, 'Times may vary by several seconds'; no flown time is published for it."
+    },
+    {
+      "name": "solar-arrays-open",
+      "missionClockSeconds": 1089,
+      "vehicleIds": ["orion"],
+      "wording": "Orion Solar Array Wing Deploy Begins",
+      "source": "https://www.nasa.gov/wp-content/uploads/2026/01/artemis-i-press-kit.pdf",
+      "quote": "1:22:09 a.m. – Orion Solar Array Wing Deploy Begins (MET 00:18:09)",
+      "time": "Planned: the kit's text, PDF page 16, as an elapsed time from liftoff; NASA/JPL Horizons' text gives the same, noting 'Relative timings below may be shifted slightly due to launch being delayed 43 minutes'."
+    },
+    {
+      "name": "second-engine-start-1",
+      "missionClockSeconds": 3176,
+      "vehicleIds": ["upper-stage"],
+      "wording": "Perigee Raise Maneuver",
+      "source": "https://www.nasa.gov/wp-content/uploads/2026/01/artemis-i-press-kit.pdf",
+      "quote": "1:56:56 a.m. – Perigee Raise Maneuver (MET 00:52:56)",
+      "time": "Planned: the kit's text, PDF page 16, as an elapsed time from liftoff; NASA/JPL Horizons' text gives the same, noting 'Relative timings below may be shifted slightly due to launch being delayed 43 minutes'. NASA's post of 2:41 a.m. EST, 53 minutes after liftoff, reports it complete."
+    },
+    {
+      "name": "second-engine-cutoff-1",
+      "missionClockSeconds": 3198,
+      "vehicleIds": ["upper-stage"],
+      "source": "https://www.nasa.gov/wp-content/uploads/2026/01/artemis-i-press-kit.pdf",
+      "quote": "22 seconds in duration",
+      "time": "Planned: 22 s after the maneuver's start, the kit's length for it. NASA's flown account: 'fired for just over 20 seconds' (https://www.nasa.gov/blogs/missions/2022/11/16/perigee-raise-maneuver-complete/)."
+    },
+    {
+      "name": "second-engine-start-2",
+      "missionClockSeconds": 5239,
+      "vehicleIds": ["upper-stage"],
+      "wording": "Trans-lunar injection",
+      "source": "derived",
+      "time": "Derived from NASA's measured data: 2 m 8 s before the kit's planned elapsed time, and 08:15:03 UTC, 3:15:03 a.m. EST, where NASA's post of 2:41 a.m. EST that morning has 'The trans-lunar injection burn is currently targeted for about 3:14 a.m. EST and will last about 18 minutes' (https://www.nasa.gov/blogs/missions/2022/11/16/perigee-raise-maneuver-complete/). The measured data begins after this burn, so it does not show it; it implies it. The upper stage's second burn is aimed at Orion's first measured state (departureOrbit.passesThrough), which fixes its thrust and steering for any start and end; the start and end entered are the whole seconds at which that burn comes nearest the RL10's published thrust, 110.1 kN, on the stack's published mass then, 55.5 t (the stage loaded, 32,066 kg, and Orion's 24,000 kg, less the 0.54 t the first burn used), and its published specific impulse, 465.5 s: found by a search kept outside this repository, which gave 01:27:18.5 and 01:45:04.2, and held by a test (packages/flight-model/src/builder/sls.test.ts). As built the thrust at ignition is 110.2 kN on that mass, 0.202 g, and the specific impulse the burn's growth implies 466.5 s. The time is only as good as the mass and the parking orbit: each tonne more of stack puts the start 10.7 s earlier and the end 8.7 s later, so NASA's 3:14 a.m. would be a stack of about 57 to 61 t; what rides on the stage besides Orion is not published, and no source gives the parking orbit (targetOrbit).",
+      "planned": {
+        "missionClockSeconds": 5367,
+        "source": "https://www.nasa.gov/wp-content/uploads/2026/01/artemis-i-press-kit.pdf",
+        "quote": "2:33:27 a.m. – Trans-lunar injection (MET 01:29:27)",
+        "note": "The kit's text, PDF page 16, as an elapsed time from liftoff; its clock times assume a liftoff 43 minutes before the one flown. No flown start is published; NASA's post of 3:44 a.m. EST reports the burn and Orion's leaving the stage as done (https://www.nasa.gov/blogs/missions/2022/11/16/orion-on-its-way-to-the-moon/)."
+      }
+    },
+    {
+      "name": "second-engine-cutoff-2",
+      "missionClockSeconds": 6304,
+      "vehicleIds": ["upper-stage"],
+      "source": "derived",
+      "time": "Derived from NASA's measured data with the burn's start (second-engine-start-2): 17 minutes 45 seconds after it, where the kit has 'Approximately 18 minute burn' and NASA's flown account 'its approximately 18-minute trans-lunar injection (TLI) burn' (https://www.nasa.gov/blogs/missions/2022/11/16/orion-on-its-way-to-the-moon/).",
+      "planned": {
+        "missionClockSeconds": 6447,
+        "source": "https://www.nasa.gov/wp-content/uploads/2026/01/artemis-i-press-kit.pdf",
+        "quote": "Approximately 18 minute burn",
+        "note": "18 minutes after the kit's start, 01:29:27; the kit gives the burn's end no time of its own."
+      }
+    },
+    {
+      "name": "deployment",
+      "missionClockSeconds": 7027.15,
+      "vehicleIds": ["upper-stage", "orion"],
+      "wording": "Orion/ICPS separation",
+      "source": "https://www.nasa.gov/wp-content/uploads/2022/08/post-tli-orion-asflown-20221213-eph-oem.zip",
+      "quote": "START_TIME = 2022-11-16T08:44:51.150",
+      "time": "Flown: the first state of NASA's as-flown trajectory, 08:44:51.150 UTC, 1 h 57 m 7.150 s after liftoff, 28.85 s before the kit's planned elapsed time. The file is headed 'Orion/ICPS Separation to EI', so its start is taken as the separation, by the project's rule for times after the climb, 'the measured data where it shows them' (the plan for this milestone, 2026-11-18). Orion's Tracked trajectory begins at this instant, and the upper stage is aimed to be at Orion's state then (departureOrbit.passesThrough).",
+      "planned": {
+        "missionClockSeconds": 7056,
+        "source": "https://www.nasa.gov/wp-content/uploads/2026/01/artemis-i-press-kit.pdf",
+        "quote": "3:01:36 a.m. – Orion/ICPS separation (MET 01:57:36)",
+        "note": "The kit's text, PDF page 16, as an elapsed time from liftoff, 01:57:36; NASA/JPL Horizons' text gives the same, noting 'Relative timings below may be shifted slightly due to launch being delayed 43 minutes'."
+      }
+    },
+    {
+      "name": "second-engine-start-3",
+      "missionClockSeconds": 12096,
+      "vehicleIds": ["upper-stage"],
+      "wording": "ICPS Disposal Burn",
+      "source": "https://www.nasa.gov/wp-content/uploads/2026/01/artemis-i-press-kit.pdf",
+      "quote": "4:25:36 a.m. – ICPS Disposal Burn (MET 03:21:36)",
+      "time": "Planned: the kit's text, PDF page 16, as an elapsed time from liftoff. No flown time is published."
+    },
+    {
+      "name": "service-module-jettison",
+      "missionClockSeconds": 2196767.821,
+      "vehicleIds": ["orion"],
+      "wording": "Orion Crew Module Separation From Service Module Complete",
+      "source": "https://www.nasa.gov/wp-content/uploads/2022/08/post-tli-orion-asflown-20221213-eph-oem.zip",
+      "quote": "2022-12-11T17:00:31.821",
+      "time": "Derived from the measured data, the project's choice: the state of NASA's as-flown trajectory at 17:00:31.821 UTC on December 11, which ends the one step, from 16:59:30.000, in which Orion's velocity changes by 0.19 m/s more than gravity gives in the minute NASA reports the separation; the file's states fall at odd instants like these where something happens, and every 240 s otherwise. NASA's post has it in the minute, 'successfully separated from its service module at 11:00 a.m. CST' (flown), 17:00 UTC, and the plan had 17:00:10 UTC (planned), 21.8 s earlier. From here on the states are taken to be the crew module's alone, which no source says of this file.",
+      "flown": {
+        "source": "https://www.nasa.gov/blogs/missions/2022/12/11/artemis-i-flight-day-26-orion-crew-module-separation-from-service-module-complete/",
+        "quote": "The crew module of NASA’s Orion spacecraft has successfully separated from its service module at 11:00 a.m. CST",
+        "note": "NASA's post, 17:00 UTC, to the minute."
+      },
+      "planned": {
+        "missionClockSeconds": 2196746,
+        "source": "https://www.nasa.gov/wp-content/uploads/2026/01/artemis-i-press-kit.pdf",
+        "note": "17:00:10 UTC: the kit gives its last day's times as clock times, 12:00:10 p.m. EST, by the sources report of 2026-11-18 (kept outside this repository, section 3.2); they match the flight, so they were reckoned for the real date."
+      }
+    },
+    {
+      "name": "entry",
+      "missionClockSeconds": 2197949,
+      "vehicleIds": ["orion"],
+      "wording": "Crew Module Entry Interface",
+      "source": "https://www.nasa.gov/wp-content/uploads/2022/08/post-tli-orion-asflown-20221213-eph-oem.zip",
+      "quote": "2022-12-11T17:19:52.617 -4435.311747016040 -3703.666570785010 -3020.593792018140 -2.40811877254831 -3.20483568370402 10.21223625018350",
+      "time": "Derived, the project's choice: the whole second nearest the moment Orion's last measured state, flown on under gravity with Earth's oblateness and no air, passes 400,000 feet, 121.92 km, above the WGS 84 ellipsoid, NASA's entry interface (packages/flight-model/README.md, 'Orion's entry'). From the file's last state, 17:19:52.617 UTC, 146.73 km up, that moment is 17:20:13.098 UTC; 17:20:13, entered, is 122.03 km up. NASA's list of the day's milestones, the plan, has 17:20:14 UTC (planned), one second later: the file's 'Orion/ICPS Separation to EI' ends 21 s before it.",
+      "planned": {
+        "missionClockSeconds": 2197950,
+        "source": "https://www.nasa.gov/blogs/missions/2022/12/11/artemis-i-flight-day-26-orion-crew-module-separation-from-service-module-complete/",
+        "quote": "11:20:14 p.m. – Crew Module Entry Interface",
+        "note": "17:20:14 UTC: NASA's list of upcoming re-entry milestones in CST, in its post on the separation; 'p.m.' is the post's misprint for a.m., as its own text and the splashdown's time show."
+      }
+    },
+    {
+      "name": "splashdown",
+      "missionClockSeconds": 2199166,
+      "vehicleIds": ["orion"],
+      "wording": "Splashdown",
+      "source": "NASA/JPL Horizons' object text for target -1023, Artemis I (https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='-1023'), revised 2026-04-07, as a research pass of 2026-11-16, kept outside this repository, read it",
+      "quote": "Splashdown off Baja California on Dec 11 at 17:40:30 UTC",
+      "time": "As flown, to the second, by NASA/JPL Horizons' text: 17:40:30 UTC on December 11. NASA's post gives the minute, 'splashdown in the Pacific Ocean at 9:40 PST, 12:40 EST' (flown); the plan was 17:39:41 UTC (planned), 49 s earlier.",
+      "flown": {
+        "source": "https://www.nasa.gov/blogs/missions/2022/12/11/artemis-i-flight-day-26-orion-splashes-down-concluding-historic-artemis-i-mission/",
+        "quote": "NASA’s Orion spacecraft successfully completed a parachute-assisted splashdown in the Pacific Ocean at 9:40 PST, 12:40 EST",
+        "note": "NASA's post, 17:40 UTC, to the minute."
+      },
+      "planned": {
+        "missionClockSeconds": 2199117,
+        "source": "https://www.nasa.gov/blogs/missions/2022/12/11/artemis-i-flight-day-26-orion-crew-module-separation-from-service-module-complete/",
+        "quote": "11:39:41 p.m. – Splashdown",
+        "note": "17:39:41 UTC: NASA's list of upcoming re-entry milestones in CST; 'p.m.' is the post's misprint for a.m."
+      }
+    }
+  ],
+  "ignoredTimelineEntries": [
+    {
+      "wording": "3:02:58 a.m. – Upper Stage Separation Burn (MET 01:58:58)",
+      "reason": "Orion's, after its deployment: to be entered with Orion's Tracked trajectory."
+    },
+    {
+      "wording": "8:51:31 a.m. – Outbound Trajectory Correction-1 burn (MET 07:47:31), and every later entry",
+      "reason": "Orion's own flight, to be entered with Orion's Tracked trajectory and its entry."
+    }
+  ],
+  "flown": {
+    "about": "Facts known as flown, besides the event times above that the measured data gives or implies and Orion's splashdown. Nothing here changes the plan above, and nothing here is read by the builder. No outcome is entered yet for any vehicle: NASA reports the boosters' and the core stage's separations, the stage's burns and Orion's splashdown as done, to the minute at best, and those reports are still to be entered; Orion's splashdown is among the events, at NASA's time.",
+    "aimAtFirstMeasuredState": {
+      "about": "What aiming the upper stage at Orion's first measured state changed, against the first stretch of this work, which built the stage from the kit's times alone, before the aim was added (that stretch is not kept in the repository's history): evidence for a reader, not a rule, and nothing reads it.",
+      "before": "Built with the trans-lunar injection from the kit's 01:29:27 for 18 minutes, held at a fixed angle to the velocity and solved for an orbit with the measured energy and inclination and a perigee of 450 km, the highest that burn reached, the stage was 752 km from Orion's first measured state at that state's time: 513 km lower and about a minute behind along the path, on an orbit whose perigee was 66 km under the measured 516 km.",
+      "after": "Aimed, the stage is at the measured state at the deployment, within a millimeter as built and 0.07 m and 0.0003 m/s after the trajectory file's rounding, on the measured orbit, perigee 515.9 km. The 752 km and the 66 km are gone. The trans-lunar injection starts 2 m 8 s earlier, at 01:27:19, and ends 2 m 23 s earlier, so it is 15 s shorter, 17 minutes 45 seconds; its thrust at ignition is 110.2 kN on the 55.5 t stack, the RL10's; it gives 2,836 m/s, 11 m/s of it across the orbit's plane, and burns 25.7 t of the 28.0 t of propellant the first burn leaves. Its thrust stays within 1.3° to 4.1° of the velocity, turning 62° with it over the burn. The deployment is 28.85 s earlier. The path is the first stretch's, point for point, until the new ignition; it is then 340 km from it at the burn's end, 752 km at the deployment and 3,651 km at the disposal burn, where the two orbits have drawn apart. The boosters' and the core stage's trajectories are unchanged.",
+      "againstNasasTime": "NASA's post of 2:41 a.m. EST that morning targeted the burn 'for about 3:14 a.m. EST', 08:14 UTC, 01:26:16 after liftoff if taken to the second, and no flown start is published. The aim puts the ignition at 3:15:03 a.m. EST, 63 s after 3:14:00, from the RL10's thrust on a stack of 55.5 t; each tonne more of stack moves it 10.7 s earlier. The first stretch, with the kit's burn length and steering, found the kit's 01:29:27 fitted the measured state better than 3:14 a.m.; with the times derived from the measured state, the result lies between the two and nearer NASA's.",
+      "notConfirmed": "No source says how the ICPS was steered, or when its burn started and ended as flown. The steering, a direction turning at a steady rate, and the times are the model's reading of one measured state and the engine's published figures; the parking orbit they start from is an estimate (targetOrbit)."
+    }
+  }
+}

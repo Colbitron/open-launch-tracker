@@ -1,0 +1,103 @@
+// The site on Cloudflare, as a Workers project with static assets only: the
+// files of the site's build, and no Worker code. See the README, "The
+// staging site" and "The production site". Wrangler is not a dependency:
+// run it as `pnpm dlx wrangler@4.162.0`, and deploy staging with
+// `pnpm --filter @open-launch-tracker/site run deploy:staging` (README,
+// "The staging site"); production is deployed only with the maintainer's
+// explicit approval, with `deploy:production`; it and any deploy of production refuse to run
+// without CONFIRM_PRODUCTION_DEPLOY=yes. No account id is kept here;
+// Wrangler takes it from its login.
+{
+  // Nothing at the top level is a deployment. The top level has no assets
+  // and no Worker code, so `wrangler deploy` without `--env staging` or
+  // `--env production` stops with "Missing entry-point" before it asks
+  // Cloudflare anything. A top-level deploy made on purpose, with assets
+  // given on the command line, would still not land on workers.dev.
+  "workers_dev": false,
+
+  // Wrangler's usage data is not sent to Cloudflare from this project
+  // (deploy:staging also sets WRANGLER_SEND_METRICS=false).
+  "send_metrics": false,
+
+  "env": {
+    // The staging site: unlisted, marked not to be indexed by the build
+    // (staging-marker.ts, with SITE_ENVIRONMENT=staging), and not
+    // access-controlled (docs/spec/operations.md, "Environments and
+    // deploys").
+    "staging": {
+      "name": "open-launch-tracker-staging",
+      "compatibility_date": "2026-11-13",
+      // Every deploy of staging makes the staging build first, and Wrangler
+      // reads the assets only after it: the build marks build/ not to be
+      // indexed (staging-marker.ts), then checks that it is, and a failure
+      // stops the deploy. So no unmarked build can be deployed to staging,
+      // whatever build/ held before. Run through the filter so that it works
+      // from any folder of the repository.
+      "build": {
+        "command": "pnpm --filter @open-launch-tracker/site run build:staging",
+      },
+      "assets": {
+        "directory": "./build",
+        // A folder's address is served its index.html, and an address
+        // without the slash is redirected to the folder's with the query
+        // kept: /mission?id=… goes to /mission/?id=…, the mission page.
+        "html_handling": "auto-trailing-slash",
+        // A file that is not there is answered 404, as the published area's
+        // host must answer (README, "Where the published files are"); never
+        // the home page, and the static build has no 404 page.
+        "not_found_handling": "none",
+      },
+      // The staging site's address (README, "The staging site"). Change it
+      // here, and build:staging's
+      // SITE_ORIGIN with it, which the build checks against it.
+      "routes": [
+        { "pattern": "staging.openlaunchtracker.org", "custom_domain": true },
+      ],
+      // Served at that address alone: no workers.dev address, no preview
+      // addresses.
+      "workers_dev": false,
+      "preview_urls": false,
+    },
+
+    // The production site: public, and to be indexed, with a robots.txt that
+    // allows everything and a sitemap of the site's fixed pages
+    // (staging-marker.ts, with SITE_ENVIRONMENT=production). Deployed only
+    // with the maintainer's explicit approval (docs/spec/operations.md,
+    // "Environments and deploys"). The root, openlaunchtracker.org, is
+    // redirected here by a Redirect Rule on the zone, not by this project
+    // (README, "The production site").
+    "production": {
+      "name": "open-launch-tracker-production",
+      "compatibility_date": "2026-11-13",
+      // Every deploy of production first refuses unless
+      // CONFIRM_PRODUCTION_DEPLOY=yes is set (confirm:production), so that a
+      // `wrangler deploy --env production` typed by hand stops as
+      // deploy:production does; a dry run needs it too. Then, as on staging,
+      // it makes the production build, and Wrangler reads the assets only
+      // after it. The build checks that build/ is a production build and
+      // carries no staging mark (`node staging-marker.ts production`), and a
+      // failure stops the deploy. So no staging build, and no plain one, can
+      // be deployed to production, whatever build/ held before.
+      "build": {
+        "command": "pnpm --filter @open-launch-tracker/site run confirm:production && pnpm --filter @open-launch-tracker/site run build:production",
+      },
+      // As on staging; see there.
+      "assets": {
+        "directory": "./build",
+        "html_handling": "auto-trailing-slash",
+        "not_found_handling": "none",
+      },
+      // The production site's address: the production build's robots.txt
+      // and sitemap read it from here
+      // (staging-marker.ts). Change it here, and build:production's
+      // SITE_ORIGIN with it, which the build checks against it.
+      "routes": [
+        { "pattern": "www.openlaunchtracker.org", "custom_domain": true },
+      ],
+      // Served at that address alone: no workers.dev address, no preview
+      // addresses.
+      "workers_dev": false,
+      "preview_urls": false,
+    },
+  },
+}

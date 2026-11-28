@@ -1,0 +1,11 @@
+{
+  // The tests that need Node: fetchAnswer against servers on the loopback
+  // address. Node's types are allowed here only, never in src/ or convex/.
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"],
+    // The publisher, which the tests drive, imports the data folder's files as JSON.
+    "resolveJsonModule": true
+  },
+  "include": ["."]
+}

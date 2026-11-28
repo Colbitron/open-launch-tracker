@@ -1,0 +1,240 @@
+import {
+  earthFixedFromInertial,
+  inertialFromEarthFixed,
+  MOON_MEAN_RADIUS_M,
+  sampleTrajectory,
+  sunEarthL2Frame,
+} from "@open-launch-tracker/flight-model";
+import type {
+  BodyPath,
+  PositionLabel,
+  Trajectory,
+  Vector3,
+} from "@open-launch-tracker/flight-model";
+import { expect, test } from "vitest";
+import {
+  distancesAt,
+  earthFixedFrameAt,
+  FRAME_LINE_TOLERANCE_M,
+  fromFrame,
+  inFrame,
+  moonReadingsAt,
+  planFramePath,
+  sunEarthL2Center,
+  tripShareAt,
+  verticesAt,
+} from "#lib/3d-view/frame-center.js";
+
+// Roman's T-zero, 2026-08-30 11:26:04 UTC.
+const T_ZERO_MS = Date.UTC(2026, 7, 30, 11, 26, 4);
+const TRACKED: PositionLabel = {
+  kind: "Tracked",
+  approximate: false,
+  lastMeasurementMs: Date.UTC(2026, 10, 8),
+};
+const DAY = 86_400;
+
+/**
+ * A payload far out, in the inertial frame: from 1 million km from Earth
+ * on the L2 side, along a slow arc, for 60 days, a point every 6 hours.
+ */
+function farOut(): Trajectory {
+  const l2 = sunEarthL2Frame({ instantMs: T_ZERO_MS, tZeroMs: T_ZERO_MS });
+  const points = Array.from({ length: 241 }, (_, index) => {
+    const seconds = DAY + index * 6 * 3600;
+    const angle = (seconds / (180 * DAY)) * 2 * Math.PI;
+    const radius = 1e9;
+    const along = (axis: Vector3, size: number) =>
+      axis.map((value) => value * size) as unknown as Vector3;
+    const add = (a: Vector3, b: Vector3): Vector3 => [
+      a[0] + b[0],
+      a[1] + b[1],
+      a[2] + b[2],
+    ];
+    const rate = (2 * Math.PI) / (180 * DAY);
+    return {
+      missionClockSeconds: seconds,
+      positionM: add(
+        along(l2.xAxis, radius * Math.cos(angle)),
+        along(l2.yAxis, radius * Math.sin(angle)),
+      ),
+      velocityMPerS: add(
+        along(l2.xAxis, -radius * rate * Math.sin(angle)),
+        along(l2.yAxis, radius * rate * Math.cos(angle)),
+      ),
+      label: TRACKED,
+    };
+  });
+  return {
+    vehicleId: "payload",
+    phases: [{ name: "coast", frame: "earth-centered-inertial", points }],
+  };
+}
+
+test("draw a path in the Sun-Earth rotating frame, each vertex where the payload was relative to L2 then, within the tolerance between", () => {
+  const trajectory = farOut();
+  const center = sunEarthL2Center(T_ZERO_MS);
+  const lines = planFramePath(trajectory, center, 0);
+  expect(lines.length).toBeGreaterThan(0);
+  for (const line of lines) {
+    expect(line.label).toEqual({ kind: "Tracked", approximate: false });
+    expect(line.vehicles).toEqual([0]);
+    const vertices = line.vertexSeconds.length;
+    for (let index = 0; index < vertices; index += 1) {
+      const seconds = line.vertexSeconds[index] ?? 0;
+      const vertex: Vector3 = [
+        line.vertexPositionsM[3 * index] ?? 0,
+        line.vertexPositionsM[3 * index + 1] ?? 0,
+        line.vertexPositionsM[3 * index + 2] ?? 0,
+      ];
+      // Back in the Earth-fixed frame, under the frame as it stood then,
+      // the vertex is the library's own sample, to the meter: 1.5 million
+      // km out, the rounding of the frame's axes alone is micrometers.
+      const frame = earthFixedFrameAt(center.inertialFrameAt(seconds), seconds);
+      const sample = sampleTrajectory(trajectory, seconds);
+      const back = fromFrame(frame, vertex);
+      const there = sample?.earthFixed.positionM ?? [0, 0, 0];
+      expect(
+        Math.hypot(...back.map((v, i) => v - (there[i] ?? 0))),
+      ).toBeLessThan(1);
+      // Between two vertices the straight line stays near the curve.
+      if (index + 1 < vertices) {
+        const next = line.vertexSeconds[index + 1] ?? seconds;
+        const middle = (seconds + next) / 2;
+        const at = sampleTrajectory(trajectory, middle);
+        if (at === undefined) throw new Error("no position");
+        const local = inFrame(
+          center.inertialFrameAt(middle),
+          inertialFromEarthFixed(at.earthFixed, middle).positionM,
+        );
+        const chord = vertex.map(
+          (value, i) =>
+            (value + (line.vertexPositionsM[3 * (index + 1) + i] ?? 0)) / 2,
+        );
+        expect(
+          Math.hypot(...local.map((v, i) => v - (chord[i] ?? 0))),
+        ).toBeLessThan(FRAME_LINE_TOLERANCE_M);
+      }
+    }
+  }
+  // The flown part's reach, in vertices, by time.
+  const [first] = lines;
+  if (first === undefined) throw new Error("no line");
+  expect(verticesAt(first, 0)).toBe(0);
+  expect(verticesAt(first, 1e12)).toBe(first.vertexSeconds.length - 1);
+  const halfway =
+    ((first.vertexSeconds[0] ?? 0) + (first.vertexSeconds[1] ?? 0)) / 2;
+  expect(verticesAt(first, halfway)).toBeCloseTo(0.5, 9);
+});
+
+test("place the L2 frame in the Earth-fixed frame as the library turns a position, and measure from L2 and from Earth's center", () => {
+  const center = sunEarthL2Center(T_ZERO_MS);
+  const seconds = 80 * DAY + 1234;
+  const inertial = center.inertialFrameAt(seconds);
+  const frame = earthFixedFrameAt(inertial, seconds);
+  const { positionM } = earthFixedFromInertial(
+    { positionM: inertial.originM, velocityMPerS: [0, 0, 0] },
+    seconds,
+  );
+  expect(frame.originM[0]).toBeCloseTo(positionM[0], 3);
+  expect(frame.originM[1]).toBeCloseTo(positionM[1], 3);
+  expect(frame.originM[2]).toBeCloseTo(positionM[2], 3);
+  // The computed point, 1.48 to 1.53 million km out.
+  const l2FromEarthM = Math.hypot(...inertial.originM);
+  expect(l2FromEarthM).toBeGreaterThan(1.48e9);
+  expect(l2FromEarthM).toBeLessThan(1.53e9);
+  // The payload of the first test, a million km from Earth.
+  const distances = distancesAt(farOut(), center, 2 * DAY);
+  expect(distances?.fromEarthM).toBeCloseTo(1e9, -1);
+  expect(distances?.fromCenterM).toBeGreaterThan(4e8);
+  expect(distancesAt(farOut(), center, 0)).toBeUndefined();
+});
+
+test("the share of a trip made, by the distance along the path, the way NASA's Where Is Webb? gives it, up to a made-up arrival", () => {
+  const trajectory = farOut();
+  const start = DAY;
+  // A made-up arrival, for this test only: Roman's data states none.
+  const arrival = 31 * DAY;
+  expect(tripShareAt(trajectory, arrival, start)).toBe(0);
+  expect(tripShareAt(trajectory, arrival, arrival)).toBeCloseTo(1, 12);
+  // The far-out payload goes round an arc at a steady rate, so a time
+  // halfway is the trip halfway.
+  expect(tripShareAt(trajectory, arrival, 16 * DAY)).toBeCloseTo(0.5, 3);
+  // Before the start, after the arrival, or with an arrival beyond the
+  // path: none.
+  expect(tripShareAt(trajectory, arrival, start - 1)).toBeUndefined();
+  expect(tripShareAt(trajectory, arrival, arrival + 1)).toBeUndefined();
+  expect(tripShareAt(trajectory, 200 * DAY, 10 * DAY)).toBeUndefined();
+});
+
+test("the share of a trip is by distance, not time: a payload that speeds up has made a quarter of its trip at half its time", () => {
+  // Out along a straight line, a million km from Earth, the distance from
+  // its start growing as the square of the time: half the time, a quarter
+  // of the way.
+  const start = DAY;
+  const span = 30 * DAY;
+  const lengthM = 4e8;
+  const points = Array.from({ length: 121 }, (_, index) => {
+    const s = index / 120;
+    return {
+      missionClockSeconds: start + s * span,
+      positionM: [1e9 + lengthM * s * s, 0, 0] as Vector3,
+      velocityMPerS: [(2 * lengthM * s) / span, 0, 0] as Vector3,
+      label: TRACKED,
+    };
+  });
+  const speedingUp: Trajectory = {
+    vehicleId: "payload",
+    phases: [{ name: "coast", frame: "earth-centered-inertial", points }],
+  };
+  const share = tripShareAt(speedingUp, start + span, start + span / 2);
+  expect(share).toBeCloseTo(0.25, 3);
+});
+
+test("read a vehicle's distance from the Moon's center, its height above the surface and its speed relative to the Moon", () => {
+  // The Moon moving steadily from T+1 day to T+2 days, and a vehicle on
+  // its far side from Earth, 100 km above it at T+0, drifting away from it
+  // at 1 km/s.
+  const moonVelocity: Vector3 = [100, 1000, 0];
+  const moonPlaceAt = (seconds: number): Vector3 => [
+    3.8e8 + 100 * seconds,
+    1000 * seconds,
+    0,
+  ];
+  const moon: BodyPath = {
+    bodyId: "moon",
+    points: [DAY, 2 * DAY].map((seconds) => ({
+      missionClockSeconds: seconds,
+      positionM: moonPlaceAt(seconds),
+      velocityMPerS: moonVelocity,
+    })),
+  };
+  const above = MOON_MEAN_RADIUS_M + 100_000;
+  const vehicleVelocity: Vector3 = [100, 2000, 0];
+  const trajectory: Trajectory = {
+    vehicleId: "orion",
+    phases: [
+      {
+        name: "coast",
+        frame: "earth-centered-inertial",
+        points: [DAY, 1.5 * DAY, 2 * DAY].map((seconds) => {
+          const [x, y] = moonPlaceAt(seconds);
+          return {
+            missionClockSeconds: seconds,
+            positionM: [x + above, y + 1000 * seconds, 0],
+            velocityMPerS: vehicleVelocity,
+            label: TRACKED,
+          };
+        }),
+      },
+    ],
+  };
+  const readings = moonReadingsAt(trajectory, moon, 1.5 * DAY);
+  // The vehicle has drifted 1000 m/s × 1.5 days along y from the Moon.
+  const apart = Math.hypot(above, 1000 * 1.5 * DAY);
+  expect(readings?.fromCenterM).toBeCloseTo(apart, 0);
+  expect(readings?.aboveSurfaceM).toBeCloseTo(apart - MOON_MEAN_RADIUS_M, 0);
+  expect(readings?.speedMPerS).toBeCloseTo(1000, 3);
+  // Nothing outside the Moon's path.
+  expect(moonReadingsAt(trajectory, moon, 2.5 * DAY)).toBeUndefined();
+});

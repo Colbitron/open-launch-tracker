@@ -1,0 +1,428 @@
+{
+  "about": "The mission record for Starlink Group 10-42, SpaceX's sl-10-42, the first Falcon 9 mission in the repository, entered by hand from SpaceX's mission detail file saved in data/snapshots/spacex/sl-10-42/. Everything above 'flown' is the plan; 'flown' holds the facts known as flown, kept apart from it. See data/README.md for the conventions. Its vehicle profile is vehicle-profiles/falcon-9-droneship.json.",
+  "mission": {
+    "title": "Starlink Group 10-42",
+    "spacexLink": "sl-10-42",
+    "spacexCorrelationId": "CEF5838D118DCCD9DE488F16A934CF10A82303577B62888B7FF6F84114827E58",
+    "source": "data/snapshots/spacex/sl-10-42/mission-detail.json",
+    "note": "The fields missionId and correlationId. SpaceX titles the mission 'Starlink Mission'; the title here follows the naming rule of packages/flight-model/src/generating/mission-name.ts, 'Starlink Group G-N' for a link sl-G-N, as Launch Library 2 names these missions."
+  },
+  "rocket": {
+    "name": "Falcon 9",
+    "vehicleProfileId": "falcon-9-droneship",
+    "source": "data/snapshots/spacex/sl-10-42/mission-detail.json",
+    "quote": "Falcon 9 launched 29 Starlink satellites to low-Earth orbit",
+    "note": "The first of the file's paragraphs, with a link's markup left out. The mission list, which gives the rocket as its field vehicle, was not saved for this mission."
+  },
+  "tZero": {
+    "utc": "2026-07-09T09:25:43Z",
+    "precision": "minute",
+    "source": "https://ll.thespacedevs.com/2.3.0/launches/previous/?lsp__name=SpaceX&mode=detailed&net__gte=2025-07-17T00:00:00Z&limit=100&ordering=-net&offset=0&format=json",
+    "sourceField": "net",
+    "fetched": "2026-11-15T04:51:51Z",
+    "credit": "Launch Library 2, by The Space Devs (https://thespacedevs.com).",
+    "quotes": [
+      "\"net\":\"2026-07-09T09:25:43Z\"",
+      "\"name\":\"Second\"",
+      "\"name\":\"Falcon 9 Block 5 | Starlink Group 10-42\""
+    ],
+    "note": "Launch Library 2's net for its launch named as the third quotation, with net_precision named as the second, in the response at the address in source, fetched at 2026-11-15T04:51:51Z (request start) and read on 2026-11-15, kept outside this repository. The quotations are short and exact, copied from the response's own text, which writes no space after a colon; nothing else of the response is kept here. The precision claimed here is the minute, the project's finding for Launch Library 2's net on past missions (packages/flight-model/README.md, 'T-zero and its precision'), and what the other sources agree to: SpaceX's own text, 'On Thursday, July 9 at 5:25 a.m. ET' (the mission detail, paragraphs), 09:25 UTC on the summer's Eastern Daylight Time, and Spaceflight Now's 'Liftoff from Space Launch Complex 40 at Cape Canaveral Space Force Station happened at 5:25 a.m. EDT (0925 UTC).' (https://spaceflightnow.com/2026/07/09/live-coverage-spacex-to-launch-falcon-9-rocket-on-record-breaking-36th-flight/, read 2026-11-15). Next Spaceflight's '09:25:43' (https://nextspaceflight.com/launches/details/8292/) gives the same second, but is not taken as independent of Launch Library 2. tZero.utc is written to the second, as the plan reader requires.",
+    "read": "2026-11-15"
+  },
+  "launchSiteId": "slc-40",
+  "launchSiteSource": {
+    "source": "data/snapshots/spacex/sl-10-42/mission-detail.json",
+    "quote": "from Space Launch Complex 40 (SLC-40) at Cape Canaveral Space Force Station in Florida"
+  },
+  "launchDirection": {
+    "direction": "northeast",
+    "azimuthInertialDeg": 43.0,
+    "azimuthGroundRelativeDeg": 40.5,
+    "source": "https://spaceflightnow.com/2026/07/09/live-coverage-spacex-to-launch-falcon-9-rocket-on-record-breaking-36th-flight/",
+    "quote": "The rocket flew on a north-easterly trajectory upon leaving the pad.",
+    "alsoSource": "https://nextspaceflight.com/launches/details/8292/",
+    "alsoQuote": "Northeast",
+    "note": "Both pages read on 2026-11-15 by a page-fetch helper; Next Spaceflight's word is its 'General Trajectory' field. The mission detail says only that the droneship was 'stationed in the Atlantic Ocean', which both directions from SLC-40 reach.",
+    "derivation": "Azimuths are measured clockwise from north at the pad, assuming a direct ascent into the orbit plane, as for Starship Flight 15's record. For inclination i (targetOrbit, 53.16°) and pad latitude φ (28.56194°, data/sites.json, geodetic), sin Az = cos i / cos φ has two solutions, 43.05° (northeast) and 136.95° (southeast); the sources pick northeast. 43.05° is the heading in the inertial frame at orbital speed (7.738 km/s at the target's 279 km); removing Earth's eastward rotation (7.292115e-5 rad/s, WGS 84, https://en.wikipedia.org/wiki/World_Geodetic_System) at that radius gives the heading over the ground, 40.66°. Both rounded to the nearest 0.5°, as Flight 15's are: 43.0° and 40.5°. With the geocentric latitude, 28.40°, they come out about 0.1° smaller.",
+    "notConfirmed": "No source publishes sl-10-42's launch azimuth. These values are derived, not read, and assume no dogleg in the ascent."
+  },
+  "targetOrbit": {
+    "basis": "For a past mission the spec uses the mission's own payloads' measured orbit (docs/spec/flight-model.md, 'Launch direction and target orbit'). The figures SpaceX supplies for its Starlink payloads, republished by CelesTrak, are not used for this record; the only published orbit read for it is Wikipedia's list of Starlink launches, one source, which gives a single altitude, so the target is circular.",
+    "perigeeAltitudeM": 279000,
+    "apogeeAltitudeM": 279000,
+    "inclinationDeg": 53.16,
+    "source": "https://en.wikipedia.org/wiki/List_of_Starlink_and_Starshield_launches",
+    "sourceFields": "The row for Group 10-42 (No. 405): its Orbit columns, Altitude and Inclination.",
+    "quotes": ["279 km (173 mi)", "53.16°"],
+    "note": "Read on 2026-11-15 by a page-fetch helper, verbatim. The table does not say whether its altitude is the insertion altitude or another, nor what its source is, and gives no perigee or apogee apart; the altitude is taken as both. A circular target cannot be reached exactly from where the second stage's second burn ends, and the builder flies it onto the least eccentric orbit of that size and inclination, 278.3 by 279.7 km as averaged over a revolution (packages/flight-model/README.md).",
+    "notConfirmed": "One source only. Searches on 2026-11-15 found no second: Orbital Focus's launch diary (https://orbitalfocus.uk/Diaries/Launches/Launches.php?year=2026) could not be read as far as this launch, and Jonathan McDowell's page for the group (https://planet4589.org/space/con/star/sg413/index.html) gives its orbits only as images. The inclination agrees with the 53° shell the droneship table's row is for."
+  },
+  "vehicles": [
+    {
+      "id": "booster",
+      "kind": "booster",
+      "name": "Falcon 9 booster",
+      "serial": "B1067",
+      "serialSource": {
+        "source": "https://spaceflightnow.com/2026/07/09/live-coverage-spacex-to-launch-falcon-9-rocket-on-record-breaking-36th-flight/",
+        "quote": "A little more than eight minutes after liftoff, B1067 landed on the drone ship, 'A Shortfall of Gravitas', positioned in the Atlantic Ocean."
+      },
+      "plannedEndPoint": {
+        "kind": "droneship",
+        "event": "landing",
+        "typicalPosition": {
+          "approximate": true,
+          "latitudeDeg": 32.580278,
+          "longitudeDeg": -75.880556,
+          "height": {
+            "heightAboveEllipsoidM": 0,
+            "published": false,
+            "source": "data/droneship-positions.json",
+            "reasoning": "The table's one height, a placeholder (data/droneship-positions.json, height)."
+          },
+          "source": "data/droneship-positions.json",
+          "rowId": "slc-40-starlink-53-degree-shell-northeast",
+          "derivation": "The row's published center, as the flight model's typicalDroneshipPosition gives it for a published row: 32.580278° N, 75.880556° W, an FCC filing of 2021, 633.45 km from SLC-40 at 44.15° on the WGS 84 ellipsoid, inside every Coast Guard hazard area published for a northeast Starlink Group 10 mission (the row's hazardAreas). It lies about 39 km to the right of the launch plane, along the mission's derived launch direction, 40.5° over the ground; the flight model yaws the vehicles' climb before separation to pass through it, at 44.0° from the pad, so the booster climbs towards it, the profile's entry burn takes back what Earth's turning carries it off that line, and its aim is offset along the booster's approach (vehicle-profiles/falcon-9-droneship.json; packages/flight-model/README.md, 'The climb's yaw').",
+          "uncertainty": {
+            "kind": "radius",
+            "radiusM": 75000
+          },
+          "basis": "published"
+        },
+        "chosenRow": "slc-40-starlink-53-degree-shell-northeast",
+        "rowReasoning": "SLC-40 (the launch site), the Starlink 53° shell (Group 10, at 53.16°: targetOrbit) and northeast (launchDirection, from two sources). The southeast row of the same shell is for the route over the Bahamas, which this mission did not fly.",
+        "landingSource": {
+          "source": "data/snapshots/spacex/sl-10-42/mission-detail.json",
+          "quote": "Following stage separation, the first stage landed on the A Shortfall of Gravitas droneship, which was stationed in the Atlantic Ocean."
+        },
+        "positionHistory": "From the change of 2026-11-15 that flew this mission until this change, this end was placed by a table rule of the project's: the center's distance laid along the mission's derived launch direction, 40.5°, 40.3 km from the center, because the flight model could not otherwise bring the booster down within the 20° lean its tests allow. A second review of that change doubted its premise, that the center's offset came from another mission's line. A research pass of 2026-11-15 then found Coast Guard hazard areas for northeast Group 10 missions of 2024 and 2026 around the center at about 44°, with the rule's point outside every one: the center was right, and 40.5° is the heading over the ground of the second stage's velocity at insertion, not the booster's track. So the rule was removed, the ship placed at the center again, and the builder given an aim offset along the booster's approach to reach it (data/README.md, 'Typical droneship positions')."
+      }
+    },
+    {
+      "id": "upper-stage",
+      "kind": "upper-stage",
+      "name": "Falcon 9 second stage",
+      "plannedEndPoint": {
+        "kind": "orbit",
+        "event": "deployment",
+        "reasoning": "The stage is not brought down or followed after its payload's deployment, so its trajectory ends there, on the target orbit."
+      }
+    },
+    {
+      "id": "payload-batch",
+      "kind": "payload-batch",
+      "name": "Starlink satellites",
+      "payloadCount": 29,
+      "source": "data/snapshots/spacex/sl-10-42/mission-detail.json",
+      "quote": "Falcon 9 launched 29 Starlink satellites to low-Earth orbit",
+      "shownAt": {
+        "event": "deployment",
+        "reasoning": "A payload batch is shown once at its deployment and has no trajectory afterwards (GLOSSARY.md, 'Payload batch'). The timeline lists one deployment, 'Starlink satellites deploy' at 01:03:31."
+      }
+    }
+  ],
+  "events": [
+    {
+      "name": "go-for-propellant-load",
+      "missionClockSeconds": -2280,
+      "vehicleIds": ["booster", "upper-stage"],
+      "wording": "SpaceX Launch Director verifies go for propellant load",
+      "source": "data/snapshots/spacex/sl-10-42/mission-detail.json",
+      "timeline": "preLaunchTimeline",
+      "entryId": 14873,
+      "spacexTime": "00:38:00"
+    },
+    {
+      "name": "fuel-load-start",
+      "missionClockSeconds": -2100,
+      "vehicleIds": ["booster", "upper-stage"],
+      "wording": "RP-1 (rocket grade kerosene) loading begins",
+      "source": "data/snapshots/spacex/sl-10-42/mission-detail.json",
+      "timeline": "preLaunchTimeline",
+      "entryId": 14874,
+      "spacexTime": "00:35:00"
+    },
+    {
+      "name": "lox-load-start",
+      "missionClockSeconds": -2100,
+      "vehicleIds": ["booster"],
+      "wording": "1st stage LOX (liquid oxygen) loading begins",
+      "source": "data/snapshots/spacex/sl-10-42/mission-detail.json",
+      "timeline": "preLaunchTimeline",
+      "entryId": 14875,
+      "spacexTime": "00:35:00"
+    },
+    {
+      "name": "lox-load-start",
+      "missionClockSeconds": -960,
+      "vehicleIds": ["upper-stage"],
+      "wording": "2nd stage LOX loading begins",
+      "source": "data/snapshots/spacex/sl-10-42/mission-detail.json",
+      "timeline": "preLaunchTimeline",
+      "entryId": 14876,
+      "spacexTime": "00:16:00"
+    },
+    {
+      "name": "engine-chill-start",
+      "missionClockSeconds": -420,
+      "vehicleIds": ["booster", "upper-stage"],
+      "wording": "Falcon 9 begins engine chill prior to launch",
+      "source": "data/snapshots/spacex/sl-10-42/mission-detail.json",
+      "timeline": "preLaunchTimeline",
+      "entryId": 14877,
+      "spacexTime": "00:07:00"
+    },
+    {
+      "name": "final-prelaunch-checks-start",
+      "missionClockSeconds": -60,
+      "vehicleIds": ["booster", "upper-stage"],
+      "wording": "Command flight computer to begin final prelaunch checks",
+      "source": "data/snapshots/spacex/sl-10-42/mission-detail.json",
+      "timeline": "preLaunchTimeline",
+      "entryId": 14878,
+      "spacexTime": "00:01:00"
+    },
+    {
+      "name": "tank-pressurization-start",
+      "missionClockSeconds": -60,
+      "vehicleIds": ["booster", "upper-stage"],
+      "wording": "Propellant tank pressurization to flight pressure begins",
+      "source": "data/snapshots/spacex/sl-10-42/mission-detail.json",
+      "timeline": "preLaunchTimeline",
+      "entryId": 14879,
+      "spacexTime": "00:01:00"
+    },
+    {
+      "name": "go-for-launch",
+      "missionClockSeconds": -45,
+      "vehicleIds": ["booster", "upper-stage"],
+      "wording": "SpaceX Launch Director verifies go for launch",
+      "source": "data/snapshots/spacex/sl-10-42/mission-detail.json",
+      "timeline": "preLaunchTimeline",
+      "entryId": 14880,
+      "spacexTime": "00:00:45"
+    },
+    {
+      "name": "ignition-sequence-start",
+      "missionClockSeconds": -3,
+      "vehicleIds": ["booster"],
+      "wording": "Engine controller commands engine ignition sequence to start",
+      "source": "data/snapshots/spacex/sl-10-42/mission-detail.json",
+      "timeline": "preLaunchTimeline",
+      "entryId": 14881,
+      "spacexTime": "00:00:03"
+    },
+    {
+      "name": "liftoff",
+      "missionClockSeconds": 0,
+      "vehicleIds": ["booster", "upper-stage"],
+      "wording": "Falcon 9 liftoff",
+      "source": "data/snapshots/spacex/sl-10-42/mission-detail.json",
+      "timeline": "preLaunchTimeline",
+      "entryId": 14882,
+      "spacexTime": "00:00:00"
+    },
+    {
+      "name": "max-q",
+      "missionClockSeconds": 72,
+      "vehicleIds": ["booster", "upper-stage"],
+      "wording": "Max Q (moment of peak mechanical stress on the rocket)",
+      "source": "data/snapshots/spacex/sl-10-42/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 37665,
+      "spacexTime": "00:01:12"
+    },
+    {
+      "name": "main-engine-cutoff",
+      "missionClockSeconds": 146,
+      "vehicleIds": ["booster"],
+      "wording": "1st stage main engine cutoff (MECO)",
+      "source": "data/snapshots/spacex/sl-10-42/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 37666,
+      "spacexTime": "00:02:26"
+    },
+    {
+      "name": "stage-separation",
+      "missionClockSeconds": 149,
+      "vehicleIds": ["booster", "upper-stage"],
+      "wording": "1st and 2nd stages separate",
+      "source": "data/snapshots/spacex/sl-10-42/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 37667,
+      "spacexTime": "00:02:29"
+    },
+    {
+      "name": "second-engine-start-1",
+      "missionClockSeconds": 156,
+      "vehicleIds": ["upper-stage"],
+      "wording": "2nd stage engine starts (SES-1)",
+      "source": "data/snapshots/spacex/sl-10-42/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 37668,
+      "spacexTime": "00:02:36"
+    },
+    {
+      "name": "fairing-separation",
+      "missionClockSeconds": 179,
+      "vehicleIds": ["upper-stage"],
+      "wording": "Fairing separation",
+      "source": "data/snapshots/spacex/sl-10-42/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 37669,
+      "spacexTime": "00:02:59"
+    },
+    {
+      "name": "entry-burn-start",
+      "missionClockSeconds": 360,
+      "vehicleIds": ["booster"],
+      "wording": "1st stage entry burn begins",
+      "source": "data/snapshots/spacex/sl-10-42/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 37670,
+      "spacexTime": "00:06:00"
+    },
+    {
+      "name": "entry-burn-end",
+      "missionClockSeconds": 382,
+      "vehicleIds": ["booster"],
+      "wording": "1st stage entry burn ends",
+      "source": "data/snapshots/spacex/sl-10-42/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 37671,
+      "spacexTime": "00:06:22"
+    },
+    {
+      "name": "landing-burn-start",
+      "missionClockSeconds": 476,
+      "vehicleIds": ["booster"],
+      "wording": "1st stage landing burn begins",
+      "source": "data/snapshots/spacex/sl-10-42/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 37672,
+      "spacexTime": "00:07:56"
+    },
+    {
+      "name": "landing",
+      "missionClockSeconds": 499,
+      "vehicleIds": ["booster"],
+      "wording": "1st stage landing",
+      "source": "data/snapshots/spacex/sl-10-42/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 37673,
+      "spacexTime": "00:08:19"
+    },
+    {
+      "name": "second-engine-cutoff-1",
+      "missionClockSeconds": 520,
+      "vehicleIds": ["upper-stage"],
+      "wording": "2nd stage engine cutoff (SECO-1)",
+      "source": "data/snapshots/spacex/sl-10-42/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 37674,
+      "spacexTime": "00:08:40"
+    },
+    {
+      "name": "second-engine-start-2",
+      "missionClockSeconds": 3250,
+      "vehicleIds": ["upper-stage"],
+      "wording": "2nd stage engine starts (SES-2)",
+      "source": "data/snapshots/spacex/sl-10-42/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 37675,
+      "spacexTime": "00:54:10"
+    },
+    {
+      "name": "second-engine-cutoff-2",
+      "missionClockSeconds": 3251,
+      "vehicleIds": ["upper-stage"],
+      "wording": "2nd stage engine cutoff (SECO-2)",
+      "source": "data/snapshots/spacex/sl-10-42/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 37676,
+      "spacexTime": "00:54:11"
+    },
+    {
+      "name": "deployment",
+      "missionClockSeconds": 3811,
+      "vehicleIds": ["upper-stage", "payload-batch"],
+      "wording": "Starlink satellites deploy",
+      "source": "data/snapshots/spacex/sl-10-42/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 37677,
+      "spacexTime": "01:03:31"
+    }
+  ],
+  "ignoredTimelineEntries": [],
+  "flown": {
+    "about": "Facts known as flown, from SpaceX's mission detail, written after the launch, and Spaceflight Now's report, read on 2026-11-15. Nothing here changes the plan above: the events keep their published times.",
+    "launchDesignator": {
+      "value": "2026-157",
+      "launchLibrary2Id": "62d4cd48-ed28-418b-b58c-526781a50a39",
+      "source": "https://ll.thespacedevs.com/2.3.0/launches/previous/?lsp__name=SpaceX&mode=detailed&net__gte=2025-07-17T00:00:00Z&limit=100&ordering=-net&offset=0&format=json",
+      "sourceField": "launch_designator",
+      "fetched": "2026-11-15T04:51:51Z",
+      "read": "2026-11-19",
+      "credit": "Launch Library 2, by The Space Devs (https://thespacedevs.com).",
+      "quotes": [
+        "\"id\":\"62d4cd48-ed28-418b-b58c-526781a50a39\",\"url\":\"https://ll.thespacedevs.com/2.3.0/launches/62d4cd48-ed28-418b-b58c-526781a50a39/?format=json\",\"name\":\"Falcon 9 Block 5 | Starlink Group 10-42\"",
+        "\"name\":\"Falcon 9 Block 5 | Starlink Group 10-42\",\"response_mode\":\"detailed\",\"slug\":\"falcon-9-block-5-starlink-group-10-42\",\"launch_designator\":\"2026-157\""
+      ],
+      "note": "The launch's international designator, without a piece: Launch Library 2's launch_designator for its launch named in both quotations, whose id is launchLibrary2Id, in the response named under tZero, fetched at 2026-11-15T04:51:51Z (request start) and kept outside this repository, read again for this field on 2026-11-19. Each quotation is one stretch of the response's own text, which writes no space after a colon. CelesTrak's answer of 2026-11-17 to gp.php?INTDES=2026-157 held 29 element sets, every one a Starlink satellite (packages/convex/README.md, 'The real queries, 2026-11-17'), which agrees with the 29 satellites SpaceX gives (rocket.quote). It is what the CelesTrak job asks CelesTrak's first element sets by for this mission (celestrak:fetchForMission), and its presence is this record's opt-in to having its second stage's target orbit corrected from its satellites' measured orbit by Convex's publisher, after liftoff (packages/convex/README.md, 'A flown mission's own measured orbit'). The site's own build does not read it."
+    },
+    "outcomes": [
+      {
+        "vehicleId": "booster",
+        "outcome": "Landed on the droneship A Shortfall of Gravitas in the Atlantic, about eight minutes after liftoff, on its 36th flight.",
+        "plannedEndReached": {
+          "event": "landing",
+          "sources": [
+            {
+              "source": "data/snapshots/spacex/sl-10-42/mission-detail.json",
+              "quote": "Following stage separation, the first stage landed on the A Shortfall of Gravitas droneship, which was stationed in the Atlantic Ocean."
+            },
+            {
+              "source": "https://spaceflightnow.com/2026/07/09/live-coverage-spacex-to-launch-falcon-9-rocket-on-record-breaking-36th-flight/",
+              "quote": "A little more than eight minutes after liftoff, B1067 landed on the drone ship, 'A Shortfall of Gravitas', positioned in the Atlantic Ocean."
+            }
+          ]
+        },
+        "flownTimes": {
+          "published": false,
+          "reasoning": "No source gives the landing's time to the minute or better ('A little more than eight minutes after liftoff' is not a time), so the outcome is published without one and every event keeps its published time."
+        },
+        "site": {
+          "reasoning": "No source gives where the droneship was; the trajectory ends at the typical position of the table's row, approximate, with the row's 75 km radius."
+        },
+        "launchLibrary2Landing": {
+          "source": "https://ll.thespacedevs.com/2.3.0/launches/previous/?lsp__name=SpaceX&mode=detailed&net__gte=2025-07-17T00:00:00Z&limit=100&ordering=-net&offset=0&format=json",
+          "fetched": "2026-11-15T04:51:51Z",
+          "read": "2026-11-15",
+          "credit": "Launch Library 2, by The Space Devs (https://thespacedevs.com).",
+          "quotes": [
+            "\"attempt\":true,\"success\":true",
+            "\"name\":\"A Shortfall of Gravitas\""
+          ],
+          "note": "Short, exact quotations from the response named under tZero: the booster's landing record's attempt and success, and the name of its landing location. They agree with SpaceX's account; nothing else of the response is kept here."
+        }
+      },
+      {
+        "vehicleId": "upper-stage",
+        "outcome": "Deployed its 29 Starlink satellites, as SpaceX confirmed.",
+        "plannedEndReached": {
+          "event": "deployment",
+          "sources": [
+            {
+              "source": "https://spaceflightnow.com/2026/07/09/live-coverage-spacex-to-launch-falcon-9-rocket-on-record-breaking-36th-flight/",
+              "quote": "Update July 9, 6:47 a.m. EDT (1047 UTC): SpaceX confirms deployment of the Starlink satellites."
+            }
+          ]
+        },
+        "flownTimes": {
+          "published": false,
+          "reasoning": "10:47 UTC is when Spaceflight Now posted SpaceX's confirmation, not when the deployment happened (planned at 10:29:14 UTC, T+01:03:31), so no time is given and the events keep their published times."
+        }
+      }
+    ]
+  }
+}

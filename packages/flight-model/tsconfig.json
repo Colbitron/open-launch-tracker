@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // No DOM and no Node types: the flight model runs unchanged in the
+    // browser and in Convex functions, so it may use neither environment.
+    "types": []
+  },
+  "include": ["src"]
+}

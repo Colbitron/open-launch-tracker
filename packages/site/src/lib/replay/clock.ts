@@ -46,6 +46,9 @@
  * - An Ended mission is never viewed live (see {@link ReplayClockOptions}):
  *   its present counts as past everything, so the whole coverage is a
  *   replay and live cannot be reached, whatever the time source says.
+ * - Opened with no moment asked for, a clock that can be live opens live;
+ *   one that cannot opens paused just before T-zero, not at the start of
+ *   the coverage ({@link replayOpensAtSeconds}).
  *
  * A hold (docs/spec/live-mode.md, "Holds, scrubs and failures"). While the
  * mission clock is in a hold the present does not move: it is the held
@@ -97,6 +100,27 @@ import { REAL_TIME, type ReplaySpeed } from "#lib/replay/speeds.js";
  * longer gap means the clock was not being drawn, or barely.
  */
 export const LONGEST_COUNTED_GAP_MS = 250;
+
+/**
+ * How long before T-zero a clock that cannot be live opens when no moment
+ * is asked for, in seconds of mission clock. Ten seconds before liftoff,
+ * so that a replay opens on the flight about to start, a press of Run
+ * away, rather than at the start of its coverage, which can be most of an
+ * hour earlier with nothing moving. The number is the project's choice
+ * (packages/site/README.md, "Refreshing").
+ */
+export const OPENS_BEFORE_LIFTOFF_SECONDS = 10;
+
+/**
+ * The moment a clock that cannot be live opens at, paused, when no moment
+ * is asked for: {@link OPENS_BEFORE_LIFTOFF_SECONDS} before T-zero, kept
+ * within the coverage, so a coverage that starts later than that opens at
+ * its start and one that ends sooner opens at its end. The countdown
+ * before it stays on the timeline.
+ */
+export function replayOpensAtSeconds(coverage: MissionClockSpan): number {
+  return clamp(-OPENS_BEFORE_LIFTOFF_SECONDS, coverage);
+}
 
 /**
  * How much viewing the clock remembers what it showed for, in milliseconds;
@@ -167,8 +191,8 @@ export interface ReplayClockOptions {
   coverage: MissionClockSpan;
   /**
    * A moment to open at, paused, such as one from the address. Without one
-   * the clock opens live if it can, and otherwise paused at the start of the
-   * coverage. The moment is kept within the coverage, so one before it
+   * the clock opens live if it can, and otherwise paused just before T-zero
+   * ({@link replayOpensAtSeconds}). The moment is kept within the coverage, so one before it
    * starts opens at its start, and one after it ends opens at its end. A
    * moment later than the present opens as a preview, and the same moment
    * opened once the present has passed it opens as a replay.
@@ -185,8 +209,8 @@ export interface ReplayClockOptions {
   speed?: ReplaySpeed | undefined;
   /**
    * The mission is Ended. An Ended mission is never viewed live: its whole
-   * coverage is a replay, which opens paused at the start or at the moment
-   * asked for, whatever the time source says. Without this, a viewer whose
+   * coverage is a replay, which opens paused just before T-zero or at the
+   * moment asked for, whatever the time source says. Without this, a viewer whose
    * device clock is wrong, or a mission whose T-zero is recent, could open
    * an Ended mission as live. False if omitted.
    */
@@ -259,7 +283,11 @@ export function createReplayClock(
           mode: openRunning ? "running" : "paused",
           missionSeconds: openAtSeconds,
         })
-      : settle(canGoLive(base) ? { ...base, mode: "live" } : base);
+      : settle(
+          canGoLive(base)
+            ? { ...base, mode: "live" }
+            : { ...base, missionSeconds: replayOpensAtSeconds(coverage) },
+        );
   return { ...opened, recentlyShown: [standingAt(opened)] };
 }
 

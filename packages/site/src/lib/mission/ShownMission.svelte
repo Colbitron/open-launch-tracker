@@ -146,6 +146,7 @@
   } from "#lib/mission/place-left.js";
   import type { PlaceLeft } from "#lib/mission/place-left.js";
   import { getPlayerArea } from "#lib/player-area.svelte.js";
+  import { replayOpensAtSeconds } from "#lib/replay/clock.js";
   import { createReplayPlayer } from "#lib/replay/player.svelte.js";
   import type { TimeSource } from "#lib/replay/player.svelte.js";
   import ReplayControls from "#lib/replay/ReplayControls.svelte";
@@ -196,8 +197,11 @@
   const places = browserPlaceStore();
   const missionId = untrack(() => taken.mission.id);
   // Read once, like the mission's id: by the time an outgoing copy keeps its
-  // place, `taken` can already be the next mission's.
-  const startSeconds = untrack(() => taken.mission.replaySpan.startSeconds);
+  // place, `taken` can already be the next mission's. Where a page opens
+  // when it cannot be live, just before T-zero.
+  const replayOpensAt = untrack(() =>
+    replayOpensAtSeconds(taken.mission.replaySpan),
+  );
   keepPlaceOnShow?.();
   const restored =
     tZeroMs === undefined || typeof location === "undefined"
@@ -849,7 +853,7 @@
         : { ...shared, mode, seconds: Math.floor(missionSeconds) };
     const fresh = {
       canGoLive,
-      startSeconds,
+      opensAtSeconds: replayOpensAt,
     };
     if (differsFromFreshOpen(place, fresh)) {
       places.keep(place);

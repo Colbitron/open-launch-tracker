@@ -177,15 +177,19 @@ describe("what is taken up", () => {
   });
 
   test("a mission left as a newly opened page shows it has no place to keep", () => {
-    const live = { canGoLive: true, startSeconds: -3600 };
-    const ended = { canGoLive: false, startSeconds: -3600 };
-    const atStart = paused("starship-flight-15", -3600);
+    const live = { canGoLive: true, opensAtSeconds: -10 };
+    const ended = { canGoLive: false, opensAtSeconds: -10 };
+    const atStart = paused("starship-flight-15", -10);
     expect(differsFromFreshOpen({ ...atStart, mode: "live" }, live)).toBe(
       false,
     );
     expect(differsFromFreshOpen(atStart, live)).toBe(true);
     expect(differsFromFreshOpen(atStart, ended)).toBe(false);
     expect(differsFromFreshOpen({ ...atStart, seconds: 395 }, ended)).toBe(
+      true,
+    );
+    // A replay left paused at the start of its span is somewhere to come back to.
+    expect(differsFromFreshOpen({ ...atStart, seconds: -3000 }, ended)).toBe(
       true,
     );
     expect(differsFromFreshOpen({ ...atStart, mode: "running" }, ended)).toBe(

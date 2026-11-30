@@ -131,7 +131,8 @@ export interface PlaceToRestore {
   /**
    * The moment to open at, and whether the clock runs on from it; undefined
    * to open as the page would without a place: at the address's moment, or
-   * live, or at the start.
+   * live, or else paused where a mission that cannot be live opens
+   * (clock.ts, `replayOpensAtSeconds`).
    */
   readonly moment:
     { readonly seconds: number; readonly running: boolean } | undefined;
@@ -189,14 +190,18 @@ export function whatToRestore(
  * Whether a place holds anything a newly opened page would not show
  * anyway. One that does not is not kept, so that the few places kept go to
  * missions there is somewhere to come back to. A page opens live where the
- * mission can be viewed live, and otherwise paused at the start of the
- * replay span, at one second a second, with Earth as the view center and
- * the whole of it fitted to the view. So a camera moved by hand over Earth
- * is something to come back to, even with nothing else changed.
+ * mission can be viewed live, and otherwise paused at `opensAtSeconds`
+ * (clock.ts, `replayOpensAtSeconds`): 15 seconds before T-zero, or the
+ * nearer end of the replay span where that moment lies outside it; at one
+ * second a second, with Earth as the view center and the whole of it
+ * fitted to the view. So a camera moved by hand over Earth is something to
+ * come back to, even with nothing else changed, and so is a replay left
+ * paused at any other second, the start of its span included where the
+ * span starts before that moment.
  */
 export function differsFromFreshOpen(
   place: PlaceLeft,
-  fresh: { readonly canGoLive: boolean; readonly startSeconds: number },
+  fresh: { readonly canGoLive: boolean; readonly opensAtSeconds: number },
 ): boolean {
   if (
     place.speed !== REAL_TIME ||
@@ -207,7 +212,10 @@ export function differsFromFreshOpen(
     return true;
   }
   if (fresh.canGoLive) return place.mode !== "live";
-  return !(place.mode === "paused" && place.seconds <= fresh.startSeconds);
+  return !(
+    place.mode === "paused" &&
+    place.seconds === Math.floor(fresh.opensAtSeconds)
+  );
 }
 
 /**

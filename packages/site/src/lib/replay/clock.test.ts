@@ -58,15 +58,26 @@ function activeMission(): ReplayClock {
 }
 
 describe("bounds", () => {
-  test("an Ended mission opens paused at the start, or at the moment asked for", () => {
+  test("a mission that cannot be live, its present past the end of its coverage, opens paused 15 s before T-zero, within the coverage, or at the moment asked for", () => {
     expect(endedMission()).toMatchObject({
       mode: "paused",
-      missionSeconds: -60,
+      missionSeconds: -15,
     });
     expect(endedMission(139)).toMatchObject({
       mode: "paused",
       missionSeconds: 139,
     });
+    // A coverage that starts after T-00:00:15, before T-zero or after it,
+    // opens at its start, and one that ends before it at its end. The
+    // countdown before stays there.
+    const opensAt = (coverage: MissionClockSpan) =>
+      createReplayClock({ tZeroMs: T_ZERO_MS, coverage }, at(86_400))
+        .missionSeconds;
+    expect(opensAt({ startSeconds: -5, endSeconds: 3600 })).toBe(-5);
+    expect(opensAt({ startSeconds: 0, endSeconds: 3600 })).toBe(0);
+    expect(opensAt({ startSeconds: 120, endSeconds: 3600 })).toBe(120);
+    expect(opensAt({ startSeconds: -3000, endSeconds: -600 })).toBe(-600);
+    expect(seek(endedMission(), -9999, at(86_400)).missionSeconds).toBe(-60);
   });
 
   test("a moment asked for running opens running there, at the speed given, and at the end of the coverage paused", () => {
@@ -134,12 +145,26 @@ describe("bounds", () => {
         { tZeroMs: T_ZERO_MS, coverage: COVERAGE, ended: true },
         at(seconds),
       );
-      expect(ended).toMatchObject({ mode: "paused", missionSeconds: -60 });
+      expect(ended).toMatchObject({ mode: "paused", missionSeconds: -15 });
       expect(canGoLive(ended)).toBe(false);
       expect(goLive(ended, at(seconds)).mode).toBe("paused");
       // The whole coverage can be replayed.
       expect(seek(ended, 3600, at(seconds)).missionSeconds).toBe(3600);
     }
+  });
+
+  test("an Ended mission with a moment in its address at the start of its span opens there, not 15 s before T-zero", () => {
+    const opened = createReplayClock(
+      {
+        tZeroMs: T_ZERO_MS,
+        coverage: COVERAGE,
+        ended: true,
+        openAtSeconds: COVERAGE.startSeconds,
+      },
+      at(86_400),
+    );
+    expect(opened).toMatchObject({ mode: "paused", missionSeconds: -60 });
+    expect(viewing(opened)).toBe("replay");
   });
 
   test("before the coverage starts, live is the countdown and cannot be paused, and a chosen moment is a preview", () => {
@@ -415,6 +440,17 @@ describe("a hold", () => {
 
 describe("jumping between events", () => {
   const events = [70, -10, 3000, 0, 7200];
+
+  test("from where a replay opens, previous goes back through the countdown's events", () => {
+    const countdown = [-50, -30, -10, 0, 70];
+    const opened = endedMission();
+    expect(opened.missionSeconds).toBe(-15);
+    const once = jumpToPreviousEvent(opened, countdown, opened.readAtMs);
+    expect(once.missionSeconds).toBe(-30);
+    const twice = jumpToPreviousEvent(once, countdown, once.readAtMs);
+    expect(twice.missionSeconds).toBe(-50);
+    expect(viewing(twice)).toBe("replay");
+  });
 
   test("next and previous move through the events in mission-clock order, with no previous at the first and no next at the last that exists", () => {
     const start = endedMission(-60);

@@ -177,27 +177,31 @@ describe("what is taken up", () => {
   });
 
   test("a mission left as a newly opened page shows it has no place to keep", () => {
-    const live = { canGoLive: true, startSeconds: -3600 };
-    const ended = { canGoLive: false, startSeconds: -3600 };
-    const atStart = paused("starship-flight-15", -3600);
-    expect(differsFromFreshOpen({ ...atStart, mode: "live" }, live)).toBe(
+    const live = { canGoLive: true, opensAtSeconds: -15 };
+    const ended = { canGoLive: false, opensAtSeconds: -15 };
+    const atOpening = paused("starship-flight-15", -15);
+    expect(differsFromFreshOpen({ ...atOpening, mode: "live" }, live)).toBe(
       false,
     );
-    expect(differsFromFreshOpen(atStart, live)).toBe(true);
-    expect(differsFromFreshOpen(atStart, ended)).toBe(false);
-    expect(differsFromFreshOpen({ ...atStart, seconds: 395 }, ended)).toBe(
+    expect(differsFromFreshOpen(atOpening, live)).toBe(true);
+    expect(differsFromFreshOpen(atOpening, ended)).toBe(false);
+    expect(differsFromFreshOpen({ ...atOpening, seconds: 395 }, ended)).toBe(
       true,
     );
-    expect(differsFromFreshOpen({ ...atStart, mode: "running" }, ended)).toBe(
+    // A replay left paused at the start of its span is somewhere to come back to.
+    expect(differsFromFreshOpen({ ...atOpening, seconds: -3000 }, ended)).toBe(
       true,
     );
-    expect(differsFromFreshOpen({ ...atStart, speed: 10 }, ended)).toBe(true);
+    expect(differsFromFreshOpen({ ...atOpening, mode: "running" }, ended)).toBe(
+      true,
+    );
+    expect(differsFromFreshOpen({ ...atOpening, speed: 10 }, ended)).toBe(true);
     expect(
-      differsFromFreshOpen({ ...atStart, centerVehicleId: "ship" }, ended),
+      differsFromFreshOpen({ ...atOpening, centerVehicleId: "ship" }, ended),
     ).toBe(true);
     // A camera moved over Earth, with nothing else changed.
     expect(
-      differsFromFreshOpen({ ...atStart, camera: OVER_EARTH }, ended),
+      differsFromFreshOpen({ ...atOpening, camera: OVER_EARTH }, ended),
     ).toBe(true);
   });
 });

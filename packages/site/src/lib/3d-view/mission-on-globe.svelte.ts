@@ -152,6 +152,12 @@ export class MissionOnGlobe {
    */
   cameraView: () => CenteredView | undefined = () => undefined;
   /**
+   * Whether the viewer has moved the camera by hand since the view center
+   * was last set, from the first frame the move shows in; false where there
+   * is no 3D view. The layout sets it; a page reads it.
+   */
+  cameraMovedByHand: () => boolean = () => false;
+  /**
    * The vehicles out of view, by their ids, in the mission's order: those
    * with a position at the moment on show whose marker is behind Earth, as
    * the camera sees it, or outside the part of the canvas the interface

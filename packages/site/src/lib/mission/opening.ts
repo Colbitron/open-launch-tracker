@@ -1,0 +1,163 @@
+// How a mission page opens, and what of it a page left untouched still
+// shows, as plain functions with tests; ShownMission.svelte joins them to
+// the page.
+//
+// A page works out once, as it is made, from one reading of the present
+// that its replay clock also starts at, how a newly opened page shows the
+// mission: the moment, live or paused, and the view center
+// (view-center.ts, `openingCenter`). That is its `Opening`, which nothing
+// changes afterwards. From it come two decisions:
+//
+// - Which view center the page starts with (`startingCenter`): the one the
+//   copy it takes over from had, for a mission that starts again while on
+//   show; or the one the viewer left the mission with; or, where the viewer
+//   moved the camera over the bare globe before the mission arrived, Earth;
+//   or else the opening center. The camera never moves by itself once the
+//   page is open (docs/spec/3d-view.md, "View centers").
+// - Whether the place the viewer leaves is worth keeping
+//   (`differsFromOpening`): not where it shows only what the page opened
+//   with, so that the few places kept go to missions the viewer did
+//   something in.
+import type { ReplayClock } from "#lib/replay/clock.js";
+import { REAL_TIME } from "#lib/replay/speeds.js";
+import {
+  centerOfPlace,
+  type PlaceLeft,
+  type PlaceToRestore,
+} from "#lib/mission/place-left.js";
+import { sameCenter, type ViewCenter } from "#lib/mission/view-center.js";
+
+/** How a clock opened: live, or paused at a whole second of mission clock. */
+export type OpenedClock =
+  | { readonly mode: "live" }
+  | { readonly mode: "paused"; readonly seconds: number };
+
+/** How a newly opened page shows a mission, worked out once as it opens. */
+export interface Opening {
+  /** The view center it opens on (view-center.ts, `openingCenter`). */
+  readonly center: ViewCenter;
+  /**
+   * How its clock opens, with no place taken up: at the moment in the
+   * address, live, or where a mission that cannot be live opens. Undefined
+   * where the present could not be read as the page opened, and then every
+   * place is worth keeping.
+   */
+  readonly clock: OpenedClock | undefined;
+}
+
+/**
+ * What a copy that takes over a mission starting again while on show is
+ * handed by the copy it replaces (ShowMission.svelte starts everything
+ * below it again for a new `missionKey`).
+ */
+export interface HandedOver {
+  readonly missionId: string;
+  /** The view center on show. */
+  readonly center: ViewCenter;
+  /** The page's opening, which a mission that starts again keeps. */
+  readonly opening: Opening;
+  /** Whether the camera was still where the page put it about that center. */
+  readonly cameraAsOpened: boolean;
+}
+
+/** How a clock that has just been made opened. */
+export function openedClock(clock: ReplayClock): OpenedClock {
+  return clock.mode === "live"
+    ? { mode: "live" }
+    : { mode: "paused", seconds: Math.floor(clock.missionSeconds) };
+}
+
+/**
+ * The view center a page starts with, and whether the camera is then where
+ * the page puts it about its opening center. In order:
+ *
+ * - A mission that starts again while on show keeps the center it had, so
+ *   that the camera does not move, whether or not a place was kept.
+ * - A place the viewer left takes its center back.
+ * - A camera the viewer moved over the bare globe before the mission
+ *   arrived stays theirs: Earth, where it is.
+ * - Otherwise the opening center, chosen before the viewer has touched
+ *   anything.
+ *
+ * `has` says whether the mission on show still has a center: a vehicle its
+ * trajectories place, or a point it offers. One it has not is Earth.
+ */
+export function startingCenter({
+  handedOver,
+  restored,
+  cameraTouched,
+  opening,
+  has,
+}: {
+  readonly handedOver: HandedOver | undefined;
+  readonly restored: PlaceToRestore | undefined;
+  readonly cameraTouched: boolean;
+  readonly opening: Opening;
+  readonly has: (center: ViewCenter) => boolean;
+}): { readonly center: ViewCenter; readonly cameraAsOpened: boolean } {
+  const earth = { center: { kind: "earth" } as const, cameraAsOpened: false };
+  if (handedOver !== undefined) {
+    return has(handedOver.center)
+      ? { center: handedOver.center, cameraAsOpened: handedOver.cameraAsOpened }
+      : earth;
+  }
+  if (restored !== undefined) {
+    const center = centerOfPlace(restored);
+    return has(center) ? { center, cameraAsOpened: false } : earth;
+  }
+  if (cameraTouched || !has(opening.center)) return earth;
+  return {
+    center: opening.center,
+    cameraAsOpened: opening.center.kind !== "earth",
+  };
+}
+
+/**
+ * Whether the camera goes with the place the viewer leaves: not while it
+ * is still where the page put it about the center it opened on, since a
+ * new page puts it there again. `cameraAsOpened` is cleared when the
+ * viewer chooses a center; `movedByHand` is the camera's own word, true
+ * from the first input that moves it.
+ */
+export function cameraGoesWithPlace({
+  center,
+  opening,
+  cameraAsOpened,
+  movedByHand,
+}: {
+  readonly center: ViewCenter;
+  readonly opening: Opening;
+  readonly cameraAsOpened: boolean;
+  readonly movedByHand: boolean;
+}): boolean {
+  return !(
+    cameraAsOpened &&
+    !movedByHand &&
+    sameCenter(center, opening.center)
+  );
+}
+
+/**
+ * Whether a place holds anything the page did not open with: a speed, a
+ * center or a moment other than the opening's, or a camera. One that does
+ * not is not kept. The opening is the one worked out as the page opened,
+ * not one worked out again as it is left: a page that opened on a ship and
+ * is left untouched after the ship has landed has nothing to come back to,
+ * nor has an untouched link to a moment.
+ */
+export function differsFromOpening(
+  place: PlaceLeft,
+  opening: Opening,
+): boolean {
+  if (
+    place.speed !== REAL_TIME ||
+    place.camera !== undefined ||
+    !sameCenter(centerOfPlace(place), opening.center) ||
+    opening.clock === undefined
+  ) {
+    return true;
+  }
+  return opening.clock.mode === "live"
+    ? place.mode !== "live"
+    : !(place.mode === "paused" && place.seconds === opening.clock.seconds);
+}

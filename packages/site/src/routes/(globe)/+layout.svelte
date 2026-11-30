@@ -60,9 +60,11 @@
   // view the layout mounts.
   let threeDView = $state<{
     cameraView: MissionOnGlobe["cameraView"];
+    cameraMovedByHand: MissionOnGlobe["cameraMovedByHand"];
     focus: MissionOnGlobe["focusView"];
   }>();
   onGlobe.cameraView = () => threeDView?.cameraView();
+  onGlobe.cameraMovedByHand = () => threeDView?.cameraMovedByHand() ?? false;
   onGlobe.focusView = () => threeDView?.focus();
 
   // The viewer's choices for the whole site, which the root layout

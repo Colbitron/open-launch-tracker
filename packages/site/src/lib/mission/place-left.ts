@@ -50,9 +50,9 @@
  * in the future is dropped.
  */
 import { isMissionId } from "#lib/mission-address.js";
-import { EARTH_CENTER, sameCenter } from "#lib/mission/view-center.js";
+import { EARTH_CENTER } from "#lib/mission/view-center.js";
 import type { CameraView, ViewCenter } from "#lib/mission/view-center.js";
-import { REAL_TIME, REPLAY_SPEEDS } from "#lib/replay/speeds.js";
+import { REPLAY_SPEEDS } from "#lib/replay/speeds.js";
 import type { ReplaySpeed } from "#lib/replay/speeds.js";
 
 /** The name of the item in the browser's storage. */
@@ -188,39 +188,28 @@ export function whatToRestore(
 }
 
 /**
- * Whether a place holds anything a newly opened page would not show
- * anyway. One that does not is not kept, so that the few places kept go to
- * missions there is somewhere to come back to. A page opens live where the
- * mission can be viewed live, and otherwise paused at `opensAtSeconds`
- * (clock.ts, `replayOpensAtSeconds`), with the view center a newly opened
- * page would choose (`fresh.center`).
+ * The view center a place names: its vehicle, its point, or else Earth.
+ * The one reading of a place's center; `placeCenterFields` writes it.
  */
-export function differsFromFreshOpen(
-  place: PlaceLeft,
-  fresh: {
-    readonly canGoLive: boolean;
-    readonly opensAtSeconds: number;
-    readonly center: ViewCenter;
-  },
-): boolean {
-  const center: ViewCenter =
-    place.centerVehicleId !== undefined
-      ? { kind: "vehicle", vehicleId: place.centerVehicleId }
-      : place.centerPoint !== undefined
-        ? { kind: place.centerPoint }
-        : EARTH_CENTER;
-  if (
-    place.speed !== REAL_TIME ||
-    !sameCenter(center, fresh.center) ||
-    place.camera !== undefined
-  ) {
-    return true;
+export function centerOfPlace(
+  place: Pick<PlaceLeft, "centerVehicleId" | "centerPoint">,
+): ViewCenter {
+  if (place.centerVehicleId !== undefined) {
+    return { kind: "vehicle", vehicleId: place.centerVehicleId };
   }
-  if (fresh.canGoLive) return place.mode !== "live";
-  return !(
-    place.mode === "paused" &&
-    place.seconds === Math.floor(fresh.opensAtSeconds)
-  );
+  if (place.centerPoint !== undefined) return { kind: place.centerPoint };
+  return EARTH_CENTER;
+}
+
+/** The fields of a place that name a view center, as `centerOfPlace` reads them. */
+export function placeCenterFields(
+  center: ViewCenter,
+): Pick<PlaceLeft, "centerVehicleId" | "centerPoint"> {
+  return center.kind === "vehicle"
+    ? { centerVehicleId: center.vehicleId }
+    : center.kind === "earth"
+      ? { centerVehicleId: undefined }
+      : { centerVehicleId: undefined, centerPoint: center.kind };
 }
 
 /**

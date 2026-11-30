@@ -169,6 +169,12 @@ export interface ViewCenterCamera {
    * to the viewer: nothing counts as out of view meanwhile.
    */
   moving: () => boolean;
+  /**
+   * Whether the viewer has moved the camera by hand, by a pointer, the
+   * wheel or the keys, since the view center was last set: true from the
+   * first frame the move shows in, before the camera comes to rest.
+   */
+  movedByHand: () => boolean;
   destroy: () => void;
 }
 
@@ -352,6 +358,8 @@ export function keepCameraWithCenter(
   let requested: CenteredView | undefined;
   /** When the viewer's hand last moved the camera, until that is told. */
   let handMovedMs: number | undefined;
+  /** Whether the viewer's hand has moved the camera since the center was set. */
+  let movedSinceCenter = restore !== undefined && !restore.fitting;
   /** Where the camera was with Earth at the last frame, to see a hand move it. */
   const earthSeenAt = Cartesian3.clone(camera.positionWC);
   const earthSeenLooking = Cartesian3.clone(camera.directionWC);
@@ -795,6 +803,7 @@ export function keepCameraWithCenter(
 
   const handMoved = () => {
     handMovedMs = performance.now();
+    movedSinceCenter = true;
   };
 
   /** Puts the camera over Earth where a viewer left it. */
@@ -1048,6 +1057,7 @@ export function keepCameraWithCenter(
         requested = undefined;
       }
       center = next;
+      movedSinceCenter = false;
       // A vehicle with no position cannot be chosen; one asked for all the
       // same becomes the center, at once, when it has one. A frame center
       // has a place at every moment.
@@ -1155,6 +1165,7 @@ export function keepCameraWithCenter(
       earthPose: withTarget === undefined && !fitting ? here() : undefined,
     }),
     moving: () => move !== undefined && !move.handedOver,
+    movedByHand: () => movedSinceCenter,
     destroy() {
       stopPlacing();
       stopWatchingFreeArea();

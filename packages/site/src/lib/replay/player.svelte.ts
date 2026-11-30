@@ -71,6 +71,14 @@ export interface ReplayPlayerOptions extends ReplayClockOptions {
    * stream" would pass a delayed source here (see clock.ts).
    */
   timeSource?: TimeSource | undefined;
+  /**
+   * A reading of the time source the caller has taken already, for the
+   * clock to start at in place of a reading of its own, so that what the
+   * caller worked out from that reading, such as the moment a page opens
+   * at, and the clock agree. Taken only for the clock's first start, and
+   * only if it is a reading.
+   */
+  firstReadingMs?: number | undefined;
 }
 
 export interface ReplayPlayer {
@@ -179,10 +187,13 @@ export function createReplayPlayer(
   const live = $derived(clock && liveSeconds(clock));
 
   $effect(() => {
-    const { timeSource: source = Date.now } = untrack(options);
+    const { timeSource: source = Date.now, firstReadingMs } = untrack(options);
     timeSource = source;
+    let given = firstReadingMs;
     const start = () => {
-      const instantMs = source();
+      const instantMs =
+        given !== undefined && isReading(given) ? given : source();
+      given = undefined;
       if (isReading(instantMs)) {
         // Read as the clock starts, at its first reading of the present, so
         // that a T-zero that moved before then is the one it starts with:

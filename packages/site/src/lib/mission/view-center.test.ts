@@ -1,7 +1,7 @@
-// Which vehicles can be the view center at a moment, which one a page opens
-// on, and where a center stands at each edge: before the mission clock starts, before the start of
-// a trajectory that starts in orbit, past the end of a trajectory, and from
-// a reported loss.
+// Which vehicles can be the view center at a moment, which one a page
+// opens on, and where a center stands at each edge: before the mission
+// clock starts, before the start of a trajectory that starts in orbit, past
+// the end of a trajectory, and from a reported loss.
 import {
   inertialFromEarthFixed,
   sampleTrajectory,

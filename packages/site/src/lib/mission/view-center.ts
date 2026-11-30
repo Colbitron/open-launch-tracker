@@ -192,34 +192,18 @@ export function canBeCentered(
 }
 
 /**
- * The view center a mission page opens on where the browser keeps no place
- * the viewer left the mission at (place-left.ts): chosen once, as the page
- * opens and before the viewer has touched anything, from what is still
+ * The view center a mission page opens on, by the rule in
+ * docs/spec/3d-view.md, "What a mission page opens on", from what is still
  * flying at the moment it opens at. A vehicle is still flying where its
- * position then is "flying" (vehicle-position.ts): inside its trajectory,
- * not standing at its start, at rest at its end, past it, or lost.
+ * position then is "flying" (vehicle-position.ts).
  *
- * - One vehicle still flying: that vehicle, the way its "Center view"
- *   button would make it the center. Where its path is drawn about the
- *   Sun-Earth L2 point (`l2`: Roman's) and it is nearer L2 than Earth's
- *   center, L2 instead: the L2 view is fitted to keep Earth in it, so it
- *   shows the vehicle with its path, Earth and L2, where centered on the
- *   vehicle 1.2 million km out the view would show its path alone. So
- *   Roman's page, months after its launch, opens on L2 and not on the whole
- *   Earth with two boosters that landed long ago. The Moon is not chosen
- *   so for Orion: its view comes no farther than 100,000 km from the Moon
- *   (camera-pose.ts, `moonArrival`), which leaves Orion out of view for
- *   days of its trip, and centered on Orion near the Moon the Moon is in
- *   view anyway.
- * - None, or several: the whole Earth. Before liftoff every vehicle stands
- *   on its pad; during a launch several fly at once, together and then
- *   apart, and only the whole Earth shows them all; once nothing flies
- *   there is nothing to choose between.
- * - No moment to judge by: the whole Earth.
+ * - One vehicle still flying: that vehicle; or L2, where its path is drawn
+ *   about L2 (`l2`) and it is nearer L2 than Earth's center.
+ * - None, or several, or no moment to judge by: the whole Earth.
+ * - Never the Moon (packages/site/README.md, "View centers", says why).
  *
- * The camera goes to it at once, with no move, as to a center the browser
- * kept. Nothing asks again once the page is open: from then on only the
- * viewer changes the center.
+ * Which of this, a place left, or the center on show wins is opening.ts's
+ * to say (`startingCenter`).
  */
 export function openingCenter(
   vehicles: readonly VehiclePositions[],
@@ -243,6 +227,8 @@ export function openingCenter(
   const [only] = flying;
   if (only === undefined || flying.length > 1) return EARTH_CENTER;
   const { vehicleId } = only.trajectory;
+  // Only L2: a frame center of another kind, the Moon, is never opened on,
+  // and is refused here too should a caller hand one over.
   if (l2?.center.kind === "l2" && l2.vehicleIds.includes(vehicleId)) {
     const distances = distancesAt(
       only.trajectory,

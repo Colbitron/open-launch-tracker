@@ -1,0 +1,177 @@
+// The view center a mission page starts with, and whether the place it is
+// left at is worth keeping: the decisions ShownMission.svelte takes as it
+// opens and as it is left, judged against the opening it worked out once.
+import { describe, expect, test } from "vitest";
+import {
+  cameraGoesWithPlace,
+  differsFromOpening,
+  startingCenter,
+} from "#lib/mission/opening.js";
+import type { HandedOver, Opening } from "#lib/mission/opening.js";
+import type { PlaceLeft } from "#lib/mission/place-left.js";
+import type { ViewCenter } from "#lib/mission/view-center.js";
+
+const EARTH: ViewCenter = { kind: "earth" };
+const L2: ViewCenter = { kind: "l2" };
+const SHIP: ViewCenter = { kind: "vehicle", vehicleId: "ship" };
+const ON_L2_LIVE: Opening = { center: L2, clock: { mode: "live" } };
+const hasAll = () => true;
+
+/** A place left live, at one second a second, with no camera. */
+function leftLive(fields: Partial<PlaceLeft> = {}): PlaceLeft {
+  return {
+    missionId: "roman",
+    leftAtMs: 0,
+    speed: 1,
+    centerVehicleId: undefined,
+    camera: undefined,
+    mode: "live",
+    ...fields,
+  } as PlaceLeft;
+}
+
+describe("the view center a page starts with", () => {
+  test("a mission that starts again keeps the center on show; else a place left, else Earth for a camera moved before the mission arrived, else the opening center", () => {
+    const handedOver: HandedOver = {
+      missionId: "roman",
+      center: L2,
+      opening: ON_L2_LIVE,
+      cameraAsOpened: true,
+    };
+    // Started again while on show with no place kept, as an untouched page
+    // has none: the center stays, and the camera with it.
+    expect(
+      startingCenter({
+        handedOver,
+        restored: undefined,
+        cameraTouched: false,
+        opening: { ...ON_L2_LIVE, center: EARTH },
+        has: hasAll,
+      }),
+    ).toEqual({ center: L2, cameraAsOpened: true });
+    // A place left wins over the opening center.
+    const restored = {
+      moment: undefined,
+      speed: 1,
+      centerVehicleId: undefined,
+      camera: undefined,
+    } as const;
+    expect(
+      startingCenter({
+        handedOver: undefined,
+        restored,
+        cameraTouched: false,
+        opening: ON_L2_LIVE,
+        has: hasAll,
+      }).center,
+    ).toEqual(EARTH);
+    // The viewer moved the camera over the bare globe while the mission's
+    // files loaded: it stays theirs.
+    expect(
+      startingCenter({
+        handedOver: undefined,
+        restored: undefined,
+        cameraTouched: true,
+        opening: ON_L2_LIVE,
+        has: hasAll,
+      }).center,
+    ).toEqual(EARTH);
+    expect(
+      startingCenter({
+        handedOver: undefined,
+        restored: undefined,
+        cameraTouched: false,
+        opening: ON_L2_LIVE,
+        has: hasAll,
+      }),
+    ).toEqual({ center: L2, cameraAsOpened: true });
+    // A center the mission no longer has is Earth.
+    expect(
+      startingCenter({
+        handedOver,
+        restored: undefined,
+        cameraTouched: false,
+        opening: ON_L2_LIVE,
+        has: (center) => center.kind === "earth",
+      }).center,
+    ).toEqual(EARTH);
+  });
+});
+
+describe("whether the place a page is left at is worth keeping", () => {
+  test("not where it shows only what the page opened with, judged by the opening worked out as it opened", () => {
+    expect(
+      differsFromOpening(leftLive({ centerPoint: "l2" }), ON_L2_LIVE),
+    ).toBe(false);
+    // Opened on a ship; the ship has landed since, so a new page would open
+    // on Earth, but this one opened on the ship and was not touched.
+    expect(
+      differsFromOpening(leftLive({ centerVehicleId: "ship" }), {
+        center: SHIP,
+        clock: { mode: "live" },
+      }),
+    ).toBe(false);
+    // An untouched link to a moment.
+    const atMoment: Opening = {
+      center: SHIP,
+      clock: { mode: "paused", seconds: 600 },
+    };
+    expect(
+      differsFromOpening(
+        leftLive({ centerVehicleId: "ship", mode: "paused", seconds: 600 }),
+        atMoment,
+      ),
+    ).toBe(false);
+    // Anything the viewer changed is worth keeping: Earth where the page
+    // opened on L2, another moment, a speed, a camera; and every place where
+    // the present could not be read as the page opened.
+    expect(differsFromOpening(leftLive(), ON_L2_LIVE)).toBe(true);
+    expect(
+      differsFromOpening(
+        leftLive({ centerVehicleId: "ship", mode: "paused", seconds: 601 }),
+        atMoment,
+      ),
+    ).toBe(true);
+    expect(
+      differsFromOpening(
+        leftLive({ centerPoint: "l2", speed: 10 }),
+        ON_L2_LIVE,
+      ),
+    ).toBe(true);
+    expect(
+      differsFromOpening(
+        leftLive({
+          centerPoint: "l2",
+          camera: {
+            kind: "l2",
+            distanceM: 4e9,
+            bearingRad: 2,
+            elevationRad: 0.8,
+          },
+        }),
+        ON_L2_LIVE,
+      ),
+    ).toBe(true);
+    expect(
+      differsFromOpening(leftLive({ centerPoint: "l2" }), {
+        center: L2,
+        clock: undefined,
+      }),
+    ).toBe(true);
+  });
+
+  test("the camera goes with the place once the viewer has moved it, before it comes to rest, or chosen a center", () => {
+    const asOpened = {
+      center: L2,
+      opening: ON_L2_LIVE,
+      cameraAsOpened: true,
+      movedByHand: false,
+    };
+    expect(cameraGoesWithPlace(asOpened)).toBe(false);
+    expect(cameraGoesWithPlace({ ...asOpened, movedByHand: true })).toBe(true);
+    expect(cameraGoesWithPlace({ ...asOpened, cameraAsOpened: false })).toBe(
+      true,
+    );
+    expect(cameraGoesWithPlace({ ...asOpened, center: EARTH })).toBe(true);
+  });
+});

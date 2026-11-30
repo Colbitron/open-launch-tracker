@@ -17,10 +17,18 @@ The viewer can center on Earth, a vehicle, a followed payload, the Moon or the S
 
 | Center | How |
 |---|---|
-| Earth | The default CesiumJS globe view, with no tracked entity |
+| Earth | The CesiumJS globe view, with no tracked entity. A mission page opens on it unless one vehicle alone is still flying (below) |
 | Vehicle or payload | `viewer.trackedEntity`, with an Earth-fixed view or a stars-fixed view |
 | Moon | The Moon's center, at its Horizons position as the mission's trajectory file publishes it (a body), in the Earth-Moon rotating frame (x from Earth through the Moon, z the pole of its orbit); Orion's path drawn in that frame, as L2's is. Offered where the mission file names it and the trajectories place the Moon: Artemis I and II. The Moon is drawn as a textured sphere, turned by CesiumJS's IAU axes (below). The camera comes no nearer than 5,000 km from the Moon's center, where one pixel of the 4K map spans one CSS pixel in a window 1440 wide, and arrives at least 25,000 km off, 30° above the orbit's plane, from the side the Sun lights, and farther where Orion needs it to be in view. It goes no farther than 1.1 million km. The out-of-view notice is on, with "behind the Moon" counting as "behind Earth" does (GLOSSARY.md, "Out of view") |
 | L2 | The Sun-Earth L2 point, about 1.5 million km from Earth on the anti-Sun side, where it really is that day (computed, 1.48 to 1.53 million km over a year), oriented to the Sun-Earth rotating frame; Roman's path drawn relative to it. L2 is drawn where it really is that day, rather than at a fixed 1.5 million km |
+
+**What a mission page opens on.** A mission page opens centered on whatever is still flying at the moment it opens at, not always on the whole Earth. A vehicle is still flying where that moment is inside its trajectory: not on its pad before it, not at rest at its end, not past it, and not lost.
+
+- One vehicle still flying: that vehicle; or the Sun-Earth L2 point, where that vehicle's path is drawn about L2 and it is nearer L2 than Earth's center, since the L2 view keeps Earth, L2 and the vehicle in one view. Roman's page opens on L2.
+- None, or several, as on the pad and during a launch: the whole Earth, which shows them all.
+- Never the Moon: Orion's page opens on Orion, since the Moon view does not reach far enough to show Orion for days of its trip.
+
+The choice is made once, as the page opens, before the viewer has touched anything. A place the viewer left the mission at takes precedence over it, and so does a camera the viewer moved over the globe before the mission arrived, and a mission that starts again on the page keeps the center it had. After that the camera never moves by itself (GLOSSARY.md, "Out of view").
 
 Known workarounds, found in the test build:
 

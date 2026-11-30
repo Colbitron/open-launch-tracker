@@ -8,8 +8,10 @@
 
   The page on show is in the text's color with a bar under it in the link
   color, and is marked aria-current="page", so nothing rests on color
-  alone. Below 40rem the navigation takes a row of its own under the name
-  and the settings, each link as tall as a finger needs.
+  alone. Below 40rem the name takes the first row, and the navigation and
+  the settings the second, so the order on screen is the order of the page
+  and of the keyboard's focus at every width; each link is as tall as a
+  finger needs.
 -->
 <script lang="ts">
   import { resolve } from "$app/paths";
@@ -121,34 +123,24 @@
     display: flex;
   }
 
-  /* Hidden until it receives keyboard focus, then shown above the bar, in
-     the page's flow, so that it covers nothing. */
-  .skip-link {
-    display: block;
+  /* The skip link (app.css) is shown above the bar, in the middle, when it
+     has the focus. */
+  .skip-link:focus {
     inline-size: fit-content;
     margin-inline: auto;
-    padding: var(--space-xs) var(--space-s);
   }
 
-  .skip-link:not(:focus) {
-    position: absolute;
-    clip-path: inset(50%);
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-    white-space: nowrap;
-  }
-
-  /* Narrow: the name and the settings on the first row, the navigation on
-     a row of its own under them. */
+  /* Narrow: the name on the first row, the navigation and the settings on
+     the second, in the same order as on a wide screen. */
   @media (width < 40rem) {
     .bar {
       grid-template-columns: minmax(0, 1fr) auto;
       grid-template-areas:
-        "name settings"
-        "nav nav";
+        "name name"
+        "nav settings";
+      row-gap: var(--space-xs);
       min-block-size: 0;
-      padding-block: var(--space-s) 0;
+      padding-block: var(--space-s);
     }
 
     ul {

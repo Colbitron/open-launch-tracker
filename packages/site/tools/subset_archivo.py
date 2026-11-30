@@ -17,8 +17,10 @@ What it keeps, so that the file stays small (about 24 KB):
   - Latin letters: Basic Latin, Latin-1 and Latin Extended-A, with the
     dashes, quotation marks, ellipsis and minus sign the site's messages
     use (src/lib/messages/en.json);
-  - the copyright and the license in the font's own name table (name IDs 0,
-    13 and 14), so the license travels inside the file the site serves.
+  - the copyright notice and the license's one-line notice and address in
+    the font's own name table (name IDs 0, 13 and 14). These are not the
+    license's full text, which the site serves beside the font, from
+    static/fonts/archivo/OFL.txt, and links from the Credits page.
 
 A heading in a script it does not cover falls back to the interface's
 typeface, letter by letter. src/lib/fonts/README.md says which file and
@@ -42,7 +44,12 @@ UNICODES = (
 )
 
 
+USAGE = "Usage: subset_archivo.py <Archivo[wdth,wght].ttf> <out.woff2>"
+
+
 def main() -> None:
+    if len(sys.argv) != 3:
+        sys.exit(USAGE)
     source, out = sys.argv[1:3]
     with open(source, "rb") as file:
         digest = hashlib.sha256(file.read()).hexdigest()

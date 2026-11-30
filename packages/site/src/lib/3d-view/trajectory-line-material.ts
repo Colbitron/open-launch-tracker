@@ -1,7 +1,7 @@
 // How a trajectory's line looks. One CesiumJS material draws every line,
 // and says three things without leaning on color alone:
 //
-// - flown or ahead: the flown part is wide and in the identity's accent;
+// - flown or ahead: the flown part is wide and in the marker color;
 //   the part ahead is narrow and pale. The place where one becomes the
 //   other is a number the material is given, so moving it along the line
 //   as the mission clock runs changes no geometry;

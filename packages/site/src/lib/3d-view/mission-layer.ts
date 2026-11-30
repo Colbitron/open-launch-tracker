@@ -537,7 +537,7 @@ export function createMissionLayer(
   const images = new Map<string, HTMLCanvasElement>();
 
   // A position in preview is in the color of what is still ahead, between
-  // brackets; any other is in the accent of what has been flown.
+  // brackets; any other is in the marker color of what has been flown.
   const imageFor = (
     label: LineLabel,
     preview: boolean,

@@ -72,26 +72,10 @@
     outline-offset: -0.25rem;
   }
 
-  /* Hidden until it receives keyboard focus, then shown above the site
-     name, in the same surface and the same flow, so that neither covers
-     the other whatever the width or the text size. */
-  .skip-link {
-    display: block;
-    padding: var(--space-xs) var(--space-s);
-    border-radius: var(--radius);
-  }
-
+  /* The skip link (app.css) is shown above the site name when it has the
+     focus, in the same surface, its ring inside it. */
   .skip-link:focus-visible {
     outline-offset: -0.25rem;
-  }
-
-  .skip-link:not(:focus) {
-    position: absolute;
-    clip-path: inset(50%);
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-    white-space: nowrap;
   }
 
   @media (min-width: 80rem) {

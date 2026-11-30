@@ -38,8 +38,8 @@
     vertical-align: middle;
   }
 
-  /* In the marker color, as the globe draws a marker, and not the link
-     color, so that the mark is never taken for a link. */
+  /* In the marker color, as the globe draws a marker (docs/spec/site.md,
+     "Look"). */
   .outer {
     fill: none;
     stroke: var(--color-marker);

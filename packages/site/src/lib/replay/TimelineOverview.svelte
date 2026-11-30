@@ -9,7 +9,7 @@
   in view is. So it is the timeline again, by the same rules: the marks of
   timeline-marks.ts at this length, crosses and diamonds included; the line
   unbroken up to the live moment and dotted after it; the part behind the
-  moment on show in the accent; the thumb, filled or hollow in a preview;
+  moment on show in the link color; the thumb, filled or hollow in a preview;
   and the live mark's pointer. The mission-clock times the replay controls
   write under it are those of its two ends, which are the mission's.
 

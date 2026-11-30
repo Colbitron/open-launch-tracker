@@ -84,15 +84,21 @@
     const screenInline = document.documentElement.clientWidth;
     const rtl = getComputedStyle(button).direction === "rtl";
     popup.style.insetBlockStart = `${String(box.bottom + window.scrollY + GAP_PX)}px`;
+    // How far the popup's edge is from the screen's edge it is placed
+    // against.
+    let offset: number;
     if (alone) {
-      const toEnd = rtl ? own.left : screenInline - own.right;
+      offset = Math.max(rtl ? own.left : screenInline - own.right, GAP_PX);
       popup.style.insetInlineStart = "auto";
-      popup.style.insetInlineEnd = `${String(Math.max(toEnd, GAP_PX))}px`;
+      popup.style.insetInlineEnd = `${String(offset)}px`;
     } else {
-      const fromStart = rtl ? screenInline - box.right : box.left;
+      offset = Math.max(rtl ? screenInline - box.right : box.left, GAP_PX);
       popup.style.insetInlineEnd = "auto";
-      popup.style.insetInlineStart = `${String(Math.max(fromStart, GAP_PX))}px`;
+      popup.style.insetInlineStart = `${String(offset)}px`;
     }
+    // No wider than the screen leaves beside it, its scrollbar left out,
+    // which the stylesheet's 100vw counts in.
+    popup.style.maxInlineSize = `${String(Math.max(screenInline - offset - GAP_PX, 0))}px`;
     // No taller than the screen leaves under the header: it scrolls within
     // itself on a screen too short for it.
     popup.style.maxBlockSize = `${String(Math.max(window.innerHeight - box.bottom - 2 * GAP_PX, 96))}px`;

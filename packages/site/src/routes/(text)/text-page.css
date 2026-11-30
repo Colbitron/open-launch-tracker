@@ -60,7 +60,7 @@
   margin-block-start: var(--space-xs);
 }
 
-/* A link in running text is in the accent and underlined, so the color
+/* A link in running text is in the link color and underlined, so the color
    alone never says "link". */
 .text-page main a {
   text-decoration-thickness: 1px;

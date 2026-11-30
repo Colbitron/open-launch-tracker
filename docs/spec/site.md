@@ -44,9 +44,10 @@ Every mission has a text view, so the information does not depend on the 3D view
 ## Look
 
 - One palette and one heading typeface for every page, the mission page's panels and controls included.
-- The palette is navy. Links and main buttons are in the blue of Earth's limb, `#8cc8ff`. Amber is kept for position markers alone, in the page's marks and keys as on the globe.
+- The palette is navy. Links, main buttons, a chosen option, the focus ring and the flown part of the replay timeline are in the blue of Earth's limb, `#8cc8ff`.
+- Amber, `#f2b666`, is for what the globe draws of a vehicle's position, its marker and the part of its trajectory flown, and for the marks that stand for a marker in the page's lists and keys. It is never used for a link or a button, so a marker is never read as one.
 - Headings are in Archivo, under the SIL Open Font License, as a subset the site serves itself. It is never loaded from Google or any other host. Running text is in the viewer's own interface typeface.
-- A text page is plain navy, with no space or Earth behind it. Only the home page is to have that background.
+- A decorative sky, space and Earth drawn behind a page's content, is for the home page alone. Every other page's content sits on plain navy. The 3D view of a globe page is the page's subject, not such a sky, and this rule does not touch it.
 - Text pages have a header across the page with the site's name, its navigation and the settings. The header does not show a countdown. The globe pages keep the site name's box over the globe.
 
 ## Accessibility

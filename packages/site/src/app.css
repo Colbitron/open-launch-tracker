@@ -2,10 +2,9 @@
  * The start of the visual identity: the tokens every component draws on, and
  * the few rules that apply to the whole document.
  *
- * The palette is navy, the dark blue of the night sky around the globe,
- * with the blue of Earth's limb for links, main buttons and the focus ring,
- * and amber for position markers alone, as the globe draws them. The
- * interface is dark in every color scheme. On a globe page text never sits
+ * Which color is for what is a product rule, stated once in
+ * docs/spec/site.md, "Look"; the tokens below carry it out. The interface
+ * is dark in every color scheme. On a globe page text never sits
  * on the globe itself: it sits on a surface, so its contrast does not
  * depend on what the globe is showing.
  *
@@ -29,21 +28,47 @@
 }
 
 /*
- * Arial Bold, made as wide as Archivo's 700 and given Archivo's ascent and
+ * Arial Bold, made as wide as Archivo and given Archivo's ascent and
  * descent, so that a heading takes the same room before Archivo arrives as
- * after, and the page does not jump when it does. The figures are Archivo's
- * metrics (ascent 878, descent 210, per 1000) divided by the size
- * adjustment, which is Archivo's width over Arial Bold's on a sample of the
- * site's headings.
+ * after, and the page does not jump or rewrap when it does. Archivo widens
+ * with its weight more than Arial Bold does, so there is one face for each
+ * weight the headings use: 600 (the globe pages' panels), 700 (the text
+ * pages' sections and the site's name, 750 in a page header) and 800 (a
+ * text page's title). The size adjustment is Archivo's width at that
+ * weight over Arial Bold's, on a sample of the site's headings; the
+ * overrides are Archivo's ascent and descent (878 and 210, per 1000)
+ * divided by it.
  */
 @font-face {
   font-family: "Archivo fallback";
   src: local("Arial Bold"), local("Arial-BoldMT");
-  font-weight: 600 800;
+  font-weight: 600 649;
+  font-style: normal;
+  size-adjust: 114.8%;
+  ascent-override: 76.5%;
+  descent-override: 18.3%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Archivo fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  font-weight: 650 774;
   font-style: normal;
   size-adjust: 117.5%;
   ascent-override: 74.7%;
   descent-override: 17.9%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Archivo fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  font-weight: 775 800;
+  font-style: normal;
+  size-adjust: 121.5%;
+  ascent-override: 72.3%;
+  descent-override: 17.3%;
   line-gap-override: 0%;
 }
 
@@ -69,15 +94,14 @@
   --color-border: #26324a;
   --color-text: #e9eef7;
   --color-text-muted: #a3b0c6;
-  /* Earth's limb: links, the main button, the chosen option and the part
-     of a timeline flown. */
+  /* The blue of Earth's limb (docs/spec/site.md, "Look"). */
   --color-link: #8cc8ff;
   --color-focus: var(--color-link);
   /* A main button's fill under the pointer, and pressed. */
   --color-link-hover: #b0d9ff;
   --color-link-active: #6fb2ee;
-  /* A position marker, in the page's lists and keys as on the globe: the
-     only amber on the site, so that it is never read as a link. */
+  /* Amber, for what the globe draws of a vehicle's position and the marks
+     that stand for it (docs/spec/site.md, "Look"). */
   --color-marker: #f2b666;
   /* The mark of how far the plan had come, in the list of events: 9.7:1
      on surface, where WCAG AA wants 3:1 of a mark. It is as light as the
@@ -97,11 +121,11 @@
    *   control's edge on surface                4.5:1
    *   control's edge against its fill          4.0:1
    *   focus ring against a control's fill      9.1:1
-   *   text on the accent (a chosen option)    10.7:1
-   *   accent against an unchosen option        9.1:1
+   *   text on the link color (a chosen option) 10.7:1
+   *   link color against an unchosen option     9.1:1
    *
    * The timeline's line is the control's edge color (4.5:1 on surface),
-   * its flown part the accent (10.2:1), and its thumb and event marks the
+   * its flown part the link color (10.2:1), and its thumb and event marks the
    * text color (15.6:1 on surface, 3.4:1 against the line). Ratios are
    * rounded down.
    */
@@ -110,6 +134,7 @@
   --color-control-active: #253557;
   --color-control-edge: #6f7f9c;
   --color-text-inactive: #8493ad;
+  /* Text on a fill of the link color. */
   --color-on-accent: #06101f;
 
   /* The viewer's own interface typeface, for everything but headings. */
@@ -246,7 +271,7 @@ h2 {
 /*
  * A quiet link: the muted text's color, underlined thinly in the color of a
  * control's edge (4.5:1 on a surface), so that it is seen to be a link
- * without the accent, which on a globe page belongs to the mission. For
+ * without the link color, which on a globe page belongs to the mission. For
  * navigation that is always there: the footer's row of links and the FAQ's
  * list of questions. The page on show is in the text's own color, bold and
  * not underlined, and is marked aria-current="page", so nothing rests on
@@ -269,6 +294,24 @@ h2 {
   color: var(--color-text);
   font-weight: 600;
   text-decoration-line: none;
+}
+
+/* The skip link, first in every page's header: hidden until it receives
+   the keyboard's focus, then shown in the header's flow, so that it
+   covers nothing. Each header places it. */
+.skip-link {
+  display: block;
+  padding: var(--space-xs) var(--space-s);
+  border-radius: var(--radius);
+}
+
+.skip-link:not(:focus) {
+  position: absolute;
+  clip-path: inset(50%);
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  white-space: nowrap;
 }
 
 /* Present for assistive technology and absent from the screen. */
@@ -326,12 +369,14 @@ h2 {
   font-weight: 600;
 }
 
-.button.main:hover {
+/* An unavailable main button keeps the unavailable look under the pointer
+   and when pressed. */
+.button.main:not([aria-disabled="true"]):hover {
   border-color: var(--color-link-hover);
   background-color: var(--color-link-hover);
 }
 
-.button.main:active {
+.button.main:not([aria-disabled="true"]):active {
   border-color: var(--color-link-active);
   background-color: var(--color-link-active);
 }

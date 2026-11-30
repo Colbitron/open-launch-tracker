@@ -22,6 +22,7 @@
 -->
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import { asset } from "$app/paths";
   import { CESIUM_RELEASE } from "#lib/3d-view/cesium-version.js";
   import { getTranslator, isolated } from "#lib/i18n.js";
   import { FDLIBM_NOTICES } from "#lib/site/fdlibm-notices.js";
@@ -209,8 +210,9 @@
         {#snippet link()}<a href="https://github.com/Omnibus-Type/Archivo"
             >https://github.com/Omnibus-Type/Archivo</a
           >{/snippet}
-        {#snippet secondLink()}<a
-            href="https://openfontlicense.org/open-font-license-official-text/"
+        <!-- The license's full text, served beside the font, as the
+             license asks of every copy given out. -->
+        {#snippet secondLink()}<a href={asset("fonts/archivo/OFL.txt")}
             >{t("credits.software.archivo.secondLink")}</a
           >{/snippet}
       </LinkInMessage>

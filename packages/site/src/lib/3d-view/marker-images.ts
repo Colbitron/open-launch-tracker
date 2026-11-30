@@ -7,8 +7,8 @@
 // A position in preview, where the plan puts a vehicle at a moment that has
 // not happened, keeps those shapes, so that its label keeps its look, and
 // is told from a position a vehicle has reached in two ways: it is in the
-// color of the trajectory still ahead, not the accent of what has been
-// flown, and it stands between four corner brackets, as in a viewfinder.
+// color of the trajectory still ahead, not the marker color of what has
+// been flown, and it stands between four corner brackets, as in a viewfinder.
 import type { LineLabel } from "#lib/3d-view/mission-drawing.js";
 
 /** The side of the marker's square image, in CSS pixels. */

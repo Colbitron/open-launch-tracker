@@ -9,8 +9,9 @@ import type { PublishedFile, PublishedMission } from "./publish-mission";
 /**
  * A mission's entry in the mission list, copied from its own files: its
  * identity and name, its lifecycle state and T-zero as its status file
- * gives them, and the end of its live window while it has a T-zero and is
- * not Ended.
+ * gives them, the end of its live window while it has a T-zero and is
+ * not Ended, its launch site and whether it is reviewed as its mission
+ * file gives them, and its rocket as its record names it.
  */
 export function missionListEntry(
   published: PublishedMission,
@@ -28,6 +29,9 @@ export function missionListEntry(
             published.liveWindowEndMissionClockSeconds,
         }),
     missionFile: published.files[1].path,
+    rocket: { name: published.rocket },
+    launchSite: { name: mission.launchSite.name },
+    reviewed: mission.reviewed,
   };
 }
 

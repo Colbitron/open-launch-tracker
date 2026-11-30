@@ -45,7 +45,7 @@ import type { Trajectory, TrajectoryPoint } from "../trajectory/trajectory";
 import { MalformedTrajectoriesError } from "../trajectory/well-formed";
 import { lifecycleStateAt } from "./lifecycle";
 import { readMissionDisplay } from "./mission-display";
-import { publishMissionList } from "./mission-list";
+import { missionListEntry, publishMissionList } from "./mission-list";
 import type { PublishedMission } from "./publish-mission";
 import {
   FIRST_REVISIONS,
@@ -636,6 +636,9 @@ describe("a second mission, invented here", () => {
         tZeroMs: Date.parse(tZero),
         liveWindowEndMissionClockSeconds: SHIP_CATCH_SECONDS,
         missionFile: "missions/invented-flight/mission.json",
+        rocket: { name: "Starship" },
+        launchSite: { name: "Starbase Pad 2" },
+        reviewed: true,
       },
       {
         missionId: "starship-flight-15",
@@ -644,6 +647,9 @@ describe("a second mission, invented here", () => {
         tZeroMs: PLAN.tZeroMs,
         liveWindowEndMissionClockSeconds: SHIP_CATCH_SECONDS,
         missionFile: "missions/starship-flight-15/mission.json",
+        rocket: { name: "Starship" },
+        launchSite: { name: "Starbase Pad 2" },
+        reviewed: true,
       },
     ]);
   });
@@ -713,6 +719,8 @@ describe("a generated record", () => {
       },
       statusFile,
     ]);
+    // The mission list says so too, so that it can be filtered by it.
+    expect(missionListEntry(fromGenerated).reviewed).toBe(false);
 
     // A marker that does not say where its times come from is refused,
     // never read as a hand-written record's.

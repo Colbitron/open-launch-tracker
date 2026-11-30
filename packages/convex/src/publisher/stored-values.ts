@@ -278,7 +278,10 @@ export function sameListEntry(
     a.lifecycleState === b.lifecycleState &&
     a.tZeroMs === b.tZeroMs &&
     a.liveWindowEndMissionClockSeconds === b.liveWindowEndMissionClockSeconds &&
-    a.missionFile === b.missionFile
+    a.missionFile === b.missionFile &&
+    a.rocket?.name === b.rocket?.name &&
+    a.launchSite?.name === b.launchSite?.name &&
+    a.reviewed === b.reviewed
   );
 }
 

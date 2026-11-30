@@ -490,6 +490,11 @@ const listEntryOf = (row: Doc<"publishedListEntries">): MissionListEntry => ({
         liveWindowEndMissionClockSeconds: row.liveWindowEndMissionClockSeconds,
       }),
   missionFile: row.missionFile,
+  ...(row.rocket === undefined ? {} : { rocket: { name: row.rocket.name } }),
+  ...(row.launchSite === undefined
+    ? {}
+    : { launchSite: { name: row.launchSite.name } }),
+  ...(row.reviewed === undefined ? {} : { reviewed: row.reviewed }),
 });
 
 /**

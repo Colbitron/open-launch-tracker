@@ -1,4 +1,9 @@
-import { fail, readObject, readOneOf } from "../../trajectory-file/read-json";
+import {
+  fail,
+  readBoolean,
+  readObject,
+  readOneOf,
+} from "../../trajectory-file/read-json";
 import { readPublishedPath } from "../addresses";
 import { LIFECYCLE_STATES } from "../lifecycle-state";
 import { at, parseJson } from "../../file-json";
@@ -14,12 +19,45 @@ import {
 import { MISSION_LIST_FORMAT, MISSION_LIST_VERSION } from "./format";
 import type { MissionList, MissionListEntry } from "./mission-list";
 
+/** The keys that come together or not at all. */
+const DESCRIBED_BY = ["rocket", "launchSite", "reviewed"] as const;
+
+/**
+ * Reads `rocket`, `launchSite` and `reviewed`, which an entry gives
+ * together or not at all: an entry written before the list carried them
+ * has none, and is read without them, so that it says nothing about
+ * whether the mission is reviewed.
+ */
+function readDescription(
+  json: Readonly<Record<string, unknown>>,
+  path: string,
+): Pick<MissionListEntry, (typeof DESCRIBED_BY)[number]> {
+  const given = DESCRIBED_BY.filter((key) => json[key] !== undefined);
+  if (given.length === 0) return {};
+  const missing = DESCRIBED_BY.filter((key) => json[key] === undefined);
+  if (missing.length > 0) {
+    fail(
+      path,
+      `gives "${given.join('", "')}" without "${missing.join('", "')}"; an entry gives "rocket", "launchSite" and "reviewed" together or none of them`,
+    );
+  }
+  const named = (key: "rocket" | "launchSite") => {
+    const object = readObject(json[key], `${path}.${key}`, ["name"]);
+    return { name: readName(object.name, `${path}.${key}.name`) };
+  };
+  return {
+    rocket: named("rocket"),
+    launchSite: named("launchSite"),
+    reviewed: readBoolean(json.reviewed, `${path}.reviewed`),
+  };
+}
+
 function readEntry(value: unknown, path: string): MissionListEntry {
   const json = readObject(
     value,
     path,
     ["missionId", "name", "lifecycleState", "missionFile"],
-    ["tZero", "liveWindowEndMissionClockSeconds"],
+    ["tZero", "liveWindowEndMissionClockSeconds", ...DESCRIBED_BY],
   );
   const lifecycleState = readOneOf(
     json.lifecycleState,
@@ -74,6 +112,7 @@ function readEntry(value: unknown, path: string): MissionListEntry {
       ? {}
       : { liveWindowEndMissionClockSeconds }),
     missionFile: readPublishedPath(json.missionFile, `${path}.missionFile`),
+    ...readDescription(json, path),
   };
 }
 
@@ -84,6 +123,15 @@ function readEntry(value: unknown, path: string): MissionListEntry {
  * it does not know are ignored and never copied.
  */
 export function parseMissionList(text: string): MissionList {
+  const { maxMissionListBytes } = PUBLISHED_FILE_LIMITS;
+  // A UTF-16 code unit is at least one byte of UTF-8, so a text longer than
+  // this in code units is longer in bytes too.
+  if (text.length > maxMissionListBytes) {
+    fail(
+      "file",
+      `is ${String(text.length)} characters long; a mission list is at most ${String(maxMissionListBytes)} bytes`,
+    );
+  }
   const file = readFile(
     parseJson(text),
     MISSION_LIST_FORMAT,

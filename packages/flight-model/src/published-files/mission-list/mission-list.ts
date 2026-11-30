@@ -6,10 +6,13 @@ import type { LifecycleState } from "../lifecycle-state";
  * shows a mission that is in its live window if there is one (the one
  * nearest its T-zero if there are several), and otherwise the next Upcoming
  * mission" (site.md). Each field is what that needs without opening the
- * mission's own files.
+ * mission's own files, and the rocket, the launch site and whether the
+ * mission is reviewed let a page filter and sort every mission the same
+ * way.
  *
- * The list repeats a few facts from each mission's own files, because it is
- * their index. A mission's page reads its own files and not these copies.
+ * The list repeats a few facts from each mission's own files, and the
+ * rocket from its record, because it is their index. A mission's page
+ * reads its own files and not these copies.
  */
 export interface MissionListEntry {
   /** The mission's identity, as in its mission file. */
@@ -37,6 +40,27 @@ export interface MissionListEntry {
    * published area.
    */
   readonly missionFile: string;
+  /**
+   * The mission's rocket, by the name its mission record gives it, such as
+   * "Falcon 9" or "SLS Block 1" (GLOSSARY.md, "Rocket").
+   *
+   * `rocket`, `launchSite` and `reviewed` come together or not at all. An
+   * entry written before the list carried them has none of the three, and
+   * says nothing about them: not that the mission is reviewed, nor that it
+   * is not.
+   */
+  readonly rocket?: { readonly name: string };
+  /**
+   * The mission's launch site, by name, as in its mission file, such as
+   * "Starbase Pad 2" (GLOSSARY.md, "Launch site"). With `rocket`.
+   */
+  readonly launchSite?: { readonly name: string };
+  /**
+   * Whether the mission has been reviewed, as in its mission file
+   * (GLOSSARY.md, "Reviewed"): false for every mission generated
+   * automatically. With `rocket`.
+   */
+  readonly reviewed?: boolean;
 }
 
 /** The mission list: every mission the site shows, in no particular order. */

@@ -17,6 +17,14 @@ export interface MissionListEntryJson {
   readonly tZero?: string;
   readonly liveWindowEndMissionClockSeconds?: number;
   readonly missionFile: string;
+  /**
+   * With `launchSite` and `reviewed`, or none of the three. Unlike the
+   * mission file's, `reviewed` is written whether true or false, since an
+   * entry without it is one written before the list carried it.
+   */
+  readonly rocket?: { readonly name: string };
+  readonly launchSite?: { readonly name: string };
+  readonly reviewed?: boolean;
 }
 
 export interface MissionListJson {

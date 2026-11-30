@@ -345,7 +345,69 @@ describe("publishNow", () => {
       confirmed: { status: { settingsChange: string } };
     };
     expect(romanStatus.confirmed.status.settingsChange).toBe(change?._id);
+
+    // Entries stored before the list carried a rocket, launch site and
+    // reviewed, as every entry is when that change is pushed: a mission's
+    // next publish stores its own and writes the list with them, and every
+    // other entry stays without them until its mission is published again.
+    await convex.db.transaction(async () => {
+      const { db } = convex.db.ctx();
+      const before = { rocket: undefined, launchSite: undefined };
+      for (const { _id } of convex.db.all("publishedListEntries")) {
+        await db.patch(_id, { ...before, reviewed: undefined });
+      }
+      for (const { _id, listEntry } of convex.db.all("publishedMissions")) {
+        await db.patch(_id, {
+          listEntry: {
+            ...(listEntry as object),
+            ...before,
+            reviewed: undefined,
+          },
+        });
+      }
+    });
+    const entryOf = (missionId: string) =>
+      (
+        JSON.parse(objects.get("v1/missions.json") ?? "") as {
+          missions: { missionId: string }[];
+        }
+      ).missions.find((entry) => entry.missionId === missionId);
+    const filled = await publishNow("nrol97");
+    expect(filled.files.at(-1)).toMatchObject({
+      kind: "missionList",
+      action: "written",
+    });
+    expect(entryOf("nrol97")).toMatchObject({
+      rocket: { name: "Falcon Heavy" },
+      launchSite: { name: "Launch Complex 39A" },
+      reviewed: true,
+    });
+    expect(entryOf("roman")).not.toHaveProperty("rocket");
   }, 30_000);
+
+  test("never stores an entry with only some of its rocket, launch site and reviewed, which the list's reader would refuse", async () => {
+    await convex.mutation(internal.missionSettings.seedFromFile, {});
+    await publishNow("nrol97");
+    const stored = convex.db.all("publishedListEntries");
+    await expect(
+      convex.mutation(internal.publisherRecords.listEntries, {
+        runId: "any",
+        missionId: "nrol97",
+        entry: {
+          missionId: "nrol97",
+          name: "NROL-97",
+          lifecycleState: "Upcoming",
+          missionFile: "missions/nrol97/mission.json",
+          rocket: { name: "Falcon Heavy" },
+        },
+        statusFileSha256: "",
+        settingsChange: null,
+      }),
+    ).rejects.toThrow(
+      'the entry of nrol97 gives "rocket" without "launchSite", "reviewed"',
+    );
+    expect(convex.db.all("publishedListEntries")).toEqual(stored);
+  });
 
   test("a mission ended by the command is published Ended at its next publish, and the command says when a publish is needed", async () => {
     await convex.mutation(internal.missionSettings.seedFromFile, {});

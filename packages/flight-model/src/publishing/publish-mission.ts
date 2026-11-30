@@ -200,6 +200,11 @@ export interface PublishedMission {
   /** The end of the live window, which the mission list carries. */
   readonly liveWindowEndMissionClockSeconds: number;
   /**
+   * The rocket's name, from the mission record (`plan.rocket`), which the
+   * mission list carries and the mission file does not.
+   */
+  readonly rocket: string;
+  /**
    * The three files, in the order a publisher must write them: the
    * trajectory file and the mission file before the status file that
    * names them.
@@ -1401,6 +1406,7 @@ function publish(
     status,
     trajectories,
     liveWindowEndMissionClockSeconds: liveWindowEndMissionClockSeconds(plan),
+    rocket: plan.rocket,
     files: [
       { path: trajectoryPath, text: trajectoryText },
       { path: missionFilePath(missionId), text: serializeMissionFile(mission) },

@@ -1,3 +1,4 @@
+import { utf8ByteLength } from "../../file-json";
 import { fail } from "../../trajectory-file/read-json";
 import { PUBLISHED_FILE_LIMITS } from "../limits";
 import { instantJson, roundedMissionClockSeconds } from "../read";
@@ -105,23 +106,6 @@ function sourcesJson(
     }
   }
   return json;
-}
-
-/** The length of a text in bytes of UTF-8. */
-function utf8ByteLength(text: string): number {
-  let bytes = 0;
-  for (const character of text) {
-    const codePoint = character.codePointAt(0) ?? 0;
-    bytes +=
-      codePoint < 0x80
-        ? 1
-        : codePoint < 0x800
-          ? 2
-          : codePoint < 0x10000
-            ? 3
-            : 4;
-  }
-  return bytes;
 }
 
 /**

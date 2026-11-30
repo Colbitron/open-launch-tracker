@@ -1357,7 +1357,7 @@ An Active or Ended mission has a `tZero`. `liveWindowEndMissionClockSeconds`, th
 
 What the home page does with it: list the missions by lifecycle state, and choose the one for the globe ([site.md](../../docs/spec/site.md), "Pages"). A mission is in its live window from an hour before its T-zero until `liveWindowEndMissionClockSeconds` after it; among those in their live windows, show the one whose T-zero is nearest the present moment; with none, show the Upcoming mission with the earliest T-zero still to come. Then read that mission's mission file.
 
-One file is enough. An Ended entry such as Starlink Group 10-123's is 282 bytes written with its rocket, launch site and reviewed (188 without), and one with a live window, such as Flight 15's above, 305. The MVP's missions, about 210 and nearly all Ended, are about 60 KB written and a few kilobytes compressed; at SpaceX's present launch rate the list grows by about 45 KB a year. `PUBLISHED_FILE_LIMITS.maxMissions` allows 10 000 missions, about 3 MB. If it ever needs splitting, that is a breaking change under the version policy below, since an older reader would show only part of the list.
+One file is enough. An Ended entry such as Starlink Group 10-123's is 282 bytes written with its rocket, launch site and reviewed (188 without), and one with a live window, such as Flight 15's above, 305. The MVP's missions, about 210 and nearly all Ended, are about 60 KB written and a few kilobytes compressed; at SpaceX's present launch rate the list grows by about 45 KB a year. `PUBLISHED_FILE_LIMITS.maxMissions` allows 10 000 missions, about 3 MB with entries like today's. The list is also at most `PUBLISHED_FILE_LIMITS.maxMissionListBytes`, 4 MiB of UTF-8, the cap every build of the site has read it with: the writer refuses a larger list and the reader refuses longer text, so a list a page would refuse is never published, and with names near the longest allowed fewer than 10 000 missions fit. Raising the cap is a breaking change, as a site built before would refuse the larger list as malformed. If it ever needs splitting, that is a breaking change under the version policy below, since an older reader would show only part of the list.
 
 ### The sources file
 
@@ -1416,7 +1416,7 @@ Each reader enforces `PUBLISHED_FILE_LIMITS`, so each check takes time in propor
 
 | Limit                                                                                                          | Value                                | Same as the trajectory file's |
 | -------------------------------------------------------------------------------------------------------------- | ------------------------------------ | ----------------------------- |
-| Characters in a mission id, vehicle id, event name, outcome kind or reporter, or mission, vehicle or site name | 200                                  | `maxNameLength`               |
+| Characters in a mission id, vehicle id, event name, outcome kind or reporter, or mission, vehicle, rocket or site name | 200                                  | `maxNameLength`               |
 | Characters in an event's wording                                                                               | 500                                  |                               |
 | Characters in an address                                                                                       | 1000                                 |                               |
 | Vehicles in a mission; outcomes; upgraded trajectories                                                         | 1000                                 | `maxTrajectories`             |
@@ -1427,6 +1427,7 @@ Each reader enforces `PUBLISHED_FILE_LIMITS`, so each check takes time in propor
 | A hold, before T-zero                                                                                          | 172 800 s, two days                  |                               |
 | Instants                                                                                                       | 1957-01-01 to before 2100-01-01, UTC |                               |
 | Missions in the list                                                                                           | 10 000                               |                               |
+| Mission list                                                                                                   | 4 194 304 bytes, 4 MiB               |                               |
 | Mission-file and trajectory-file revision                                                                      | 10⁹                                  |                               |
 | Status file                                                                                                    | 8 192 bytes                          |                               |
 

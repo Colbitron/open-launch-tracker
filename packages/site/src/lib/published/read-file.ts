@@ -66,8 +66,9 @@ const MEBIBYTE = 1024 * 1024;
  * limits (its README, "Limits" and "The trajectory file"): what a file of
  * that kind can reach with every limit its reader enforces at once, with
  * room to spare, since the library gives most of them as "about". Only the
- * status file's is a number the library exports; the others are this
- * site's reading of the library's figures, and change with them.
+ * status file's and the mission list's are numbers the library exports;
+ * the others are this site's reading of the library's figures, and change
+ * with them.
  */
 export const MAX_FILE_BYTES = {
   /** `PUBLISHED_FILE_LIMITS.maxStatusFileBytes`, 8 192, which its reader enforces. */
@@ -76,8 +77,8 @@ export const MAX_FILE_BYTES = {
   mission: 16 * MEBIBYTE,
   /** The most points and labels a trajectory file may hold are "about 80 MB of file". */
   trajectory: 128 * MEBIBYTE,
-  /** The most missions the list may hold are "about 3 MB". */
-  "mission-list": 4 * MEBIBYTE,
+  /** `PUBLISHED_FILE_LIMITS.maxMissionListBytes`, 4 MiB, which its writer and reader enforce. */
+  "mission-list": PUBLISHED_FILE_LIMITS.maxMissionListBytes,
   /** `MAX_SOURCES_FILE_BYTES`, 8 192, which its reader enforces. */
   sources: MAX_SOURCES_FILE_BYTES,
 } as const satisfies Record<FileKind, number>;

@@ -77,6 +77,22 @@ describe("the mission list", () => {
     expect({}).not.toHaveProperty("polluted");
   });
 
+  test("is never written larger than every page reads, which allows fewer missions with long names", () => {
+    // As many missions as the list allows, each named at the longest.
+    const crowded: MissionList = {
+      missions: Array.from({ length: 10_000 }, (_, index) => ({
+        ...ended[0],
+        missionId: `mission-${String(index)}`,
+        name: "n".repeat(200),
+        missionFile: `missions/mission-${String(index)}/mission.json`,
+        lifecycleState: "Ended",
+      })),
+    };
+    expect(() => serializeMissionList(crowded)).toThrow(
+      /^file: would be \d+ bytes; a mission list is at most 4194304$/,
+    );
+  });
+
   test("refuses malformed and hostile input", () => {
     expectRefused(parseMissionList, [
       [
@@ -146,8 +162,12 @@ describe("the mission list", () => {
         "file.missions: holds 10001 entries; at most 10000 allowed",
       ],
       [
-        edited(text, "missions[0].name", () => "n".repeat(5_000_000)),
-        "file.missions[0].name: is 5000000 characters long; at most 200 allowed",
+        edited(text, "missions[0].name", () => "n".repeat(500_000)),
+        "file.missions[0].name: is 500000 characters long; at most 200 allowed",
+      ],
+      [
+        " ".repeat(4_194_304) + text,
+        `file: is ${String(4_194_304 + text.length)} characters long; a mission list is at most 4194304 bytes`,
       ],
     ]);
   });

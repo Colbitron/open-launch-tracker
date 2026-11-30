@@ -123,6 +123,15 @@ function readEntry(value: unknown, path: string): MissionListEntry {
  * it does not know are ignored and never copied.
  */
 export function parseMissionList(text: string): MissionList {
+  const { maxMissionListBytes } = PUBLISHED_FILE_LIMITS;
+  // A UTF-16 code unit is at least one byte of UTF-8, so a text longer than
+  // this in code units is longer in bytes too.
+  if (text.length > maxMissionListBytes) {
+    fail(
+      "file",
+      `is ${String(text.length)} characters long; a mission list is at most ${String(maxMissionListBytes)} bytes`,
+    );
+  }
   const file = readFile(
     parseJson(text),
     MISSION_LIST_FORMAT,

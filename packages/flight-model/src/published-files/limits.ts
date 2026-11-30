@@ -71,9 +71,21 @@ export const PUBLISHED_FILE_LIMITS = {
   endOfInstantsMs: Date.UTC(2100, 0, 1),
   /**
    * The most missions in the mission list: decades of SpaceX's present
-   * launch rate, and about 2 MB of list at under 200 bytes a mission.
+   * launch rate. Entries like today's are 280 to 310 bytes each with their
+   * rocket, launch site and reviewed, so 10 000 of them would be about
+   * 3 MB; entries with longer names, which the name limit allows, reach
+   * `maxMissionListBytes` first, so that bounds the list, not this.
    */
   maxMissions: 10_000,
+  /**
+   * The largest mission list, in bytes of UTF-8, 4 MiB: the cap every
+   * build of the site has read it with. Its writer refuses to exceed it,
+   * so a list a page would refuse is never published, and its reader
+   * refuses text longer than that in UTF-16 code units, which are never
+   * more than the bytes. Raising it is a change to the files: a site built
+   * before would refuse the larger list as malformed.
+   */
+  maxMissionListBytes: 4 * 1024 * 1024,
   /**
    * The highest revision of a mission file or a trajectory file. A revision
    * is a whole number that stays exact in JavaScript far beyond this.

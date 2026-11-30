@@ -52,3 +52,20 @@ export function rounded(value: number, decimalPlaces: number): number {
   // Adding zero turns a rounded −0 into 0.
   return Math.round(value * factor) / factor + 0;
 }
+
+/** The length of a text in bytes of UTF-8. */
+export function utf8ByteLength(text: string): number {
+  let bytes = 0;
+  for (const character of text) {
+    const codePoint = character.codePointAt(0) ?? 0;
+    bytes +=
+      codePoint < 0x80
+        ? 1
+        : codePoint < 0x800
+          ? 2
+          : codePoint < 0x10000
+            ? 3
+            : 4;
+  }
+  return bytes;
+}

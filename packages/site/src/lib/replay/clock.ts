@@ -103,13 +103,13 @@ export const LONGEST_COUNTED_GAP_MS = 250;
 
 /**
  * How long before T-zero a clock that cannot be live opens when no moment
- * is asked for, in seconds of mission clock. Ten seconds before liftoff,
- * so that a replay opens on the flight about to start, a press of Run
- * away, rather than at the start of its coverage, which can be most of an
- * hour earlier with nothing moving. The number is the project's choice
- * (packages/site/README.md, "Refreshing").
+ * is asked for, in seconds of mission clock. Fifteen seconds before
+ * liftoff, so that a replay opens on the flight about to start, a press of
+ * Run away, rather than at the start of its coverage, which can be most of
+ * an hour earlier with nothing moving. The number is the maintainer's
+ * choice (packages/site/README.md, "Refreshing").
  */
-export const OPENS_BEFORE_LIFTOFF_SECONDS = 10;
+export const OPENS_BEFORE_LIFTOFF_SECONDS = 15;
 
 /**
  * The moment a clock that cannot be live opens at, paused, when no moment

@@ -1,0 +1,409 @@
+<!--
+  The Missions page's table: one row a mission, its name the row's header
+  and the link to its page, then its mission state, T-zero in the viewer's
+  time and in UTC, its rocket and its launch site. The rows are in two
+  groups, each a tbody under a header row: Upcoming and Active, then Ended.
+
+  Mission, T-zero, Rocket and Launch site are sorted by their headings,
+  each a button; the column sorted by carries aria-sort, and pressing it
+  again turns the order round. Mission state is not sorted by, since the
+  groups already put the states in order.
+
+  On a narrow screen there is no room for five columns: the column
+  headings are kept for assistive technology alone, and each row is a
+  card, the name and state on its first line, T-zero under them, then the
+  rocket and launch site. The sheet's "Sort by" stands in for the
+  headings there.
+-->
+<script lang="ts">
+  import type { MissionListEntry } from "@open-launch-tracker/flight-model";
+  import { resolve } from "$app/paths";
+  import type { Formatters } from "#lib/format.js";
+  import { getTranslator } from "#lib/i18n.js";
+  import { missionQuery } from "#lib/mission-address.js";
+  import {
+    launchSiteOf,
+    rocketOf,
+    type MissionsShown,
+  } from "#lib/missions-page/missions-table.js";
+  import {
+    NOT_LISTED,
+    type MissionsView,
+    type SortColumn,
+  } from "#lib/missions-page/missions-view.js";
+
+  interface Props {
+    shown: MissionsShown;
+    view: MissionsView;
+    fmt: Formatters;
+    /** The present, to give a T-zero's year when it is not this year. */
+    presentMs: number;
+    onsort: (column: SortColumn) => void;
+  }
+
+  const { shown, view, fmt, presentMs, onsort }: Props = $props();
+
+  const t = getTranslator();
+
+  const COLUMNS = [
+    { column: "mission", heading: "missions.columns.mission" },
+    { column: undefined, heading: "missions.columns.state" },
+    { column: "t-zero", heading: "missions.columns.tZero" },
+    { column: "rocket", heading: "missions.columns.rocket" },
+    { column: "launch-site", heading: "missions.columns.launchSite" },
+  ] as const;
+</script>
+
+{#snippet listed(name: string)}
+  {#if name === NOT_LISTED}
+    <span class="not-listed">{t("missions.notListed")}</span>
+  {:else}
+    <bdi>{name}</bdi>
+  {/if}
+{/snippet}
+
+{#snippet row(mission: MissionListEntry)}
+  <tr>
+    <th scope="row" class="mission">
+      <a href={resolve(`mission/${missionQuery(mission.missionId)}`)}
+        ><bdi>{mission.name}</bdi></a
+      >
+      {#if mission.reviewed === true}
+        <span class="tag">{t("missions.reviewed")}</span>
+      {/if}
+    </th>
+    <td class="state">
+      <span class="state-{mission.lifecycleState}">
+        <svg viewBox="0 0 10 10" aria-hidden="true" focusable="false">
+          {#if mission.lifecycleState === "Upcoming"}
+            <circle cx="5" cy="5" r="3.25" />
+          {:else if mission.lifecycleState === "Active"}
+            <circle cx="5" cy="5" r="4" />
+          {:else}
+            <path d="M1.5 5h7" />
+          {/if}
+        </svg>
+        {t(`lifecycle.${mission.lifecycleState}`)}
+      </span>
+    </td>
+    <td class="t-zero">
+      {#if mission.tZeroMs === undefined}
+        <span class="not-listed">{t("missions.tZeroNotYetKnown")}</span>
+      {:else}
+        {@const when = fmt.listTime(mission.tZeroMs, presentMs)}
+        <time datetime={new Date(mission.tZeroMs).toISOString()}
+          ><bdi>{when.local}</bdi></time
+        >
+        <bdi class="utc">{when.utc}</bdi>
+      {/if}
+    </td>
+    <td class="rocket">{@render listed(rocketOf(mission))}</td>
+    <td class="site">{@render listed(launchSiteOf(mission))}</td>
+  </tr>
+{/snippet}
+
+<table>
+  <caption class="visually-hidden">
+    {t("missions.caption", {
+      order: t(`missions.sort.${view.sort}.${view.order}`),
+    })}
+  </caption>
+  <thead>
+    <tr>
+      {#each COLUMNS as { column, heading } (heading)}
+        {#if column === undefined}
+          <th scope="col" class="col-state"
+            ><span class="heading">{t(heading)}</span></th
+          >
+        {:else}
+          {@const sorted = view.sort === column}
+          <th
+            scope="col"
+            class="col-{column}"
+            aria-sort={sorted ? view.order : undefined}
+          >
+            <button
+              type="button"
+              class="heading"
+              onclick={() => {
+                onsort(column);
+              }}
+            >
+              {t(heading)}
+              {#if sorted}
+                <svg
+                  class="arrow"
+                  class:up={view.order === "ascending"}
+                  viewBox="0 0 12 12"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="M2 4.5l4 4 4-4" />
+                </svg>
+              {/if}
+            </button>
+          </th>
+        {/if}
+      {/each}
+    </tr>
+  </thead>
+  {#each shown.groups as group (group.kind)}
+    <tbody>
+      <tr class="group">
+        <th scope="rowgroup" colspan="5">
+          <span class="group-name">{t(`missions.groups.${group.kind}`)}</span>
+          <span class="group-count"
+            >{t("missions.count", {
+              count: group.missions.length,
+              formatted: fmt.count(group.missions.length),
+            })}</span
+          >
+        </th>
+      </tr>
+      {#each group.missions as mission (mission.missionId)}
+        {@render row(mission)}
+      {/each}
+    </tbody>
+  {/each}
+</table>
+
+<style>
+  table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  th {
+    font-weight: inherit;
+    text-align: start;
+  }
+
+  thead th {
+    position: sticky;
+    z-index: 1;
+    inset-block-start: 0;
+    padding: 0;
+    border-block-end: 1px solid var(--color-control-edge);
+    background-color: var(--color-space);
+    color: var(--color-text-muted);
+    font-size: var(--text-s);
+    white-space: nowrap;
+  }
+
+  .heading {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: var(--control-size);
+    margin: 0;
+    padding: 0 var(--space-s) 0 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+  }
+
+  button.heading {
+    cursor: pointer;
+  }
+
+  button.heading:hover {
+    color: var(--color-text);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  button.heading:focus-visible {
+    outline-offset: -0.125rem;
+  }
+
+  th[aria-sort] .heading {
+    color: var(--color-text);
+    font-weight: 650;
+  }
+
+  .arrow {
+    flex: none;
+    inline-size: 0.6875rem;
+    block-size: 0.6875rem;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.8;
+  }
+
+  .arrow.up {
+    rotate: 180deg;
+  }
+
+  /* A group's header row: its name in the heading typeface, the number of
+     its missions at the row's end. */
+  .group th {
+    padding: 1.25rem var(--space-s) 0.375rem 0;
+    border-block-end: 1px solid var(--color-control-edge);
+  }
+
+  .group-name {
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    font-weight: 700;
+  }
+
+  .group-count {
+    float: inline-end;
+    color: var(--color-text-muted);
+    font-size: var(--text-s);
+  }
+
+  tbody th,
+  td {
+    padding: 0.75rem var(--space-s) 0.75rem 0;
+    border-block-end: 1px solid var(--color-border);
+    vertical-align: baseline;
+  }
+
+  .mission a {
+    font-weight: 600;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    overflow-wrap: anywhere;
+  }
+
+  .mission a:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  .tag {
+    display: inline-block;
+    margin-inline-start: var(--space-xs);
+    padding: 0 0.375rem;
+    border: 1px solid var(--color-control-edge);
+    border-radius: 0.25rem;
+    color: var(--color-text-muted);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    vertical-align: 0.1em;
+    white-space: nowrap;
+  }
+
+  .state span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    white-space: nowrap;
+  }
+
+  .state svg {
+    inline-size: 0.625em;
+    block-size: 0.625em;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.5;
+  }
+
+  .state-Active svg {
+    fill: currentcolor;
+    stroke: none;
+  }
+
+  .t-zero time {
+    display: block;
+    white-space: nowrap;
+  }
+
+  .utc {
+    display: block;
+    color: var(--color-text-muted);
+    font-size: var(--text-s);
+    white-space: nowrap;
+  }
+
+  .not-listed {
+    color: var(--color-text-muted);
+  }
+
+  .col-state {
+    inline-size: 1%;
+  }
+
+  /* Where the page is wide enough, a rocket's or a site's name keeps to
+     one line, and only the mission's name wraps. */
+  @media (width >= 80rem) {
+    .rocket,
+    .site {
+      white-space: nowrap;
+    }
+  }
+
+  /* Narrow: each row a card, its cells placed on a grid. The column
+     headings stay for assistive technology. */
+  @media (width < 62rem) {
+    thead {
+      position: absolute;
+      clip-path: inset(50%);
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    tbody tr {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0.125rem var(--space-s);
+      padding-block: 0.75rem;
+      border-block-end: 1px solid var(--color-border);
+    }
+
+    tbody th,
+    td {
+      padding: 0;
+      border: 0;
+    }
+
+    tr.group {
+      display: block;
+      padding-block: 1.25rem 0.375rem;
+      border-block-end-color: var(--color-control-edge);
+    }
+
+    .group th {
+      display: block;
+      padding: 0;
+      border: 0;
+    }
+
+    .mission {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .state {
+      grid-column: 2;
+      grid-row: 1;
+      color: var(--color-text-muted);
+      font-size: var(--text-s);
+    }
+
+    .t-zero {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0 var(--space-xs);
+    }
+
+    .rocket,
+    .site {
+      color: var(--color-text-muted);
+      font-size: var(--text-s);
+    }
+
+    .site {
+      text-align: end;
+    }
+  }
+</style>

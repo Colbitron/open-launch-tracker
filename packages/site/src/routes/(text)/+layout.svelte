@@ -8,24 +8,20 @@
   globe page; the place left brings a mission back as it was when the
   visitor returns to it.
 
-  The way back to the missions, "Missions", is first in the text, above
-  the page's title, at every width. The text keeps to the reading measure
-  at the start of the page's width, under the site's name.
+  The way to the missions is the header's "Missions", at every width, so
+  the text starts with the page's title. The text keeps to the reading
+  measure at the start of the page's width, under the site's name.
 
   The styles of what a page puts in its text (its title, lede, running
   text, sections and links) are in text-page.css, for every text page.
 -->
 <script lang="ts">
   import "./text-page.css";
-  import { resolve } from "$app/paths";
-  import { getTranslator } from "#lib/i18n.js";
   import PageFooter from "#lib/site/PageFooter.svelte";
   import PageHeader from "#lib/site/PageHeader.svelte";
   import type { LayoutProps } from "./$types";
 
   const { children }: LayoutProps = $props();
-
-  const t = getTranslator();
 </script>
 
 <div class="text-page">
@@ -35,15 +31,6 @@
     <!-- What a list beside the text, such as the FAQ's questions, is
          placed against. -->
     <div class="text">
-      <p class="back">
-        <a href={resolve("/(globe)")}>
-          <!-- A chevron that points to the start, whichever side that is. -->
-          <svg viewBox="0 0 8 12" aria-hidden="true" focusable="false">
-            <path d="M6.5 1 1.5 6l5 5" />
-          </svg>
-          {t("textPage.back")}
-        </a>
-      </p>
       {@render children()}
     </div>
   </main>
@@ -80,46 +67,6 @@
     position: relative;
     max-inline-size: var(--measure-read);
     overflow-wrap: break-word;
-  }
-
-  /* The way back: a link 44 CSS pixels tall for a finger, the extra taken
-     back out of the flow so that the title sits as close below its words
-     as the lede sits below the title. */
-  .back {
-    margin-block: 0 var(--space-s);
-    font-size: var(--text-m);
-    line-height: 1.5;
-  }
-
-  .back a {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.375rem;
-    min-block-size: var(--control-size);
-    margin-block: calc((1lh - var(--control-size)) / 2);
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.2em;
-  }
-
-  .back a:hover {
-    text-decoration-thickness: 2px;
-  }
-
-  .back svg {
-    flex: none;
-    inline-size: 0.5rem;
-    block-size: 0.75rem;
-    fill: none;
-    stroke: currentcolor;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-
-  /* The document's direction, not :dir(), which the build's CSS minifier
-     rewrites into a list of languages (README, "Translation"). */
-  :global([dir="rtl"]) .back svg {
-    scale: -1 1;
   }
 
   @media (min-width: 80rem) {

@@ -1,7 +1,8 @@
 <!--
-  The header of a page with no globe, such as About or the FAQ: a bar across
-  the page with the site's name, which leads to the home page, the site's
-  navigation (About, FAQ and Status, from src/lib/site/site-pages.ts), and
+  The header of a page with no globe, such as Missions, About or the FAQ: a
+  bar across the page with the site's name, which leads to the home page,
+  the site's navigation (Missions, About, FAQ and Status, from
+  src/lib/site/site-pages.ts), and
   the settings at its end. The skip link comes first, hidden until it has
   the keyboard's focus. A globe page has the site name's box instead
   (SiteHeader.svelte), which floats over the globe.

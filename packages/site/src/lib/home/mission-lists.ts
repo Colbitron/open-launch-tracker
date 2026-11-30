@@ -111,9 +111,10 @@ export function findTerms(text: string): string[] {
 /**
  * Text as it is compared when finding a mission by name: with accents
  * and other marks taken off, each curly apostrophe made straight (the
- * names have both "SDA’s" and "SDA's"), and in lower case.
+ * names have both "SDA’s" and "SDA's"), and in lower case. The Missions
+ * page finds by name the same way (src/lib/missions-page/missions-table.ts).
  */
-function foldedForFinding(text: string): string {
+export function foldedForFinding(text: string): string {
   return text
     .normalize("NFKD")
     .replace(/\p{M}/gu, "")

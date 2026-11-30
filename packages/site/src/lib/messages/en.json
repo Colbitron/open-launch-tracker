@@ -5,6 +5,7 @@
     "aboutThisSite": "About this site",
     "navigation": "Site",
     "pages": {
+      "missions": "Missions",
       "about": "About",
       "faq": "FAQ",
       "credits": "Credits",
@@ -14,9 +15,6 @@
   },
   "layout": {
     "skipToContent": "Skip to main content"
-  },
-  "textPage": {
-    "back": "Missions"
   },
   "about": {
     "title": "About · Open Launch Tracker",
@@ -228,7 +226,7 @@
       "kept": "Your choice is kept in this browser.",
       "notKept": "This browser is not keeping your choice: it lasts until this page is closed or reloaded.",
       "sentLead": "What is sent",
-      "sent": "{{lead}}, once you allow analytics, and nothing else: each page you open; each mission you open, by its id; and, once for each mission you watch, each of the replay controls you use, by its name. There are no recordings of your screen, no clicks or key presses, and nothing you type.",
+      "sent": "{{lead}}, once you allow analytics, and nothing else: each page you open; each mission you open, by its id; and, once for each mission you watch, each of the replay controls you use, by its name. There are no recordings of your screen, no clicks or key presses, and nothing you type, but for one thing: the Missions page keeps the name you search for in its address, with the filters and the order you chose, and a page's address is sent with each event, as below, so the words you search for there may be recorded. Changing them is not a page view of its own.",
       "withEach": "With each of these, PostHog's library also sends its standard properties, which say nothing about who you are: the page's address and, for a page view, its title, and the page before it, how far that one was scrolled and how long it was open; your browser and operating system, with their versions, the browser's own description of itself (its user agent), the kind of device and, on a phone or tablet, its model, and the size of your screen and window; your language and time zone; where you came from, for this page and for the start of your visit: the address of the page you came from, any campaign tags in the address you arrived at, and, from a search engine that passes them on, its name and the words you searched for; random ids that it keeps in your browser, for this browser, this visit, this tab and this page view, so that one visitor's pages, and one visit's, can be counted together; and details of its own, such as its version. The site never tells PostHog who you are, and PostHog keeps no profile of you.",
       "where": "They are sent to PostHog's servers in the United States, at {{host}}.",
       "ipLead": "Your IP address",
@@ -403,6 +401,83 @@
     "endedFoundStatus_one": "{{shown}} of {{total}} Ended missions has a matching name.",
     "endedFoundStatus_other": "{{shown}} of {{total}} Ended missions have a matching name.",
     "endedNoneFound": "No Ended mission has “{{text}}” in its name."
+  },
+  "missions": {
+    "title": "Missions · Open Launch Tracker",
+    "description": "Every mission Open Launch Tracker shows, live and in replay: find one by name, filter them by mission state, rocket, launch site, T-zero and review, and sort them by any column.",
+    "heading": "Missions",
+    "summary": "{{upcoming}} Upcoming, {{active}} Active, {{ended}} Ended.",
+    "noScript": "This page needs JavaScript to list the missions.",
+    "unreadable": "The list of missions could not be read. Reload the page to try again.",
+    "none": "No mission is published yet.",
+    "search": "Find a mission by name",
+    "searchClear": "Clear the name",
+    "filters": "Filters",
+    "filterAndSort": "Filter and sort",
+    "close": "Close",
+    "sortBy": "Sort by",
+    "sort": {
+      "t-zero": {
+        "descending": "T-zero, latest first",
+        "ascending": "T-zero, earliest first"
+      },
+      "mission": {
+        "ascending": "Mission, A to Z",
+        "descending": "Mission, Z to A"
+      },
+      "rocket": {
+        "ascending": "Rocket, A to Z",
+        "descending": "Rocket, Z to A"
+      },
+      "launch-site": {
+        "ascending": "Launch site, A to Z",
+        "descending": "Launch site, Z to A"
+      }
+    },
+    "filter": {
+      "states": "Mission state",
+      "rockets": "Rocket",
+      "launchSites": "Launch site",
+      "tZero": "T-zero between",
+      "from": "From",
+      "to": "To",
+      "reviewed": "Record",
+      "reviewedValue": {
+        "reviewed": "Reviewed",
+        "not-reviewed": "Not reviewed",
+        "not-listed": "Not listed yet"
+      },
+      "count_one": "({{formatted}} mission)",
+      "count_other": "({{formatted}} missions)"
+    },
+    "notListed": "Not listed yet",
+    "notListedNote": "“Not listed yet”: the site's list of missions does not give this mission's rocket, launch site or whether it is reviewed yet. It will once the mission is next published.",
+    "count_one": "{{formatted}} mission",
+    "count_other": "{{formatted}} missions",
+    "found_one": "{{shown}} of {{total}} mission",
+    "found_other": "{{shown}} of {{total}} missions",
+    "clearFilters": "Clear filters",
+    "show_one": "Show {{formatted}} mission",
+    "show_other": "Show {{formatted}} missions",
+    "copyLink": "Copy link to this view",
+    "copied": "Link copied.",
+    "notCopied": "The link could not be copied. Copy it from the address bar.",
+    "noneFound": "No mission matches this view.",
+    "noneFoundNamed": "No mission with “{{text}}” in its name matches this view.",
+    "columns": {
+      "mission": "Mission",
+      "state": "Mission state",
+      "tZero": "T-zero",
+      "rocket": "Rocket",
+      "launchSite": "Launch site"
+    },
+    "caption": "Missions: Upcoming and Active first, then Ended. Sorted by {{order}}.",
+    "groups": {
+      "upcoming-and-active": "Upcoming and Active",
+      "ended": "Ended"
+    },
+    "reviewed": "Reviewed",
+    "tZeroNotYetKnown": "Not yet known"
   },
   "missionPage": {
     "title": "Mission · $t(site.name)",

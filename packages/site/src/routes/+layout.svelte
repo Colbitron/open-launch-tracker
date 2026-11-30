@@ -3,14 +3,16 @@
   translator, and the viewer's choices for the whole site, each kept in
   their browser, which the settings in the site name's box show.
 
-  Below it are two kinds of page, each with a layout of its own:
+  Below it are three kinds of page:
   - the globe pages, the home page and the mission page, in (globe): the
     globe, with the interface around it, and the site name's box over it
     (src/lib/site/SiteHeader.svelte);
   - the text pages, such as About and the FAQ, in (text): the text alone,
     with no globe, so that no CesiumJS file is requested for them, under a
-    header across the page (src/lib/site/PageHeader.svelte).
-  Both have the same standing line in their footer
+    header across the page (src/lib/site/PageHeader.svelte);
+  - the Missions page, in missions/, which has the text pages' header and
+    footer around a table of every mission, and no globe either.
+  All have the same standing line in their footer
   (src/lib/site/StandingLine.svelte).
 
   It also preloads the heading typeface (src/lib/fonts/README.md), which
@@ -18,7 +20,9 @@
 
   In a build with analytics, it also holds the question about them
   (src/lib/analytics/AnalyticsQuestion.svelte), and once a visitor has
-  allowed them, says each move within the site as a page view.
+  allowed them, says each move to another page within the site as a page
+  view. A move that stays on the Missions page, which only changes the
+  view the address holds, such as a filter or the order, is not one.
 -->
 <script lang="ts">
   import "../app.css";
@@ -35,6 +39,7 @@
   import { provideNightImageryChoice } from "#lib/night-imagery-choice.svelte.js";
   import { provideVehicleDisplayChoice } from "#lib/vehicle-display-choice.svelte.js";
   import { provideUnitsPreference } from "#lib/units.svelte.js";
+  import { MISSIONS_PAGE } from "#lib/site/site-pages.js";
   import type { LayoutProps } from "./$types";
 
   const { data, children }: LayoutProps = $props();
@@ -55,10 +60,21 @@
   // it is "on".
   provideAnalyticsChoice(siteAnalytics, analyticsOffered);
 
-  // Each move within the site, once analytics are on: the page on which they
-  // start sends its own page view (src/lib/analytics/analytics.ts).
+  // Each move to another page within the site, once analytics are on: the
+  // page on which they start sends its own page view
+  // (src/lib/analytics/analytics.ts). The Missions page keeps its view in
+  // its address and moves to each change of it (src/routes/missions/), so
+  // that back and forward go between views; those moves stay on one page.
   afterNavigate((navigation) => {
-    if (navigation.type !== "enter") siteAnalytics.pageView();
+    if (navigation.type === "enter") return;
+    const missionsPage = `/${MISSIONS_PAGE.path}`;
+    if (
+      navigation.from?.url.pathname === missionsPage &&
+      navigation.to?.url.pathname === missionsPage
+    ) {
+      return;
+    }
+    siteAnalytics.pageView();
   });
 </script>
 

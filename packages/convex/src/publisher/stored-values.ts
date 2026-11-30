@@ -260,12 +260,27 @@ export const missionListEntryValidator = v.object({
   tZeroMs: v.optional(v.number()),
   liveWindowEndMissionClockSeconds: v.optional(v.number()),
   missionFile: v.string(),
-  // Together or not at all; an entry stored before the list carried them
-  // has none.
+  // Together or not at all, which the validator cannot say, so
+  // `listEntries` refuses an entry with only some (`partlyDescribed`); an
+  // entry stored before the list carried them has none.
   rocket: v.optional(v.object({ name: v.string() })),
   launchSite: v.optional(v.object({ name: v.string() })),
   reviewed: v.optional(v.boolean()),
 });
+
+/**
+ * Why an entry may not be stored, or `null`: it gives some of `rocket`,
+ * `launchSite` and `reviewed` but not all, which the mission list's reader
+ * refuses, so that every later write of the list would fail.
+ */
+export function partlyDescribed(entry: MissionListEntry): string | null {
+  const keys = ["rocket", "launchSite", "reviewed"] as const;
+  const given = keys.filter((key) => entry[key] !== undefined);
+  const missing = keys.filter((key) => entry[key] === undefined);
+  return given.length === 0 || missing.length === 0
+    ? null
+    : `the entry of ${entry.missionId} gives "${given.join('", "')}" without "${missing.join('", "')}"; an entry gives "rocket", "launchSite" and "reviewed" together or none of them`;
+}
 
 /** Whether two mission-list entries are the same, field by field, whatever order the store gives their keys in. */
 export function sameListEntry(

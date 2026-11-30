@@ -21,7 +21,11 @@ const MISSIONS = 220;
 const RUN = "measure-run";
 const STATUS_SHA256 = "5".repeat(64);
 
-/** An invented mission's entry, about the size of a real one. */
+/**
+ * An invented mission's entry, about the size of a real one, with the
+ * rocket, launch site and reviewed every entry has carried since the
+ * library wrote them.
+ */
 const entryOf = (
   index: number,
   name = "a Falcon 9 launch of 24 satellites",
@@ -34,6 +38,9 @@ const entryOf = (
     tZeroMs: Date.parse("2025-01-01T00:00:00Z") + index * 86_400_000,
     liveWindowEndMissionClockSeconds: 3_900,
     missionFile: `missions/${missionId}/mission.json`,
+    rocket: { name: "Falcon 9" },
+    launchSite: { name: "Space Launch Complex 40" },
+    reviewed: false,
   };
 };
 
@@ -154,8 +161,8 @@ describe("the mission list's entries", () => {
     expect(first.entries).toHaveLength(MISSIONS);
     expect(unchanged.entries).toEqual(first.entries);
     expect(changed.entries).toEqual([renamed, ...first.entries.slice(1)]);
-    // The entries, about 240 bytes each, not every mission's document,
-    // about 470; and a changed entry writes its own document alone.
+    // The entries, about 375 bytes each, not every mission's document,
+    // about 550; and a changed entry writes its own document alone.
     for (const { usage } of [unchanged, changed]) {
       expect(usage.databaseReadBytes).toBeLessThan(
         (first.usage.databaseReadBytes ?? 0) * 0.7,
@@ -284,9 +291,13 @@ const total = (steps: Usage) =>
     { read: 0, written: 0 },
   );
 
-/** The list's SHA-256 after the writes below, from the code before `listedSha256`, on 2026-11-21. */
+/**
+ * The list's SHA-256 after the writes below. First taken from the code
+ * before `listedSha256`, on 2026-11-21, with entries then without their
+ * rocket, launch site and reviewed; taken again with them on 2026-11-30.
+ */
 const LIST_SHA256_BEFORE =
-  "0d48b787a4d2ac913b726b3cad096738c5f4f513e817c17aadec159ef4c2053a";
+  "a74cf6eb19a7965e446662f97eceb21c60725b3a3b70c10754f624704ea4724e";
 
 describe("the mission list's own row", () => {
   test("with 210 missions listed, a list write reads and writes the list's row at about the same size whatever their number, and a publish that skips the list reads it small", async () => {

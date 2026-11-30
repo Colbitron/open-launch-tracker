@@ -22,6 +22,7 @@ import {
   listedMissionValidator,
   missionListEntryValidator,
   NO_PUBLISHER_CONDITIONS,
+  partlyDescribed,
   PUBLISH_LEASE_MS,
   publishedFileKindValidator,
   sameListEntry,
@@ -582,6 +583,8 @@ export const listEntries = internalMutation({
     ctx,
     { runId, missionId, entry, statusFileSha256, settingsChange },
   ) => {
+    const partly = partlyDescribed(entry);
+    if (partly !== null) throw new Error(partly);
     await holdsLease(ctx, runId);
     const [status] = await filesOf(ctx, missionId, "statusFile");
     const inBucket =

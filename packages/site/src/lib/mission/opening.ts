@@ -6,13 +6,13 @@
 // that its replay clock also starts at, how a newly opened page shows the
 // mission: the moment, live or paused, and the view center
 // (view-center.ts, `openingCenter`). That is its `Opening`, which nothing
-// changes afterwards. From it come two decisions:
+// changes afterwards, a mission that starts again while on show included. From it come two decisions:
 //
 // - Which view center the page starts with (`startingCenter`): the one the
 //   copy it takes over from had, for a mission that starts again while on
 //   show; or the one the viewer left the mission with; or, where the viewer
-//   moved the camera over the bare globe before the mission arrived, Earth;
-//   or else the opening center. The camera never moves by itself once the
+//   moved the camera over the bare globe since the last mission went and
+//   before this one arrived, Earth; or else the opening center. The camera never moves by itself once the
 //   page is open (docs/spec/3d-view.md, "View centers").
 // - Whether the place the viewer leaves is worth keeping
 //   (`differsFromOpening`): not where it shows only what the page opened
@@ -65,6 +65,19 @@ export function openedClock(clock: ReplayClock): OpenedClock {
   return clock.mode === "live"
     ? { mode: "live" }
     : { mode: "paused", seconds: Math.floor(clock.missionSeconds) };
+}
+
+/**
+ * The opening a page keeps: the one the copy it takes over from had, center
+ * and clock, for a mission that starts again while on show, so that a pause
+ * the viewer made before, which the address now carries, is not taken for
+ * how the page opened; otherwise the one this page worked out.
+ */
+export function openingKept(
+  handedOver: HandedOver | undefined,
+  worked: Opening,
+): Opening {
+  return handedOver?.opening ?? worked;
 }
 
 /**

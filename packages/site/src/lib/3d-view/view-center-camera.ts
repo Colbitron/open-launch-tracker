@@ -113,6 +113,8 @@ export interface CameraState {
   readonly facing: Facing;
   /** With Earth, once moved by hand: where the camera was left. */
   readonly earthPose: CameraPose | undefined;
+  /** What `movedByHand` said (`ViewCenterCamera.movedByHand`). */
+  readonly movedByHand: boolean;
 }
 
 export interface ViewCenterCamera {
@@ -171,8 +173,11 @@ export interface ViewCenterCamera {
   moving: () => boolean;
   /**
    * Whether the viewer has moved the camera by hand, by a pointer, the
-   * wheel or the keys, since the view center was last set: true from the
-   * first frame the move shows in, before the camera comes to rest.
+   * wheel or the keys, since the view center was last set, a mission last
+   * arrived or the last one went from the globe: true from the first frame
+   * the move shows in, before the camera comes to rest. So, with the globe
+   * bare, it says whether the viewer has moved the camera since the last
+   * mission went, not whether the camera is somewhere other than at first.
    */
   movedByHand: () => boolean;
   destroy: () => void;
@@ -358,8 +363,11 @@ export function keepCameraWithCenter(
   let requested: CenteredView | undefined;
   /** When the viewer's hand last moved the camera, until that is told. */
   let handMovedMs: number | undefined;
-  /** Whether the viewer's hand has moved the camera since the center was set. */
-  let movedSinceCenter = restore !== undefined && !restore.fitting;
+  /**
+   * Whether the viewer's hand has moved the camera since the center was
+   * set, a mission arrived or one went; carried over from the last viewer.
+   */
+  let movedSinceCenter = restore?.movedByHand ?? false;
   /** Where the camera was with Earth at the last frame, to see a hand move it. */
   const earthSeenAt = Cartesian3.clone(camera.positionWC);
   const earthSeenLooking = Cartesian3.clone(camera.directionWC);
@@ -1026,6 +1034,7 @@ export function keepCameraWithCenter(
           : (frameVehicles ?? []);
       missionKey = key;
       standingIsStale = true;
+      if (planned === undefined || arrived) movedSinceCenter = false;
       if (planned === undefined) {
         requested = undefined;
         // Back to the bare globe, as it starts.
@@ -1163,6 +1172,7 @@ export function keepCameraWithCenter(
       fitting,
       facing,
       earthPose: withTarget === undefined && !fitting ? here() : undefined,
+      movedByHand: movedSinceCenter,
     }),
     moving: () => move !== undefined && !move.handedOver,
     movedByHand: () => movedSinceCenter,

@@ -5,6 +5,7 @@ import { describe, expect, test } from "vitest";
 import {
   cameraGoesWithPlace,
   differsFromOpening,
+  openingKept,
   startingCenter,
 } from "#lib/mission/opening.js";
 import type { HandedOver, Opening } from "#lib/mission/opening.js";
@@ -158,6 +159,32 @@ describe("whether the place a page is left at is worth keeping", () => {
         clock: undefined,
       }),
     ).toBe(true);
+  });
+
+  test("a mission that starts again keeps how the page opened, so a pause the viewer made before is still worth keeping", () => {
+    // Opened live on L2; the viewer paused at 300, which the address now
+    // carries; then a change of the replay span started the mission again.
+    const handedOver: HandedOver = {
+      missionId: "roman",
+      center: L2,
+      opening: ON_L2_LIVE,
+      cameraAsOpened: true,
+    };
+    const fromTheAddress: Opening = {
+      center: L2,
+      clock: { mode: "paused", seconds: 300 },
+    };
+    const pausedThere = leftLive({
+      centerPoint: "l2",
+      mode: "paused",
+      seconds: 300,
+    });
+    expect(openingKept(handedOver, fromTheAddress)).toBe(ON_L2_LIVE);
+    expect(
+      differsFromOpening(pausedThere, openingKept(handedOver, fromTheAddress)),
+    ).toBe(true);
+    // A page newly on show keeps the opening it worked out.
+    expect(openingKept(undefined, fromTheAddress)).toBe(fromTheAddress);
   });
 
   test("the camera goes with the place once the viewer has moved it, before it comes to rest, or chosen a center", () => {

@@ -153,6 +153,7 @@
     cameraGoesWithPlace,
     differsFromOpening,
     openedClock,
+    openingKept,
     startingCenter,
   } from "#lib/mission/opening.js";
   import type { Opening } from "#lib/mission/opening.js";
@@ -510,17 +511,20 @@
   // center chosen from what is still flying then (view-center.ts,
   // `openingCenter`). Worked out once, here, from the reading the player's
   // clock starts at; nothing changes it afterwards. A mission that starts
-  // again while on show keeps the opening center it had.
+  // again while on show keeps the opening it had, center and clock, which
+  // the copy it takes over from hands over (opening.ts, `openingKept`): one
+  // worked out again from the address would take a pause the viewer made
+  // for how the page opened.
   const opening: Opening = untrack(() => {
     if (
       tZeroMs === undefined ||
       firstReadingMs === undefined ||
       !isReading(firstReadingMs)
     ) {
-      return {
-        center: handedOver?.opening.center ?? EARTH_CENTER,
+      return openingKept(handedOver, {
+        center: EARTH_CENTER,
         clock: undefined,
-      };
+      });
     }
     const fresh = createReplayClock(
       {
@@ -531,11 +535,10 @@
       },
       firstReadingMs,
     );
-    return {
-      center:
-        handedOver?.opening.center ?? openingCenterAt(fresh.missionSeconds),
+    return openingKept(handedOver, {
+      center: openingCenterAt(fresh.missionSeconds),
       clock: openedClock(fresh),
-    };
+    });
   });
 
   /** Whether the mission on show has a center: a vehicle it places, or a point it offers. */
@@ -557,15 +560,20 @@
   // The view center the page starts with (opening.ts, `startingCenter`):
   // the one on show, for a mission that starts again while on show; the one
   // the viewer left the mission with; Earth, where the viewer moved the
-  // camera over the bare globe before the mission arrived; or else the
-  // opening center. Then it changes only when the viewer chooses another in
+  // camera over the bare globe since the last mission went from it and
+  // before this one arrived; or else the opening center. A camera moved on
+  // another mission, or left away from the whole Earth by one, does not
+  // count: the camera says only whether it was moved since the globe went
+  // bare (view-center-camera.ts, `movedByHand`), and while another mission
+  // is still on the globe nothing was moved before this one arrived. Then it changes only when the viewer chooses another in
   // the text view or on the globe. It is not in the address. The camera
   // goes to it at once, with no move, and never moves by itself afterwards.
   const starting = untrack(() =>
     startingCenter({
       handedOver,
       restored,
-      cameraTouched: onGlobe.cameraView()?.center.kind === "earth",
+      cameraTouched:
+        onGlobe.missionKey === undefined && onGlobe.cameraMovedByHand(),
       opening,
       has: hasCenter,
     }),

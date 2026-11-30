@@ -79,6 +79,13 @@ export interface ReplayPlayerOptions extends ReplayClockOptions {
    * only if it is a reading.
    */
   firstReadingMs?: number | undefined;
+  /**
+   * Called when a command a viewer gives is applied: play, pause, seek, a
+   * change of speed, go live, or a jump to an event. Never for what the
+   * clock does by itself, such as pausing at the end of what it covers, nor
+   * for a new T-zero or a hold.
+   */
+  onCommand?: (() => void) | undefined;
 }
 
 export interface ReplayPlayer {
@@ -233,6 +240,15 @@ export function createReplayPlayer(
     }
   }
 
+  /** Applies a viewer's command, and says so (`onCommand`). */
+  const command: typeof update = (change) => {
+    if (untrack(() => clock) === undefined || timeSource === undefined) {
+      return;
+    }
+    untrack(options).onCommand?.();
+    update(change);
+  };
+
   return {
     get missionSeconds() {
       return missionSeconds;
@@ -265,19 +281,19 @@ export function createReplayPlayer(
       return live;
     },
     play: () => {
-      update(play);
+      command(play);
     },
     pause: () => {
-      update(pause);
+      command(pause);
     },
     seek: (seconds) => {
-      update((current, instantMs) => seek(current, seconds, instantMs));
+      command((current, instantMs) => seek(current, seconds, instantMs));
     },
     setSpeed: (newSpeed) => {
-      update((current, instantMs) => setSpeed(current, newSpeed, instantMs));
+      command((current, instantMs) => setSpeed(current, newSpeed, instantMs));
     },
     goLive: () => {
-      update(goLive);
+      command(goLive);
     },
     moveTZero: (tZeroMs) => {
       update((current, instantMs) => moveTZero(current, tZeroMs, instantMs));
@@ -292,12 +308,12 @@ export function createReplayPlayer(
     previousEventSeconds: (eventSeconds) =>
       clock && previousEventSeconds(clock, eventSeconds),
     jumpToNextEvent: (eventSeconds) => {
-      update((current, instantMs) =>
+      command((current, instantMs) =>
         jumpToNextEvent(current, eventSeconds, instantMs),
       );
     },
     jumpToPreviousEvent: (eventSeconds) => {
-      update((current, instantMs) =>
+      command((current, instantMs) =>
         jumpToPreviousEvent(current, eventSeconds, instantMs),
       );
     },

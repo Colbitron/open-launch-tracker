@@ -5,6 +5,7 @@ import { describe, expect, test } from "vitest";
 import {
   cameraGoesWithPlace,
   differsFromOpening,
+  handOverOf,
   openingKept,
   startingCenter,
 } from "#lib/mission/opening.js";
@@ -38,7 +39,7 @@ describe("the view center a page starts with", () => {
       center: L2,
       opening: ON_L2_LIVE,
       cameraAsOpened: true,
-      placeKept: true,
+      touched: true,
     };
     // Started again while on show with no place kept, as an untouched page
     // has none: the center stays, and the camera with it.
@@ -170,7 +171,7 @@ describe("whether the place a page is left at is worth keeping", () => {
       center: L2,
       opening: ON_L2_LIVE,
       cameraAsOpened: true,
-      placeKept: true,
+      touched: true,
     };
     const fromTheAddress: Opening = {
       center: L2,
@@ -189,6 +190,52 @@ describe("whether the place a page is left at is worth keeping", () => {
     expect(openingKept(undefined, fromTheAddress)).toBe(fromTheAddress);
   });
 
+  test("a clock that paused by itself at the end of its coverage is no viewer input: the page that takes over keeps no place", () => {
+    // Live on L2, untouched; the coverage ran out, so the clock paused at
+    // its end by itself, which differs from the live opening; then the
+    // mission became Ended and started again.
+    const handed = handOverOf({
+      missionId: "roman",
+      center: L2,
+      opening: ON_L2_LIVE,
+      cameraAsOpened: true,
+      viewerInput: false,
+      cameraMovedByHand: false,
+    });
+    expect(handed.touched).toBe(false);
+    const endedOpens: Opening = {
+      center: EARTH,
+      clock: { mode: "paused", seconds: -15 },
+    };
+    const kept = openingKept(handed, endedOpens);
+    expect(
+      differsFromOpening(
+        leftLive({ centerPoint: "l2", mode: "paused", seconds: -15 }),
+        kept,
+      ),
+    ).toBe(false);
+    // A pause the viewer gave, or a camera moved by hand, is input.
+    const paused = handOverOf({
+      missionId: "roman",
+      center: L2,
+      opening: ON_L2_LIVE,
+      cameraAsOpened: true,
+      viewerInput: true,
+      cameraMovedByHand: false,
+    });
+    expect(openingKept(paused, endedOpens)).toBe(ON_L2_LIVE);
+    expect(
+      handOverOf({
+        missionId: "roman",
+        center: L2,
+        opening: ON_L2_LIVE,
+        cameraAsOpened: true,
+        viewerInput: false,
+        cameraMovedByHand: true,
+      }),
+    ).toMatchObject({ touched: true, cameraAsOpened: false });
+  });
+
   test("an untouched page that the mission started again, live to Ended, keeps no place", () => {
     // Opened live on L2 and left alone; the mission became Ended, which
     // started it again paused 15 s before T-zero, with L2 kept.
@@ -197,7 +244,7 @@ describe("whether the place a page is left at is worth keeping", () => {
       center: L2,
       opening: ON_L2_LIVE,
       cameraAsOpened: true,
-      placeKept: false,
+      touched: false,
     };
     const endedOpens: Opening = {
       center: EARTH,

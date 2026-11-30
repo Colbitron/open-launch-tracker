@@ -152,6 +152,7 @@
   import {
     cameraGoesWithPlace,
     differsFromOpening,
+    handOverOf,
     openedClock,
     openingKept,
     startingCenter,
@@ -234,6 +235,13 @@
       ? mission.countdown.heldAtSeconds
       : undefined;
 
+  // Whether the viewer has given this page any input: a command to the
+  // clock (the player's `onCommand`), or a view center chosen; the camera
+  // moved by hand the camera itself says. What the clock or the mission
+  // does by itself, such as the clock pausing at the end of what it covers,
+  // is none. A copy that takes over is told (opening.ts, `HandedOver`).
+  let touchedByViewer = false;
+
   // One reading of the present, taken as the page is made, which the
   // player's clock starts at and the page's opening is worked out from, so
   // that the two agree on the moment the page opens at (`opening`, below).
@@ -263,6 +271,9 @@
       heldAtSeconds: heldAt(taken.mission),
       timeSource,
       firstReadingMs,
+      onCommand: () => {
+        touchedByViewer = true;
+      },
     };
   }
   const player =
@@ -678,6 +689,7 @@
     if (sameCenter(center, viewCenter)) return;
     viewCenter = center;
     cameraAsOpened = false;
+    touchedByViewer = true;
     say(t("announce.centered", { center: centerWords(center) }));
   }
 
@@ -929,11 +941,11 @@
   // left, which is when a phone may unload it; never as the clock counts or
   // as the camera follows a vehicle. A mission left as a newly opened page
   // would show it has nothing to come back to, and no place.
-  function keepPlace(): boolean {
-    if (player === undefined) return false;
+  function keepPlace() {
+    if (player === undefined) return;
     const { mode, missionSeconds, speed } = player;
-    if (mode === undefined || missionSeconds === undefined) return false;
-    if (speed === undefined) return false;
+    if (mode === undefined || missionSeconds === undefined) return;
+    if (speed === undefined) return;
     // The camera, if the globe has it about the center this page has. Until
     // the view has taken the camera kept with the place, as before CesiumJS
     // has loaded or where the 3D view cannot be shown, it is that one, so
@@ -962,10 +974,9 @@
         : { ...shared, mode, seconds: Math.floor(missionSeconds) };
     if (differsFromOpening(place, opening)) {
       places.keep(place);
-      return true;
+    } else {
+      places.forget(missionId, place.leftAtMs);
     }
-    places.forget(missionId, place.leftAtMs);
-    return false;
   }
 
   // What a change of is worth keeping at once; the moment of a moving
@@ -991,17 +1002,23 @@
     onGlobe.onCameraMoved = keepPlace;
   });
   // What a copy that takes over keeps, for a mission that starts again
-  // while on show: its place, kept first, the view center on show, the
-  // opening, and whether the camera is still as the page put it.
+  // while on show: the view center on show, the opening, whether the
+  // camera is still as the page put it, and whether the viewer touched the
+  // page (opening.ts, `handOverOf`). Only a page the viewer touched keeps
+  // its place first: an untouched one has nothing to come back to, even
+  // where its clock paused by itself at the end of what it covers, and what
+  // takes over opens as the mission now opens.
   function handOver(): HandedOver {
-    const placeKept = keepPlace();
-    return {
+    const handed = handOverOf({
       missionId,
       center: viewCenter,
       opening,
-      placeKept,
-      cameraAsOpened: cameraAsOpened && !onGlobe.cameraMovedByHand(),
-    };
+      cameraAsOpened,
+      viewerInput: touchedByViewer,
+      cameraMovedByHand: onGlobe.cameraMovedByHand(),
+    });
+    if (handed.touched) keepPlace();
+    return handed;
   }
   onMount(() => {
     const whenHidden = () => {

@@ -59,10 +59,43 @@ export interface HandedOver {
   /** Whether the camera was still where the page put it about that center. */
   readonly cameraAsOpened: boolean;
   /**
-   * Whether the copy that goes kept a place as it handed over: whether the
-   * viewer had done something the page did not open with.
+   * Whether the viewer gave the copy that goes any input: a command to the
+   * clock, a view center chosen, or the camera moved by hand. What the
+   * clock or the mission does by itself, such as the clock pausing at the
+   * end of what it covers, is none.
    */
-  readonly placeKept: boolean;
+  readonly touched: boolean;
+}
+
+/**
+ * What a copy that goes hands over, from what it has on show and the
+ * viewer's input to it (`HandedOver`): `viewerInput` is whether the viewer
+ * gave the clock a command or chose a center, and `cameraMovedByHand` what
+ * the camera says. Only a page the viewer touched keeps a place as it
+ * hands over (ShownMission.svelte, `handOver`).
+ */
+export function handOverOf({
+  missionId,
+  center,
+  opening,
+  cameraAsOpened,
+  viewerInput,
+  cameraMovedByHand,
+}: {
+  readonly missionId: string;
+  readonly center: ViewCenter;
+  readonly opening: Opening;
+  readonly cameraAsOpened: boolean;
+  readonly viewerInput: boolean;
+  readonly cameraMovedByHand: boolean;
+}): HandedOver {
+  return {
+    missionId,
+    center,
+    opening,
+    cameraAsOpened: cameraAsOpened && !cameraMovedByHand,
+    touched: viewerInput || cameraMovedByHand,
+  };
 }
 
 /** How a clock that has just been made opened. */
@@ -76,12 +109,13 @@ export function openedClock(clock: ReplayClock): OpenedClock {
  * The opening a page keeps. For a mission that starts again while on show,
  * the opening center the copy it takes over from had, and:
  *
- * - where that copy kept a place, the viewer having done something, its
- *   opening clock too, so that a pause the viewer made, which the address
- *   now carries, is not taken for how the page opened, and stays kept;
+ * - where the viewer had touched that copy, its opening clock too, so that
+ *   a pause the viewer made, which the address now carries, is not taken
+ *   for how the page opened, and stays kept;
  * - otherwise the clock this page worked out, the one the mission now
  *   opens with, so that an untouched page that the mission itself started
- *   again, as when it became Ended, keeps no place.
+ *   again, as when it became Ended, keeps no place, even where its clock
+ *   had paused by itself at the end of what it covered.
  *
  * For a mission newly on show, the opening this page worked out.
  */
@@ -90,7 +124,7 @@ export function openingKept(
   worked: Opening,
 ): Opening {
   if (handedOver === undefined) return worked;
-  return handedOver.placeKept
+  return handedOver.touched
     ? handedOver.opening
     : { center: handedOver.opening.center, clock: worked.clock };
 }

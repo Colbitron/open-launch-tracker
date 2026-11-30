@@ -511,10 +511,12 @@
   // center chosen from what is still flying then (view-center.ts,
   // `openingCenter`). Worked out once, here, from the reading the player's
   // clock starts at; nothing changes it afterwards. A mission that starts
-  // again while on show keeps the opening it had, center and clock, which
-  // the copy it takes over from hands over (opening.ts, `openingKept`): one
+  // again while on show keeps the opening center it had, which the copy it
+  // takes over from hands over, and, where the viewer had done something
+  // worth a place, its opening clock too (opening.ts, `openingKept`): one
   // worked out again from the address would take a pause the viewer made
-  // for how the page opened.
+  // for how the page opened, while an untouched page takes the clock the
+  // mission now opens with, so that a change the mission makes is no place.
   const opening: Opening = untrack(() => {
     if (
       tZeroMs === undefined ||
@@ -927,11 +929,11 @@
   // left, which is when a phone may unload it; never as the clock counts or
   // as the camera follows a vehicle. A mission left as a newly opened page
   // would show it has nothing to come back to, and no place.
-  function keepPlace() {
-    if (player === undefined) return;
+  function keepPlace(): boolean {
+    if (player === undefined) return false;
     const { mode, missionSeconds, speed } = player;
-    if (mode === undefined || missionSeconds === undefined) return;
-    if (speed === undefined) return;
+    if (mode === undefined || missionSeconds === undefined) return false;
+    if (speed === undefined) return false;
     // The camera, if the globe has it about the center this page has. Until
     // the view has taken the camera kept with the place, as before CesiumJS
     // has loaded or where the 3D view cannot be shown, it is that one, so
@@ -960,9 +962,10 @@
         : { ...shared, mode, seconds: Math.floor(missionSeconds) };
     if (differsFromOpening(place, opening)) {
       places.keep(place);
-    } else {
-      places.forget(missionId, place.leftAtMs);
+      return true;
     }
+    places.forget(missionId, place.leftAtMs);
+    return false;
   }
 
   // What a change of is worth keeping at once; the moment of a moving
@@ -991,11 +994,12 @@
   // while on show: its place, kept first, the view center on show, the
   // opening, and whether the camera is still as the page put it.
   function handOver(): HandedOver {
-    keepPlace();
+    const placeKept = keepPlace();
     return {
       missionId,
       center: viewCenter,
       opening,
+      placeKept,
       cameraAsOpened: cameraAsOpened && !onGlobe.cameraMovedByHand(),
     };
   }

@@ -38,6 +38,7 @@ describe("the view center a page starts with", () => {
       center: L2,
       opening: ON_L2_LIVE,
       cameraAsOpened: true,
+      placeKept: true,
     };
     // Started again while on show with no place kept, as an untouched page
     // has none: the center stays, and the camera with it.
@@ -169,6 +170,7 @@ describe("whether the place a page is left at is worth keeping", () => {
       center: L2,
       opening: ON_L2_LIVE,
       cameraAsOpened: true,
+      placeKept: true,
     };
     const fromTheAddress: Opening = {
       center: L2,
@@ -185,6 +187,33 @@ describe("whether the place a page is left at is worth keeping", () => {
     ).toBe(true);
     // A page newly on show keeps the opening it worked out.
     expect(openingKept(undefined, fromTheAddress)).toBe(fromTheAddress);
+  });
+
+  test("an untouched page that the mission started again, live to Ended, keeps no place", () => {
+    // Opened live on L2 and left alone; the mission became Ended, which
+    // started it again paused 15 s before T-zero, with L2 kept.
+    const untouched: HandedOver = {
+      missionId: "roman",
+      center: L2,
+      opening: ON_L2_LIVE,
+      cameraAsOpened: true,
+      placeKept: false,
+    };
+    const endedOpens: Opening = {
+      center: EARTH,
+      clock: { mode: "paused", seconds: -15 },
+    };
+    const kept = openingKept(untouched, endedOpens);
+    expect(kept).toEqual({
+      center: L2,
+      clock: { mode: "paused", seconds: -15 },
+    });
+    expect(
+      differsFromOpening(
+        leftLive({ centerPoint: "l2", mode: "paused", seconds: -15 }),
+        kept,
+      ),
+    ).toBe(false);
   });
 
   test("the camera goes with the place once the viewer has moved it, before it comes to rest, or chosen a center", () => {

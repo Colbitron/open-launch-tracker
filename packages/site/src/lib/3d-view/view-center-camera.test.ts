@@ -195,3 +195,42 @@ test("a hand move counts only since the globe went bare, a mission arrived or th
   for (const each of [camera, untouched, moved]) each.destroy();
   vi.unstubAllGlobals();
 });
+
+test("on the bare globe, a viewer made after a lost WebGL context keeps a hand move as it was, and takes no carried-over pose for one", () => {
+  const { viewer, freeArea } = cameraOnAStandIn();
+  const frame = () => {
+    viewer.scene.preUpdate.raiseEvent();
+  };
+  const elsewhere = () => {
+    // A new CesiumJS viewer's camera starts somewhere else.
+    viewer.camera.setView({
+      destination: Cartesian3.fromDegrees(-90, 20, 2e7),
+    });
+  };
+  const camera = keepCameraWithCenter(viewer, freeArea);
+  camera.setMission(undefined, undefined);
+  frame();
+  camera.zoom(4);
+  frame();
+  const movedThere = camera.state();
+  expect(movedThere.movedByHand).toBe(true);
+  camera.destroy();
+  // A move by hand outlives the bare globe being drawn again.
+  elsewhere();
+  const again = keepCameraWithCenter(viewer, freeArea, movedThere);
+  again.setMission(undefined, undefined);
+  frame();
+  frame();
+  expect(again.movedByHand()).toBe(true);
+  // A pose carried over with no move by hand is not one.
+  const untouched = { ...again.state(), movedByHand: false };
+  again.destroy();
+  elsewhere();
+  const third = keepCameraWithCenter(viewer, freeArea, untouched);
+  third.setMission(undefined, undefined);
+  frame();
+  frame();
+  expect(third.movedByHand()).toBe(false);
+  third.destroy();
+  vi.unstubAllGlobals();
+});

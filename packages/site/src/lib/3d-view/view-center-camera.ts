@@ -1014,6 +1014,10 @@ export function keepCameraWithCenter(
   if (restore?.earthPose !== undefined && !fitting) {
     place(EARTH_FRAME, restore.earthPose);
     stale = false;
+    // Where the camera now is, so that the first frame does not take the
+    // pose carried over for a move by hand.
+    Cartesian3.clone(camera.positionWC, earthSeenAt);
+    Cartesian3.clone(camera.directionWC, earthSeenLooking);
   } else if (fitting) {
     // The whole Earth at once, before the first frame.
     const end = wholeEarth();
@@ -1026,6 +1030,11 @@ export function keepCameraWithCenter(
       const arrived =
         key !== missionKey ||
         (key === undefined && vehicles.length === 0 && planned !== undefined);
+      // A mission goes where one was on show; the bare globe drawn again,
+      // as by a viewer made after a lost WebGL context, is none going.
+      const went =
+        planned === undefined &&
+        (missionKey !== undefined || vehicles.length > 0);
       vehicles = planned ?? [];
       frameCenter = planned === undefined ? undefined : frame;
       frameVehicleIds =
@@ -1034,7 +1043,7 @@ export function keepCameraWithCenter(
           : (frameVehicles ?? []);
       missionKey = key;
       standingIsStale = true;
-      if (planned === undefined || arrived) movedSinceCenter = false;
+      if (went || (planned !== undefined && arrived)) movedSinceCenter = false;
       if (planned === undefined) {
         requested = undefined;
         // Back to the bare globe, as it starts.

@@ -1321,11 +1321,13 @@ What a mission page does to show the two vehicle outcomes beside a loss. The sit
 
 ### The mission list
 
-| Key        | Value                                                                                                                                           |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `missions` | `[{"missionId","name","lifecycleState","tZero"?,"liveWindowEndMissionClockSeconds"?,"missionFile"}]`, with distinct ids, in no particular order |
+| Key        | Value |
+| ---------- | ----- |
+| `missions` | `[{"missionId","name","lifecycleState","tZero"?,"liveWindowEndMissionClockSeconds"?,"missionFile","rocket"?,"launchSite"?,"reviewed"?}]`, with distinct ids, in no particular order |
 
 An Active or Ended mission has a `tZero`. `liveWindowEndMissionClockSeconds`, the mission-clock time of the last planned event of its boosters, stages and ships, is present exactly when the mission has a T-zero and is not Ended, and is zero or more.
+
+`rocket` (`{"name"}`, the rocket's name as the mission record gives it, such as `"Falcon 9"` or `"SLS Block 1"`), `launchSite` (`{"name"}`, as in the mission file, such as `"Starbase Pad 2"`) and `reviewed` (`true` or `false`, as in the mission file) let a page filter and sort every mission without reading each one's mission file. An entry gives all three or none, and the reader refuses one with only some. An entry with none was written before the list carried them, and says nothing about them, so a page must not take a missing `reviewed` as reviewed. That is why the list writes `reviewed` whether true or false, where the mission file writes it only when false. The rocket comes from the mission's record, not its mission file, which does not name it.
 
 ```json
 {
@@ -1338,7 +1340,10 @@ An Active or Ended mission has a `tZero`. `liveWindowEndMissionClockSeconds`, th
       "lifecycleState": "Active",
       "tZero": "2026-11-13T22:47:36.000Z",
       "liveWindowEndMissionClockSeconds": 81154,
-      "missionFile": "missions/starship-flight-15/mission.json"
+      "missionFile": "missions/starship-flight-15/mission.json",
+      "rocket": { "name": "Starship" },
+      "launchSite": { "name": "Starbase Pad 2" },
+      "reviewed": true
     },
     {
       "missionId": "crew-13",
@@ -1352,7 +1357,7 @@ An Active or Ended mission has a `tZero`. `liveWindowEndMissionClockSeconds`, th
 
 What the home page does with it: list the missions by lifecycle state, and choose the one for the globe ([site.md](../../docs/spec/site.md), "Pages"). A mission is in its live window from an hour before its T-zero until `liveWindowEndMissionClockSeconds` after it; among those in their live windows, show the one whose T-zero is nearest the present moment; with none, show the Upcoming mission with the earliest T-zero still to come. Then read that mission's mission file.
 
-One file is enough. An Ended entry such as Starlink Group 10-123's is 188 bytes written, and one with a live window, such as Flight 15's above, 221. The MVP's missions, about 210 and nearly all Ended, are about 40 KB written and a few kilobytes compressed; at SpaceX's present launch rate the list grows by about 30 KB a year. `PUBLISHED_FILE_LIMITS.maxMissions` allows 10 000 missions, about 2 MB. If it ever needs splitting, that is a breaking change under the version policy below, since an older reader would show only part of the list.
+One file is enough. An Ended entry such as Starlink Group 10-123's is 282 bytes written with its rocket, launch site and reviewed (188 without), and one with a live window, such as Flight 15's above, 305. The MVP's missions, about 210 and nearly all Ended, are about 60 KB written and a few kilobytes compressed; at SpaceX's present launch rate the list grows by about 45 KB a year. `PUBLISHED_FILE_LIMITS.maxMissions` allows 10 000 missions, about 3 MB. If it ever needs splitting, that is a breaking change under the version policy below, since an older reader would show only part of the list.
 
 ### The sources file
 
@@ -1442,6 +1447,7 @@ Some sets of values are closed: a reader refuses a value it does not know, so ad
 - **The quadrants a launch direction is known only as (`launchDirectionKnownOnlyAs`):** a guess could name a part of the compass the file does not mean. The key itself is optional, and a reader that does not know it loses only the line that says why the positions are approximate.
 - **The halves a launch direction is estimated only as (`launchDirectionEstimatedAs`):** for the same reason. Like `drawnOnlyToStaging`, the key is optional and was added within version 1, as `launchDirectionKnownOnlyAs` and `reviewed` were: a reader that does not know either ignores it, still shows every position marked approximate and every trajectory that ends at staging as past its end, and loses only the line that says why. Making them new keys rather than new values of `launchDirectionKnownOnlyAs`, a closed set a reader refuses a new value of, keeps the files of missions without them unchanged.
 - **The launch an orbit was taken from (`orbitTakenFrom`):** not a closed set, but a key added within version 1 in the same way: optional, and a reader that does not know it ignores it and loses only the line that names the launch. Its name and T-zero are all a page needs for that line; the launch's SpaceX link and designator stay in the record, since the line links nowhere.
+- **A mission list entry's `rocket`, `launchSite` and `reviewed`:** not closed sets, but keys added within version 1: optional, and a reader before them ignores them and reads the list as it did. A reader that knows them refuses an entry with only some of them, and reads an entry with none, as every entry written before them is, without them.
 - **An orbit corrected from the payloads' measured orbit (`orbitFromMeasurement`):** added within version 1 in the same way: optional, and a reader that does not know it ignores it and loses only the line. Its `by` is a closed set, so a measurer other than `celestrak` raises the version. The epoch is for a line that gives a date; the page gives none today.
 - **A payload's arrival (`arrivesAt`):** a key added within version 1, for the share of Roman's trip made, which the page shows the way NASA's "Where Is Webb?" does, from the moment NASA states Roman's arrival at L2 (packages/site/README.md, "The L2 view center"). Optional; no published file has it yet.
 - **Extra view centers (`viewCenters`):** a key added within version 1, as `orbitTakenFrom` was: optional, and a reader that does not know it ignores it and offers no L2 center. Its values are an open set, below.

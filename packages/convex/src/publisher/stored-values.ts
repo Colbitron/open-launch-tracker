@@ -260,6 +260,11 @@ export const missionListEntryValidator = v.object({
   tZeroMs: v.optional(v.number()),
   liveWindowEndMissionClockSeconds: v.optional(v.number()),
   missionFile: v.string(),
+  // Together or not at all; an entry stored before the list carried them
+  // has none.
+  rocket: v.optional(v.object({ name: v.string() })),
+  launchSite: v.optional(v.object({ name: v.string() })),
+  reviewed: v.optional(v.boolean()),
 });
 
 /** Whether two mission-list entries are the same, field by field, whatever order the store gives their keys in. */

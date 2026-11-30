@@ -20,6 +20,13 @@ function entryJson(
       ? {}
       : { liveWindowEndMissionClockSeconds: roundedMissionClockSeconds(end) }),
     missionFile: entry.missionFile,
+    ...(entry.rocket === undefined
+      ? {}
+      : { rocket: { name: entry.rocket.name } }),
+    ...(entry.launchSite === undefined
+      ? {}
+      : { launchSite: { name: entry.launchSite.name } }),
+    ...(entry.reviewed === undefined ? {} : { reviewed: entry.reviewed }),
   };
 }
 

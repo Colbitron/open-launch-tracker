@@ -76,7 +76,7 @@ export const MAX_FILE_BYTES = {
   mission: 16 * MEBIBYTE,
   /** The most points and labels a trajectory file may hold are "about 80 MB of file". */
   trajectory: 128 * MEBIBYTE,
-  /** The most missions the list may hold are "about 2 MB". */
+  /** The most missions the list may hold are "about 3 MB". */
   "mission-list": 4 * MEBIBYTE,
   /** `MAX_SOURCES_FILE_BYTES`, 8 192, which its reader enforces. */
   sources: MAX_SOURCES_FILE_BYTES,

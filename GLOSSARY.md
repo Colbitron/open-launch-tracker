@@ -30,6 +30,10 @@ _Avoid_: Liftoff (that is an event), flight
 Anything that flies independently, such as a Super Heavy booster, a ship, a Falcon 9 second stage, Orion or the Roman Space Telescope. A rocket is several vehicles.
 _Avoid_: Object, craft, rocket (when one vehicle is meant)
 
+**Rocket**:
+The vehicles of one launch that are not payloads, its boosters, upper stages and ships, named together by their type, such as Falcon 9, Falcon Heavy, Starship or SLS Block 1. A mission has one rocket, named as its mission record names it; a mission generated automatically takes the name SpaceX's mission list gives.
+_Avoid_: Vehicle (that is one of its parts), launcher, stack
+
 **Body**:
 A natural object the view can be centered on, such as the Moon; not a vehicle. A body's positions come from an ephemeris of it, not from measurements of a vehicle, so they carry no label: neither Predicted nor Tracked describes them.
 _Avoid_: Vehicle, object, celestial (as a noun), planet (the Moon is not one)
@@ -79,6 +83,10 @@ _Avoid_: Milestone, step
 **T-zero**:
 The moment of liftoff. Before launch it is the planned moment; after launch it is the actual one.
 _Avoid_: T0, launch time, NET
+
+**Launch site**:
+The pad a mission's launch lifts off from, named as the data folder's list of sites names it, such as Space Launch Complex 40, Launch Complex 39A or Starbase Pad 2.
+_Avoid_: Launch location (Launch Library 2's location holds several pads), spaceport, launch complex (part of some sites' names, not a term of ours)
 
 **Launch direction**:
 The way a launch leaves its pad, given as a heading: an angle clockwise from north, over the ground or in the inertial frame. Where no source gives a heading, only a quadrant of the compass in words, such as the press's "north-easterly" for NROL-97, the heading is an estimate, the quadrant's middle, every position it shapes is marked approximate, and the mission page says the heading is known only as that quadrant, "northeasterly" for 0° to 90°. Where no source gives even a quadrant, as for an Upcoming mission drawn only as far as staging, the estimate's range is half of the compass, the pad's usual one, and the mission file says the heading is estimated only as that half (`launchDirectionEstimatedAs`), which the page words as "southward" for 90° to 270°.

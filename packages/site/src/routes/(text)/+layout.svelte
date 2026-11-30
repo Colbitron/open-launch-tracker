@@ -73,9 +73,13 @@
     outline: none;
   }
 
+  /* A word longer than the line, such as an address shown in full, breaks
+     rather than push the page sideways on a narrow screen or at a large
+     text size. */
   .text {
     position: relative;
     max-inline-size: var(--measure-read);
+    overflow-wrap: break-word;
   }
 
   /* The way back: a link 44 CSS pixels tall for a finger, the extra taken

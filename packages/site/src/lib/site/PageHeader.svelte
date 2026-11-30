@@ -8,10 +8,14 @@
 
   The page on show is in the text's color with a bar under it in the link
   color, and is marked aria-current="page", so nothing rests on color
-  alone. Below 40rem the name takes the first row, and the navigation and
-  the settings the second, so the order on screen is the order of the page
-  and of the keyboard's focus at every width; each link is as tall as a
-  finger needs.
+  alone. Each link is as tall as a finger needs.
+
+  The name, the navigation and the settings are one row that wraps, in the
+  order of the page, and nothing is moved out of that order: where they do
+  not fit on one line, at any width or text size, what follows goes to the
+  next line, so the order on screen is the order of the keyboard's focus.
+  The navigation's links wrap among themselves only where the navigation
+  alone is wider than a line, and it then has that line to itself.
 -->
 <script lang="ts">
   import { resolve } from "$app/paths";
@@ -58,20 +62,18 @@
   }
 
   .bar {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-areas: "name nav settings";
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    column-gap: 2.25rem;
+    gap: var(--space-xs) 2.25rem;
     box-sizing: border-box;
     max-inline-size: var(--page-width);
     min-block-size: 4rem;
     margin-inline: auto;
-    padding-inline: var(--page-gutter);
+    padding: var(--space-xs) var(--page-gutter);
   }
 
   .site-name {
-    grid-area: name;
     color: var(--color-text);
     font-family: var(--font-display);
     font-size: 1.0625rem;
@@ -83,14 +85,10 @@
     text-decoration: underline;
   }
 
-  nav {
-    grid-area: nav;
-  }
-
   ul {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 1.75rem;
+    gap: 0 1.5rem;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -118,9 +116,10 @@
     box-shadow: inset 0 -0.125rem 0 var(--color-link);
   }
 
+  /* At the line's end, on whichever line it falls. */
   .settings {
-    grid-area: settings;
     display: flex;
+    margin-inline-start: auto;
   }
 
   /* The skip link (app.css) is shown above the bar, in the middle, when it
@@ -130,21 +129,25 @@
     margin-inline: auto;
   }
 
-  /* Narrow: the name on the first row, the navigation and the settings on
-     the second, in the same order as on a wide screen. */
-  @media (width < 40rem) {
+  /* Less room between the items where the window is narrow, so that the
+     links and the settings share a line for as long as they can. */
+  @media (width < 48rem) {
     .bar {
-      grid-template-columns: minmax(0, 1fr) auto;
-      grid-template-areas:
-        "name name"
-        "nav settings";
-      row-gap: var(--space-xs);
-      min-block-size: 0;
-      padding-block: var(--space-s);
+      column-gap: var(--space-l);
     }
 
     ul {
-      gap: 0 1.5rem;
+      gap: 0 1.25rem;
+    }
+  }
+
+  @media (width < 40rem) {
+    .bar {
+      column-gap: var(--space-s);
+    }
+
+    ul {
+      gap: 0 0.875rem;
     }
   }
 

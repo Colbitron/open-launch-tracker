@@ -29,8 +29,9 @@
 
 /*
  * Arial Bold, made as wide as Archivo and given Archivo's ascent and
- * descent, so that a heading takes the same room before Archivo arrives as
- * after, and the page does not jump or rewrap when it does. Archivo widens
+ * descent, so that a heading takes about the same room before Archivo
+ * arrives as after, and the page hardly moves when it does (heights match,
+ * widths are within about 2.5%: src/lib/fonts/README.md). Archivo widens
  * with its weight more than Arial Bold does, so there is one face for each
  * weight the headings use: 600 (the globe pages' panels), 700 (the text
  * pages' sections and the site's name, 750 in a page header) and 800 (a

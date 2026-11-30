@@ -100,7 +100,7 @@
   import { endAnnouncedWords } from "#lib/mission/outcome-words.js";
   import { NONE_OUT_OF_VIEW, outOfViewNext } from "#lib/mission/out-of-view.js";
   import OutOfViewNotice from "#lib/mission/OutOfViewNotice.svelte";
-  import { moonPathOf } from "#lib/3d-view/frame-center.js";
+  import { moonPathOf, sunEarthL2Center } from "#lib/3d-view/frame-center.js";
   import {
     browserLinkPlatform,
     chooseLinkMethod,
@@ -131,6 +131,7 @@
     inPickOrder,
     L2_CENTER,
     MOON_CENTER,
+    openingCenter,
     sameCenter,
     viewFits,
   } from "#lib/mission/view-center.js";
@@ -146,9 +147,16 @@
   } from "#lib/mission/place-left.js";
   import type { PlaceLeft } from "#lib/mission/place-left.js";
   import { getPlayerArea } from "#lib/player-area.svelte.js";
-  import { replayOpensAtSeconds } from "#lib/replay/clock.js";
+  import {
+    createReplayClock,
+    isReading,
+    replayOpensAtSeconds,
+  } from "#lib/replay/clock.js";
   import { createReplayPlayer } from "#lib/replay/player.svelte.js";
-  import type { TimeSource } from "#lib/replay/player.svelte.js";
+  import type {
+    ReplayPlayerOptions,
+    TimeSource,
+  } from "#lib/replay/player.svelte.js";
   import ReplayControls from "#lib/replay/ReplayControls.svelte";
 
   interface Props {
@@ -224,21 +232,23 @@
   // viewer left the mission at, running or paused as it was. Without a
   // T-zero there is no mission clock, and so no player. An Ended mission is
   // never viewed live: it opens as a replay whatever any clock says.
+  function clockOptions(firstTZeroMs: number): ReplayPlayerOptions {
+    return {
+      tZeroMs: taken.mission.tZeroMs ?? firstTZeroMs,
+      coverage: taken.mission.replaySpan,
+      openAtSeconds:
+        momentFromAddress(new URL(location.href)) ?? restored?.moment?.seconds,
+      openRunning: restored?.moment?.running,
+      speed: restored?.speed,
+      ended: taken.mission.lifecycle === "Ended",
+      heldAtSeconds: heldAt(taken.mission),
+      timeSource,
+    };
+  }
   const player =
     tZeroMs === undefined
       ? undefined
-      : createReplayPlayer(() => ({
-          tZeroMs: taken.mission.tZeroMs ?? tZeroMs,
-          coverage: taken.mission.replaySpan,
-          openAtSeconds:
-            momentFromAddress(new URL(location.href)) ??
-            restored?.moment?.seconds,
-          openRunning: restored?.moment?.running,
-          speed: restored?.speed,
-          ended: taken.mission.lifecycle === "Ended",
-          heldAtSeconds: heldAt(taken.mission),
-          timeSource,
-        }));
+      : createReplayPlayer(() => clockOptions(tZeroMs));
 
   // Formatting is for the viewer's locale, which only the browser knows.
   let formatters = $state.raw<Formatters>();
@@ -465,23 +475,68 @@
     onGlobe.clear();
   });
 
-  // The view center: Earth, until the viewer chooses a vehicle in the text
-  // view. It is this mission's, so another mission starts with Earth again.
-  // It is not in the address; the browser keeps it with the place the
-  // viewer left the mission at, and a vehicle kept there is the center
-  // again if the mission's trajectories still have it.
+  /** The view center a newly opened page would choose at a moment. */
+  function openingCenterAt(seconds: number | undefined): ViewCenter {
+    const at = taken.mission.tZeroMs;
+    return openingCenter(
+      positions,
+      seconds,
+      l2Paths.length > 0 && at !== undefined
+        ? { center: sunEarthL2Center(at), vehicleIds: l2Paths }
+        : undefined,
+    );
+  }
+  // The view center this page opens on, where the browser keeps no place
+  // for the mission and it is newly on show: chosen once, here, before the
+  // viewer has touched anything, from what is still flying at the moment
+  // the clock opens at (view-center.ts, `openingCenter`). That moment is
+  // worked out from the options the player's clock will start with and the
+  // present, so the globe is handed the center with the mission and puts
+  // the camera there at once, with no move. A mission that starts again
+  // while on show keeps what it had, and the camera never moves by itself.
+  const opensOn: ViewCenter = untrack(() => {
+    if (
+      tZeroMs === undefined ||
+      restored !== undefined ||
+      outcomesKnown !== undefined ||
+      typeof location === "undefined"
+    ) {
+      return EARTH_CENTER;
+    }
+    const instantMs = (timeSource ?? Date.now)();
+    if (!isReading(instantMs)) return EARTH_CENTER;
+    return openingCenterAt(
+      createReplayClock(clockOptions(tZeroMs), instantMs).missionSeconds,
+    );
+  });
+
+  // The view center: the one the page opens on, until the viewer chooses
+  // another in the text view or on the globe. It is this mission's, so
+  // another mission chooses its own. It is not in the address; the browser
+  // keeps it with the place the viewer left the mission at, and a vehicle
+  // kept there is the center again if the mission's trajectories still
+  // have it.
   const restoredCenter: ViewCenter = untrack(() => {
     const vehicleId = restored?.centerVehicleId;
     if (restored?.centerPoint === "l2" && l2Paths.length > 0) return L2_CENTER;
     if (restored?.centerPoint === "moon" && moonPaths.length > 0) {
       return MOON_CENTER;
     }
-    return vehicleId !== undefined &&
-      positions.some(({ trajectory }) => trajectory.vehicleId === vehicleId)
-      ? { kind: "vehicle", vehicleId }
-      : EARTH_CENTER;
+    if (restored !== undefined) {
+      return vehicleId !== undefined &&
+        positions.some(({ trajectory }) => trajectory.vehicleId === vehicleId)
+        ? { kind: "vehicle", vehicleId }
+        : EARTH_CENTER;
+    }
+    return opensOn;
   });
   let viewCenter = $state.raw<ViewCenter>(restoredCenter);
+  // Whether the camera is still where the page put it about the center it
+  // opened on, a vehicle or L2: until the viewer moves it by
+  // hand or chooses a center. Not kept with the place, since a new page
+  // would put it there again, so that a page left as it opened has no
+  // place to keep (place-left.ts, `differsFromFreshOpen`).
+  let cameraAsOpened = opensOn.kind !== "earth";
   // The camera's zoom and angle about that center, put back once the globe
   // has the center: only one kept with that very center, so none where the
   // vehicle is gone and Earth is the center instead. A mission that starts
@@ -572,6 +627,7 @@
   function chooseCenter(center: ViewCenter) {
     if (sameCenter(center, viewCenter)) return;
     viewCenter = center;
+    cameraAsOpened = false;
     say(t("announce.centered", { center: centerWords(center) }));
   }
 
@@ -843,7 +899,9 @@
         ? { centerPoint: viewCenter.kind }
         : {}),
       camera:
-        camera !== undefined && sameCenter(camera.center, viewCenter)
+        camera !== undefined &&
+        sameCenter(camera.center, viewCenter) &&
+        !(cameraAsOpened && sameCenter(viewCenter, opensOn))
           ? camera.view
           : undefined,
     };
@@ -854,6 +912,7 @@
     const fresh = {
       canGoLive,
       opensAtSeconds: replayOpensAt,
+      center: openingCenterAt(canGoLive ? player.liveSeconds : replayOpensAt),
     };
     if (differsFromFreshOpen(place, fresh)) {
       places.keep(place);
@@ -882,7 +941,10 @@
   // Set in an effect, like the pick: another mission's page that takes this
   // one's place sets its own after this one has cleared the globe.
   $effect(() => {
-    onGlobe.onCameraMoved = keepPlace;
+    onGlobe.onCameraMoved = () => {
+      cameraAsOpened = false;
+      keepPlace();
+    };
   });
   onMount(() => {
     const whenHidden = () => {

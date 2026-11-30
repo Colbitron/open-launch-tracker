@@ -177,8 +177,9 @@ describe("what is taken up", () => {
   });
 
   test("a mission left as a newly opened page shows it has no place to keep", () => {
-    const live = { canGoLive: true, opensAtSeconds: -15 };
-    const ended = { canGoLive: false, opensAtSeconds: -15 };
+    const earth = { kind: "earth" } as const;
+    const live = { canGoLive: true, opensAtSeconds: -15, center: earth };
+    const ended = { canGoLive: false, opensAtSeconds: -15, center: earth };
     const atOpening = paused("starship-flight-15", -15);
     expect(differsFromFreshOpen({ ...atOpening, mode: "live" }, live)).toBe(
       false,
@@ -203,6 +204,27 @@ describe("what is taken up", () => {
     expect(
       differsFromFreshOpen({ ...atOpening, camera: OVER_EARTH }, ended),
     ).toBe(true);
+    // Where a new page would open on a vehicle or on L2, the whole Earth is
+    // somewhere to come back to, and that center without a camera is not.
+    const onShip = { kind: "vehicle", vehicleId: "ship" } as const;
+    expect(
+      differsFromFreshOpen(
+        { ...atOpening, mode: "live" },
+        { ...live, center: onShip },
+      ),
+    ).toBe(true);
+    expect(
+      differsFromFreshOpen(
+        { ...atOpening, mode: "live", centerVehicleId: "ship" },
+        { ...live, center: onShip },
+      ),
+    ).toBe(false);
+    expect(
+      differsFromFreshOpen(
+        { ...atOpening, mode: "live", centerPoint: "l2" },
+        { ...live, center: { kind: "l2" } },
+      ),
+    ).toBe(false);
   });
 });
 

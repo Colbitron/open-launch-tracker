@@ -3,7 +3,8 @@
 // or, for a mission whose files offer it, the Sun-Earth L2 point; the text
 // view offers the choice and the 3D view places its camera by it, and both
 // ask here what the choice means at a mission-clock time, so the control
-// and the camera cannot disagree.
+// and the camera cannot disagree. A mission page opens on the center chosen
+// here too (`openingCenter`), once, before the viewer has touched anything.
 //
 // Every position comes from the flight-model library's sampling, by the
 // rule the markers and the text view share (vehicle-position.ts). Nothing
@@ -12,6 +13,8 @@ import type {
   TrajectorySample,
   VehicleKind,
 } from "@open-launch-tracker/flight-model";
+import { distancesAt } from "#lib/3d-view/frame-center.js";
+import type { FrameCenter } from "#lib/3d-view/frame-center.js";
 import { vehiclePositionAt } from "#lib/mission/vehicle-position.js";
 import type { VehiclePositions } from "#lib/mission/vehicle-position.js";
 
@@ -33,7 +36,10 @@ export type ViewCenter =
 /** The kinds of view center that are a point in a turning frame. */
 export type FramePointKind = "l2" | "moon";
 
-/** The center every mission starts with: the whole Earth. */
+/**
+ * The whole Earth: the center a mission page opens on unless one vehicle
+ * alone is still flying ({@link openingCenter}).
+ */
 export const EARTH_CENTER: ViewCenter = { kind: "earth" };
 
 /** The Sun-Earth L2 point as the view center. */
@@ -183,6 +189,74 @@ export function canBeCentered(
   }
   const { state } = vehiclePositionAt(positions, missionClockSeconds);
   return state !== "past-end" && state !== "lost" && state !== "before-start";
+}
+
+/**
+ * The view center a mission page opens on where the browser keeps no place
+ * the viewer left the mission at (place-left.ts): chosen once, as the page
+ * opens and before the viewer has touched anything, from what is still
+ * flying at the moment it opens at. A vehicle is still flying where its
+ * position then is "flying" (vehicle-position.ts): inside its trajectory,
+ * not standing at its start, at rest at its end, past it, or lost.
+ *
+ * - One vehicle still flying: that vehicle, the way its "Center view"
+ *   button would make it the center. Where its path is drawn about the
+ *   Sun-Earth L2 point (`l2`: Roman's) and it is nearer L2 than Earth's
+ *   center, L2 instead: the L2 view is fitted to keep Earth in it, so it
+ *   shows the vehicle with its path, Earth and L2, where centered on the
+ *   vehicle 1.2 million km out the view would show its path alone. So
+ *   Roman's page, months after its launch, opens on L2 and not on the whole
+ *   Earth with two boosters that landed long ago. The Moon is not chosen
+ *   so for Orion: its view comes no farther than 100,000 km from the Moon
+ *   (camera-pose.ts, `moonArrival`), which leaves Orion out of view for
+ *   days of its trip, and centered on Orion near the Moon the Moon is in
+ *   view anyway.
+ * - None, or several: the whole Earth. Before liftoff every vehicle stands
+ *   on its pad; during a launch several fly at once, together and then
+ *   apart, and only the whole Earth shows them all; once nothing flies
+ *   there is nothing to choose between.
+ * - No moment to judge by: the whole Earth.
+ *
+ * The camera goes to it at once, with no move, as to a center the browser
+ * kept. Nothing asks again once the page is open: from then on only the
+ * viewer changes the center.
+ */
+export function openingCenter(
+  vehicles: readonly VehiclePositions[],
+  missionClockSeconds: number | undefined,
+  l2?: {
+    readonly center: FrameCenter;
+    /** The vehicles whose paths are drawn about it. */
+    readonly vehicleIds: readonly string[];
+  },
+): ViewCenter {
+  if (
+    missionClockSeconds === undefined ||
+    !Number.isFinite(missionClockSeconds)
+  ) {
+    return EARTH_CENTER;
+  }
+  const flying = vehicles.filter(
+    (positions) =>
+      vehiclePositionAt(positions, missionClockSeconds).state === "flying",
+  );
+  const [only] = flying;
+  if (only === undefined || flying.length > 1) return EARTH_CENTER;
+  const { vehicleId } = only.trajectory;
+  if (l2?.center.kind === "l2" && l2.vehicleIds.includes(vehicleId)) {
+    const distances = distancesAt(
+      only.trajectory,
+      l2.center,
+      missionClockSeconds,
+    );
+    if (
+      distances !== undefined &&
+      distances.fromCenterM < distances.fromEarthM
+    ) {
+      return L2_CENTER;
+    }
+  }
+  return { kind: "vehicle", vehicleId };
 }
 
 /**

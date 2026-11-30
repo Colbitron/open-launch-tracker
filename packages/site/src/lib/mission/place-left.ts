@@ -50,7 +50,8 @@
  * in the future is dropped.
  */
 import { isMissionId } from "#lib/mission-address.js";
-import type { CameraView } from "#lib/mission/view-center.js";
+import { EARTH_CENTER, sameCenter } from "#lib/mission/view-center.js";
+import type { CameraView, ViewCenter } from "#lib/mission/view-center.js";
 import { REAL_TIME, REPLAY_SPEEDS } from "#lib/replay/speeds.js";
 import type { ReplaySpeed } from "#lib/replay/speeds.js";
 
@@ -191,22 +192,26 @@ export function whatToRestore(
  * anyway. One that does not is not kept, so that the few places kept go to
  * missions there is somewhere to come back to. A page opens live where the
  * mission can be viewed live, and otherwise paused at `opensAtSeconds`
- * (clock.ts, `replayOpensAtSeconds`): 15 seconds before T-zero, or the
- * nearer end of the replay span where that moment lies outside it; at one
- * second a second, with Earth as the view center and the whole of it
- * fitted to the view. So a camera moved by hand over Earth is something to
- * come back to, even with nothing else changed, and so is a replay left
- * paused at any other second, the start of its span included where the
- * span starts before that moment.
+ * (clock.ts, `replayOpensAtSeconds`), with the view center a newly opened
+ * page would choose (`fresh.center`).
  */
 export function differsFromFreshOpen(
   place: PlaceLeft,
-  fresh: { readonly canGoLive: boolean; readonly opensAtSeconds: number },
+  fresh: {
+    readonly canGoLive: boolean;
+    readonly opensAtSeconds: number;
+    readonly center: ViewCenter;
+  },
 ): boolean {
+  const center: ViewCenter =
+    place.centerVehicleId !== undefined
+      ? { kind: "vehicle", vehicleId: place.centerVehicleId }
+      : place.centerPoint !== undefined
+        ? { kind: place.centerPoint }
+        : EARTH_CENTER;
   if (
     place.speed !== REAL_TIME ||
-    place.centerVehicleId !== undefined ||
-    place.centerPoint !== undefined ||
+    !sameCenter(center, fresh.center) ||
     place.camera !== undefined
   ) {
     return true;

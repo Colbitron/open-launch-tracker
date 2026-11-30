@@ -1,10 +1,14 @@
-// Which vehicles can be the view center at a moment, and where a center
-// stands at each edge: before the mission clock starts, before the start of
-// a trajectory that starts in orbit, past the end of a trajectory, and from
-// a reported loss.
-import { sampleTrajectory } from "@open-launch-tracker/flight-model";
-import type { VehicleKind } from "@open-launch-tracker/flight-model";
+// Which vehicles can be the view center at a moment, which one a page
+// opens on, and where a center stands at each edge: before the mission
+// clock starts, before the start of a trajectory that starts in orbit, past
+// the end of a trajectory, and from a reported loss.
+import {
+  inertialFromEarthFixed,
+  sampleTrajectory,
+} from "@open-launch-tracker/flight-model";
+import type { Vector3, VehicleKind } from "@open-launch-tracker/flight-model";
 import { describe, expect, test } from "vitest";
+import type { FrameCenter } from "#lib/3d-view/frame-center.js";
 import type { ReportedLoss } from "#lib/mission/mission-to-show.js";
 import {
   BOOSTER,
@@ -19,6 +23,8 @@ import {
   centerStandingAt,
   EARTH_CENTER,
   inPickOrder,
+  L2_CENTER,
+  openingCenter,
 } from "#lib/mission/view-center.js";
 import type { ViewCenter } from "#lib/mission/view-center.js";
 import {
@@ -161,6 +167,65 @@ describe("the view center a pick on the globe makes", () => {
     expect(centerFromPick(shared, ON_SHIP)).toEqual(ON_BOOSTER);
     // The last of them is the center: back to Earth.
     expect(centerFromPick(shared, ON_BOOSTER)).toEqual(EARTH_CENTER);
+  });
+});
+
+describe("the view center a page opens on", () => {
+  const vehicles = [booster, ship];
+
+  test("the one vehicle still flying, and otherwise the whole Earth", () => {
+    // Both on the pad, both in the air, the ship alone once the booster has
+    // landed, and nothing once the ship's trajectory has ended in orbit.
+    expect(openingCenter(vehicles, -10)).toEqual(EARTH_CENTER);
+    expect(openingCenter(vehicles, 150)).toEqual(EARTH_CENTER);
+    expect(openingCenter(vehicles, LANDING_SECONDS + 600)).toEqual(ON_SHIP);
+    expect(openingCenter(vehicles, ORBIT_END_SECONDS + 1)).toEqual(
+      EARTH_CENTER,
+    );
+    // A vehicle reported lost is not flying; nor is anything with no moment.
+    expect(openingCenter([booster, lostShip], ORBIT_END_SECONDS)).toEqual(
+      EARTH_CENTER,
+    );
+    expect(openingCenter(vehicles, undefined)).toEqual(EARTH_CENTER);
+  });
+
+  test("L2 instead, where its path is drawn about L2 and it is nearer L2 than Earth's center, and never the Moon", () => {
+    const at = LANDING_SECONDS + 600;
+    const shipFromEarthCenter = (seconds: number): Vector3 => {
+      const sample = sampleTrajectory(SHIP, seconds);
+      if (sample === undefined) throw new Error("the ship is not flying");
+      return inertialFromEarthFixed(sample.earthFixed, seconds).positionM;
+    };
+    const centerAt = (
+      kind: FrameCenter["kind"],
+      originM: (seconds: number) => Vector3,
+    ): FrameCenter => ({
+      kind,
+      tZeroMs: 0,
+      inertialFrameAt: (seconds) => ({
+        originM: originM(seconds),
+        axes: [
+          [1, 0, 0],
+          [0, 1, 0],
+          [0, 0, 1],
+        ],
+      }),
+      placedAt: () => true,
+    });
+    const near = (kind: FrameCenter["kind"]) => ({
+      center: centerAt(kind, shipFromEarthCenter),
+      vehicleIds: ["ship"],
+    });
+    expect(openingCenter(vehicles, at, near("l2"))).toEqual(L2_CENTER);
+    expect(openingCenter(vehicles, at, near("moon"))).toEqual(ON_SHIP);
+    // Nearer Earth's center than the frame center, or not drawn about it.
+    const far = centerAt("l2", () => [1.5e9, 0, 0]);
+    expect(
+      openingCenter(vehicles, at, { center: far, vehicleIds: ["ship"] }),
+    ).toEqual(ON_SHIP);
+    expect(
+      openingCenter(vehicles, at, { ...near("l2"), vehicleIds: ["payload"] }),
+    ).toEqual(ON_SHIP);
   });
 });
 

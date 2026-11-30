@@ -206,6 +206,11 @@ export interface ViewerHandle {
    * whole Earth fitted to the view.
    */
   cameraView: () => CenteredView | undefined;
+  /**
+   * Whether the viewer has moved the camera by hand since the view center
+   * was last set (view-center-camera.ts, `movedByHand`).
+   */
+  cameraMovedByHand: () => boolean;
   /** The camera's state, for a viewer made in this one's place. */
   cameraState: () => CameraState;
   /**
@@ -437,6 +442,7 @@ export function createViewer(options: ViewerOptions): ViewerHandle {
       stopFittingWholeEarth: camera.stopFittingWholeEarth,
       restoreCameraView: camera.restoreView,
       cameraView: camera.view,
+      cameraMovedByHand: camera.movedByHand,
       cameraState: camera.state,
       focus() {
         canvas.focus({ preventScroll: true });

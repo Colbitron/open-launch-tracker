@@ -3,7 +3,8 @@
 // or, for a mission whose files offer it, the Sun-Earth L2 point; the text
 // view offers the choice and the 3D view places its camera by it, and both
 // ask here what the choice means at a mission-clock time, so the control
-// and the camera cannot disagree.
+// and the camera cannot disagree. A mission page opens on the center chosen
+// here too (`openingCenter`), once, before the viewer has touched anything.
 //
 // Every position comes from the flight-model library's sampling, by the
 // rule the markers and the text view share (vehicle-position.ts). Nothing
@@ -12,6 +13,8 @@ import type {
   TrajectorySample,
   VehicleKind,
 } from "@open-launch-tracker/flight-model";
+import { distancesAt } from "#lib/3d-view/frame-center.js";
+import type { FrameCenter } from "#lib/3d-view/frame-center.js";
 import { vehiclePositionAt } from "#lib/mission/vehicle-position.js";
 import type { VehiclePositions } from "#lib/mission/vehicle-position.js";
 
@@ -33,7 +36,10 @@ export type ViewCenter =
 /** The kinds of view center that are a point in a turning frame. */
 export type FramePointKind = "l2" | "moon";
 
-/** The center every mission starts with: the whole Earth. */
+/**
+ * The whole Earth: the center a mission page opens on unless one vehicle
+ * alone is still flying ({@link openingCenter}).
+ */
 export const EARTH_CENTER: ViewCenter = { kind: "earth" };
 
 /** The Sun-Earth L2 point as the view center. */
@@ -183,6 +189,60 @@ export function canBeCentered(
   }
   const { state } = vehiclePositionAt(positions, missionClockSeconds);
   return state !== "past-end" && state !== "lost" && state !== "before-start";
+}
+
+/**
+ * The view center a mission page opens on, by the rule in
+ * docs/spec/3d-view.md, "What a mission page opens on", from what is still
+ * flying at the moment it opens at. A vehicle is still flying where its
+ * position then is "flying" (vehicle-position.ts).
+ *
+ * - One vehicle still flying: that vehicle; or L2, where its path is drawn
+ *   about L2 (`l2`) and it is nearer L2 than Earth's center.
+ * - None, or several, or no moment to judge by: the whole Earth.
+ * - Never the Moon (packages/site/README.md, "View centers", says why).
+ *
+ * Which of this, a place left, or the center on show wins is opening.ts's
+ * to say (`startingCenter`).
+ */
+export function openingCenter(
+  vehicles: readonly VehiclePositions[],
+  missionClockSeconds: number | undefined,
+  l2?: {
+    readonly center: FrameCenter;
+    /** The vehicles whose paths are drawn about it. */
+    readonly vehicleIds: readonly string[];
+  },
+): ViewCenter {
+  if (
+    missionClockSeconds === undefined ||
+    !Number.isFinite(missionClockSeconds)
+  ) {
+    return EARTH_CENTER;
+  }
+  const flying = vehicles.filter(
+    (positions) =>
+      vehiclePositionAt(positions, missionClockSeconds).state === "flying",
+  );
+  const [only] = flying;
+  if (only === undefined || flying.length > 1) return EARTH_CENTER;
+  const { vehicleId } = only.trajectory;
+  // Only L2: a frame center of another kind, the Moon, is never opened on,
+  // and is refused here too should a caller hand one over.
+  if (l2?.center.kind === "l2" && l2.vehicleIds.includes(vehicleId)) {
+    const distances = distancesAt(
+      only.trajectory,
+      l2.center,
+      missionClockSeconds,
+    );
+    if (
+      distances !== undefined &&
+      distances.fromCenterM < distances.fromEarthM
+    ) {
+      return L2_CENTER;
+    }
+  }
+  return { kind: "vehicle", vehicleId };
 }
 
 /**

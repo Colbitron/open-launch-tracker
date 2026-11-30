@@ -113,6 +113,8 @@ export interface CameraState {
   readonly facing: Facing;
   /** With Earth, once moved by hand: where the camera was left. */
   readonly earthPose: CameraPose | undefined;
+  /** What `movedByHand` said (`ViewCenterCamera.movedByHand`). */
+  readonly movedByHand: boolean;
 }
 
 export interface ViewCenterCamera {
@@ -169,6 +171,15 @@ export interface ViewCenterCamera {
    * to the viewer: nothing counts as out of view meanwhile.
    */
   moving: () => boolean;
+  /**
+   * Whether the viewer has moved the camera by hand, by a pointer, the
+   * wheel or the keys, since the view center was last set, a mission last
+   * arrived or the last one went from the globe: true from the first frame
+   * the move shows in, before the camera comes to rest. So, with the globe
+   * bare, it says whether the viewer has moved the camera since the last
+   * mission went, not whether the camera is somewhere other than at first.
+   */
+  movedByHand: () => boolean;
   destroy: () => void;
 }
 
@@ -352,6 +363,11 @@ export function keepCameraWithCenter(
   let requested: CenteredView | undefined;
   /** When the viewer's hand last moved the camera, until that is told. */
   let handMovedMs: number | undefined;
+  /**
+   * Whether the viewer's hand has moved the camera since the center was
+   * set, a mission arrived or one went; carried over from the last viewer.
+   */
+  let movedSinceCenter = restore?.movedByHand ?? false;
   /** Where the camera was with Earth at the last frame, to see a hand move it. */
   const earthSeenAt = Cartesian3.clone(camera.positionWC);
   const earthSeenLooking = Cartesian3.clone(camera.directionWC);
@@ -795,6 +811,7 @@ export function keepCameraWithCenter(
 
   const handMoved = () => {
     handMovedMs = performance.now();
+    movedSinceCenter = true;
   };
 
   /** Puts the camera over Earth where a viewer left it. */
@@ -997,6 +1014,10 @@ export function keepCameraWithCenter(
   if (restore?.earthPose !== undefined && !fitting) {
     place(EARTH_FRAME, restore.earthPose);
     stale = false;
+    // Where the camera now is, so that the first frame does not take the
+    // pose carried over for a move by hand.
+    Cartesian3.clone(camera.positionWC, earthSeenAt);
+    Cartesian3.clone(camera.directionWC, earthSeenLooking);
   } else if (fitting) {
     // The whole Earth at once, before the first frame.
     const end = wholeEarth();
@@ -1009,6 +1030,11 @@ export function keepCameraWithCenter(
       const arrived =
         key !== missionKey ||
         (key === undefined && vehicles.length === 0 && planned !== undefined);
+      // A mission goes where one was on show; the bare globe drawn again,
+      // as by a viewer made after a lost WebGL context, is none going.
+      const went =
+        planned === undefined &&
+        (missionKey !== undefined || vehicles.length > 0);
       vehicles = planned ?? [];
       frameCenter = planned === undefined ? undefined : frame;
       frameVehicleIds =
@@ -1017,6 +1043,7 @@ export function keepCameraWithCenter(
           : (frameVehicles ?? []);
       missionKey = key;
       standingIsStale = true;
+      if (went || (planned !== undefined && arrived)) movedSinceCenter = false;
       if (planned === undefined) {
         requested = undefined;
         // Back to the bare globe, as it starts.
@@ -1048,6 +1075,7 @@ export function keepCameraWithCenter(
         requested = undefined;
       }
       center = next;
+      movedSinceCenter = false;
       // A vehicle with no position cannot be chosen; one asked for all the
       // same becomes the center, at once, when it has one. A frame center
       // has a place at every moment.
@@ -1153,8 +1181,10 @@ export function keepCameraWithCenter(
       fitting,
       facing,
       earthPose: withTarget === undefined && !fitting ? here() : undefined,
+      movedByHand: movedSinceCenter,
     }),
     moving: () => move !== undefined && !move.handedOver,
+    movedByHand: () => movedSinceCenter,
     destroy() {
       stopPlacing();
       stopWatchingFreeArea();

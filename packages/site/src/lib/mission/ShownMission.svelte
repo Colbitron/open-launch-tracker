@@ -40,13 +40,17 @@
   same of each. A mission that has not lifted off is where it starts.
 -->
 <script lang="ts" module>
+  import type { HandedOver } from "#lib/mission/opening.js";
+
   /**
-   * Keeps the place of the mission on show now, if one is: set by the
-   * component that shows it. When a mission starts again while on show, the
-   * component that takes over is made before the one that goes is
-   * destroyed, so it asks here first, and reads a place that is up to date.
+   * Keeps the place of the mission on show now, if one is, and hands over
+   * what a copy that takes over from it keeps: set by the component that
+   * shows it. When a mission starts again while on show, the component that
+   * takes over is made before the one that goes is destroyed, so it asks
+   * here first, reads a place that is up to date, and keeps the view center
+   * on show, so that the camera does not move.
    */
-  let keepPlaceOnShow: (() => void) | undefined;
+  let handOverOnShow: (() => HandedOver) | undefined;
 </script>
 
 <script lang="ts">
@@ -100,7 +104,7 @@
   import { endAnnouncedWords } from "#lib/mission/outcome-words.js";
   import { NONE_OUT_OF_VIEW, outOfViewNext } from "#lib/mission/out-of-view.js";
   import OutOfViewNotice from "#lib/mission/OutOfViewNotice.svelte";
-  import { moonPathOf } from "#lib/3d-view/frame-center.js";
+  import { moonPathOf, sunEarthL2Center } from "#lib/3d-view/frame-center.js";
   import {
     browserLinkPlatform,
     chooseLinkMethod,
@@ -131,6 +135,7 @@
     inPickOrder,
     L2_CENTER,
     MOON_CENTER,
+    openingCenter,
     sameCenter,
     viewFits,
   } from "#lib/mission/view-center.js";
@@ -141,14 +146,26 @@
   } from "#lib/moment-in-address.js";
   import {
     browserPlaceStore,
-    differsFromFreshOpen,
+    placeCenterFields,
     whatToRestore,
   } from "#lib/mission/place-left.js";
+  import {
+    cameraGoesWithPlace,
+    differsFromOpening,
+    handOverOf,
+    openedClock,
+    openingKept,
+    startingCenter,
+  } from "#lib/mission/opening.js";
+  import type { Opening } from "#lib/mission/opening.js";
   import type { PlaceLeft } from "#lib/mission/place-left.js";
   import { getPlayerArea } from "#lib/player-area.svelte.js";
-  import { replayOpensAtSeconds } from "#lib/replay/clock.js";
+  import { createReplayClock, isReading } from "#lib/replay/clock.js";
   import { createReplayPlayer } from "#lib/replay/player.svelte.js";
-  import type { TimeSource } from "#lib/replay/player.svelte.js";
+  import type {
+    ReplayPlayerOptions,
+    TimeSource,
+  } from "#lib/replay/player.svelte.js";
   import ReplayControls from "#lib/replay/ReplayControls.svelte";
 
   interface Props {
@@ -196,13 +213,14 @@
   // in the browser; where it does not, there is no place.
   const places = browserPlaceStore();
   const missionId = untrack(() => taken.mission.id);
-  // Read once, like the mission's id: by the time an outgoing copy keeps its
-  // place, `taken` can already be the next mission's. Where a page opens
-  // when it cannot be live, just before T-zero.
-  const replayOpensAt = untrack(() =>
-    replayOpensAtSeconds(taken.mission.replaySpan),
+  // What the copy this one takes over from hands over, for a mission that
+  // starts again while on show; a mission newly on show takes nothing.
+  const handed = handOverOnShow?.();
+  const handedOver = untrack(() =>
+    outcomesKnown !== undefined && handed?.missionId === missionId
+      ? handed
+      : undefined,
   );
-  keepPlaceOnShow?.();
   const restored =
     tZeroMs === undefined || typeof location === "undefined"
       ? undefined
@@ -217,28 +235,53 @@
       ? mission.countdown.heldAtSeconds
       : undefined;
 
+  // Whether the viewer has given this page any input: a command to the
+  // clock (the player's `onCommand`), or a view center chosen; the camera
+  // moved by hand the camera itself says. What the clock or the mission
+  // does by itself, such as the clock pausing at the end of what it covers,
+  // is none. A copy that takes over is told (opening.ts, `HandedOver`), and
+  // passes it on, so a page the viewer touched stays touched across any
+  // number of restarts (`handOverOf`).
+  let touchedByViewer = false;
+
+  // One reading of the present, taken as the page is made, which the
+  // player's clock starts at and the page's opening is worked out from, so
+  // that the two agree on the moment the page opens at (`opening`, below).
+  const firstReadingMs = untrack(() =>
+    tZeroMs === undefined || typeof location === "undefined"
+      ? undefined
+      : (timeSource ?? Date.now)(),
+  );
+
   // The player reads these once, in the browser, when its clock starts, at
-  // its first reading of the present: T-zero as it is then, which may have
+  // `firstReadingMs` if that is a reading and otherwise at its own first
+  // reading of the present: T-zero as it is then, which may have
   // moved since this component was made, and the hold, if there is one. The moment comes from the address
   // as the browser has it (see address.ts), or else from the place the
   // viewer left the mission at, running or paused as it was. Without a
   // T-zero there is no mission clock, and so no player. An Ended mission is
   // never viewed live: it opens as a replay whatever any clock says.
+  function clockOptions(firstTZeroMs: number): ReplayPlayerOptions {
+    return {
+      tZeroMs: taken.mission.tZeroMs ?? firstTZeroMs,
+      coverage: taken.mission.replaySpan,
+      openAtSeconds:
+        momentFromAddress(new URL(location.href)) ?? restored?.moment?.seconds,
+      openRunning: restored?.moment?.running,
+      speed: restored?.speed,
+      ended: taken.mission.lifecycle === "Ended",
+      heldAtSeconds: heldAt(taken.mission),
+      timeSource,
+      firstReadingMs,
+      onCommand: () => {
+        touchedByViewer = true;
+      },
+    };
+  }
   const player =
     tZeroMs === undefined
       ? undefined
-      : createReplayPlayer(() => ({
-          tZeroMs: taken.mission.tZeroMs ?? tZeroMs,
-          coverage: taken.mission.replaySpan,
-          openAtSeconds:
-            momentFromAddress(new URL(location.href)) ??
-            restored?.moment?.seconds,
-          openRunning: restored?.moment?.running,
-          speed: restored?.speed,
-          ended: taken.mission.lifecycle === "Ended",
-          heldAtSeconds: heldAt(taken.mission),
-          timeSource,
-        }));
+      : createReplayPlayer(() => clockOptions(tZeroMs));
 
   // Formatting is for the viewer's locale, which only the browser knows.
   let formatters = $state.raw<Formatters>();
@@ -465,23 +508,98 @@
     onGlobe.clear();
   });
 
-  // The view center: Earth, until the viewer chooses a vehicle in the text
-  // view. It is this mission's, so another mission starts with Earth again.
-  // It is not in the address; the browser keeps it with the place the
-  // viewer left the mission at, and a vehicle kept there is the center
-  // again if the mission's trajectories still have it.
-  const restoredCenter: ViewCenter = untrack(() => {
-    const vehicleId = restored?.centerVehicleId;
-    if (restored?.centerPoint === "l2" && l2Paths.length > 0) return L2_CENTER;
-    if (restored?.centerPoint === "moon" && moonPaths.length > 0) {
-      return MOON_CENTER;
+  /** The view center a newly opened page would choose at a moment. */
+  function openingCenterAt(seconds: number | undefined): ViewCenter {
+    const at = taken.mission.tZeroMs;
+    return openingCenter(
+      positions,
+      seconds,
+      l2Paths.length > 0 && at !== undefined
+        ? { center: sunEarthL2Center(at), vehicleIds: l2Paths }
+        : undefined,
+    );
+  }
+  // How a newly opened page shows this mission (opening.ts): the moment
+  // its clock opens at with no place taken up, live or paused, and the view
+  // center chosen from what is still flying then (view-center.ts,
+  // `openingCenter`). Worked out once, here, from the reading the player's
+  // clock starts at; nothing changes it afterwards. A mission that starts
+  // again while on show keeps the opening center it had, which the copy it
+  // takes over from hands over, and, where the viewer had done something
+  // worth a place, its opening clock too (opening.ts, `openingKept`): one
+  // worked out again from the address would take a pause the viewer made
+  // for how the page opened, while an untouched page takes the clock the
+  // mission now opens with, so that a change the mission makes is no place.
+  const opening: Opening = untrack(() => {
+    if (
+      tZeroMs === undefined ||
+      firstReadingMs === undefined ||
+      !isReading(firstReadingMs)
+    ) {
+      return openingKept(handedOver, {
+        center: EARTH_CENTER,
+        clock: undefined,
+      });
     }
-    return vehicleId !== undefined &&
-      positions.some(({ trajectory }) => trajectory.vehicleId === vehicleId)
-      ? { kind: "vehicle", vehicleId }
-      : EARTH_CENTER;
+    const fresh = createReplayClock(
+      {
+        ...clockOptions(tZeroMs),
+        openAtSeconds: momentFromAddress(new URL(location.href)),
+        openRunning: false,
+        speed: undefined,
+      },
+      firstReadingMs,
+    );
+    return openingKept(handedOver, {
+      center: openingCenterAt(fresh.missionSeconds),
+      clock: openedClock(fresh),
+    });
   });
+
+  /** Whether the mission on show has a center: a vehicle it places, or a point it offers. */
+  function hasCenter(center: ViewCenter): boolean {
+    switch (center.kind) {
+      case "earth":
+        return true;
+      case "l2":
+        return l2Paths.length > 0;
+      case "moon":
+        return moonPaths.length > 0;
+      case "vehicle":
+        return positions.some(
+          ({ trajectory }) => trajectory.vehicleId === center.vehicleId,
+        );
+    }
+  }
+
+  // The view center the page starts with (opening.ts, `startingCenter`):
+  // the one on show, for a mission that starts again while on show; the one
+  // the viewer left the mission with; Earth, where the viewer moved the
+  // camera over the bare globe since the last mission went from it and
+  // before this one arrived; or else the opening center. A camera moved on
+  // another mission, or left away from the whole Earth by one, does not
+  // count: the camera says only whether it was moved since the globe went
+  // bare (view-center-camera.ts, `movedByHand`), and while another mission
+  // is still on the globe nothing was moved before this one arrived. Then it changes only when the viewer chooses another in
+  // the text view or on the globe. It is not in the address. The camera
+  // goes to it at once, with no move, and never moves by itself afterwards.
+  const starting = untrack(() =>
+    startingCenter({
+      handedOver,
+      restored,
+      cameraTouched:
+        onGlobe.missionKey === undefined && onGlobe.cameraMovedByHand(),
+      opening,
+      has: hasCenter,
+    }),
+  );
+  const restoredCenter = starting.center;
   let viewCenter = $state.raw<ViewCenter>(restoredCenter);
+  // Whether the camera is still where the page put it about the center it
+  // opened on, a vehicle or L2: until the viewer chooses a center, or the
+  // camera says it was moved by hand. Not kept with the place, since a new
+  // page would put it there again (opening.ts, `cameraGoesWithPlace`).
+  let cameraAsOpened = starting.cameraAsOpened;
   // The camera's zoom and angle about that center, put back once the globe
   // has the center: only one kept with that very center, so none where the
   // vehicle is gone and Earth is the center instead. A mission that starts
@@ -572,6 +690,8 @@
   function chooseCenter(center: ViewCenter) {
     if (sameCenter(center, viewCenter)) return;
     viewCenter = center;
+    cameraAsOpened = false;
+    touchedByViewer = true;
     say(t("announce.centered", { center: centerWords(center) }));
   }
 
@@ -825,7 +945,7 @@
   // would show it has nothing to come back to, and no place.
   function keepPlace() {
     if (player === undefined) return;
-    const { mode, missionSeconds, speed, canGoLive } = player;
+    const { mode, missionSeconds, speed } = player;
     if (mode === undefined || missionSeconds === undefined) return;
     if (speed === undefined) return;
     // The camera, if the globe has it about the center this page has. Until
@@ -837,13 +957,16 @@
       missionId,
       leftAtMs: Date.now(),
       speed,
-      centerVehicleId:
-        viewCenter.kind === "vehicle" ? viewCenter.vehicleId : undefined,
-      ...(viewCenter.kind === "l2" || viewCenter.kind === "moon"
-        ? { centerPoint: viewCenter.kind }
-        : {}),
+      ...placeCenterFields(viewCenter),
       camera:
-        camera !== undefined && sameCenter(camera.center, viewCenter)
+        camera !== undefined &&
+        sameCenter(camera.center, viewCenter) &&
+        cameraGoesWithPlace({
+          center: viewCenter,
+          opening,
+          cameraAsOpened,
+          movedByHand: onGlobe.cameraMovedByHand(),
+        })
           ? camera.view
           : undefined,
     };
@@ -851,11 +974,7 @@
       mode === "live"
         ? { ...shared, mode }
         : { ...shared, mode, seconds: Math.floor(missionSeconds) };
-    const fresh = {
-      canGoLive,
-      opensAtSeconds: replayOpensAt,
-    };
-    if (differsFromFreshOpen(place, fresh)) {
+    if (differsFromOpening(place, opening)) {
       places.keep(place);
     } else {
       places.forget(missionId, place.leftAtMs);
@@ -884,21 +1003,41 @@
   $effect(() => {
     onGlobe.onCameraMoved = keepPlace;
   });
+  // What a copy that takes over keeps, for a mission that starts again
+  // while on show: the view center on show, the opening, whether the
+  // camera is still as the page put it, and whether the viewer touched the
+  // page (opening.ts, `handOverOf`). Only a page the viewer touched keeps
+  // its place first: an untouched one has nothing to come back to, even
+  // where its clock paused by itself at the end of what it covers, and what
+  // takes over opens as the mission now opens.
+  function handOver(): HandedOver {
+    const handed = handOverOf({
+      missionId,
+      center: viewCenter,
+      opening,
+      cameraAsOpened,
+      handedOver,
+      viewerInput: touchedByViewer,
+      cameraMovedByHand: onGlobe.cameraMovedByHand(),
+    });
+    if (handed.touched) keepPlace();
+    return handed;
+  }
   onMount(() => {
     const whenHidden = () => {
       if (document.visibilityState === "hidden") keepPlace();
     };
     document.addEventListener("visibilitychange", whenHidden);
     window.addEventListener("pagehide", keepPlace);
-    keepPlaceOnShow = keepPlace;
+    handOverOnShow = handOver;
     return () => {
       document.removeEventListener("visibilitychange", whenHidden);
       window.removeEventListener("pagehide", keepPlace);
       // The mission goes off show, as when the viewer follows a link within
       // the site. One that has started again has handed its place on
       // already, and what took over keeps it from here.
-      if (keepPlaceOnShow === keepPlace) {
-        keepPlaceOnShow = undefined;
+      if (handOverOnShow === handOver) {
+        handOverOnShow = undefined;
         keepPlace();
       }
     };

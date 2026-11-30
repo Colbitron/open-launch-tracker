@@ -71,6 +71,23 @@ export interface ReplayPlayerOptions extends ReplayClockOptions {
    * stream" would pass a delayed source here (see clock.ts).
    */
   timeSource?: TimeSource | undefined;
+  /**
+   * A reading of the time source the caller has taken already, for the
+   * clock to start at in place of a reading of its own, so that what the
+   * caller worked out from that reading, such as the moment a page opens
+   * at, and the clock agree. Taken only for the clock's first start, and
+   * only if it is a reading.
+   */
+  firstReadingMs?: number | undefined;
+  /**
+   * Called when a command a viewer gives is applied and changes what the
+   * clock shows: play, pause, seek, a change of speed, go live, or a jump
+   * to an event. Not for a command that changes nothing, such as "Go to
+   * live" pressed while live, and never for what the clock does by itself,
+   * such as pausing at the end of what it covers, nor for a new T-zero or a
+   * hold.
+   */
+  onCommand?: (() => void) | undefined;
 }
 
 export interface ReplayPlayer {
@@ -179,10 +196,13 @@ export function createReplayPlayer(
   const live = $derived(clock && liveSeconds(clock));
 
   $effect(() => {
-    const { timeSource: source = Date.now } = untrack(options);
+    const { timeSource: source = Date.now, firstReadingMs } = untrack(options);
     timeSource = source;
+    let given = firstReadingMs;
     const start = () => {
-      const instantMs = source();
+      const instantMs =
+        given !== undefined && isReading(given) ? given : source();
+      given = undefined;
       if (isReading(instantMs)) {
         // Read as the clock starts, at its first reading of the present, so
         // that a T-zero that moved before then is the one it starts with:
@@ -222,6 +242,22 @@ export function createReplayPlayer(
     }
   }
 
+  /**
+   * Applies a viewer's command, and says so (`onCommand`) where it changed
+   * something beyond the time that passed: going live while live, or
+   * pausing a paused clock, is no input.
+   */
+  const command: typeof update = (change) => {
+    const current = untrack(() => clock);
+    if (timeSource === undefined || current === undefined) return;
+    const instantMs = timeSource();
+    const next = change(current, instantMs);
+    if (!showsTheSame(advance(current, instantMs), next)) {
+      untrack(options).onCommand?.();
+    }
+    if (!showsTheSame(current, next)) clock = next;
+  };
+
   return {
     get missionSeconds() {
       return missionSeconds;
@@ -254,19 +290,19 @@ export function createReplayPlayer(
       return live;
     },
     play: () => {
-      update(play);
+      command(play);
     },
     pause: () => {
-      update(pause);
+      command(pause);
     },
     seek: (seconds) => {
-      update((current, instantMs) => seek(current, seconds, instantMs));
+      command((current, instantMs) => seek(current, seconds, instantMs));
     },
     setSpeed: (newSpeed) => {
-      update((current, instantMs) => setSpeed(current, newSpeed, instantMs));
+      command((current, instantMs) => setSpeed(current, newSpeed, instantMs));
     },
     goLive: () => {
-      update(goLive);
+      command(goLive);
     },
     moveTZero: (tZeroMs) => {
       update((current, instantMs) => moveTZero(current, tZeroMs, instantMs));
@@ -281,12 +317,12 @@ export function createReplayPlayer(
     previousEventSeconds: (eventSeconds) =>
       clock && previousEventSeconds(clock, eventSeconds),
     jumpToNextEvent: (eventSeconds) => {
-      update((current, instantMs) =>
+      command((current, instantMs) =>
         jumpToNextEvent(current, eventSeconds, instantMs),
       );
     },
     jumpToPreviousEvent: (eventSeconds) => {
-      update((current, instantMs) =>
+      command((current, instantMs) =>
         jumpToPreviousEvent(current, eventSeconds, instantMs),
       );
     },

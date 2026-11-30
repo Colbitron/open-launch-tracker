@@ -1,7 +1,6 @@
 import { describe, expect, test } from "vitest";
 import {
   CLOCK_STEP_ALLOWED_MS,
-  differsFromFreshOpen,
   PLACE_LASTS_MS,
   PLACES_KEY,
   placesText,
@@ -174,35 +173,6 @@ describe("what is taken up", () => {
       whatToRestore({ ...leftPaused, mode: "running" }, undefined)?.moment,
     ).toEqual({ seconds: 395, running: true });
     expect(whatToRestore(undefined, undefined)).toBeUndefined();
-  });
-
-  test("a mission left as a newly opened page shows it has no place to keep", () => {
-    const live = { canGoLive: true, opensAtSeconds: -15 };
-    const ended = { canGoLive: false, opensAtSeconds: -15 };
-    const atOpening = paused("starship-flight-15", -15);
-    expect(differsFromFreshOpen({ ...atOpening, mode: "live" }, live)).toBe(
-      false,
-    );
-    expect(differsFromFreshOpen(atOpening, live)).toBe(true);
-    expect(differsFromFreshOpen(atOpening, ended)).toBe(false);
-    expect(differsFromFreshOpen({ ...atOpening, seconds: 395 }, ended)).toBe(
-      true,
-    );
-    // A replay left paused at the start of its span is somewhere to come back to.
-    expect(differsFromFreshOpen({ ...atOpening, seconds: -3000 }, ended)).toBe(
-      true,
-    );
-    expect(differsFromFreshOpen({ ...atOpening, mode: "running" }, ended)).toBe(
-      true,
-    );
-    expect(differsFromFreshOpen({ ...atOpening, speed: 10 }, ended)).toBe(true);
-    expect(
-      differsFromFreshOpen({ ...atOpening, centerVehicleId: "ship" }, ended),
-    ).toBe(true);
-    // A camera moved over Earth, with nothing else changed.
-    expect(
-      differsFromFreshOpen({ ...atOpening, camera: OVER_EARTH }, ended),
-    ).toBe(true);
   });
 });
 

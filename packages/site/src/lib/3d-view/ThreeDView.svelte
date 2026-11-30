@@ -237,6 +237,19 @@
   }
 
   /**
+   * Whether the viewer has moved the camera by hand since the view center
+   * was last set; false with no viewer. Never throws.
+   */
+  export function cameraMovedByHand(): boolean {
+    try {
+      return viewer?.cameraMovedByHand() ?? false;
+    } catch (cause) {
+      console.warn("The camera could not be read.", cause);
+      return false;
+    }
+  }
+
+  /**
    * Gives the canvas the keyboard's focus, without scrolling the page to
    * it; does nothing with no viewer. Never throws.
    */

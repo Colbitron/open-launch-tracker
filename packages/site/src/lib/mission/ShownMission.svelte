@@ -239,7 +239,9 @@
   // clock (the player's `onCommand`), or a view center chosen; the camera
   // moved by hand the camera itself says. What the clock or the mission
   // does by itself, such as the clock pausing at the end of what it covers,
-  // is none. A copy that takes over is told (opening.ts, `HandedOver`).
+  // is none. A copy that takes over is told (opening.ts, `HandedOver`), and
+  // passes it on, so a page the viewer touched stays touched across any
+  // number of restarts (`handOverOf`).
   let touchedByViewer = false;
 
   // One reading of the present, taken as the page is made, which the
@@ -1014,6 +1016,7 @@
       center: viewCenter,
       opening,
       cameraAsOpened,
+      handedOver,
       viewerInput: touchedByViewer,
       cameraMovedByHand: onGlobe.cameraMovedByHand(),
     });

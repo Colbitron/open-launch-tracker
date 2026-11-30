@@ -70,15 +70,18 @@ export interface HandedOver {
 /**
  * What a copy that goes hands over, from what it has on show and the
  * viewer's input to it (`HandedOver`): `viewerInput` is whether the viewer
- * gave the clock a command or chose a center, and `cameraMovedByHand` what
- * the camera says. Only a page the viewer touched keeps a place as it
- * hands over (ShownMission.svelte, `handOver`).
+ * gave the clock a command or chose a center, `cameraMovedByHand` what the
+ * camera says, and `handedOver` what this copy was itself handed, if it
+ * took over from another, so that a page touched before a restart stays
+ * touched after any number of them. Only a page the viewer touched keeps a
+ * place as it hands over (ShownMission.svelte, `handOver`).
  */
 export function handOverOf({
   missionId,
   center,
   opening,
   cameraAsOpened,
+  handedOver,
   viewerInput,
   cameraMovedByHand,
 }: {
@@ -86,6 +89,7 @@ export function handOverOf({
   readonly center: ViewCenter;
   readonly opening: Opening;
   readonly cameraAsOpened: boolean;
+  readonly handedOver?: HandedOver | undefined;
   readonly viewerInput: boolean;
   readonly cameraMovedByHand: boolean;
 }): HandedOver {
@@ -94,7 +98,7 @@ export function handOverOf({
     center,
     opening,
     cameraAsOpened: cameraAsOpened && !cameraMovedByHand,
-    touched: viewerInput || cameraMovedByHand,
+    touched: handedOver?.touched === true || viewerInput || cameraMovedByHand,
   };
 }
 

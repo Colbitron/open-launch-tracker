@@ -80,10 +80,12 @@ export interface ReplayPlayerOptions extends ReplayClockOptions {
    */
   firstReadingMs?: number | undefined;
   /**
-   * Called when a command a viewer gives is applied: play, pause, seek, a
-   * change of speed, go live, or a jump to an event. Never for what the
-   * clock does by itself, such as pausing at the end of what it covers, nor
-   * for a new T-zero or a hold.
+   * Called when a command a viewer gives is applied and changes what the
+   * clock shows: play, pause, seek, a change of speed, go live, or a jump
+   * to an event. Not for a command that changes nothing, such as "Go to
+   * live" pressed while live, and never for what the clock does by itself,
+   * such as pausing at the end of what it covers, nor for a new T-zero or a
+   * hold.
    */
   onCommand?: (() => void) | undefined;
 }
@@ -240,13 +242,20 @@ export function createReplayPlayer(
     }
   }
 
-  /** Applies a viewer's command, and says so (`onCommand`). */
+  /**
+   * Applies a viewer's command, and says so (`onCommand`) where it changed
+   * something beyond the time that passed: going live while live, or
+   * pausing a paused clock, is no input.
+   */
   const command: typeof update = (change) => {
-    if (untrack(() => clock) === undefined || timeSource === undefined) {
-      return;
+    const current = untrack(() => clock);
+    if (timeSource === undefined || current === undefined) return;
+    const instantMs = timeSource();
+    const next = change(current, instantMs);
+    if (!showsTheSame(advance(current, instantMs), next)) {
+      untrack(options).onCommand?.();
     }
-    untrack(options).onCommand?.();
-    update(change);
+    if (!showsTheSame(current, next)) clock = next;
   };
 
   return {

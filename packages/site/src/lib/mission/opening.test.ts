@@ -236,6 +236,41 @@ describe("whether the place a page is left at is worth keeping", () => {
     ).toMatchObject({ touched: true, cameraAsOpened: false });
   });
 
+  test("two restarts in a row keep the viewer's pause", () => {
+    // Opened live on L2; the viewer paused at T+50; the mission started
+    // again twice, with no input to the copy in between.
+    const first = handOverOf({
+      missionId: "roman",
+      center: L2,
+      opening: ON_L2_LIVE,
+      cameraAsOpened: true,
+      viewerInput: true,
+      cameraMovedByHand: false,
+    });
+    const atThePause: Opening = {
+      center: L2,
+      clock: { mode: "paused", seconds: 50 },
+    };
+    const second = handOverOf({
+      missionId: "roman",
+      center: L2,
+      opening: openingKept(first, atThePause),
+      cameraAsOpened: first.cameraAsOpened,
+      handedOver: first,
+      viewerInput: false,
+      cameraMovedByHand: false,
+    });
+    expect(second.touched).toBe(true);
+    const kept = openingKept(second, atThePause);
+    expect(kept).toBe(ON_L2_LIVE);
+    expect(
+      differsFromOpening(
+        leftLive({ centerPoint: "l2", mode: "paused", seconds: 50 }),
+        kept,
+      ),
+    ).toBe(true);
+  });
+
   test("an untouched page that the mission started again, live to Ended, keeps no place", () => {
     // Opened live on L2 and left alone; the mission became Ended, which
     // started it again paused 15 s before T-zero, with L2 kept.

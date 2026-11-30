@@ -1850,11 +1850,11 @@ Both grow with each mission listed, about 470 bytes a mission before and about 3
 | `recordWrite` | 72.1 KB | 24.4 KB | 2.0 KB | 1.0 KB |
 | `finishMission` | 1.0 KB | 0.5 KB | 1.0 KB | 0.5 KB |
 | **The whole list write** | **226.3 KB** | **62.0 KB** | **68.5 KB** | **3.6 KB** |
-
-Measured again on 2026-11-30, with each entry carrying its rocket, launch site and reviewed: `beginMission` 2.7 KB read, `listEntries` 77.8 KB read and 1.0 KB written, the rest as above, so the whole list write 85.2 KB read and 3.8 KB written.
 | The same, the mission's state changed too | 226.2 KB | 62.1 KB | 69.2 KB | 4.1 KB |
 | A publish that skips the list: `beginMission` and `finishMission` | 25.8 KB | 0.5 KB | 2.8 KB | 0.5 KB |
 | The first list write after the push, every mission's state recorded: `recordWrite` | | | 144.8 KB | 80.1 KB |
+
+Measured again on 2026-11-30, with each entry carrying its rocket, launch site and reviewed: `beginMission` 2.7 KB read, `listEntries` 77.8 KB read and 1.0 KB written, the rest as above, so the whole list write 85.2 KB read and 3.8 KB written.
 
 The list's own row is now about 1 KB whatever the number of missions; what still grows is `listEntries`, about 290 bytes a mission, each entry document now with its state. The first list write after the push costs about 145 KB read and 80 KB written more in `recordWrite`, once, for 210 documents; on a deployment that has not yet built `publishedListEntries` that is the same write that builds it.
 

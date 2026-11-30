@@ -1,9 +1,9 @@
 <!--
-  The site name's box: the skip link, hidden until it has the keyboard's
-  focus, then the site name, which leads to the home page, with the
-  settings' button beside it. The same box in the same place on a globe
-  page and on a text page, so that it does not move when a visitor goes
-  from one to the other: each layout places it, and this is what is in it.
+  The site name's box, on a globe page: the skip link, hidden until it has
+  the keyboard's focus, then the site name, which leads to the home page,
+  with the settings' button beside it. The globe layout places it over the
+  globe; a page with no globe has a header across the page instead
+  (PageHeader.svelte).
 -->
 <script lang="ts">
   import { resolve } from "$app/paths";
@@ -57,7 +57,8 @@
     padding: var(--space-xs) var(--space-s);
     border-radius: var(--radius);
     color: var(--color-text);
-    font-weight: 600;
+    font-family: var(--font-display);
+    font-weight: 700;
     text-decoration: none;
   }
 

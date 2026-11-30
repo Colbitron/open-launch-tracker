@@ -5,12 +5,16 @@
 
   Below it are two kinds of page, each with a layout of its own:
   - the globe pages, the home page and the mission page, in (globe): the
-    globe, with the interface around it;
+    globe, with the interface around it, and the site name's box over it
+    (src/lib/site/SiteHeader.svelte);
   - the text pages, such as About and the FAQ, in (text): the text alone,
-    with no globe, so that no CesiumJS file is requested for them.
-  Both put the same site name's box in the same place
-  (src/lib/site/SiteHeader.svelte) and the same standing line in their
-  footer (src/lib/site/StandingLine.svelte).
+    with no globe, so that no CesiumJS file is requested for them, under a
+    header across the page (src/lib/site/PageHeader.svelte).
+  Both have the same standing line in their footer
+  (src/lib/site/StandingLine.svelte).
+
+  It also preloads the heading typeface (src/lib/fonts/README.md), which
+  every page shows in its first screen.
 
   In a build with analytics, it also holds the question about them
   (src/lib/analytics/AnalyticsQuestion.svelte), and once a visitor has
@@ -18,6 +22,7 @@
 -->
 <script lang="ts">
   import "../app.css";
+  import archivoHeadings from "#lib/fonts/archivo-headings.woff2";
   import { afterNavigate } from "$app/navigation";
   import { provideAnalyticsChoice } from "#lib/analytics/analytics-choice.svelte.js";
   import AnalyticsQuestion from "#lib/analytics/AnalyticsQuestion.svelte";
@@ -56,6 +61,18 @@
     if (navigation.type !== "enter") siteAnalytics.pageView();
   });
 </script>
+
+<svelte:head>
+  <!-- The font is fetched as CORS, as every font is, so its preload must
+       be too, or the browser fetches it twice. -->
+  <link
+    rel="preload"
+    href={archivoHeadings}
+    as="font"
+    type="font/woff2"
+    crossorigin="anonymous"
+  />
+</svelte:head>
 
 {@render children()}
 

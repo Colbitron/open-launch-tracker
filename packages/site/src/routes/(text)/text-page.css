@@ -1,5 +1,5 @@
 /*
- * What a text page puts on its surface: its title, the lede under it,
+ * What a text page puts in its text: its title, the lede under it,
  * running text, sections and links. Every text page uses these, so they are
  * here rather than in each page; what one page alone has, such as the FAQ's
  * list of questions or the key on About, is styled in that page. The
@@ -8,16 +8,17 @@
  * a globe page after a visitor goes back to one.
  *
  * The scale: 13 (--text-s), 15 (--text-m), 17 (--text-read), 22
- * (--text-l), and 30 to 44 CSS pixels (--text-title). The viewer's own
- * interface typeface; no font is downloaded. Nothing here moves.
+ * (--text-l), and 30 to 44 CSS pixels (--text-title). The title and the
+ * sections' headings are in the site's heading typeface, Archivo
+ * (app.css), the rest in the viewer's own. Nothing here moves.
  */
 
 .text-page h1 {
   margin-block: 0;
   font-size: var(--text-title);
-  font-weight: 600;
+  font-weight: 800;
   line-height: 1.1;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.012em;
   text-wrap: balance;
 }
 
@@ -48,7 +49,7 @@
   padding-block-start: var(--space-l);
   border-block-start: 1px solid var(--color-border);
   font-size: var(--text-l);
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.25;
   text-wrap: balance;
   /* A heading reached by a link within the page clears the window's edge. */

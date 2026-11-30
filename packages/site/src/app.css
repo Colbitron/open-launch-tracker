@@ -2,73 +2,122 @@
  * The start of the visual identity: the tokens every component draws on, and
  * the few rules that apply to the whole document.
  *
- * The globe and the starfield behind it are dark, so the interface is dark
- * in every color scheme. Text never sits on the globe itself: it sits on a
- * surface, so its contrast does not depend on what the globe is showing.
+ * The palette is navy, the dark blue of the night sky around the globe,
+ * with the blue of Earth's limb for links, main buttons and the focus ring,
+ * and amber for position markers alone, as the globe draws them. The
+ * interface is dark in every color scheme. On a globe page text never sits
+ * on the globe itself: it sits on a surface, so its contrast does not
+ * depend on what the globe is showing.
  *
  * Use logical properties only (inline and block, start and end, never left,
  * right, top or bottom), so the layout mirrors when the document direction
  * is rtl.
  */
 
+/*
+ * The heading typeface, Archivo, a subset of 24 KB served by the site
+ * itself (src/lib/fonts/README.md): weights 600 to 800, Latin only. Until it
+ * has loaded, and for a letter it does not cover, a heading is drawn in the
+ * fallback below, so nothing waits for it.
+ */
+@font-face {
+  font-family: "Archivo";
+  src: url("./lib/fonts/archivo-headings.woff2") format("woff2");
+  font-weight: 600 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+/*
+ * Arial Bold, made as wide as Archivo's 700 and given Archivo's ascent and
+ * descent, so that a heading takes the same room before Archivo arrives as
+ * after, and the page does not jump when it does. The figures are Archivo's
+ * metrics (ascent 878, descent 210, per 1000) divided by the size
+ * adjustment, which is Archivo's width over Arial Bold's on a sample of the
+ * site's headings.
+ */
+@font-face {
+  font-family: "Archivo fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  font-weight: 600 800;
+  font-style: normal;
+  size-adjust: 117.5%;
+  ascent-override: 74.7%;
+  descent-override: 17.9%;
+  line-gap-override: 0%;
+}
+
 :root {
   color-scheme: dark;
 
   /*
    * Contrast ratios, which WCAG AA wants at 4.5:1 or more for text and 3:1
-   * or more for a focus ring:
+   * or more for a focus ring or a mark that carries meaning:
    *
    *                on surface   on space
-   *   text           15.7:1      18.2:1
-   *   text-muted      8.9:1      10.3:1
-   *   link, focus    10.1:1      11.7:1
+   *   text           15.6:1      17.0:1
+   *   text-muted      8.3:1       9.0:1
+   *   link, focus    10.2:1      11.1:1
+   *   marker         10.1:1      10.9:1
    *
    * The border only marks a surface's edge; nothing is read from it.
+   * "Space" is the page's own background, the navy behind a text page and
+   * behind the globe's canvas.
    */
-  --color-space: #000000;
-  --color-surface: #12161c;
-  --color-border: #303844;
-  --color-text: #eceff3;
-  --color-text-muted: #aeb7c2;
-  --color-link: #f2b666;
+  --color-space: #060a13;
+  --color-surface: #0e1524;
+  --color-border: #26324a;
+  --color-text: #e9eef7;
+  --color-text-muted: #a3b0c6;
+  /* Earth's limb: links, the main button, the chosen option and the part
+     of a timeline flown. */
+  --color-link: #8cc8ff;
   --color-focus: var(--color-link);
-  /* The mark of how far the plan had come, in the list of events: 10.2:1
+  /* A main button's fill under the pointer, and pressed. */
+  --color-link-hover: #b0d9ff;
+  --color-link-active: #6fb2ee;
+  /* A position marker, in the page's lists and keys as on the globe: the
+     only amber on the site, so that it is never read as a link. */
+  --color-marker: #f2b666;
+  /* The mark of how far the plan had come, in the list of events: 9.7:1
      on surface, where WCAG AA wants 3:1 of a mark. It is as light as the
-     accent, so the two are told apart by hue and, for those who cannot,
-     by shape: this mark is hollow. */
-  --color-plan: #8cc8ff;
+     link color, so the two are told apart by hue and, for those who cannot,
+     by shape: this mark is hollow, the current event's is filled. */
+  --color-plan: #e0a8ff;
 
   /*
    * Controls: buttons, the speed list, the units switch and the timeline.
    * A control is a filled box on a surface with an edge that sets it apart
    * (WCAG asks 3:1 of that edge, against the surface and against the fill).
    *
-   *   text on a control, at rest              13.2:1
-   *   text on a control, hover                10.8:1
-   *   text on a control, pressed               8.8:1
-   *   text of an inactive control, on it       5.0:1
-   *   control's edge on surface                4.9:1
-   *   control's edge against its fill          4.1:1
-   *   focus ring against a control's fill      8.4:1
-   *   text on the accent (a chosen option)    10.0:1
-   *   accent against an unchosen option        8.4:1
+   *   text on a control, at rest              13.9:1
+   *   text on a control, hover                12.2:1
+   *   text on a control, pressed              10.4:1
+   *   text of an inactive control, on it       5.2:1
+   *   control's edge on surface                4.5:1
+   *   control's edge against its fill          4.0:1
+   *   focus ring against a control's fill      9.1:1
+   *   text on the accent (a chosen option)    10.7:1
+   *   accent against an unchosen option        9.1:1
    *
-   * The timeline's line is the control's edge color (4.9:1 on surface),
-   * its flown part the accent (10.0:1), and its thumb and event marks the
-   * text color (15.7:1 on surface, 3.1:1 against the line). Ratios are
+   * The timeline's line is the control's edge color (4.5:1 on surface),
+   * its flown part the accent (10.2:1), and its thumb and event marks the
+   * text color (15.6:1 on surface, 3.4:1 against the line). Ratios are
    * rounded down.
    */
-  --color-control: #1f2631;
-  --color-control-hover: #2b3442;
-  --color-control-active: #374252;
-  --color-control-edge: #7c8798;
-  --color-text-inactive: #8b95a4;
-  --color-on-accent: #12161c;
+  --color-control: #162035;
+  --color-control-hover: #1d2a45;
+  --color-control-active: #253557;
+  --color-control-edge: #6f7f9c;
+  --color-text-inactive: #8493ad;
+  --color-on-accent: #06101f;
 
-  /* The viewer's own interface typeface; no font is downloaded. */
+  /* The viewer's own interface typeface, for everything but headings. */
   --font-body:
     system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
     sans-serif;
+  /* Headings and the site's name: Archivo, served by the site. */
+  --font-display: "Archivo", "Archivo fallback", var(--font-body);
   --text-s: 0.8125rem;
   --text-m: 0.9375rem;
   --text-l: 1.375rem;
@@ -106,11 +155,22 @@
   --space-xl: 2.5rem;
   --measure-read: 37rem;
 
+  /* A page with no globe: how wide its header, content and footer run at
+     most, and the room at their sides, which is less on a phone. */
+  --page-width: 78rem;
+  --page-gutter: 2rem;
+
   /* For names a reader may need to match letter for letter, such as the
-     name of an item in the browser's storage. No font is downloaded. */
+     name of an item in the browser's storage. The viewer's own. */
   --font-code:
     ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono",
     monospace;
+}
+
+@media (width < 40rem) {
+  :root {
+    --page-gutter: var(--space-m);
+  }
 }
 
 /* How much of the 3D view's inline end the interface covers; the layout
@@ -171,6 +231,13 @@ a {
   color: var(--color-link);
 }
 
+/* Headings are in the site's own typeface; each sets its own size and
+   weight, from 600 to 800, the weights the font holds. */
+h1,
+h2 {
+  font-family: var(--font-display);
+}
+
 :focus-visible {
   outline: 0.125rem solid var(--color-focus);
   outline-offset: 0.125rem;
@@ -178,12 +245,12 @@ a {
 
 /*
  * A quiet link: the muted text's color, underlined thinly in the color of a
- * control's edge (4.9:1 on a surface), so that it is seen to be a link
+ * control's edge (4.5:1 on a surface), so that it is seen to be a link
  * without the accent, which on a globe page belongs to the mission. For
- * navigation that is always there: the footer's row of links, the list of
- * pages beside a text page and the FAQ's list of questions. The page on
- * show is in the text's own color, bold and not underlined, and is marked
- * aria-current="page", so nothing rests on the color alone.
+ * navigation that is always there: the footer's row of links and the FAQ's
+ * list of questions. The page on show is in the text's own color, bold and
+ * not underlined, and is marked aria-current="page", so nothing rests on
+ * the color alone.
  */
 .site-links a {
   color: var(--color-text-muted);
@@ -246,6 +313,27 @@ a {
 
 .button:active {
   background-color: var(--color-control-active);
+}
+
+/* A page's main button, the one thing to do next, such as "Try again"
+   on a mission that could not be loaded: filled with the link color, its
+   words in the darkest navy (10.7:1; 12.9:1 on hover, 8.4:1 pressed). A
+   page has at most one. */
+.button.main {
+  border-color: var(--color-link);
+  background-color: var(--color-link);
+  color: var(--color-on-accent);
+  font-weight: 600;
+}
+
+.button.main:hover {
+  border-color: var(--color-link-hover);
+  background-color: var(--color-link-hover);
+}
+
+.button.main:active {
+  border-color: var(--color-link-active);
+  background-color: var(--color-link-active);
 }
 
 .button[aria-disabled="true"] {

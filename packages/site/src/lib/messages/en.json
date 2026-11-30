@@ -3,6 +3,7 @@
     "name": "Open Launch Tracker",
     "notAffiliated": "Open Launch Tracker is not affiliated with or endorsed by SpaceX, NASA or any other organization whose missions or data it shows.",
     "aboutThisSite": "About this site",
+    "navigation": "Site",
     "pages": {
       "about": "About",
       "faq": "FAQ",
@@ -15,8 +16,7 @@
     "skipToContent": "Skip to main content"
   },
   "textPage": {
-    "back": "Missions",
-    "pages": "Pages"
+    "back": "Missions"
   },
   "about": {
     "title": "About · Open Launch Tracker",
@@ -202,6 +202,12 @@
         "name": "FDLIBM",
         "text": "Sun Microsystems' mathematics library, whose functions the site's flight model is ported from. Its notices, as its license asks that they be kept:"
       },
+      "archivo": {
+        "name": "Archivo",
+        "text": "The typeface of the headings, a subset of its Latin letters, served by this site itself.",
+        "asked": "Copyright 2020 The Archivo Project Authors ({{link}}), under the {{secondLink}}.",
+        "secondLink": "SIL Open Font License, version 1.1"
+      },
       "otherCode": "The site is also built with other open-source libraries, each under its own license."
     }
   },
@@ -261,11 +267,11 @@
       "twoPlaces": "Your browser asks for files from two places, and nowhere else:",
       "twoPlacesBesidesAnalytics": "Apart from analytics, which your browser sends to PostHog only if you allow them, it asks for files from two places, and nowhere else:",
       "siteLead": "this site",
-      "site": "{{lead}}: its pages, the 3D globe's program and data, the starfield, the vehicles' 3D models, Earth's imagery up to a middling sharpness, and the Moon's map;",
+      "site": "{{lead}}: its pages, the typeface of its headings, the 3D globe's program and data, the starfield, the vehicles' 3D models, Earth's imagery up to a middling sharpness, and the Moon's map;",
       "dataHostLead": "the site's data host",
       "dataHost": "{{lead}}, {{host}}: the published files of each mission, which say where its vehicles are and what state it is in, and Earth's sharpest imagery, unless Data saver is on.",
-      "onePlace": "Your browser asks for files from this site alone, and nowhere else: its pages, the 3D globe's program and data, the starfield, the vehicles' 3D models, Earth's imagery, the Moon's map, and the published files of each mission, which say where its vehicles are and what state it is in.",
-      "onePlaceBesidesAnalytics": "Apart from analytics, which your browser sends to PostHog only if you allow them, it asks for files from this site alone, and nowhere else: its pages, the 3D globe's program and data, the starfield, the vehicles' 3D models, Earth's imagery, the Moon's map, and the published files of each mission, which say where its vehicles are and what state it is in.",
+      "onePlace": "Your browser asks for files from this site alone, and nowhere else: its pages, the typeface of its headings, the 3D globe's program and data, the starfield, the vehicles' 3D models, Earth's imagery, the Moon's map, and the published files of each mission, which say where its vehicles are and what state it is in.",
+      "onePlaceBesidesAnalytics": "Apart from analytics, which your browser sends to PostHog only if you allow them, it asks for files from this site alone, and nowhere else: its pages, the typeface of its headings, the 3D globe's program and data, the starfield, the vehicles' 3D models, Earth's imagery, the Moon's map, and the published files of each mission, which say where its vehicles are and what state it is in.",
       "cookiesAndCadence": "The site sets no cookies, and its requests for the published files carry none. While you watch a mission in its live window, your browser reads its small status file about every {{live}} seconds, and about every {{otherwise}} seconds otherwise; less often when a read fails, and not at all while the tab is hidden.",
       "links": "Links to a mission's official stream or its operator's site go to those sites only when you follow them, and those sites have their own privacy terms.",
       "noConvex": "The site's data is gathered by scheduled jobs, which read SpaceX's website, Launch Library 2 and the other sources and publish what they find as files. Your browser reads only those files. It never connects to the database the jobs run on, or to any source.",

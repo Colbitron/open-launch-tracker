@@ -228,7 +228,7 @@
     <p>{t("status.unreadable")}</p>
     <div class="actions">
       <button
-        class="button"
+        class="button main"
         type="button"
         onclick={() => {
           controls.readNow();
@@ -241,7 +241,7 @@
     <p>{t("status.newerVersion")}</p>
     <div class="actions">
       <button
-        class="button"
+        class="button main"
         type="button"
         onclick={() => {
           location.reload();

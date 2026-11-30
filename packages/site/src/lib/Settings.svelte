@@ -43,9 +43,15 @@
   interface Props {
     /** Whether to offer what only the 3D view shows: the night imagery. */
     viewOffered: boolean;
+    /**
+     * Whether the button stands alone at the end of a page's header, with
+     * an edge of its own, rather than in the site name's box; false if
+     * omitted.
+     */
+    alone?: boolean;
   }
 
-  const { viewOffered }: Props = $props();
+  const { viewOffered, alone = false }: Props = $props();
 
   const t = getTranslator();
   const id = $props.id();
@@ -65,20 +71,28 @@
   const GAP_PX = 8;
 
   /**
-   * Puts the popup under the box its button is in, its start at the box's
-   * start. The popup is placed against the page, not the screen, so it
-   * stays with the header if the page scrolls under it.
+   * Puts the popup under the header its button is in. In the site name's
+   * box the popup's start is at the box's start; for a button alone at the
+   * end of a page's header, its end is at the button's end. The popup is
+   * placed against the page, not the screen, so it stays with the header
+   * if the page scrolls under it.
    */
   function place() {
     if (button === undefined || popup === undefined) return;
     const box = (button.closest("header") ?? button).getBoundingClientRect();
+    const own = button.getBoundingClientRect();
     const screenInline = document.documentElement.clientWidth;
-    const fromStart =
-      getComputedStyle(button).direction === "rtl"
-        ? screenInline - box.right
-        : box.left;
+    const rtl = getComputedStyle(button).direction === "rtl";
     popup.style.insetBlockStart = `${String(box.bottom + window.scrollY + GAP_PX)}px`;
-    popup.style.insetInlineStart = `${String(Math.max(fromStart, GAP_PX))}px`;
+    if (alone) {
+      const toEnd = rtl ? own.left : screenInline - own.right;
+      popup.style.insetInlineStart = "auto";
+      popup.style.insetInlineEnd = `${String(Math.max(toEnd, GAP_PX))}px`;
+    } else {
+      const fromStart = rtl ? screenInline - box.right : box.left;
+      popup.style.insetInlineEnd = "auto";
+      popup.style.insetInlineStart = `${String(Math.max(fromStart, GAP_PX))}px`;
+    }
     // No taller than the screen leaves under the header: it scrolls within
     // itself on a screen too short for it.
     popup.style.maxBlockSize = `${String(Math.max(window.innerHeight - box.bottom - 2 * GAP_PX, 96))}px`;
@@ -125,7 +139,7 @@
     }
   }
 
-  // The header's box moves when the window changes size.
+  // The header moves when the window changes size.
   $effect(() => {
     if (!open) return;
     window.addEventListener("resize", place);
@@ -137,6 +151,7 @@
 
 <button
   class="open"
+  class:alone
   type="button"
   bind:this={button}
   popovertarget="{id}-popup"
@@ -318,9 +333,9 @@
 </div>
 
 <style>
-  /* The button is part of the header's box, beside the site name and as
-     tall as it, so the box is no taller for it: a line sets the two
-     apart. It is 44 CSS pixels wide. */
+  /* On a globe page the button is part of the site name's box, beside the
+     name and as tall as it, so the box is no taller for it: a line sets the
+     two apart. It is 44 CSS pixels wide. */
   .open {
     display: flex;
     align-items: center;
@@ -351,6 +366,28 @@
      the globe. */
   .open:focus-visible {
     outline-offset: -0.25rem;
+  }
+
+  /* Alone at the end of a page's header: a control of its own, with its
+     edge and fill, 44 CSS pixels square. */
+  .open.alone {
+    block-size: var(--control-size);
+    border: 1px solid var(--color-control-edge);
+    border-radius: var(--radius);
+    background-color: var(--color-control);
+  }
+
+  .open.alone:hover {
+    background-color: var(--color-control-hover);
+  }
+
+  .open.alone:active,
+  .open.alone[aria-expanded="true"] {
+    background-color: var(--color-control-active);
+  }
+
+  .open.alone:focus-visible {
+    outline-offset: 0.125rem;
   }
 
   .open svg {

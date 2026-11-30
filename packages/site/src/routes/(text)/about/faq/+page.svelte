@@ -7,8 +7,8 @@
   is the list of questions.
 
   The questions are also a list of links after the introduction: in the
-  flow below 80rem, and from 80rem beside the text, outside the surface's
-  end edge, where it stays in the window while the answers scroll. One
+  flow below 80rem, and from 80rem beside the text, past its end edge,
+  where it stays in the window while the answers scroll. One
   element, placed two ways by CSS.
 
   Each question's id is a public address once shipped, so it never
@@ -146,7 +146,7 @@
 <h1>{t("faq.heading")}</h1>
 <p class="lede">{t("faq.intro")}</p>
 
-<!-- From 80rem a track as tall as the surface, outside its end edge, with
+<!-- From 80rem a track as tall as the text, past its end edge, with
      the list held at the track's top while the answers scroll. -->
 <div class="on-this-page">
   <nav class="site-links" aria-labelledby="questions-heading">
@@ -211,16 +211,13 @@
   }
 
   @media (min-width: 80rem) {
-    /* Placed against the surface (main, in the layout). The list is
-       17rem wide, or as wide as the window leaves beside the surface. */
+    /* Placed against the text (in the layout), beside its end, 17rem
+       wide: from 80rem the page leaves more than that beside the text. */
     .on-this-page {
       position: absolute;
       inset-block: 0;
-      inset-inline-start: calc(100% + var(--space-l));
-      inline-size: min(
-        17rem,
-        (100vw - 42rem) / 2 - var(--space-l) - var(--space-m)
-      );
+      inset-inline-start: calc(100% + var(--space-xl));
+      inline-size: 17rem;
       margin: 0;
     }
 

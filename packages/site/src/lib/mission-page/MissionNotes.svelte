@@ -95,7 +95,7 @@
       <p class="reload">
         <button
           type="button"
-          class="button"
+          class="button main"
           onclick={() => {
             location.reload();
           }}

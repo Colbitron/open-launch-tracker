@@ -179,10 +179,9 @@
 <!-- SvelteKit's own items: sveltekit:history-info, sveltekit:snapshot and
      sveltekit:navigation-snapshot (@sveltejs/kit, src/runtime/client/
      client.js, `persist_state`), written on beforeunload and when the tab is
-     hidden, not on a move within the site. Besides scroll positions they hold
-     the home page's snapshot (HomeLists.svelte, `home-lists`): the find field's
-     text and the months of Ended missions left open. Seen in the built site on
-     2026-11-21. -->
+     hidden, not on a move within the site. They hold scroll positions; no
+     page of the site takes a snapshot of its own since the home page's lists
+     were retired (2026-12-01). Seen in the built site on 2026-11-21. -->
 <p>
   <LinkInMessage message={t("privacy.kept.framework", LINK_STAND_INS)}>
     {#snippet link()}<code dir="ltr">sveltekit:</code>{/snippet}

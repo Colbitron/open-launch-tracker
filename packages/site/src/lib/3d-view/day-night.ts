@@ -348,6 +348,13 @@ export interface DayNight {
    * viewer's choice. Its tiles are never asked for while it is off.
    */
   setNightImagery: (wanted: boolean) => void;
+  /**
+   * Resolves once the night side looks as it will stay: the night imagery
+   * all the way in, or at once while the viewer has it switched off. The
+   * home page waits for it before it puts the live globe where its picture
+   * of Earth, which has the lights, was.
+   */
+  nightSettled: Promise<void>;
   destroy: () => void;
 }
 
@@ -381,6 +388,10 @@ export function lightByTheSun(
   let night: ImageryLayer | undefined;
   /** Whether the night imagery on show has come all the way in. */
   let revealed = false;
+  let nightHasSettled: () => void = () => undefined;
+  const nightSettled = new Promise<void>((resolve) => {
+    nightHasSettled = resolve;
+  });
   /** The layers of the day imagery: the viewer's own, and the day side's. */
   const dayLayers: ImageryLayer[] = [viewer.imageryLayers.get(0)];
 
@@ -526,7 +537,10 @@ export function lightByTheSun(
       shown.alpha = NIGHT.alpha * part * part * (3 - 2 * part);
       scene.requestRender();
       if (part < 1) window.requestAnimationFrame(step);
-      else revealed = true;
+      else {
+        revealed = true;
+        nightHasSettled();
+      }
     };
     step();
   };
@@ -712,7 +726,10 @@ export function lightByTheSun(
     if (wanted && pageUp && night === undefined && twins === undefined) {
       addNight();
     }
-    if (!wanted) removeNight();
+    if (!wanted) {
+      removeNight();
+      nightHasSettled();
+    }
   };
   settle();
 
@@ -734,12 +751,14 @@ export function lightByTheSun(
 
   return {
     setMomentOnShow,
+    nightSettled,
     setNightImagery(nowWanted) {
       wanted = nowWanted;
       settle();
     },
     destroy() {
       destroyed = true;
+      nightHasSettled();
       window.clearInterval(presentTimer);
       stopWatchingTiles();
       stopAiming();

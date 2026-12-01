@@ -31,7 +31,7 @@
 <header>
   <a class="skip-link" href="#main">{t("layout.skipToContent")}</a>
   <div class="bar">
-    <a class="site-name" href={resolve("/(globe)")}>{t("site.name")}</a>
+    <a class="site-name" href={resolve("/")}>{t("site.name")}</a>
     <nav aria-label={t("site.navigation")}>
       <ul>
         {#each HEADER_PAGES as sitePage (sitePage.path)}

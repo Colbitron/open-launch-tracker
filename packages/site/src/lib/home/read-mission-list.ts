@@ -1,9 +1,9 @@
-// The published mission list, for the home page's lists
-// (src/lib/home/HomeLists.svelte) and the Missions page
+// The published mission list, for the Missions page
 // (src/lib/missions-page/MissionsBrowser.svelte), read once when the page
-// opens.
+// opens. The home page reads it with the server's time
+// (src/lib/home/read-home.ts).
 //
-// Each page loads this module only once it is on screen, so that the
+// The page loads this module only once it is on screen, so that the
 // JavaScript it starts with holds none of the flight-model library.
 import type { MissionListEntry } from "@open-launch-tracker/flight-model";
 import {

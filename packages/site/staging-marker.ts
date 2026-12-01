@@ -66,8 +66,10 @@ export const IMAGERY_CACHE_CONTROL = `public, max-age=${String(ONE_YEAR_S)}, imm
  * IMAGERY_CACHE_CONTROL. Only patterns Cloudflare documents are used: a
  * placeholder (`:name`) matches one part of a path, and a splat (`*`) at the
  * end matches the rest. The Earth sets' tiles are `<set>/<level>/<x>/<y>.jpg`;
- * the Moon's map is one file. The notes (`README.md`) beside them match
- * neither pattern, as a note may be edited in place.
+ * the home page's pictures of Earth are `<set>/<size>/<name>.avif`, so the
+ * same pattern holds them; the Moon's map is one file. The notes
+ * (`README.md`) beside them match neither pattern, as a note may be edited
+ * in place.
  * staging-marker.test.ts holds every file in static/imagery/ to this.
  */
 const IMAGERY_RULES = [

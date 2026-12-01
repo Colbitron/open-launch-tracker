@@ -201,7 +201,7 @@
   {/if}
 {/if}
 
-<p class="home"><a href={resolve("/(globe)")}>{t("missionPage.home")}</a></p>
+<p class="home"><a href={resolve("/")}>{t("missionPage.home")}</a></p>
 
 <style>
   h1 {

@@ -27,10 +27,8 @@
   <!-- The settings stand beside the name, in its box and as tall as it, so
        the box is the height the name alone gave it. -->
   <div class="site-row">
-    <a
-      class="site-name"
-      href={resolve("/(globe)")}
-      bind:offsetHeight={nameBlockSize}>{t("site.name")}</a
+    <a class="site-name" href={resolve("/")} bind:offsetHeight={nameBlockSize}
+      >{t("site.name")}</a
     >
     <Settings {viewOffered} />
   </div>

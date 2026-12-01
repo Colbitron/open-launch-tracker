@@ -4,7 +4,8 @@
   hero places:
 
   - the backdrop, behind the hero's words and the page's header: the sky,
-    one face of the 3D view's own starry sky, and Earth on it, with a
+    a lighter copy of one face of the 3D view's starry sky, and Earth on it,
+    with a
     gradient of the page's navy centered on Earth, clear over Earth and
     its edge and four-fifths navy where the words are, and at its foot a
     fade into the plain navy of the rest of the page. It is decoration, and
@@ -28,7 +29,7 @@
   import { onDestroy, tick } from "svelte";
   import { resolve } from "$app/paths";
   import { PUBLISHED_FILES_ADDRESS } from "$app/env/public";
-  import { cesiumFiles, loadStyles } from "#lib/3d-view/cesium-files.js";
+  import { loadStyles } from "#lib/3d-view/cesium-files.js";
   import { imageryDataRoot } from "#lib/3d-view/earth-tiles.js";
   import type { HomeGlobe } from "#lib/3d-view/home-globe.js";
   import { webglAvailable } from "#lib/3d-view/webgl-available.js";
@@ -75,7 +76,11 @@
   const PICTURES = "imagery/earth-pictures-1/1200/";
 
   const siteRoot = resolve("/");
-  const stars = `url("${cesiumFiles(siteRoot)}Assets/Textures/SkyBox/tycho2t3_80_px.jpg")`;
+  /**
+   * The home page's own sky: a lighter copy of one face of the sky box the
+   * mission pages draw (static/imagery/home-sky-1/README.md).
+   */
+  const stars = `url("${siteRoot}imagery/home-sky-1/1024/px.jpg")`;
   const picture = $derived(
     presentMs === undefined
       ? undefined

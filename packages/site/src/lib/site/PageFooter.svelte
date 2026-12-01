@@ -1,5 +1,5 @@
 <!--
-  The footer of a page with no globe, such as About or the FAQ: across the
+  The footer of a page with no globe, such as Missions, About or the FAQ: across the
   page under a hairline, as wide as the header, it holds what every footer
   holds (StandingLine.svelte): the notice that the project is not
   affiliated with the organizations whose missions it shows, and the links

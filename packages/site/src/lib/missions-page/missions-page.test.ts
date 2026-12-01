@@ -232,9 +232,10 @@ test("keeps the whole view in the address, one address for one view, and leaves 
   ).toEqual(view({ states: ["Active"] }));
 });
 
-test("takes only whole days from 1957 on, and caps the name searched for without splitting a character", () => {
+test("takes only whole days from 1957 on in a range that does not end before it starts, and caps the name searched for without splitting a character", () => {
   // What a date field gives while a year is typed digit by digit, and a
-  // year past four digits, are neither read nor written.
+  // year past four digits, are neither read nor written, and give nothing
+  // to write.
   for (const day of [
     "0002-05-01",
     "0099-12-31",
@@ -248,16 +249,32 @@ test("takes only whole days from 1957 on, and caps the name searched for without
     ).toBeUndefined();
     expect(queryForView(view({ from: day })).toString()).toBe("");
     expect(
-      withTZeroDay(view({ from: "2026-01-01" }), "from", day).from,
+      withTZeroDay(view({ from: "2026-01-01" }), "from", day),
     ).toBeUndefined();
   }
   expect(acceptedDay("1957-01-01")).toBe("1957-01-01");
   expect(
     withTZeroDay(view({ to: "2026-06-30" }), "from", "2026-01-01"),
   ).toEqual(view({ from: "2026-01-01", to: "2026-06-30" }));
+  // An emptied field clears its end.
   expect(withTZeroDay(view({ from: "2026-01-01" }), "from", "")).toEqual(
     DEFAULT_VIEW,
   );
+
+  // A range that would end before it starts is not made, and one in an
+  // address is written from its start alone.
+  expect(
+    withTZeroDay(view({ to: "2026-06-30" }), "from", "2026-07-01"),
+  ).toBeUndefined();
+  expect(
+    withTZeroDay(view({ from: "2026-07-01" }), "to", "2026-06-30"),
+  ).toBeUndefined();
+  expect(
+    withTZeroDay(view({ from: "2026-07-01" }), "to", "2026-07-01"),
+  ).toEqual(view({ from: "2026-07-01", to: "2026-07-01" }));
+  expect(
+    queryForView(view({ from: "2026-07-01", to: "2026-06-30" })).toString(),
+  ).toBe("from=2026-07-01");
 
   // 199 letters and a rocket, which takes two UTF-16 code units: the
   // rocket would be cut in half at 200, so it goes whole.

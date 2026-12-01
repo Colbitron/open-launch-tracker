@@ -173,7 +173,11 @@ export function queryForView(
     written.append(PARAMETER.launchSites, name);
   }
   const from = acceptedDay(view.from);
-  const to = acceptedDay(view.to);
+  // A range that ends before it starts is written from its start alone.
+  const to =
+    from !== undefined && view.to !== undefined && view.to < from
+      ? undefined
+      : acceptedDay(view.to);
   if (from !== undefined) written.append(PARAMETER.from, from);
   if (to !== undefined) written.append(PARAMETER.to, to);
   for (const value of inOrder(view.reviewed, REVIEWED_WORDS)) {
@@ -215,16 +219,23 @@ export function withoutFilters(view: MissionsView): MissionsView {
 
 /**
  * The view with the first or last day of T-zero's range set to `day`,
- * YYYY-MM-DD, or cleared when `day` is empty, as a date field gives it, or
- * is not a day the address takes ({@link acceptedDay}).
+ * YYYY-MM-DD, or cleared when `day` is empty, as a date field gives it; or
+ * undefined, for nothing to write, when `day` is not a day the address
+ * takes ({@link acceptedDay}), such as a year typed halfway, or would end
+ * the range before it starts.
  */
 export function withTZeroDay(
   view: MissionsView,
   end: "from" | "to",
   day: string,
-): MissionsView {
+): MissionsView | undefined {
+  const accepted = acceptedDay(day);
+  if (day !== "" && accepted === undefined) return undefined;
   const { from, to, ...rest } = view;
-  const days = { from, to, [end]: acceptedDay(day) };
+  const days = { from, to, [end]: accepted };
+  if (days.from !== undefined && days.to !== undefined && days.to < days.from) {
+    return undefined;
+  }
   return {
     ...rest,
     ...(days.from === undefined ? {} : { from: days.from }),

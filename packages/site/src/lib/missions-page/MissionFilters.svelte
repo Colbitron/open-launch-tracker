@@ -10,9 +10,11 @@
   "Filter and sort" sheet on a narrow one, never both at once; each copy
   has ids of its own. Every change goes to `onchange` at once, which puts
   it in the address. A date field gives a value at each digit of a year
-  typed into it; only a whole day the address takes is passed on
-  (missions-view.ts, `acceptedDay`), the first as a step of its own and the
-  rest, until the field is left, in its place.
+  typed into it, and an empty one while a part of it is being changed; only
+  a whole day the address takes, never a range that ends before it starts,
+  or an emptied field, is passed on (missions-view.ts, `withTZeroDay`),
+  named as an edit of that end, which the page makes one step of until the
+  field is left (`onleave`).
 -->
 <script lang="ts">
   import type { Formatters } from "#lib/format.js";
@@ -22,7 +24,6 @@
     Filters,
   } from "#lib/missions-page/missions-table.js";
   import {
-    acceptedDay,
     NOT_LISTED,
     withTZeroDay,
     type MissionsView,
@@ -33,26 +34,33 @@
     view: MissionsView;
     fmt: Formatters;
     /**
-     * Takes each change; `replace` asks that it take the place of the step
-     * before it in the history, as a day being typed does.
+     * Takes each change; `edit` names the end of T-zero's range a day was
+     * typed into, whose later changes the page makes one step of.
      */
-    onchange: (view: MissionsView, replace?: boolean) => void;
+    onchange: (view: MissionsView, edit?: "from" | "to") => void;
+    /** Says that the date field being edited was left. */
+    onleave: () => void;
     /** Whether each value takes a whole row, a finger's height, as in the sheet. */
     roomy?: boolean;
   }
 
-  const { filters, view, fmt, onchange, roomy = false }: Props = $props();
+  const {
+    filters,
+    view,
+    fmt,
+    onchange,
+    onleave,
+    roomy = false,
+  }: Props = $props();
 
   const t = getTranslator();
   const id = $props.id();
 
-  /** Which date field has written a day since it took the focus. */
-  let dayWritten = $state<"from" | "to">();
-
-  function typedDay(end: "from" | "to", value: string): void {
-    if (value !== "" && acceptedDay(value) === undefined) return;
-    onchange(withTZeroDay(view, end, value), dayWritten === end);
-    dayWritten = end;
+  function typedDay(end: "from" | "to", field: HTMLInputElement): void {
+    // Part of the day being changed: the field says "" and is bad input.
+    if (field.validity.badInput) return;
+    const next = withTZeroDay(view, end, field.value);
+    if (next !== undefined) onchange(next, end);
   }
 
   /** The values chosen with `value` added or taken away. */
@@ -167,11 +175,9 @@
           value={view.from ?? ""}
           max={view.to}
           onchange={(event) => {
-            typedDay("from", event.currentTarget.value);
+            typedDay("from", event.currentTarget);
           }}
-          onblur={() => {
-            dayWritten = undefined;
-          }}
+          onblur={onleave}
         />
       </div>
       <div>
@@ -182,11 +188,9 @@
           value={view.to ?? ""}
           min={view.from}
           onchange={(event) => {
-            typedDay("to", event.currentTarget.value);
+            typedDay("to", event.currentTarget);
           }}
-          onblur={() => {
-            dayWritten = undefined;
-          }}
+          onblur={onleave}
         />
       </div>
     </div>

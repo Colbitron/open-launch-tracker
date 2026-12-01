@@ -8,22 +8,32 @@
   The view, its filters, order and the name searched for, is kept in the
   page's address (missions-view.ts), so a view is a link to share, and back
   and forward go between views: each change of a filter or of the order is
-  a step in the browser's history. The name searched for is written there
-  a moment after typing stops, the first change as a step of its own, the
-  rest in its place, so going back leaves the search rather than taking
-  it back a letter at a time; a day being typed into a date field likewise
-  replaces its own step until the field is left. Any navigation cancels a
-  name not yet written, so nothing is ever written into a step reached by
-  back or forward. Each change is a navigation within the page, which the
+  a step in the browser's history, a navigation within the page that the
   site does not count as a page view (src/routes/+layout.svelte).
 
-  The navigations keep the scroll and the focus where they are, so the
-  page itself remembers how far each view was scrolled and gives it back
-  on going back or forward to it.
+  Everything shown is drawn from the address but the name being typed,
+  which leads it by a moment so the table follows each letter. That name
+  is written a moment after typing stops; a day typed into a date field is
+  written once it is a whole day. Each edit's first write is a step of its
+  own, and the next writes of the same edit take its place, so going back
+  leaves an edit whole rather than a letter or a digit at a time. An edit
+  only takes the place of the step this page itself wrote last, and any
+  navigation the page did not make, back, forward, a link or a link to a
+  part of the page, drops a name not yet written and ends the edit, so
+  nothing is ever written into a step the visitor went to.
+
+  The page's navigations leave the scroll and the focus alone, so the page
+  keeps how far each of its steps was scrolled in the step itself (its
+  `history.state`, which outlives a reload), and on coming back to a step,
+  by back, forward or a reload, scrolls there once that step's view is
+  drawn, the list included. SvelteKit's own record cannot serve: it is
+  taken as a step is left, when a search typed there has already shortened
+  the list, and given back before the list is drawn. A step's scroll is
+  kept when scrolling stops and when the page leaves it, except while a
+  name is being typed there, which keeps the scroll from before the typing.
 
   The number of missions shown is announced from the view in the address,
-  so it is said once a search settles, not at each letter; the table
-  follows each letter.
+  so it is said once a search settles, not at each letter.
 
   The list is read in the browser when the page opens, as the home page
   reads it (src/lib/home/read-mission-list.ts): one file, never a mission's
@@ -38,20 +48,43 @@
   let lastRead: readonly MissionListEntry[] | undefined;
 
   /**
-   * How far each step of the page's history was scrolled, for going back
-   * and forward to it, kept while the site is open in this tab: the
-   * navigations within the page leave the scroll alone, so SvelteKit does
-   * not give it back itself. A step the page made is known by the name it
-   * gave it (`page.state.missionsStep`); any other, such as the one the
-   * visitor arrived on, by its address.
+   * Where a step's scroll is kept in its `history.state`, beside
+   * SvelteKit's own record, which it leaves as it was.
    */
-  const scrolled: Record<string, number> = {};
-  /** How many steps the page has made, to name each one. */
-  let steps = 0;
+  const SCROLL_IN_STATE = "missionsPageScroll";
+  /**
+   * Where the browser does not say when scrolling stops: how long after the
+   * last scroll the step's scroll is kept.
+   */
+  const KEEP_AFTER_MS = 150;
+
+  /** Keeps how far the step on show is scrolled, in the step itself. */
+  function keepScroll(): void {
+    try {
+      const state: unknown = history.state;
+      history.replaceState(
+        {
+          ...(typeof state === "object" ? state : {}),
+          [SCROLL_IN_STATE]: Math.round(window.scrollY),
+        },
+        "",
+      );
+    } catch {
+      // Too many changes for the browser: the step keeps what it had.
+    }
+  }
+
+  /** How far the step on show was scrolled when it was last kept. */
+  function keptScroll(): number | undefined {
+    const state: unknown = history.state;
+    if (typeof state !== "object" || state === null) return undefined;
+    const top: unknown = (state as Record<string, unknown>)[SCROLL_IN_STATE];
+    return typeof top === "number" && Number.isFinite(top) ? top : undefined;
+  }
 </script>
 
 <script lang="ts">
-  import { onMount, untrack } from "svelte";
+  import { onMount, tick, untrack } from "svelte";
   import { browser } from "$app/env";
   import { PUBLISHED_FILES_ADDRESS } from "$app/env/public";
   import { afterNavigate, beforeNavigate, goto } from "$app/navigation";
@@ -132,75 +165,163 @@
     browser ? viewFromQuery(page.url.searchParams) : DEFAULT_VIEW,
   );
 
-  // The name in the search field leads the address by a moment, so the
-  // table follows each letter as it is typed.
-  let searchText = $state(untrack(() => addressed.search));
-  /** The name last put in the address, or read from it. */
-  let searchInAddress = untrack(() => addressed.search);
+  /**
+   * A name typed but not yet in the address, and the address of the step it
+   * was typed on.
+   */
+  let typing = $state<{ readonly text: string; readonly on: string }>();
+  const searchText = $derived(typing?.text ?? addressed.search);
+  const view = $derived<MissionsView>({ ...addressed, search: searchText });
+
   let searchTimer: ReturnType<typeof setTimeout> | undefined;
   let searchField = $state<HTMLInputElement>();
   /** How long after the last letter typed the name goes in the address. */
   const SEARCH_SETTLES_MS = 400;
 
-  /** The name of the step on show, whose address is `href`. */
-  function stepKey(href: string): string {
-    return page.state.missionsStep ?? `address:${href}`;
+  /** An edit whose writes after the first take the place of the step before. */
+  type Edit = "search" | "from" | "to";
+  /** The step this page wrote last, by its address, and the edit it was. */
+  let lastWrite: { readonly href: string; readonly edit: Edit } | undefined;
+  /** Whether a navigation under way is one this page made. */
+  let ownNavigation = false;
+
+  /** Ends an edit, so that its next write is a step of its own. */
+  function endEdit(): void {
+    lastWrite = undefined;
   }
 
-  beforeNavigate((navigation) => {
-    // A name not yet in the address is dropped by any navigation, so that
-    // it is never written into the step that navigation reaches.
+  /** Drops what is typed but not written, and ends any edit. */
+  function forget(): void {
     clearTimeout(searchTimer);
-    if (navigation.from !== null) {
-      scrolled[stepKey(navigation.from.url.href)] = window.scrollY;
-    }
+    typing = undefined;
+    lastWrite = undefined;
+  }
+
+  /** Whether the step's scroll is held at where it was when typing began. */
+  let scrollHeld = false;
+  /** Whether the step on show is to be scrolled to its kept place once drawn. */
+  let scrollToKept = false;
+  let keepTimer: ReturnType<typeof setTimeout> | undefined;
+
+  beforeNavigate((navigation) => {
+    if (!ownNavigation) forget();
+    // Back and forward have already moved to the other step by now.
+    if (navigation.type !== "popstate" && !scrollHeld) keepScroll();
+    scrollHeld = false;
+    clearTimeout(keepTimer);
   });
 
   afterNavigate((navigation) => {
-    if (navigation.type === "goto" || navigation.type === "enter") return;
-    // Back, forward, or a link to the page: the name is the address's.
-    const search = viewFromQuery(page.url.searchParams).search;
-    searchInAddress = search;
-    searchText = search;
-    if (navigation.type !== "popstate") return;
-    const top = scrolled[stepKey(page.url.href)];
-    if (top !== undefined) window.scrollTo({ top, behavior: "instant" });
+    if (navigation.type === "popstate" || navigation.type === "enter") {
+      scrollToKept = true;
+      goToKeptScroll();
+    }
   });
 
-  const view = $derived<MissionsView>({ ...addressed, search: searchText });
+  /** Scrolls to the step's kept place, once the list is drawn. */
+  function goToKeptScroll(): void {
+    if (!scrollToKept || shown === undefined) return;
+    scrollToKept = false;
+    const top = keptScroll();
+    if (top === undefined) return;
+    void tick().then(() => {
+      window.scrollTo({ top, behavior: "instant" });
+    });
+  }
 
-  /** Puts a view in the address, as a step in the history unless `replace`. */
-  async function show(next: MissionsView, replace = false): Promise<void> {
+  // After a reload the list arrives after the step is entered.
+  $effect(() => {
+    if (shown !== undefined) untrack(goToKeptScroll);
+  });
+
+  onMount(() => {
+    // Back and forward between parts of one step, such as after the skip
+    // link, are no navigation to SvelteKit; they move away all the same.
+    const moved = () => {
+      forget();
+      scrollHeld = false;
+    };
+    // Kept as scrolling stops: back and forward leave a step before the
+    // page hears of it, so it cannot be kept on the way out. Where the
+    // browser does not say when scrolling stops, a moment after the last
+    // scroll stands in.
+    const stops = "onscrollend" in window;
+    const scrolled = () => {
+      if (scrollHeld) return;
+      clearTimeout(keepTimer);
+      if (stops) keepScroll();
+      else keepTimer = setTimeout(keepScroll, KEEP_AFTER_MS);
+    };
+    const event = stops ? "scrollend" : "scroll";
+    window.addEventListener("popstate", moved);
+    window.addEventListener("hashchange", moved);
+    window.addEventListener(event, scrolled, { passive: true });
+    return () => {
+      window.removeEventListener("popstate", moved);
+      window.removeEventListener("hashchange", moved);
+      window.removeEventListener(event, scrolled);
+      clearTimeout(keepTimer);
+    };
+  });
+
+  /**
+   * Puts a view in the address: a step of its own, or, for a later write of
+   * the edit that wrote the step on show, in that step's place.
+   */
+  async function show(next: MissionsView, edit?: Edit): Promise<void> {
     clearTimeout(searchTimer);
-    searchInAddress = cappedSearch(next.search);
+    const replace =
+      edit !== undefined &&
+      lastWrite?.edit === edit &&
+      lastWrite.href === location.href;
     const query = queryForView(
       next,
       new URLSearchParams(location.search),
     ).toString();
     const search = query === "" ? "" : (`?${query}` as const);
-    if (search === location.search) return;
-    // Not reset: the scroll and the focus stay where they are.
-    await goto(resolve(`missions/${search}`), {
-      replace,
-      reset: false,
-      state: { missionsStep: `${String(Date.now())}-${String((steps += 1))}` },
-    });
+    const written = cappedSearch(next.search);
+    if (search !== location.search) {
+      ownNavigation = true;
+      try {
+        // Not reset: the scroll and the focus stay where they are.
+        await goto(resolve(`missions/${search}`), { replace, reset: false });
+      } finally {
+        ownNavigation = false;
+      }
+      // The new step starts with a kept scroll of its own.
+      keepScroll();
+    }
+    lastWrite = edit === undefined ? undefined : { href: location.href, edit };
+    // A name typed on while the address changed stays, now on this step.
+    if (typing !== undefined) {
+      typing =
+        typing.text === written
+          ? undefined
+          : { text: typing.text, on: location.href };
+    }
   }
 
-  /**
-   * Puts the name typed in the address now, if it is not there yet: a
-   * step of its own when the address held no name, in its place when it
-   * held one.
-   */
-  async function showSearch(): Promise<void> {
-    if (searchText === searchInAddress) return;
-    await show(view, searchInAddress.trim() !== "");
+  /** The name typed, written now if it is still on the step it was typed on. */
+  function writeSearch(): Promise<void> {
+    clearTimeout(searchTimer);
+    if (typing === undefined) return Promise.resolve();
+    if (typing.on !== location.href) {
+      typing = undefined;
+      return Promise.resolve();
+    }
+    return show(view, "search");
   }
 
-  function typed(): void {
+  function typed(text: string): void {
+    if (typing === undefined && !scrollHeld) {
+      // The list shortens as the name is typed; the step keeps its place.
+      keepScroll();
+      scrollHeld = true;
+    }
+    typing = { text: cappedSearch(text), on: typing?.on ?? location.href };
     clearTimeout(searchTimer);
     searchTimer = setTimeout(() => {
-      void showSearch();
+      void writeSearch();
     }, SEARCH_SETTLES_MS);
   }
 
@@ -215,7 +336,7 @@
   }
 
   function clearFilters(): void {
-    searchText = "";
+    typing = undefined;
     void show(withoutFilters(view));
   }
 
@@ -262,7 +383,7 @@
   );
 
   async function copyLink(): Promise<void> {
-    await showSearch();
+    await writeSearch();
     try {
       await navigator.clipboard.writeText(location.href);
       copyAttempt = { href: page.url.href, outcome: "copied" };
@@ -319,9 +440,10 @@
         {filters}
         {view}
         {fmt}
-        onchange={(next: MissionsView, replace?: boolean) => {
-          void show(next, replace);
+        onchange={(next: MissionsView, edit?: "from" | "to") => {
+          void show(next, edit);
         }}
+        onleave={endEdit}
       />
     </section>
 
@@ -342,24 +464,24 @@
               spellcheck="false"
               enterkeyhint="search"
               maxlength={MAX_SEARCH_LENGTH}
-              bind:value={searchText}
+              value={searchText}
               bind:this={searchField}
-              oninput={() => {
+              oninput={(event) => {
+                const field = event.currentTarget;
+                typed(field.value);
                 // A name pasted in may be longer than the field takes.
-                const capped = cappedSearch(searchText);
-                if (capped !== searchText) searchText = capped;
-                typed();
+                if (field.value !== searchText) field.value = searchText;
               }}
               onkeydown={(event) => {
                 if (event.key === "Enter") {
                   event.preventDefault();
-                  void showSearch();
+                  void writeSearch();
                 }
                 // Only some browsers empty a search field on Escape.
                 if (event.key === "Escape" && searchText !== "") {
                   event.preventDefault();
-                  searchText = "";
-                  void show(view, true);
+                  typed("");
+                  void writeSearch();
                 }
               }}
             />
@@ -369,8 +491,8 @@
                 class="clear"
                 aria-label={t("missions.searchClear")}
                 onclick={() => {
-                  searchText = "";
-                  void show(view, true);
+                  typed("");
+                  void writeSearch();
                   searchField?.focus();
                 }}
               >
@@ -507,9 +629,10 @@
         {filters}
         {view}
         {fmt}
-        onchange={(next: MissionsView, replace?: boolean) => {
-          void show(next, replace);
+        onchange={(next: MissionsView, edit?: "from" | "to") => {
+          void show(next, edit);
         }}
+        onleave={endEdit}
         roomy
       />
     </div>

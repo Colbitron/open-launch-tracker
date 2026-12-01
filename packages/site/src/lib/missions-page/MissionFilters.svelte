@@ -64,11 +64,16 @@
     to: undefined,
   });
 
-  /** Shows the day the address holds in a date field, or none. */
+  /**
+   * Shows the day the address holds in a date field, or none. A part-typed
+   * day reads as "" with bad input, the same as an empty field, so it is
+   * cleared then too.
+   */
   function fromAddress(end: "from" | "to"): void {
     const field = fields[end];
+    if (field === undefined) return;
     const day = view[end] ?? "";
-    if (field !== undefined && field.value !== day) field.value = day;
+    if (field.value !== day || field.validity.badInput) field.value = day;
   }
 
   afterNavigate(() => {

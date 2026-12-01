@@ -4,6 +4,7 @@ import { defineConfig } from "vite";
 import { cesiumAssets } from "./cesium-assets.js";
 import { devLiveStates } from "./dev-live-states.js";
 import { devSourcesFile } from "./dev-sources-file.js";
+import { launchPadsModule } from "./launch-pads.js";
 import { publishedFiles } from "./published-files.js";
 import { stagingMarker } from "./staging-marker.js";
 import { thirdPartyNotices } from "./third-party-notices.js";
@@ -43,6 +44,8 @@ export default defineConfig({
     // not to be indexed; a production build, and no other, gets a robots.txt
     // that allows everything and a sitemap.
     stagingMarker(),
+    // Where each launch pad is, for the home page (launch-pads.ts).
+    launchPadsModule(),
     // Every build fails unless the FDLIBM port's notice is in what is served.
     thirdPartyNotices(),
     sveltekit({

@@ -15,6 +15,7 @@ catalog:
   posthog-js: 1.449.2
   prettier: 3.10.1
   prettier-plugin-svelte: 4.1.1
+  sharp: 0.34.5
   svelte: 5.57.3
   svelte-check: 4.7.8
   typescript: 6.0.3
@@ -52,3 +53,7 @@ allowBuilds:
   # posthog-js depends on core-js, whose install script only prints a
   # message asking for funding.
   core-js: false
+  # sharp, which encodes the home page's pictures of Earth
+  # (packages/site/make-earth-pictures.ts), takes libvips from its platform
+  # package. Its install script only checks that it is there.
+  sharp: false

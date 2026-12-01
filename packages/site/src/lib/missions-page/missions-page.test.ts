@@ -1,6 +1,10 @@
 import type { MissionListEntry } from "@open-launch-tracker/flight-model";
 import { expect, test } from "vitest";
 import {
+  findTerms,
+  foldedForFinding,
+} from "#lib/missions-page/find-by-name.js";
+import {
   filtersFor,
   missionsShown,
   type MissionsShown,
@@ -312,4 +316,14 @@ test("an edit takes the place only of the step it wrote itself, and writing noth
   expect(replacesStep(afterNothing, "from", january)).toBe(false);
   // Writing nothing leaves what the page owned as it was.
   expect(ownedAfter(wrote, "from", false, january)).toBe(wrote);
+});
+
+test("finds a mission by every word typed, whatever its accents, apostrophes and case", () => {
+  const matches = (name: string, typed: string) =>
+    findTerms(typed).every((term) => foldedForFinding(name).includes(term));
+  expect(findTerms("  rover   12 ")).toEqual(["rover", "12"]);
+  expect(matches("Rover-12 Mission", "  rover   12 ")).toBe(true);
+  expect(matches("Rover-9 Mission", "rover 12")).toBe(false);
+  expect(matches("LMA’s Relay 2", "lma's")).toBe(true);
+  expect(matches("Satélite Uno", "SATELITE")).toBe(true);
 });

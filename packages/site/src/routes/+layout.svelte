@@ -3,10 +3,13 @@
   translator, and the viewer's choices for the whole site, each kept in
   their browser, which the settings in the site name's box show.
 
-  Below it are three kinds of page:
-  - the globe pages, the home page and the mission page, in (globe): the
-    globe, with the interface around it, and the site name's box over it
+  Below it are four kinds of page:
+  - the globe page, the mission page, in (globe): the globe, with the
+    interface around it, and the site name's box over it
     (src/lib/site/SiteHeader.svelte);
+  - the home page, +page.svelte here, which has the text pages' header and
+    footer around its first screen in space, and loads the 3D view only
+    when asked (src/lib/home/HomeEarth.svelte);
   - the text pages, such as About and the FAQ, in (text): the text alone,
     with no globe, so that no CesiumJS file is requested for them, under a
     header across the page (src/lib/site/PageHeader.svelte);

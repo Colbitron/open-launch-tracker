@@ -52,6 +52,7 @@
   import { PUBLISHED_FILES_ADDRESS } from "$app/env/public";
   import { loadStyles } from "#lib/3d-view/cesium-files.js";
   import { imageryDataRoot } from "#lib/3d-view/earth-tiles.js";
+  import { webglAvailable } from "#lib/3d-view/webgl-available.js";
   import type {
     DrawnLine,
     Marker,
@@ -320,7 +321,7 @@
 
   // The planning of a mission's drawing. It arrives with viewer.ts, so
   // that the flight-model library's sampling is not in the JavaScript every
-  // page starts with, the bare home page's included.
+  // page starts with.
   let planMissionDrawing =
     $state.raw<
       (
@@ -674,18 +675,6 @@
     onCameraRestored?.();
   });
 
-  /** Whether the browser will give a WebGL context, which CesiumJS needs. */
-  function webglAvailable(): boolean {
-    try {
-      const canvas = document.createElement("canvas");
-      const context = canvas.getContext("webgl2") ?? canvas.getContext("webgl");
-      context?.getExtension("WEBGL_lose_context")?.loseContext();
-      return context !== null;
-    } catch {
-      return false;
-    }
-  }
-
   onMount(() => {
     // Without WebGL there is no reason to download CesiumJS at all.
     if (!webglAvailable()) {
@@ -698,7 +687,7 @@
 
     void (async () => {
       try {
-        const siteRoot = resolve("/(globe)");
+        const siteRoot = resolve("/");
         // The stylesheet and CesiumJS load side by side.
         const [
           {

@@ -18,6 +18,7 @@ import {
   Viewer,
 } from "cesium";
 import type { ImageryTypes, TileProviderError } from "cesium";
+import { holdCameraAgainstRounding } from "#lib/3d-view/camera-rounding.js";
 import { cesiumFiles } from "#lib/3d-view/cesium-files.js";
 import {
   EARTH_FOLDERS,
@@ -55,6 +56,19 @@ export interface GlobeOptions {
    * nothing is asked of the data host (imagery-reachable.ts).
    */
   dataSaver: boolean;
+  /**
+   * Whether the canvas is see-through around Earth, with no stars, Sun or
+   * Moon of CesiumJS's own, so that the page's own background shows
+   * behind Earth and its glow, as on the home page; false if omitted.
+   */
+  transparent?: boolean | undefined;
+  /**
+   * Whether what is drawn stays in the canvas after the frame, so that it
+   * can be read back as a picture, as the home page's pictures of Earth
+   * are made (make-earth-pictures.ts); false if omitted. It costs
+   * drawing time, so the site itself never asks for it.
+   */
+  readableCanvas?: boolean | undefined;
 }
 
 /** The color of deep ocean in the imagery, shown until the imagery arrives. */
@@ -304,7 +318,17 @@ export function createGlobeViewer(options: GlobeOptions): Globe {
     // words, not in CesiumJS's English-only panel.
     showRenderLoopErrors: false,
     creditContainer: options.creditContainer,
+    ...(options.transparent === true ? { skyBox: false as const } : {}),
+    contextOptions: {
+      webgl: {
+        alpha: options.transparent === true,
+        preserveDrawingBuffer: options.readableCanvas === true,
+      },
+    },
   });
+  // A camera that nobody moves is drawn once, not again at every frame
+  // (camera-rounding.ts).
+  holdCameraAgainstRounding(viewer.scene);
 
   // The Earth imagery's credit names NASA Earth Observatory, which is true
   // of the day and night imagery alike (day-night.ts), so the one line
@@ -352,5 +376,9 @@ export function createGlobeViewer(options: GlobeOptions): Globe {
   // The Moon bundled with CesiumJS is too coarse to keep. The Moon is drawn
   // from its JPL Horizons position when views centered on it arrive.
   if (scene.moon) scene.moon.show = false;
+  if (options.transparent === true) {
+    scene.backgroundColor = Color.TRANSPARENT;
+    if (scene.sun) scene.sun.show = false;
+  }
   return { viewer, earthImagery };
 }

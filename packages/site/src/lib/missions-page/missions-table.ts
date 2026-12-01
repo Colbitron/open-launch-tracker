@@ -19,7 +19,10 @@ import type {
   LifecycleState,
   MissionListEntry,
 } from "@open-launch-tracker/flight-model";
-import { findTerms, foldedForFinding } from "#lib/home/mission-lists.js";
+import {
+  findTerms,
+  foldedForFinding,
+} from "#lib/missions-page/find-by-name.js";
 import {
   NOT_LISTED,
   type MissionsView,

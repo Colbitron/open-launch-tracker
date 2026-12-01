@@ -1,8 +1,7 @@
-// What the home page reads, in the browser, after it has opened: the
-// mission list, and again while it stays open; the status file of an
-// Upcoming mission it leads with, so that its countdown follows holds, a
-// new T-zero and scrubs, as the mission page's does; and the files of the
-// one reviewed replay it draws as a chart of altitude. Each answer's time,
+// What the home page reads itself, in the browser, after it has opened:
+// the mission list, and again while it stays open; and the files of the
+// one reviewed replay it draws as a chart of altitude. The lead's own files
+// are read by the mission page's loader, not here. Each answer's time,
 // where it gives one, is handed back for the page's present
 // (src/lib/mission-page/server-time.ts).
 //

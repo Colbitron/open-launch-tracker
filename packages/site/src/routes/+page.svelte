@@ -8,10 +8,11 @@
 
   It is not a globe page: it has no layout of its own, and the 3D view is
   loaded only when "Show the live globe" is pressed. The mission list is
-  read in the browser, once, when the page opens (src/lib/home/
-  read-home.ts), with the server's time from its answer, which the
-  countdown runs from. Until it is read the first screen holds Earth
-  alone; a list that cannot be read is said to be so.
+  read in the browser when the page opens and every minute while it is on
+  show (src/lib/home/home-feed.ts), with the server's time from each
+  answer, which the countdown runs from. The lead's own files are read by
+  the mission page's loader. Until the list is read the first screen holds
+  Earth alone; a list that cannot be read is said to be so.
 -->
 <script lang="ts">
   import type { MissionListEntry } from "@open-launch-tracker/flight-model";

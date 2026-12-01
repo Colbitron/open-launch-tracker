@@ -11,7 +11,9 @@ import {
   DEFAULT_VIEW,
   MAX_SEARCH_LENGTH,
   NOT_LISTED,
+  ownedAfter,
   queryForView,
+  replacesStep,
   tZeroRange,
   viewFromQuery,
   withTZeroDay,
@@ -286,4 +288,28 @@ test("takes only whole days from 1957 on in a range that does not end before it 
   // Written and read alike, so a shared link finds what its sender found.
   const written = queryForView(view({ search: `${long}tail` }));
   expect(viewFromQuery(written).search).toBe(cappedSearch(long));
+});
+
+test("an edit takes the place only of the step it wrote itself, and writing nothing claims no step", () => {
+  const january = "/missions/?from=2026-01-01";
+  // The first write of an edit is a step of its own; later ones of the same
+  // edit, on the step it wrote, take its place.
+  expect(replacesStep(undefined, "from", january)).toBe(false);
+  const wrote = ownedAfter(undefined, "from", true, january);
+  expect(replacesStep(wrote, "from", january)).toBe(true);
+  expect(replacesStep(wrote, "to", january)).toBe(false);
+  expect(replacesStep(wrote, "from", "/missions/?from=2026-01-02")).toBe(false);
+  // A change that is no edit, such as a filter, ends it.
+  expect(ownedAfter(wrote, undefined, true, "/missions/?state=ended")).toBe(
+    undefined,
+  );
+
+  // Reached by back, January is no step the page wrote: retyping the same
+  // month writes nothing and must not make it one, so February is a step
+  // of its own and back still finds January.
+  const afterNothing = ownedAfter(undefined, "from", false, january);
+  expect(afterNothing).toBeUndefined();
+  expect(replacesStep(afterNothing, "from", january)).toBe(false);
+  // Writing nothing leaves what the page owned as it was.
+  expect(ownedAfter(wrote, "from", false, january)).toBe(wrote);
 });

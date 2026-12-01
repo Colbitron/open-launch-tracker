@@ -350,3 +350,44 @@ function namesIn(query: ReadQuery, name: string): string[] {
 function unique<Value>(values: readonly Value[]): Value[] {
   return [...new Set(values)];
 }
+
+/**
+ * An edit whose writes to the address after the first take the place of
+ * the step the first made: a name typed, or a day typed into one end of
+ * T-zero's range.
+ */
+export type Edit = "search" | "from" | "to";
+
+/** The step the page wrote last, by its address, and the edit that wrote it. */
+export interface OwnWrite {
+  readonly href: string;
+  readonly edit: Edit;
+}
+
+/**
+ * Whether a write of `edit`, made on the step at `href`, takes that
+ * step's place rather than making a step of its own: only a later write of
+ * the edit that wrote that very step.
+ */
+export function replacesStep(
+  last: OwnWrite | undefined,
+  edit: Edit | undefined,
+  href: string,
+): boolean {
+  return edit !== undefined && last?.edit === edit && last.href === href;
+}
+
+/**
+ * The step the page owns after it tried to write `edit` and landed on
+ * `href`: unchanged if nothing was written, since a step the visitor went
+ * to is never the page's for writing nothing to it.
+ */
+export function ownedAfter(
+  last: OwnWrite | undefined,
+  edit: Edit | undefined,
+  wrote: boolean,
+  href: string,
+): OwnWrite | undefined {
+  if (!wrote) return last;
+  return edit === undefined ? undefined : { href, edit };
+}

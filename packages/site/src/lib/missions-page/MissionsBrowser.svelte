@@ -23,14 +23,15 @@
   nothing is ever written into a step the visitor went to.
 
   The page's navigations leave the scroll and the focus alone, so the page
-  keeps how far each of its steps was scrolled in the step itself (its
-  `history.state`, which outlives a reload), and on coming back to a step,
-  by back, forward or a reload, scrolls there once that step's view is
-  drawn, the list included. SvelteKit's own record cannot serve: it is
-  taken as a step is left, when a search typed there has already shortened
-  the list, and given back before the list is drawn. A step's scroll is
-  kept when scrolling stops and when the page leaves it, except while a
-  name is being typed there, which keeps the scroll from before the typing.
+  keeps each step's place itself: noted in memory at every scroll, by a
+  name the step carries in its `history.state`, and written into that
+  state as scrolling stops, as the step is left and as the page is put
+  away, so it outlives a reload. On coming back to a step, by back, forward
+  or a reload, the page scrolls there once that step's view is drawn, the
+  list included. SvelteKit's own record cannot serve: it is taken as a step
+  is left, when a search typed there has already shortened the list, and
+  given back before the list is drawn. While a name is being typed the
+  step keeps its place from before the typing.
 
   The number of missions shown is announced from the view in the address,
   so it is said once a search settles, not at each letter.
@@ -48,37 +49,54 @@
   let lastRead: readonly MissionListEntry[] | undefined;
 
   /**
-   * Where a step's scroll is kept in its `history.state`, beside
-   * SvelteKit's own record, which it leaves as it was.
+   * What the page keeps in a step's `history.state`, beside SvelteKit's own
+   * record, which it leaves as it was: the step's name, and how far it was
+   * scrolled when that was last written there.
    */
+  const STEP_IN_STATE = "missionsPageStep";
   const SCROLL_IN_STATE = "missionsPageScroll";
   /**
    * Where the browser does not say when scrolling stops: how long after the
-   * last scroll the step's scroll is kept.
+   * last scroll the step's scroll is written into it.
    */
   const KEEP_AFTER_MS = 150;
 
-  /** Keeps how far the step on show is scrolled, in the step itself. */
-  function keepScroll(): void {
+  /**
+   * How far each step was last scrolled, by its name, kept on every scroll
+   * while the site is open in this tab: back and forward leave a step
+   * before the page hears of it, so its latest place must already be here.
+   */
+  const positions: Record<string, number> = {};
+  let stepsNamed = 0;
+
+  function stateOnShow(): Record<string, unknown> {
+    const state: unknown = history.state;
+    return typeof state === "object" && state !== null
+      ? (state as Record<string, unknown>)
+      : {};
+  }
+
+  /** Adds to the `history.state` of the step on show. */
+  function addToState(added: Record<string, unknown>): void {
     try {
-      const state: unknown = history.state;
-      history.replaceState(
-        {
-          ...(typeof state === "object" ? state : {}),
-          [SCROLL_IN_STATE]: Math.round(window.scrollY),
-        },
-        "",
-      );
+      history.replaceState({ ...stateOnShow(), ...added }, "");
     } catch {
       // Too many changes for the browser: the step keeps what it had.
     }
   }
 
-  /** How far the step on show was scrolled when it was last kept. */
-  function keptScroll(): number | undefined {
-    const state: unknown = history.state;
-    if (typeof state !== "object" || state === null) return undefined;
-    const top: unknown = (state as Record<string, unknown>)[SCROLL_IN_STATE];
+  /** The name of the step on show, which it is given if it has none. */
+  function stepOnShow(): string {
+    const named = stateOnShow()[STEP_IN_STATE];
+    if (typeof named === "string") return named;
+    const name = `${String(Date.now())}-${String((stepsNamed += 1))}`;
+    addToState({ [STEP_IN_STATE]: name });
+    return name;
+  }
+
+  /** How far the step on show was scrolled when that was written into it. */
+  function writtenScroll(): number | undefined {
+    const top = stateOnShow()[SCROLL_IN_STATE];
     return typeof top === "number" && Number.isFinite(top) ? top : undefined;
   }
 </script>
@@ -110,11 +128,15 @@
     firstOrder,
     isFiltered,
     localDayStartMs,
+    ownedAfter,
     queryForView,
+    replacesStep,
     tZeroRange,
     viewFromQuery,
     withoutFilters,
+    type Edit,
     type MissionsView,
+    type OwnWrite,
     type SortColumn,
     type SortOrder,
   } from "#lib/missions-page/missions-view.js";
@@ -178,10 +200,8 @@
   /** How long after the last letter typed the name goes in the address. */
   const SEARCH_SETTLES_MS = 400;
 
-  /** An edit whose writes after the first take the place of the step before. */
-  type Edit = "search" | "from" | "to";
   /** The step this page wrote last, by its address, and the edit it was. */
-  let lastWrite: { readonly href: string; readonly edit: Edit } | undefined;
+  let lastWrite: OwnWrite | undefined;
   /** Whether a navigation under way is one this page made. */
   let ownNavigation = false;
 
@@ -195,34 +215,55 @@
     clearTimeout(searchTimer);
     typing = undefined;
     lastWrite = undefined;
+    scrollHeld = false;
   }
 
+  /** The step on show, by its name. */
+  let step: string | undefined;
   /** Whether the step's scroll is held at where it was when typing began. */
   let scrollHeld = false;
   /** Whether the step on show is to be scrolled to its kept place once drawn. */
   let scrollToKept = false;
   let keepTimer: ReturnType<typeof setTimeout> | undefined;
 
+  /** Notes how far the step on show is scrolled, unless that is held. */
+  function noteScroll(): void {
+    if (step !== undefined && !scrollHeld) {
+      positions[step] = Math.round(window.scrollY);
+    }
+  }
+
+  /** Writes the step's latest place into the step itself, to outlive a reload. */
+  function keepScroll(): void {
+    clearTimeout(keepTimer);
+    if (step === undefined) return;
+    const top = positions[step];
+    if (top !== undefined) addToState({ [SCROLL_IN_STATE]: top });
+  }
+
   beforeNavigate((navigation) => {
     if (!ownNavigation) forget();
-    // Back and forward have already moved to the other step by now.
-    if (navigation.type !== "popstate" && !scrollHeld) keepScroll();
+    // Back and forward have already moved to the other step by now; the
+    // one left has its latest place among the positions.
+    if (navigation.type !== "popstate") keepScroll();
     scrollHeld = false;
-    clearTimeout(keepTimer);
   });
 
   afterNavigate((navigation) => {
+    step = stepOnShow();
     if (navigation.type === "popstate" || navigation.type === "enter") {
       scrollToKept = true;
       goToKeptScroll();
+    } else {
+      noteScroll();
     }
   });
 
   /** Scrolls to the step's kept place, once the list is drawn. */
   function goToKeptScroll(): void {
-    if (!scrollToKept || shown === undefined) return;
+    if (!scrollToKept || shown === undefined || step === undefined) return;
     scrollToKept = false;
-    const top = keptScroll();
+    const top = positions[step] ?? writtenScroll();
     if (top === undefined) return;
     void tick().then(() => {
       window.scrollTo({ top, behavior: "instant" });
@@ -239,27 +280,33 @@
     // link, are no navigation to SvelteKit; they move away all the same.
     const moved = () => {
       forget();
-      scrollHeld = false;
+      step = stepOnShow();
     };
-    // Kept as scrolling stops: back and forward leave a step before the
-    // page hears of it, so it cannot be kept on the way out. Where the
-    // browser does not say when scrolling stops, a moment after the last
-    // scroll stands in.
+    // The place is noted at every scroll, which costs nothing, and written
+    // into the step when scrolling stops, as it is left and as the page is
+    // put away: never at every scroll, which browsers limit.
     const stops = "onscrollend" in window;
     const scrolled = () => {
-      if (scrollHeld) return;
-      clearTimeout(keepTimer);
-      if (stops) keepScroll();
-      else keepTimer = setTimeout(keepScroll, KEEP_AFTER_MS);
+      noteScroll();
+      if (!stops) {
+        clearTimeout(keepTimer);
+        keepTimer = setTimeout(keepScroll, KEEP_AFTER_MS);
+      }
     };
-    const event = stops ? "scrollend" : "scroll";
+    const settled = () => {
+      if (!scrollHeld) keepScroll();
+    };
     window.addEventListener("popstate", moved);
     window.addEventListener("hashchange", moved);
-    window.addEventListener(event, scrolled, { passive: true });
+    window.addEventListener("scroll", scrolled, { passive: true });
+    if (stops) window.addEventListener("scrollend", settled);
+    window.addEventListener("pagehide", keepScroll);
     return () => {
       window.removeEventListener("popstate", moved);
       window.removeEventListener("hashchange", moved);
-      window.removeEventListener(event, scrolled);
+      window.removeEventListener("scroll", scrolled);
+      window.removeEventListener("scrollend", settled);
+      window.removeEventListener("pagehide", keepScroll);
       clearTimeout(keepTimer);
     };
   });
@@ -270,17 +317,15 @@
    */
   async function show(next: MissionsView, edit?: Edit): Promise<void> {
     clearTimeout(searchTimer);
-    const replace =
-      edit !== undefined &&
-      lastWrite?.edit === edit &&
-      lastWrite.href === location.href;
+    const replace = replacesStep(lastWrite, edit, location.href);
     const query = queryForView(
       next,
       new URLSearchParams(location.search),
     ).toString();
     const search = query === "" ? "" : (`?${query}` as const);
     const written = cappedSearch(next.search);
-    if (search !== location.search) {
+    const wrote = search !== location.search;
+    if (wrote) {
       ownNavigation = true;
       try {
         // Not reset: the scroll and the focus stay where they are.
@@ -291,13 +336,19 @@
       // The new step starts with a kept scroll of its own.
       keepScroll();
     }
-    lastWrite = edit === undefined ? undefined : { href: location.href, edit };
+    lastWrite = ownedAfter(lastWrite, edit, wrote, location.href);
     // A name typed on while the address changed stays, now on this step.
     if (typing !== undefined) {
       typing =
         typing.text === written
           ? undefined
           : { text: typing.text, on: location.href };
+    }
+    // An edit that ended, written or not, lets the step's scroll be noted
+    // again.
+    if (typing === undefined && scrollHeld) {
+      scrollHeld = false;
+      noteScroll();
     }
   }
 
@@ -307,6 +358,7 @@
     if (typing === undefined) return Promise.resolve();
     if (typing.on !== location.href) {
       typing = undefined;
+      scrollHeld = false;
       return Promise.resolve();
     }
     return show(view, "search");
@@ -315,6 +367,7 @@
   function typed(text: string): void {
     if (typing === undefined && !scrollHeld) {
       // The list shortens as the name is typed; the step keeps its place.
+      noteScroll();
       keepScroll();
       scrollHeld = true;
     }

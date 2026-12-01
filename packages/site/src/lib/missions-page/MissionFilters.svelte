@@ -14,10 +14,13 @@
   a whole day the address takes, never a range that ends before it starts,
   or an emptied field, is passed on (missions-view.ts, `withTZeroDay`),
   named as an edit of that end, which the page makes one step of until the
-  field is left (`onleave`).
+  field is left (`onleave`). What the address did not take does not stay in
+  the field: when the field is left, and after any navigation, each date
+  field shows the day in the address again.
 -->
 <script lang="ts">
   import type { Formatters } from "#lib/format.js";
+  import { afterNavigate } from "$app/navigation";
   import { getTranslator } from "#lib/i18n.js";
   import type {
     FilterValue,
@@ -55,6 +58,23 @@
 
   const t = getTranslator();
   const id = $props.id();
+
+  const fields: Record<"from" | "to", HTMLInputElement | undefined> = $state({
+    from: undefined,
+    to: undefined,
+  });
+
+  /** Shows the day the address holds in a date field, or none. */
+  function fromAddress(end: "from" | "to"): void {
+    const field = fields[end];
+    const day = view[end] ?? "";
+    if (field !== undefined && field.value !== day) field.value = day;
+  }
+
+  afterNavigate(() => {
+    fromAddress("from");
+    fromAddress("to");
+  });
 
   function typedDay(end: "from" | "to", field: HTMLInputElement): void {
     // Part of the day being changed: the field says "" and is bad input.
@@ -171,26 +191,34 @@
         <label class="day" for="{id}-from">{t("missions.filter.from")}</label>
         <input
           id="{id}-from"
+          bind:this={fields.from}
           type="date"
           value={view.from ?? ""}
           max={view.to}
           onchange={(event) => {
             typedDay("from", event.currentTarget);
           }}
-          onblur={onleave}
+          onblur={() => {
+            fromAddress("from");
+            onleave();
+          }}
         />
       </div>
       <div>
         <label class="day" for="{id}-to">{t("missions.filter.to")}</label>
         <input
           id="{id}-to"
+          bind:this={fields.to}
           type="date"
           value={view.to ?? ""}
           min={view.from}
           onchange={(event) => {
             typedDay("to", event.currentTarget);
           }}
-          onblur={onleave}
+          onblur={() => {
+            fromAddress("to");
+            onleave();
+          }}
         />
       </div>
     </div>

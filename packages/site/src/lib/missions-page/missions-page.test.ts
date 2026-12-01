@@ -6,11 +6,15 @@ import {
   type MissionsShown,
 } from "#lib/missions-page/missions-table.js";
 import {
+  acceptedDay,
+  cappedSearch,
   DEFAULT_VIEW,
+  MAX_SEARCH_LENGTH,
   NOT_LISTED,
   queryForView,
   tZeroRange,
   viewFromQuery,
+  withTZeroDay,
   type MissionsView,
 } from "#lib/missions-page/missions-view.js";
 
@@ -178,7 +182,7 @@ test("filters by every part of the view, and counts each value against the rest 
 test("keeps the whole view in the address, one address for one view, and leaves the rest of the query alone", () => {
   const full = view({
     states: ["Upcoming", "Ended"],
-    rockets: ["Falcon 9", NOT_LISTED],
+    rockets: [NOT_LISTED, "Falcon 9"],
     launchSites: ["Space Launch Complex 40"],
     reviewed: ["not-listed"],
     from: "2026-01-01",
@@ -189,9 +193,28 @@ test("keeps the whole view in the address, one address for one view, and leaves 
   });
   const query = queryForView(full, new URLSearchParams("utm_source=feed&q=x"));
   expect(query.toString()).toBe(
-    "q=crew+1&state=upcoming&state=ended&rocket=Falcon+9&rocket=&site=Space+Launch+Complex+40&from=2026-01-01&to=2026-06-30&reviewed=not-listed&sort=site&order=desc&utm_source=feed",
+    "q=crew+1&state=upcoming&state=ended&rocket=&rocket=Falcon+9&site=Space+Launch+Complex+40&from=2026-01-01&to=2026-06-30&reviewed=not-listed&sort=site&order=desc&utm_source=feed",
   );
   expect(viewFromQuery(query)).toEqual(full);
+
+  // The same choices made in another order give the same address.
+  expect(
+    queryForView(
+      view({
+        states: ["Ended", "Upcoming"],
+        rockets: ["Falcon 9", NOT_LISTED, "Falcon 9"],
+        reviewed: ["not-listed", "reviewed"],
+      }),
+    ).toString(),
+  ).toBe(
+    queryForView(
+      view({
+        states: ["Upcoming", "Ended"],
+        rockets: [NOT_LISTED, "Falcon 9"],
+        reviewed: ["reviewed", "not-listed"],
+      }),
+    ).toString(),
+  );
 
   // The default view is the bare address; a column's first order is left out.
   expect(queryForView(DEFAULT_VIEW).toString()).toBe("");
@@ -207,4 +230,43 @@ test("keeps the whole view in the address, one address for one view, and leaves 
       ),
     ),
   ).toEqual(view({ states: ["Active"] }));
+});
+
+test("takes only whole days from 1957 on, and caps the name searched for without splitting a character", () => {
+  // What a date field gives while a year is typed digit by digit, and a
+  // year past four digits, are neither read nor written.
+  for (const day of [
+    "0002-05-01",
+    "0099-12-31",
+    "1956-12-31",
+    "20266-01-01",
+    "2026-13-01",
+  ]) {
+    expect(acceptedDay(day)).toBeUndefined();
+    expect(
+      viewFromQuery(new URLSearchParams({ from: day })).from,
+    ).toBeUndefined();
+    expect(queryForView(view({ from: day })).toString()).toBe("");
+    expect(
+      withTZeroDay(view({ from: "2026-01-01" }), "from", day).from,
+    ).toBeUndefined();
+  }
+  expect(acceptedDay("1957-01-01")).toBe("1957-01-01");
+  expect(
+    withTZeroDay(view({ to: "2026-06-30" }), "from", "2026-01-01"),
+  ).toEqual(view({ from: "2026-01-01", to: "2026-06-30" }));
+  expect(withTZeroDay(view({ from: "2026-01-01" }), "from", "")).toEqual(
+    DEFAULT_VIEW,
+  );
+
+  // 199 letters and a rocket, which takes two UTF-16 code units: the
+  // rocket would be cut in half at 200, so it goes whole.
+  const long = `${"a".repeat(MAX_SEARCH_LENGTH - 1)}🚀`;
+  expect(cappedSearch(long)).toBe("a".repeat(MAX_SEARCH_LENGTH - 1));
+  expect(cappedSearch(`${"a".repeat(MAX_SEARCH_LENGTH - 2)}🚀b`)).toBe(
+    `${"a".repeat(MAX_SEARCH_LENGTH - 2)}🚀`,
+  );
+  // Written and read alike, so a shared link finds what its sender found.
+  const written = queryForView(view({ search: `${long}tail` }));
+  expect(viewFromQuery(written).search).toBe(cappedSearch(long));
 });

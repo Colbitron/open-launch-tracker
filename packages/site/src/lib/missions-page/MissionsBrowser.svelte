@@ -11,8 +11,19 @@
   a step in the browser's history. The name searched for is written there
   a moment after typing stops, the first change as a step of its own, the
   rest in its place, so going back leaves the search rather than taking
-  it back a letter at a time. Each change is a navigation within the page,
-  which the site does not count as a page view (src/routes/+layout.svelte).
+  it back a letter at a time; a day being typed into a date field likewise
+  replaces its own step until the field is left. Any navigation cancels a
+  name not yet written, so nothing is ever written into a step reached by
+  back or forward. Each change is a navigation within the page, which the
+  site does not count as a page view (src/routes/+layout.svelte).
+
+  The navigations keep the scroll and the focus where they are, so the
+  page itself remembers how far each view was scrolled and gives it back
+  on going back or forward to it.
+
+  The number of missions shown is announced from the view in the address,
+  so it is said once a search settles, not at each letter; the table
+  follows each letter.
 
   The list is read in the browser when the page opens, as the home page
   reads it (src/lib/home/read-mission-list.ts): one file, never a mission's
@@ -25,13 +36,25 @@
 
   /** The list read last, kept while the site is open in this tab. */
   let lastRead: readonly MissionListEntry[] | undefined;
+
+  /**
+   * How far each step of the page's history was scrolled, for going back
+   * and forward to it, kept while the site is open in this tab: the
+   * navigations within the page leave the scroll alone, so SvelteKit does
+   * not give it back itself. A step the page made is known by the name it
+   * gave it (`page.state.missionsStep`); any other, such as the one the
+   * visitor arrived on, by its address.
+   */
+  const scrolled: Record<string, number> = {};
+  /** How many steps the page has made, to name each one. */
+  let steps = 0;
 </script>
 
 <script lang="ts">
   import { onMount, untrack } from "svelte";
   import { browser } from "$app/env";
   import { PUBLISHED_FILES_ADDRESS } from "$app/env/public";
-  import { goto } from "$app/navigation";
+  import { afterNavigate, beforeNavigate, goto } from "$app/navigation";
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
   import { viewerFormatters } from "#lib/format.js";
@@ -43,11 +66,14 @@
   import MissionFilters from "#lib/missions-page/MissionFilters.svelte";
   import MissionsTable from "#lib/missions-page/MissionsTable.svelte";
   import {
+    countShown,
     filtersFor,
     missionsShown,
   } from "#lib/missions-page/missions-table.js";
   import {
+    cappedSearch,
     DEFAULT_VIEW,
+    MAX_SEARCH_LENGTH,
     firstOrder,
     isFiltered,
     localDayStartMs,
@@ -116,15 +142,29 @@
   /** How long after the last letter typed the name goes in the address. */
   const SEARCH_SETTLES_MS = 400;
 
-  // Back and forward bring another view's name with them.
-  $effect(() => {
-    const search = addressed.search;
-    untrack(() => {
-      if (search === searchInAddress) return;
-      clearTimeout(searchTimer);
-      searchInAddress = search;
-      searchText = search;
-    });
+  /** The name of the step on show, whose address is `href`. */
+  function stepKey(href: string): string {
+    return page.state.missionsStep ?? `address:${href}`;
+  }
+
+  beforeNavigate((navigation) => {
+    // A name not yet in the address is dropped by any navigation, so that
+    // it is never written into the step that navigation reaches.
+    clearTimeout(searchTimer);
+    if (navigation.from !== null) {
+      scrolled[stepKey(navigation.from.url.href)] = window.scrollY;
+    }
+  });
+
+  afterNavigate((navigation) => {
+    if (navigation.type === "goto" || navigation.type === "enter") return;
+    // Back, forward, or a link to the page: the name is the address's.
+    const search = viewFromQuery(page.url.searchParams).search;
+    searchInAddress = search;
+    searchText = search;
+    if (navigation.type !== "popstate") return;
+    const top = scrolled[stepKey(page.url.href)];
+    if (top !== undefined) window.scrollTo({ top, behavior: "instant" });
   });
 
   const view = $derived<MissionsView>({ ...addressed, search: searchText });
@@ -132,7 +172,7 @@
   /** Puts a view in the address, as a step in the history unless `replace`. */
   async function show(next: MissionsView, replace = false): Promise<void> {
     clearTimeout(searchTimer);
-    searchInAddress = next.search;
+    searchInAddress = cappedSearch(next.search);
     const query = queryForView(
       next,
       new URLSearchParams(location.search),
@@ -140,7 +180,11 @@
     const search = query === "" ? "" : (`?${query}` as const);
     if (search === location.search) return;
     // Not reset: the scroll and the focus stay where they are.
-    await goto(resolve(`missions/${search}`), { replace, reset: false });
+    await goto(resolve(`missions/${search}`), {
+      replace,
+      reset: false,
+      state: { missionsStep: `${String(Date.now())}-${String((steps += 1))}` },
+    });
   }
 
   /**
@@ -176,6 +220,13 @@
   }
 
   const range = $derived(tZeroRange(view, localDayStartMs));
+  /** How many missions the view in the address shows: the number announced. */
+  const settledCount = $derived(
+    missions === undefined
+      ? 0
+      : countShown(missions, addressed, tZeroRange(addressed, localDayStartMs)),
+  );
+  const settledFiltered = $derived(isFiltered(addressed));
   const shown = $derived(
     missions === undefined || compareNames === undefined
       ? undefined
@@ -223,9 +274,13 @@
   // The sheet, on a narrow screen. Widening the window past the narrow
   // layout closes it, as the filters are then beside the table.
   let sheet = $state<HTMLDialogElement>();
+  /** Whether the narrow layout is on show, with the table's headings hidden. */
+  let narrow = $state(false);
   onMount(() => {
     const wide = matchMedia("(width >= 62rem)");
+    narrow = !wide.matches;
     const close = () => {
+      narrow = !wide.matches;
       if (wide.matches) sheet?.close();
     };
     wide.addEventListener("change", close);
@@ -264,8 +319,8 @@
         {filters}
         {view}
         {fmt}
-        onchange={(next: MissionsView) => {
-          void show(next);
+        onchange={(next: MissionsView, replace?: boolean) => {
+          void show(next, replace);
         }}
       />
     </section>
@@ -286,9 +341,15 @@
               autocomplete="off"
               spellcheck="false"
               enterkeyhint="search"
+              maxlength={MAX_SEARCH_LENGTH}
               bind:value={searchText}
               bind:this={searchField}
-              oninput={typed}
+              oninput={() => {
+                // A name pasted in may be longer than the field takes.
+                const capped = cappedSearch(searchText);
+                if (capped !== searchText) searchText = capped;
+                typed();
+              }}
               onkeydown={(event) => {
                 if (event.key === "Enter") {
                   event.preventDefault();
@@ -337,10 +398,10 @@
 
       <div class="result">
         <p class="found" role="status">
-          {filtered
+          {settledFiltered
             ? t("missions.found", {
                 count: shown.total,
-                shown: fmt.count(shown.found),
+                shown: fmt.count(settledCount),
                 total: fmt.count(shown.total),
               })
             : t("missions.count", {
@@ -390,7 +451,14 @@
           >
         </div>
       {:else}
-        <MissionsTable {shown} {view} {fmt} {presentMs} onsort={sortBy} />
+        <MissionsTable
+          {shown}
+          {view}
+          {fmt}
+          {presentMs}
+          {narrow}
+          onsort={sortBy}
+        />
         {#if anyNotListed}
           <p class="note">{t("missions.notListedNote")}</p>
         {/if}
@@ -439,8 +507,8 @@
         {filters}
         {view}
         {fmt}
-        onchange={(next: MissionsView) => {
-          void show(next);
+        onchange={(next: MissionsView, replace?: boolean) => {
+          void show(next, replace);
         }}
         roomy
       />

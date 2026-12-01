@@ -226,7 +226,7 @@
       "kept": "Your choice is kept in this browser.",
       "notKept": "This browser is not keeping your choice: it lasts until this page is closed or reloaded.",
       "sentLead": "What is sent",
-      "sent": "{{lead}}, once you allow analytics, and nothing else: each page you open; each mission you open, by its id; and, once for each mission you watch, each of the replay controls you use, by its name. There are no recordings of your screen, no clicks or key presses, and nothing you type, but for one thing: the Missions page keeps the name you search for in its address, with the filters and the order you chose, and a page's address is sent with each event, as below, so the words you search for there may be recorded. Changing them is not a page view of its own.",
+      "sent": "{{lead}}, once you allow analytics, and nothing else: each page you open; each mission you open, by its id; and, once for each mission you watch, each of the replay controls you use, by its name. There are no recordings of your screen and no clicks or key presses. The Missions page puts the words you search for in its address, with the filters and order you chose, and each event carries the page's address, so those words may be recorded. Changing them there does not count as opening a page.",
       "withEach": "With each of these, PostHog's library also sends its standard properties, which say nothing about who you are: the page's address and, for a page view, its title, and the page before it, how far that one was scrolled and how long it was open; your browser and operating system, with their versions, the browser's own description of itself (its user agent), the kind of device and, on a phone or tablet, its model, and the size of your screen and window; your language and time zone; where you came from, for this page and for the start of your visit: the address of the page you came from, any campaign tags in the address you arrived at, and, from a search engine that passes them on, its name and the words you searched for; random ids that it keeps in your browser, for this browser, this visit, this tab and this page view, so that one visitor's pages, and one visit's, can be counted together; and details of its own, such as its version. The site never tells PostHog who you are, and PostHog keeps no profile of you.",
       "where": "They are sent to PostHog's servers in the United States, at {{host}}.",
       "ipLead": "Your IP address",
@@ -277,7 +277,7 @@
     },
     "host": {
       "heading": "What the host may record",
-      "cloudflare": "The site and its data files are served by Cloudflare. To serve them, Cloudflare handles each request your browser makes, which includes your IP address."
+      "cloudflare": "The site and its data files are served by Cloudflare. To serve them, Cloudflare handles each request your browser makes, which includes your IP address and the address of the page or file asked for. When you open or reload the Missions page with a search in its address, that address holds the words you searched for, so Cloudflare may record them, whether or not you allow analytics."
     }
   },
   "analytics": {
@@ -404,7 +404,7 @@
   },
   "missions": {
     "title": "Missions · Open Launch Tracker",
-    "description": "Every mission Open Launch Tracker shows, live and in replay: find one by name, filter them by mission state, rocket, launch site, T-zero and review, and sort them by any column.",
+    "description": "Every mission Open Launch Tracker shows, live and in replay: find one by name, filter them by mission state, rocket, launch site, T-zero and review, and sort them by name, T-zero, rocket or launch site.",
     "heading": "Missions",
     "summary": "{{upcoming}} Upcoming, {{active}} Active, {{ended}} Ended.",
     "noScript": "This page needs JavaScript to list the missions.",
@@ -477,6 +477,7 @@
       "ended": "Ended"
     },
     "reviewed": "Reviewed",
+    "reviewNotListed": "Review not listed yet",
     "tZeroNotYetKnown": "Not yet known"
   },
   "missionPage": {

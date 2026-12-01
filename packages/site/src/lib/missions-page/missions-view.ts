@@ -108,8 +108,20 @@ const ORDER_WORDS: Readonly<Record<SortOrder, string>> = {
   descending: "desc",
 };
 
-/** The longest name searched for that is read from an address. */
-const MAX_SEARCH_LENGTH = 200;
+/**
+ * The longest name searched for, in UTF-16 code units, as an input's
+ * `maxlength` counts them: what is typed, what is written to the address
+ * and what is read from it are all held to it ({@link cappedSearch}).
+ */
+export const MAX_SEARCH_LENGTH = 200;
+
+/**
+ * The first year a day of T-zero's range may be in: 1957, the year of the
+ * first launch to orbit, before any mission the list can hold. Earlier
+ * years are refused rather than read, which also keeps the browser's Date
+ * from taking years 0 to 99 as 1900 to 1999.
+ */
+const FIRST_YEAR = 1957;
 /** The longest rocket or launch site name read from an address. */
 const MAX_NAME_LENGTH = 200;
 
@@ -123,8 +135,8 @@ export function viewFromQuery(query: ReadQuery): MissionsView {
   const order =
     fromWord(ORDER_WORDS, query.get(PARAMETER.order)) ??
     (sort === undefined ? DEFAULT_VIEW.order : firstOrder(column));
-  const from = dayIn(query.get(PARAMETER.from));
-  const to = dayIn(query.get(PARAMETER.to));
+  const from = acceptedDay(query.get(PARAMETER.from));
+  const to = acceptedDay(query.get(PARAMETER.to));
   return {
     states: wordsIn(query, PARAMETER.states, STATE_WORDS),
     rockets: namesIn(query, PARAMETER.rockets),
@@ -132,7 +144,7 @@ export function viewFromQuery(query: ReadQuery): MissionsView {
     reviewed: wordsIn(query, PARAMETER.reviewed, REVIEWED_WORDS),
     ...(from === undefined ? {} : { from }),
     ...(to === undefined ? {} : { to }),
-    search: (query.get(PARAMETER.search) ?? "").slice(0, MAX_SEARCH_LENGTH),
+    search: cappedSearch(query.get(PARAMETER.search) ?? ""),
     sort: column,
     order,
   };
@@ -149,19 +161,22 @@ export function queryForView(
 ): URLSearchParams {
   const written = new URLSearchParams();
   const ours = new Set<string>(Object.values(PARAMETER));
-  if (view.search.trim() !== "") written.append(PARAMETER.search, view.search);
-  for (const state of unique(view.states)) {
+  const search = cappedSearch(view.search);
+  if (search.trim() !== "") written.append(PARAMETER.search, search);
+  for (const state of inOrder(view.states, STATE_WORDS)) {
     written.append(PARAMETER.states, STATE_WORDS[state]);
   }
-  for (const name of unique(view.rockets)) {
+  for (const name of canonicalNames(view.rockets)) {
     written.append(PARAMETER.rockets, name);
   }
-  for (const name of unique(view.launchSites)) {
+  for (const name of canonicalNames(view.launchSites)) {
     written.append(PARAMETER.launchSites, name);
   }
-  if (view.from !== undefined) written.append(PARAMETER.from, view.from);
-  if (view.to !== undefined) written.append(PARAMETER.to, view.to);
-  for (const value of unique(view.reviewed)) {
+  const from = acceptedDay(view.from);
+  const to = acceptedDay(view.to);
+  if (from !== undefined) written.append(PARAMETER.from, from);
+  if (to !== undefined) written.append(PARAMETER.to, to);
+  for (const value of inOrder(view.reviewed, REVIEWED_WORDS)) {
     written.append(PARAMETER.reviewed, REVIEWED_WORDS[value]);
   }
   if (view.sort !== DEFAULT_VIEW.sort) {
@@ -200,7 +215,8 @@ export function withoutFilters(view: MissionsView): MissionsView {
 
 /**
  * The view with the first or last day of T-zero's range set to `day`,
- * YYYY-MM-DD, or cleared when `day` is empty, as a date field gives it.
+ * YYYY-MM-DD, or cleared when `day` is empty, as a date field gives it, or
+ * is not a day the address takes ({@link acceptedDay}).
  */
 export function withTZeroDay(
   view: MissionsView,
@@ -208,7 +224,7 @@ export function withTZeroDay(
   day: string,
 ): MissionsView {
   const { from, to, ...rest } = view;
-  const days = { from, to, [end]: day === "" ? undefined : day };
+  const days = { from, to, [end]: acceptedDay(day) };
   return {
     ...rest,
     ...(days.from === undefined ? {} : { from: days.from }),
@@ -246,14 +262,54 @@ function nextDay(day: string): string {
     .slice(0, 10);
 }
 
-/** A day as YYYY-MM-DD that is in the calendar, or undefined. */
-function dayIn(text: string | null): string | undefined {
-  if (text === null || !/^\d{4}-\d{2}-\d{2}$/.test(text)) return undefined;
+/**
+ * A day as YYYY-MM-DD that is in the calendar, from 1957 on, or undefined:
+ * the days the page reads from an address and the only ones it writes to
+ * one. A date field gives other values while a year is being typed, such
+ * as 0002-05-01 or 20266-05-01; those are not written.
+ */
+export function acceptedDay(
+  text: string | null | undefined,
+): string | undefined {
+  if (text === null || text === undefined) return undefined;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return undefined;
+  if (Number(text.slice(0, 4)) < FIRST_YEAR) return undefined;
   const instant = Date.parse(`${text}T00:00:00Z`);
   return Number.isFinite(instant) &&
     new Date(instant).toISOString().startsWith(text)
     ? text
     : undefined;
+}
+
+/**
+ * A name searched for held to MAX_SEARCH_LENGTH code units, without
+ * leaving half of a character that takes two (a surrogate pair) at its end.
+ */
+export function cappedSearch(text: string): string {
+  if (text.length <= MAX_SEARCH_LENGTH) return text;
+  const cut = text.slice(0, MAX_SEARCH_LENGTH);
+  const last = cut.charCodeAt(cut.length - 1);
+  return last >= 0xd800 && last <= 0xdbff ? cut.slice(0, -1) : cut;
+}
+
+/** Values once each, in the order their words are listed. */
+function inOrder<Value extends string>(
+  values: readonly Value[],
+  words: Readonly<Record<Value, string>>,
+): Value[] {
+  return (Object.keys(words) as Value[]).filter((value) =>
+    values.includes(value),
+  );
+}
+
+/**
+ * Names once each, in the order of their UTF-16 code units, which is the
+ * same in every browser and language, so one choice has one address.
+ */
+function canonicalNames(names: readonly string[]): string[] {
+  return unique(names)
+    .filter((name) => name.length <= MAX_NAME_LENGTH)
+    .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
 }
 
 function fromWord<Value extends string>(
@@ -275,11 +331,9 @@ function wordsIn<Value extends string>(
   );
 }
 
-/** Each name a parameter gives, once, in the order given. */
+/** Each name a parameter gives, once, in their canonical order. */
 function namesIn(query: ReadQuery, name: string): string[] {
-  return unique(
-    query.getAll(name).filter((value) => value.length <= MAX_NAME_LENGTH),
-  );
+  return canonicalNames(query.getAll(name));
 }
 
 function unique<Value>(values: readonly Value[]): Value[] {

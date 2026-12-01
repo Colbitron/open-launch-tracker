@@ -90,6 +90,22 @@ export function reviewedOf(mission: MissionListEntry): ReviewedValue {
 
 const STATES: readonly LifecycleState[] = ["Upcoming", "Active", "Ended"];
 
+/**
+ * Each mission's name as it is compared when finding one, folded once per
+ * entry read rather than once a keystroke (each keystroke runs the matcher
+ * five times over the list: once for the table, once for each filter's
+ * counts).
+ */
+const foldedNames = new WeakMap<MissionListEntry, string>();
+function foldedName(mission: MissionListEntry): string {
+  let folded = foldedNames.get(mission);
+  if (folded === undefined) {
+    folded = foldedForFinding(mission.name);
+    foldedNames.set(mission, folded);
+  }
+  return folded;
+}
+
 /** The parts of a view that each narrow the missions shown. */
 type Criterion = "states" | "rockets" | "launchSites" | "reviewed" | "other";
 
@@ -114,7 +130,7 @@ function matcher(
     }
     if (!chosen("reviewed", view.reviewed, reviewedOf(mission))) return false;
     if (terms.length > 0) {
-      const name = foldedForFinding(mission.name);
+      const name = foldedName(mission);
       if (!terms.every((term) => name.includes(term))) return false;
     }
     if (ranged) {
@@ -156,6 +172,15 @@ export function missionsShown(
     found: matching.length,
     groups: groups.filter((group) => group.missions.length > 0),
   };
+}
+
+/** How many missions a view shows, without ordering or grouping them. */
+export function countShown(
+  missions: readonly MissionListEntry[],
+  view: MissionsView,
+  range: TZeroRange,
+): number {
+  return missions.filter(matcher(view, range)).length;
 }
 
 /** Each filter's values, with their counts, for a view. */

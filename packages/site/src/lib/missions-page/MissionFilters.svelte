@@ -9,7 +9,10 @@
   The page shows it twice, beside the table on a wide screen and in the
   "Filter and sort" sheet on a narrow one, never both at once; each copy
   has ids of its own. Every change goes to `onchange` at once, which puts
-  it in the address.
+  it in the address. A date field gives a value at each digit of a year
+  typed into it; only a whole day the address takes is passed on
+  (missions-view.ts, `acceptedDay`), the first as a step of its own and the
+  rest, until the field is left, in its place.
 -->
 <script lang="ts">
   import type { Formatters } from "#lib/format.js";
@@ -19,6 +22,7 @@
     Filters,
   } from "#lib/missions-page/missions-table.js";
   import {
+    acceptedDay,
     NOT_LISTED,
     withTZeroDay,
     type MissionsView,
@@ -28,7 +32,11 @@
     filters: Filters;
     view: MissionsView;
     fmt: Formatters;
-    onchange: (view: MissionsView) => void;
+    /**
+     * Takes each change; `replace` asks that it take the place of the step
+     * before it in the history, as a day being typed does.
+     */
+    onchange: (view: MissionsView, replace?: boolean) => void;
     /** Whether each value takes a whole row, a finger's height, as in the sheet. */
     roomy?: boolean;
   }
@@ -37,6 +45,15 @@
 
   const t = getTranslator();
   const id = $props.id();
+
+  /** Which date field has written a day since it took the focus. */
+  let dayWritten = $state<"from" | "to">();
+
+  function typedDay(end: "from" | "to", value: string): void {
+    if (value !== "" && acceptedDay(value) === undefined) return;
+    onchange(withTZeroDay(view, end, value), dayWritten === end);
+    dayWritten = end;
+  }
 
   /** The values chosen with `value` added or taken away. */
   function toggled<Value>(
@@ -150,7 +167,10 @@
           value={view.from ?? ""}
           max={view.to}
           onchange={(event) => {
-            onchange(withTZeroDay(view, "from", event.currentTarget.value));
+            typedDay("from", event.currentTarget.value);
+          }}
+          onblur={() => {
+            dayWritten = undefined;
           }}
         />
       </div>
@@ -162,7 +182,10 @@
           value={view.to ?? ""}
           min={view.from}
           onchange={(event) => {
-            onchange(withTZeroDay(view, "to", event.currentTarget.value));
+            typedDay("to", event.currentTarget.value);
+          }}
+          onblur={() => {
+            dayWritten = undefined;
           }}
         />
       </div>

@@ -10,10 +10,11 @@
   groups already put the states in order.
 
   On a narrow screen there is no room for five columns: the column
-  headings are kept for assistive technology alone, and each row is a
-  card, the name and state on its first line, T-zero under them, then the
-  rocket and launch site. The sheet's "Sort by" stands in for the
-  headings there.
+  headings are kept for assistive technology alone, as plain words with no
+  button, so that nothing out of sight takes the keyboard's focus, and each
+  row is a card, the name and state on its first line, T-zero under them,
+  then the rocket and launch site. The sheet's "Sort by" stands in for the
+  headings' buttons there.
 -->
 <script lang="ts">
   import type { MissionListEntry } from "@open-launch-tracker/flight-model";
@@ -38,10 +39,12 @@
     fmt: Formatters;
     /** The present, to give a T-zero's year when it is not this year. */
     presentMs: number;
+    /** Whether the narrow layout is on show, its headings out of sight. */
+    narrow: boolean;
     onsort: (column: SortColumn) => void;
   }
 
-  const { shown, view, fmt, presentMs, onsort }: Props = $props();
+  const { shown, view, fmt, presentMs, narrow, onsort }: Props = $props();
 
   const t = getTranslator();
 
@@ -70,6 +73,10 @@
       >
       {#if mission.reviewed === true}
         <span class="tag">{t("missions.reviewed")}</span>
+      {:else if mission.reviewed === undefined}
+        <!-- An entry that does not say whether the mission is reviewed:
+             not left looking like one that is not. -->
+        <span class="tag unlisted">{t("missions.reviewNotListed")}</span>
       {/if}
     </th>
     <td class="state">
@@ -111,9 +118,13 @@
   <thead>
     <tr>
       {#each COLUMNS as { column, heading } (heading)}
-        {#if column === undefined}
-          <th scope="col" class="col-state"
-            ><span class="heading">{t(heading)}</span></th
+        {#if column === undefined || narrow}
+          <th
+            scope="col"
+            class="col-{column ?? 'state'}"
+            aria-sort={column !== undefined && view.sort === column
+              ? view.order
+              : undefined}><span class="heading">{t(heading)}</span></th
           >
         {:else}
           {@const sorted = view.sort === column}
@@ -199,7 +210,8 @@
     inline-size: 100%;
     min-block-size: var(--control-size);
     margin: 0;
-    padding: 0 var(--space-s) 0 0;
+    padding-block: 0;
+    padding-inline: 0 var(--space-s);
     border: 0;
     background: none;
     color: inherit;
@@ -242,7 +254,8 @@
   /* A group's header row: its name in the heading typeface, the number of
      its missions at the row's end. */
   .group th {
-    padding: 1.25rem var(--space-s) 0.375rem 0;
+    padding-block: 1.25rem 0.375rem;
+    padding-inline: 0 var(--space-s);
     border-block-end: 1px solid var(--color-control-edge);
   }
 
@@ -260,7 +273,8 @@
 
   tbody th,
   td {
-    padding: 0.75rem var(--space-s) 0.75rem 0;
+    padding-block: 0.75rem;
+    padding-inline: 0 var(--space-s);
     border-block-end: 1px solid var(--color-border);
     vertical-align: baseline;
   }
@@ -323,6 +337,12 @@
 
   .not-listed {
     color: var(--color-text-muted);
+  }
+
+  /* Whether reviewed, where the list does not say: quieter than
+     "Reviewed", and dashed, so it is not read as one. */
+  .tag.unlisted {
+    border-style: dashed;
   }
 
   .col-state {
@@ -394,6 +414,13 @@
       flex-wrap: wrap;
       align-items: baseline;
       gap: 0 var(--space-xs);
+    }
+
+    /* At a large text size a time with its year is wider than a phone:
+       it wraps rather than push the page sideways. */
+    .t-zero time,
+    .utc {
+      white-space: normal;
     }
 
     .rocket,

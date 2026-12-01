@@ -6,7 +6,8 @@
   Sections, each a ledger of entries (a name, then what the page says of
   it): Data, the sources used today; Data to come, kept apart from them;
   Imagery; 3D models, one paragraph, since every model is the project's
-  own; Software. A paragraph about a whole section follows its ledger.
+  own; Software, the heading typeface among it. A paragraph about a whole
+  section follows its ledger.
 
   In an entry the words a source asks to be credited with, or a notice its
   license asks to be kept, are set apart as a quotation (.asked), so that
@@ -21,6 +22,7 @@
 -->
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import { asset } from "$app/paths";
   import { CESIUM_RELEASE } from "#lib/3d-view/cesium-version.js";
   import { getTranslator, isolated } from "#lib/i18n.js";
   import { FDLIBM_NOTICES } from "#lib/site/fdlibm-notices.js";
@@ -198,5 +200,24 @@
     {/each}
   {/snippet}
   {@render entry(t("credits.software.fdlibm.name"), fdlibm)}
+
+  {#snippet archivo()}
+    <p>{t("credits.software.archivo.text")}</p>
+    <p class="asked">
+      <LinkInMessage
+        message={t("credits.software.archivo.asked", LINK_STAND_INS)}
+      >
+        {#snippet link()}<a href="https://github.com/Omnibus-Type/Archivo"
+            >https://github.com/Omnibus-Type/Archivo</a
+          >{/snippet}
+        <!-- The license's full text, served beside the font, as the
+             license asks of every copy given out. -->
+        {#snippet secondLink()}<a href={asset("fonts/archivo/OFL.txt")}
+            >{t("credits.software.archivo.secondLink")}</a
+          >{/snippet}
+      </LinkInMessage>
+    </p>
+  {/snippet}
+  {@render entry(t("credits.software.archivo.name"), archivo)}
 </dl>
 <p>{t("credits.software.otherCode")}</p>

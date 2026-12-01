@@ -1,5 +1,6 @@
-// The site's text pages, in the order the footer's row and the list of
-// pages beside a text page give them: About, FAQ, Credits, Privacy, Status.
+// The site's text pages, in the order the footer's row gives them: About,
+// FAQ, Credits, Privacy, Status. The header of a page with no globe names
+// three of them (HEADER_PAGES).
 // A page is listed here once it exists, so no link leads to a page the
 // site answers "not found" for, and the production sitemap never lists
 // one.
@@ -23,3 +24,14 @@ export const SITE_PAGES: readonly SitePage[] = [
   { path: "privacy/", name: "site.pages.privacy" },
   { path: "status/", name: "site.pages.status" },
 ];
+
+/**
+ * The pages a page header names, beside the site's name: About, FAQ and
+ * Status. Credits and Privacy are in the footer's row alone.
+ */
+export const HEADER_PAGES: readonly SitePage[] = SITE_PAGES.filter(
+  (sitePage) =>
+    sitePage.path === "about/" ||
+    sitePage.path === "about/faq/" ||
+    sitePage.path === "status/",
+);

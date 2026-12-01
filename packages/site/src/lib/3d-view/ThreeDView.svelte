@@ -837,10 +837,13 @@
      * parted line. Text beside a marker sits on a surface, as all text
      * does, with the contrast app.css gives for text on a surface.
      *
+     * The flown part and the markers are in the marker color
+     * (docs/spec/site.md, "Look").
+     *
      * Contrast of the line colors against the casing: flown 10.1:1, ahead
-     * 15.7:1.
+     * 15.6:1.
      */
-    --view3d-flown: var(--color-link);
+    --view3d-flown: var(--color-marker);
     --view3d-ahead: var(--color-text);
     --view3d-casing: var(--color-surface);
     --view3d-label-text: var(--color-text);

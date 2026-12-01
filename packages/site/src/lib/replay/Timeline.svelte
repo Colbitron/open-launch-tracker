@@ -10,7 +10,7 @@
   - the live moment has a mark of its own, a pointer with the word "Live";
   - the line is unbroken up to it, which has happened, and dotted after
     it, which has not. The part behind the moment on show is in the
-    accent: unbroken where it has happened, and dotted where the viewer
+    link color: unbroken where it has happened, and dotted where the viewer
     has looked ahead of live;
   - the thumb is filled in a replay and at live, and hollow in a preview.
 
@@ -1311,7 +1311,7 @@
   }
 
   /* The part of it behind the moment on show, in a preview: dotted still,
-     in the accent, over the surface so that the dots beneath do not show
+     in the link color, over the surface so that the dots beneath do not show
      between its own. */
   .beyond.looked {
     border-block-start-color: var(--color-link);

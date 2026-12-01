@@ -38,14 +38,16 @@
     vertical-align: middle;
   }
 
+  /* In the marker color, as the globe draws a marker (docs/spec/site.md,
+     "Look"). */
   .outer {
     fill: none;
-    stroke: var(--color-link);
+    stroke: var(--color-marker);
     stroke-width: 1.5;
   }
 
   .disc {
-    fill: var(--color-link);
+    fill: var(--color-marker);
   }
 
   .hole {

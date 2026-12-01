@@ -3,7 +3,8 @@
   what it means, in a sentence or two; and what can be done about it. The
   words come from problem-words.ts. Nothing of a refused file is shown.
 
-  "Try again" keeps its place and the keyboard's focus while the answer is
+  Its one button, "Try again" or "Reload this page", is the page's main
+  button. "Try again" keeps its place and the keyboard's focus while the answer is
   awaited, and says that it is unavailable then (aria-disabled), as every
   control of the site does: a disabled button would drop the focus of
   whoever had just pressed it. How the try went is said by the page's
@@ -42,7 +43,7 @@
   <div class="actions">
     <button
       type="button"
-      class="button"
+      class="button main"
       aria-disabled={trying}
       onclick={() => {
         if (!trying) onTryAgain?.();
@@ -63,7 +64,7 @@
   <div class="actions">
     <button
       type="button"
-      class="button"
+      class="button main"
       onclick={() => {
         location.reload();
       }}

@@ -6,7 +6,7 @@ The site is built with SvelteKit; see [ADR 0002](../adr/0002-sveltekit-for-the-s
 
 - **Home:** one mission on the globe, with lists of Upcoming, Active and Ended missions. The globe shows a mission that is in its live window if there is one (the one nearest its T-zero if there are several), and otherwise the next Upcoming mission. Long-running Active missions such as Roman appear in the Active list.
 - **Mission:** one page per mission. Its address can be shared and can point to a moment on the mission clock: one that has happened, or, for a mission that can be viewed live, one still to come, which opens as a preview.
-- **Credits:** every data source and every third-party model, with the citation each requires, and the Earth and Moon imagery, with these lines:
+- **Credits:** every data source and every third-party model, with the citation each requires, the heading typeface, Archivo, with its copyright line and license, and the Earth and Moon imagery, with these lines:
   - by day, Blue Marble: "NASA Earth Observatory";
   - by night, Black Marble 2016: "NASA Earth Observatory images by Joshua Stevens, using Suomi NPP VIIRS data from Miguel Román, NASA GSFC".
 
@@ -40,6 +40,15 @@ A flown mission whose second stage's target orbit was corrected from its own sat
 ## Text view
 
 Every mission has a text view, so the information does not depend on the 3D view. It also serves devices where the 3D view fails. It shows the mission's lifecycle state, T-zero and the mission clock, each event with its time and whether it has passed, and for each vehicle its current phase, its label, and its altitude and speed. It says whether the mission is being viewed live, in replay or in preview. In a preview it says that the moment on show has not happened and that what it shows is the plan, or, for a Tracked position, the projection from its last measurement, and it shows no event later than live as passed.
+
+## Look
+
+- One palette and one heading typeface for every page, the mission page's panels and controls included.
+- The palette is navy. Links, main buttons, a chosen option, the focus ring and the flown part of the replay timeline are in the blue of Earth's limb, `#8cc8ff`.
+- Amber, `#f2b666`, is for what the globe draws of a vehicle's position, its marker and the part of its trajectory flown, and for the marks that stand for a marker in the page's lists and keys. It is never used for a link or a button, so a marker is never read as one.
+- Headings are in Archivo, under the SIL Open Font License, as a subset the site serves itself. It is never loaded from Google or any other host. Running text is in the viewer's own interface typeface.
+- A decorative sky, space and Earth drawn behind a page's content, is for the home page alone. Every other page's content sits on plain navy. The 3D view of a globe page is the page's subject, not such a sky, and this rule does not touch it.
+- Text pages have a header across the page with the site's name, its navigation and the settings. The header does not show a countdown. The globe pages keep the site name's box over the globe.
 
 ## Accessibility
 

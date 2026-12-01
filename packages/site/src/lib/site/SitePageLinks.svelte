@@ -1,9 +1,8 @@
 <!--
   The text pages as a list of links (src/lib/site/site-pages.ts), the page
   on show marked as the current page. Whoever renders it puts it in a
-  `nav` of its own name: the footer's row, and the list of pages beside a
-  text page. They look alike because both are quiet links (`.site-links`,
-  in app.css).
+  `nav` of its own name, as the footer's row does (StandingLine.svelte),
+  in the quiet link style (`.site-links`, in app.css).
 -->
 <script lang="ts">
   import { resolve } from "$app/paths";

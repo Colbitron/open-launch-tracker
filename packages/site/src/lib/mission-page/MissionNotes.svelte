@@ -95,7 +95,7 @@
       <p class="reload">
         <button
           type="button"
-          class="button"
+          class="button main"
           onclick={() => {
             location.reload();
           }}
@@ -117,8 +117,8 @@
   }
 
   /* A note stands apart from the mission by a rule at its start edge. One
-     that matters at this moment, such as the stream's link, has the
-     accent's rule and the text's own color; its words say what it is. */
+     that matters at this moment, such as the stream's link, has a
+     rule in the link color and the text's own color; its words say what it is. */
   .note {
     margin-block-end: var(--space-s);
     padding-inline-start: var(--space-xs);

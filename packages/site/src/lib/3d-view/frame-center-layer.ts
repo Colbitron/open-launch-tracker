@@ -14,7 +14,7 @@
 // matrix, so nothing is sampled or rebuilt as the mission clock runs, and
 // the loop about L2 stays still while the globe turns beneath it. The line
 // has the trajectory's own material (trajectory-line-material.ts): flown
-// wide and in the accent, ahead narrow and pale, a Tracked line whole. In
+// wide and in the marker color, ahead narrow and pale, a Tracked line whole. In
 // a preview nothing after the live moment is drawn as flown, as on the
 // globe. The vehicles' markers are the mission layer's, at their published
 // positions, which are the same places.

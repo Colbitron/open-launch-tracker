@@ -2335,7 +2335,7 @@
   }
 
   /* The link the browser would not copy, set apart by a dotted edge in the
-     accent color, with the field and the button that puts it away on one
+     link color, with the field and the button that puts it away on one
      line. */
   .link-refused {
     margin-block-start: 0.25rem;

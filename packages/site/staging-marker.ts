@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Plugin } from "vite";
-import { CESIUM_FOLDER } from "./cesium-assets.js";
+import { CESIUM_FOLDER } from "./cesium-assets.ts";
 
 // The build's `_headers` file, which Cloudflare's static assets read when the
 // site is deployed and do not serve, and which site a build is for.

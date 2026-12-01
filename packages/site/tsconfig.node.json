@@ -3,7 +3,10 @@
   // apart from src: with Node's types and without the DOM.
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "types": ["node"]
+    "types": ["node"],
+    // Scripts Node runs directly (staging-marker.ts after a build) must name
+    // the .ts file they import; Node does not map .js to .ts.
+    "allowImportingTsExtensions": true
   },
   "include": [
     "vite.config.ts",

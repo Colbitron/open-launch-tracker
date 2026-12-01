@@ -18,6 +18,7 @@ import {
   Viewer,
 } from "cesium";
 import type { ImageryTypes, TileProviderError } from "cesium";
+import { holdCameraAgainstRounding } from "#lib/3d-view/camera-rounding.js";
 import { cesiumFiles } from "#lib/3d-view/cesium-files.js";
 import {
   EARTH_FOLDERS,
@@ -305,6 +306,9 @@ export function createGlobeViewer(options: GlobeOptions): Globe {
     showRenderLoopErrors: false,
     creditContainer: options.creditContainer,
   });
+  // A camera that nobody moves is drawn once, not again at every frame
+  // (camera-rounding.ts).
+  holdCameraAgainstRounding(viewer.scene);
 
   // The Earth imagery's credit names NASA Earth Observatory, which is true
   // of the day and night imagery alike (day-night.ts), so the one line

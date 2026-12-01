@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Plugin } from "vite";
+import { CESIUM_FOLDER } from "./cesium-assets.js";
 
 // The build's `_headers` file, which Cloudflare's static assets read when the
 // site is deployed and do not serve, and which site a build is for.
@@ -9,7 +10,10 @@ import type { Plugin } from "vite";
 // Every build gets `_headers`, which tells browsers to keep the imagery's
 // pictures for a year and never ask for them again: a set of imagery is
 // never changed in place, since a new one goes in a new folder, as each
-// folder's note says. See the README, "What the imagery is sent with".
+// folder's note says. See the README, "What the imagery is sent with". The
+// same goes for the site's own code under _app/immutable/, whose names
+// carry a hash of their contents, and for CesiumJS's own files, whose
+// folder carries CesiumJS's version (cesium-assets.ts).
 // It also gives every response the security headers in SECURITY_RULE.
 //
 // SITE_ENVIRONMENT, read from the environment of the build, is "staging"
@@ -78,6 +82,25 @@ const IMAGERY_RULES = [
 ].join("\n");
 
 /**
+ * The rules of every build's `_headers` that keep the code a year: the
+ * site's own, whose files under _app/immutable/ SvelteKit names by a hash
+ * of their contents, and CesiumJS's own files, in a folder named by its
+ * version, which are copied from the installed package and so change only
+ * with the version. Without them a second visit asked again for every file
+ * a page needs, 75 for a globe page, and waited for each answer. Nothing
+ * else under _app/ is named so (version.json is not), and is left out.
+ */
+const CODE_RULES = [
+  "# Every build: files whose names change with their contents are kept a year.",
+  "/_app/immutable/*",
+  `  Cache-Control: ${IMAGERY_CACHE_CONTROL}`,
+  "",
+  `/${CESIUM_FOLDER}/*`,
+  `  Cache-Control: ${IMAGERY_CACHE_CONTROL}`,
+  "",
+].join("\n");
+
+/**
  * The rule of every build's `_headers` that gives every response its
  * security headers: no guessing of a file's type from its contents; the
  * site's origin alone, not the page, sent to another site a link leads to;
@@ -113,7 +136,7 @@ const NOT_TO_BE_INDEXED_RULE = [
 
 /** The text of a build's `_headers`, the staging site's or any other. */
 export function headersFile(staging: boolean): string {
-  const rules = `${IMAGERY_RULES}\n${SECURITY_RULE}`;
+  const rules = `${IMAGERY_RULES}\n${CODE_RULES}\n${SECURITY_RULE}`;
   return staging ? `${rules}\n${NOT_TO_BE_INDEXED_RULE}` : rules;
 }
 

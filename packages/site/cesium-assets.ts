@@ -57,7 +57,8 @@ const isLeftOut = (file: string) =>
  * of one version with the library of another. src/lib/3d-view/cesium-files.ts
  * builds the same name from the same package file.
  */
-const served = `cesium-${version}`;
+export const CESIUM_FOLDER = `cesium-${version}`;
+const served = CESIUM_FOLDER;
 
 /**
  * Whether a version satisfies a range. Only the forms cesium/package.json

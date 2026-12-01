@@ -10,6 +10,7 @@ import { readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
+import { CESIUM_FOLDER } from "./cesium-assets.js";
 import { headersFile, IMAGERY_CACHE_CONTROL } from "./staging-marker.js";
 
 interface Rule {
@@ -100,6 +101,20 @@ test.each([
         IMAGERY_CACHE_CONTROL,
       );
     for (const pathname of notes)
+      expect(headersFor(rules, pathname).has("cache-control"), pathname).toBe(
+        false,
+      );
+
+    // Code whose name changes with its contents is kept a year too; the
+    // pages and the rest of _app/ are not.
+    for (const pathname of [
+      "/_app/immutable/chunks/x.js",
+      `/${CESIUM_FOLDER}/Workers/x.js`,
+    ])
+      expect(headersFor(rules, pathname).get("cache-control"), pathname).toBe(
+        IMAGERY_CACHE_CONTROL,
+      );
+    for (const pathname of ["/", "/mission/", "/_app/version.json"])
       expect(headersFor(rules, pathname).has("cache-control"), pathname).toBe(
         false,
       );

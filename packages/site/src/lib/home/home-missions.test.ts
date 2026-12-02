@@ -55,7 +55,6 @@ test("leads in the maintainer's order: live window, next with a T-zero ahead, Ac
   // the one whose T-zero passed before one with none, then Ended.
   const noNext = homeMissions([ended, active, noTZero, passed], NOW);
   expect(noNext.lead).toEqual({ kind: "active", mission: active });
-  expect(noNext.upcomingWithoutTZero).toBe(true);
   expect(noNext.active).toEqual([]);
   expect(homeMissions([ended, noTZero, passed], NOW).lead).toEqual({
     kind: "untimed",

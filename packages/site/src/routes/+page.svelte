@@ -29,11 +29,7 @@
   import type { HomeFeed } from "#lib/home/home-feed.js";
   import MissionFacts from "#lib/home/MissionFacts.svelte";
   import PositionKey from "#lib/home/PositionKey.svelte";
-  import {
-    getTranslator,
-    isolated,
-    withoutDirectionControls,
-  } from "#lib/i18n.js";
+  import { getTranslator } from "#lib/i18n.js";
   import { missionQuery } from "#lib/mission-address.js";
   import { publishedAreaRoot } from "#lib/published/area.js";
   import { MISSIONS_PAGE } from "#lib/site/site-pages.js";
@@ -195,12 +191,7 @@
           <p class="lead">
             {shown.lifecycle !== undefined
               ? t(`lifecycle.${shown.lifecycle}`)
-              : t(
-                  home?.upcomingWithoutTZero === true &&
-                    (kind === "active" || kind === "ended")
-                    ? `home.lead.${kind}NoTZero`
-                    : `home.lead.${kind}`,
-                )}
+              : t(`home.lead.${kind}`)}
           </p>
           <h1 id="lead-heading"><bdi>{mission.name}</bdi></h1>
           {#if shown.note === "loading"}
@@ -264,18 +255,7 @@
               <bdi class="utc">{when.utc}</bdi>
             </p>
           {/if}
-          {#if mission.lifecycleState === "Active" && home !== undefined && home.withoutTZero.length > 0}
-            <!-- Why an Active mission leads: an Upcoming one has no T-zero
-                 in the list, named where there is just one. -->
-            {@const [untimed] = home.withoutTZero}
-            <p class="fine">
-              {untimed === undefined || home.withoutTZero.length > 1
-                ? t("home.nextAppears")
-                : t("home.nextAppearsNamed", {
-                    mission: isolated(withoutDirectionControls(untimed.name)),
-                  })}
-            </p>
-          {:else if shown.lifecycle !== undefined || shown.note === "loading"}
+          {#if shown.lifecycle !== undefined || shown.note === "loading"}
             <!-- Its state by its files, or still loading: no hint. -->
           {:else if kind === "next" && leadTZeroMs !== undefined}
             <p class="fine">{t("home.liveOpens")}</p>

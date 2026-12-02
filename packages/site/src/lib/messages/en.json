@@ -392,10 +392,8 @@
     "lead": {
       "next": "Next launch",
       "live": "Live now",
-      "active": "No mission is Upcoming right now. Active:",
-      "ended": "No mission is Upcoming or Active right now. The latest replay:",
-      "activeNoTZero": "No Upcoming mission has a T-zero yet. Active:",
-      "endedNoTZero": "No Upcoming mission has a T-zero yet, and none is Active. The latest replay:",
+      "active": "Active",
+      "ended": "The latest replay",
       "untimed": "Next launch"
     },
     "countdown": {
@@ -423,8 +421,6 @@
       "saysHeldSoon": "In a hold, less than a minute before T-zero."
     },
     "liveOpens": "Live viewing opens one hour before T-zero.",
-    "nextAppears": "The next launch appears here when one has a T-zero.",
-    "nextAppearsNamed": "{{mission}} appears here once it has a T-zero.",
     "openMission": "Open the mission",
     "allMissions_one": "All {{formatted}} mission",
     "allMissions_other": "All {{formatted}} missions",

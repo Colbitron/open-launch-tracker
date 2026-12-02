@@ -1526,7 +1526,7 @@ test("a lead the clock alone has just changed is shown loading, never with the l
   feed.stop();
 });
 
-test("an Active lead the list chose, its files unread: its state, the time since T-zero, a plain link and why it leads, never live", async () => {
+test("an Active lead the list chose, its files unread: its state, the time since T-zero and a plain link, never live", async () => {
   // Roman, Active for 90 days, in its live window by the list; nothing
   // Upcoming. Its files are not read: whether its mission page opens live
   // turns on them.
@@ -1539,16 +1539,13 @@ test("an Active lead the list chose, its files unread: its state, the time since
     liveWindowEndMissionClockSeconds: 200 * 24 * 60 * 60,
     missionFile: "missions/roman/mission.json",
   };
-  // And one Upcoming mission with no T-zero, which would lead without it.
+  // And one Upcoming mission with no T-zero, which would lead without it,
+  // and of which nothing is said under Roman.
   const chorus = upcoming("chorus", undefined);
   const feed = start(listReaders(() => [roman, chorus]).readers);
   await vi.advanceTimersByTimeAsync(MINUTE + 100);
   const view = feed.view(Date.now());
-  // Why Roman leads, named: the one Upcoming mission with no T-zero.
   expect(view.home?.upcomingWithoutTZero).toBe(true);
-  expect(view.home?.withoutTZero.map(({ missionId }) => missionId)).toEqual([
-    "chorus",
-  ]);
   const lead = view.home?.lead;
   if (lead === undefined || lead.kind === "none") throw new Error("no lead");
   expect(lead.kind).toBe("live");
@@ -1641,30 +1638,14 @@ test("the lead's link says Open the mission, whatever the lead and whatever its 
   }
 });
 
-test("a mission live in its window, its T-zero passed, is never named in the hint for want of one", async () => {
-  // Roman lifted off a minute ago and leads; a Starlink whose listed T-zero
-  // passed five minutes ago is still in its live window; and nothing else
-  // is Upcoming.
-  serve(() => new Map());
-  const roman: MissionListEntry = {
-    missionId: "roman",
-    name: "roman",
-    lifecycleState: "Active",
-    tZeroMs: START - MINUTE,
-    liveWindowEndMissionClockSeconds: 600,
-    missionFile: "missions/roman/mission.json",
-  };
-  const starlink = upcoming("starlink", START - 5 * MINUTE);
-  const feed = start(listReaders(() => [roman, starlink]).readers);
-  await vi.advanceTimersByTimeAsync(100);
-  const view = feed.view(Date.now());
-  const lead = view.home?.lead;
-  expect(
-    lead !== undefined && lead.kind !== "none" && lead.mission.missionId,
-  ).toBe("roman");
-  // In its window, so not one without a T-zero: no hint names it.
-  expect(view.home?.withoutTZero).toEqual([]);
-  feed.stop();
+test("no line under the lead says why it leads, or names a mission waiting for a T-zero", () => {
+  // The maintainer's word on staging, 2026-12-01: "Better to not say
+  // anything about it I think." Its messages are gone, and the first
+  // screen asks for none.
+  const home: Record<string, unknown> = en.home;
+  expect(Object.keys(home)).not.toContain("nextAppears");
+  expect(Object.keys(home)).not.toContain("nextAppearsNamed");
+  expect(homePage).not.toMatch(/home\.nextAppears/u);
 });
 
 test("no link on the home page says whether a mission's page opens live or in replay", () => {

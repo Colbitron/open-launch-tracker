@@ -423,8 +423,6 @@
       "saysHeldSoon": "In a hold, less than a minute before T-zero."
     },
     "liveOpens": "Live viewing opens one hour before T-zero.",
-    "nextAppears": "The next launch appears here when one has a T-zero.",
-    "nextAppearsNamed": "{{mission}} appears here once it has a T-zero.",
     "openMission": "Open the mission",
     "allMissions_one": "All {{formatted}} mission",
     "allMissions_other": "All {{formatted}} missions",

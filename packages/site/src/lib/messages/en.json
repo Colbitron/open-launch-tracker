@@ -392,10 +392,8 @@
     "lead": {
       "next": "Next launch",
       "live": "Live now",
-      "active": "No mission is Upcoming right now. Active:",
-      "ended": "No mission is Upcoming or Active right now. The latest replay:",
-      "activeNoTZero": "No Upcoming mission has a T-zero yet. Active:",
-      "endedNoTZero": "No Upcoming mission has a T-zero yet, and none is Active. The latest replay:",
+      "active": "Active",
+      "ended": "The latest replay",
       "untimed": "Next launch"
     },
     "countdown": {

@@ -1545,7 +1545,6 @@ test("an Active lead the list chose, its files unread: its state, the time since
   const feed = start(listReaders(() => [roman, chorus]).readers);
   await vi.advanceTimersByTimeAsync(MINUTE + 100);
   const view = feed.view(Date.now());
-  expect(view.home?.upcomingWithoutTZero).toBe(true);
   const lead = view.home?.lead;
   if (lead === undefined || lead.kind === "none") throw new Error("no lead");
   expect(lead.kind).toBe("live");

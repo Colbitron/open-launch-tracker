@@ -191,12 +191,7 @@
           <p class="lead">
             {shown.lifecycle !== undefined
               ? t(`lifecycle.${shown.lifecycle}`)
-              : t(
-                  home?.upcomingWithoutTZero === true &&
-                    (kind === "active" || kind === "ended")
-                    ? `home.lead.${kind}NoTZero`
-                    : `home.lead.${kind}`,
-                )}
+              : t(`home.lead.${kind}`)}
           </p>
           <h1 id="lead-heading"><bdi>{mission.name}</bdi></h1>
           {#if shown.note === "loading"}

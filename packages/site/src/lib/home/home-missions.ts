@@ -57,8 +57,6 @@ export interface HomeMissions {
   readonly latestReplays: readonly MissionListEntry[];
   /** How many missions the list holds. */
   readonly total: number;
-  /** Whether a mission is Upcoming that has no T-zero ahead. */
-  readonly upcomingWithoutTZero: boolean;
 }
 
 /**
@@ -135,7 +133,6 @@ export function homeMissions(
       .filter((mission) => mission !== showcase && notLead(mission))
       .slice(0, LATEST_REPLAYS),
     total: missions.length,
-    upcomingWithoutTZero: untimed.length > 0,
   };
 }
 

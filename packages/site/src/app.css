@@ -238,6 +238,16 @@
   initial-value: canvas;
 }
 
+/* How far the home page scrolls while its header's navy fades in on a wide
+   screen, which is also the room above the hero's words; 0 where the header
+   does not fade (src/routes/+page.svelte). A length, so that the stars
+   (src/lib/home/starfield.ts) read it in CSS pixels. */
+@property --header-fade {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
 body {
   margin: 0;
   font-family: var(--font-body);
@@ -402,7 +412,11 @@ h2 {
    for viewers who ask for reduced motion (events-following.ts,
    `howToStep`), so nothing here stops them. This keeps
    whatever is added later still for them. The 3D view follows the same
-   preference in src/lib/3d-view/viewer.ts. */
+   preference in src/lib/3d-view/viewer.ts. One animation is meant to
+   outlast this rule: the home page's header fading in, which is tied to
+   the page's scroll (animation-timeline), so it follows the reader's own
+   scrolling and is no motion of the page's; a duration means nothing to
+   it (src/routes/+page.svelte). */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

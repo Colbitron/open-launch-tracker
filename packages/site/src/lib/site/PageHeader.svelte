@@ -42,11 +42,11 @@
 
   It has the class at-top while the page is scrolled to its top, with
   nothing under it, for a page that shows its backdrop through it there,
-  as the home page shows its sky. It is a class, so that the home page's
-  stars, which are drawn again when a class changes, are kept clear of
-  its words where they are then (src/lib/home/starfield.ts). The header
-  neither moves nor fades: its look changes at once, as the page leaves
-  its top or comes back to it.
+  as the home page shows its sky, and fades its navy in as the page
+  scrolls (src/routes/+page.svelte). It is a class, so that the home
+  page's stars, which are drawn again when a class changes, are kept
+  clear of its words where they are then (src/lib/home/starfield.ts). The
+  header itself never moves, and here its look changes at once.
 -->
 <script lang="ts">
   import { resolve } from "$app/paths";

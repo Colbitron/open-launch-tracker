@@ -344,25 +344,42 @@
   }
 
   /* On a wide screen the header lies over the sky, which shows through it
-     while the page is at its top. Once anything scrolls under it, it is on
-     the page's navy (PageHeader.svelte), over the stars, Earth and the
-     words. Its edge is there either way, unseen at the top, so nothing
-     moves. Where the browser can tie an animation to the page's scroll,
-     the header's look follows the scroll itself, the first pixel of it
-     taking it from the sky to the navy: so it is right before the page's
-     script runs, and without it. Elsewhere the header's class at-top
-     says it, and without JavaScript the header keeps its navy. */
+     while the page is at its top, and takes the page's navy as the page
+     scrolls (PageHeader.svelte), over the stars, Earth and the words. Its
+     edge is there either way, unseen at the top, so nothing moves. Where
+     the browser can tie an animation to the page's scroll, the navy fades
+     in with the scroll itself, over its first 3rem: the room above the
+     hero's words, so the header is wholly navy before any of them can
+     reach it. That is the reader's own scroll, not motion, so it stays
+     under reduced motion too; and it is right before the page's script
+     runs, and without it. Elsewhere the header's class at-top says it,
+     with a fade of 0.2 s, which reduced motion makes at once (app.css),
+     from the first measure on, so that the page does not fade as it
+     opens. Without JavaScript the header keeps its navy. */
   @media (width >= 62rem) {
+    /* How far the fade runs, and the room above the hero's words. */
+    .page {
+      --header-fade: 3rem;
+    }
+
     .page > :global(header.at-top) {
       background-color: transparent;
       border-block-end-color: transparent;
+    }
+
+    @supports not (animation-timeline: scroll()) {
+      .page > :global(header.measured) {
+        transition:
+          background-color 0.2s ease-out,
+          border-block-end-color 0.2s ease-out;
+      }
     }
 
     @supports (animation-timeline: scroll()) {
       .page > :global(header) {
         animation: header-over-sky linear both;
         animation-timeline: scroll(root block);
-        animation-range: 0 1px;
+        animation-range: 0 var(--header-fade);
       }
     }
   }
@@ -391,7 +408,9 @@
     position: relative;
     box-sizing: border-box;
     min-block-size: 47rem;
-    padding-block: 3rem 2rem;
+    /* The room above the words is the header's fade (above), so the
+       header is wholly navy before they can reach it. */
+    padding-block: var(--header-fade) 2rem;
   }
 
   /* The words keep at least 0.68 of Earth's diameter from its center,

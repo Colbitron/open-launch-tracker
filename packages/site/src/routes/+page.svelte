@@ -347,11 +347,35 @@
      while the page is at its top. Once anything scrolls under it, it is on
      the page's navy (PageHeader.svelte), over the stars, Earth and the
      words. Its edge is there either way, unseen at the top, so nothing
-     moves. */
+     moves. Where the browser can tie an animation to the page's scroll,
+     the header's look follows the scroll itself, the first pixel of it
+     taking it from the sky to the navy: so it is right before the page's
+     script runs, and without it. Elsewhere the header's class at-top
+     says it, and without JavaScript the header keeps its navy. */
   @media (width >= 62rem) {
     .page > :global(header.at-top) {
       background-color: transparent;
       border-block-end-color: transparent;
+    }
+
+    @supports (animation-timeline: scroll()) {
+      .page > :global(header) {
+        animation: header-over-sky linear both;
+        animation-timeline: scroll(root block);
+        animation-range: 0 1px;
+      }
+    }
+  }
+
+  @keyframes header-over-sky {
+    from {
+      border-block-end-color: transparent;
+      background-color: transparent;
+    }
+
+    to {
+      border-block-end-color: var(--color-border);
+      background-color: var(--color-space);
     }
   }
 

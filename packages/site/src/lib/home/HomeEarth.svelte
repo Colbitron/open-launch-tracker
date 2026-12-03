@@ -200,8 +200,9 @@
     shown = "picture";
   }
 
-  // The viewer's choices, which the settings in the header can change
-  // while the globe is live.
+  // The viewer's choices, set in a mission page's settings and read from
+  // the browser once the layout has mounted, given to the globe whenever
+  // it is live.
   $effect(() => {
     const on = nightImagery.on;
     if (shown === "live") globe?.setNightImagery(on);

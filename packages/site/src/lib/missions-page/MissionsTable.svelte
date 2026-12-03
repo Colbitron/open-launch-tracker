@@ -48,6 +48,12 @@
 
   const t = getTranslator();
 
+  /**
+   * How tall the headings are, in CSS pixels: what a row's link keeps
+   * clear of, below the page's header, when it takes the focus.
+   */
+  let headingsSize = $state(0);
+
   const COLUMNS = [
     { column: "mission", heading: "missions.columns.mission" },
     { column: undefined, heading: "missions.columns.state" },
@@ -109,13 +115,13 @@
   </tr>
 {/snippet}
 
-<table>
+<table style:--headings-size="{headingsSize}px">
   <caption class="visually-hidden">
     {t("missions.caption", {
       order: t(`missions.sort.${view.sort}.${view.order}`),
     })}
   </caption>
-  <thead>
+  <thead bind:offsetHeight={headingsSize}>
     <tr>
       {#each COLUMNS as { column, heading } (heading)}
         {#if column === undefined || narrow}
@@ -279,6 +285,13 @@
     padding-inline: 0 var(--space-s);
     border-block-end: 1px solid var(--color-border);
     vertical-align: baseline;
+  }
+
+  /* A link that takes the focus is scrolled clear of the headings, which
+     stay in view under the page's header: the browser keeps it clear of
+     the header itself (PageHeader.svelte). */
+  tbody a {
+    scroll-margin-block-start: calc(var(--headings-size, 0px) + 0.25rem);
   }
 
   .mission a {

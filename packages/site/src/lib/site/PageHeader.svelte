@@ -24,13 +24,18 @@
   it, on the page's navy, so that it stays readable over whatever passes
   beneath. Where it would take more than a quarter of the window's height,
   as on a short phone at a large text size where it wraps onto several
-  lines, it scrolls away with the page instead. How much of the window it
-  covers while it stays is told to the rest of the page as
-  --page-header-stuck-size on the root element (0px where it scrolls
-  away), so that the browser scrolls a link's target, the skip link's
-  main and the keyboard's focus clear of it, and what else stays in view
-  as the page scrolls, such as a table's headings, stays under it. Without
-  JavaScript it stays, and the browser keeps clear of one line of it.
+  lines, it scrolls away with the page instead. Its height is that of its
+  bar and edge: the skip link, which shows only while it has the focus,
+  changes neither. How much of the window it covers while it stays is told
+  to the rest of the page as --page-header-stuck-size on the root element
+  (0px where it scrolls away), so that the browser scrolls a link's
+  target and the keyboard's focus clear of it, and what else stays in
+  view as the page scrolls, such as a table's headings, stays under it.
+  Until it is measured, and without JavaScript, it stays, and the page
+  keeps clear of its bar on one line, or on two where the window is
+  narrow; once measured, a fragment's target the browser left under it is
+  brought clear. The skip link moves the focus to the main content and
+  brings it under the header itself.
 
   It has the class at-top while the page is scrolled to its top, with
   nothing under it, for a page that shows its backdrop through it there,
@@ -53,9 +58,21 @@
 
   const t = getTranslator();
 
-  /** The header's own height, and the window's, in CSS pixels, as measured. */
-  let blockSize = $state<readonly ResizeObserverSize[]>();
+  let header = $state<HTMLElement>();
+  /** The bar's height, and the window's, in CSS pixels, as measured. */
+  let barSize = $state<readonly ResizeObserverSize[]>();
   let windowSize = $state<readonly ResizeObserverSize[]>();
+  /**
+   * How tall the header is, in CSS pixels: its bar and its edge. The skip
+   * link is left out: it shows only while it has the keyboard's focus, and
+   * showing it must not change whether the header stays, nor what the page
+   * keeps clear of.
+   */
+  const blockSize = $derived.by(() => {
+    const bar = barSize?.[0]?.blockSize;
+    if (bar === undefined || header === undefined) return undefined;
+    return bar + parseFloat(getComputedStyle(header).borderBlockEndWidth);
+  });
   /**
    * Whether the header stays at the top of the window, which it does until
    * both are measured. The window is measured at its smallest, with a
@@ -63,23 +80,58 @@
    * page scrolls never change it.
    */
   const stays = $derived.by(() => {
-    const header = blockSize?.[0]?.blockSize;
     const smallestWindow = windowSize?.[0]?.blockSize;
-    if (header === undefined || smallestWindow === undefined) return true;
+    if (blockSize === undefined || smallestWindow === undefined) return true;
     if (smallestWindow === 0) return true;
-    return header <= smallestWindow * MOST_OF_WINDOW;
+    return blockSize <= smallestWindow * MOST_OF_WINDOW;
   });
-  /** Whether the page is at its top, with nothing scrolled under the header. */
-  let atTop = $state(true);
+  /**
+   * Whether the page is at its top, with nothing scrolled under the header:
+   * false until the page runs, so that without JavaScript the header keeps
+   * its navy as the page scrolls.
+   */
+  let atTop = $state(false);
+  /** Whether the target of the address's fragment has been checked. */
+  let targetChecked = false;
+
+  /**
+   * Brings the target of the address's fragment clear of the header where
+   * the browser put it under it, as it does when it scrolls to the target
+   * before the header is measured, keeping clear of one line of it only.
+   */
+  function bringTargetClear(covered: number) {
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (id === "") return;
+    const target = document.getElementById(id);
+    if (target === null) return;
+    const { top, bottom } = target.getBoundingClientRect();
+    if (bottom > 0 && top < covered) target.scrollIntoView();
+  }
+
+  /**
+   * Moves the focus to the page's main content and brings it to the top,
+   * under the header. The skip link is in the header's flow while it has
+   * the focus, so the browser, left to itself, would scroll to the content
+   * with the link still shown, and the link then going would leave the
+   * start of the content under the header by the link's height.
+   */
+  function skipToContent(event: MouseEvent) {
+    const main = document.getElementById("main");
+    if (main === null) return;
+    event.preventDefault();
+    main.focus({ preventScroll: true });
+    main.scrollIntoView();
+  }
 
   $effect(() => {
     const root = document.documentElement;
-    const header = blockSize?.[0]?.blockSize;
-    if (header === undefined) return;
-    root.style.setProperty(
-      "--page-header-stuck-size",
-      `${String(stays ? header : 0)}px`,
-    );
+    if (blockSize === undefined) return;
+    const covered = stays ? blockSize : 0;
+    root.style.setProperty("--page-header-stuck-size", `${String(covered)}px`);
+    if (!targetChecked) {
+      targetChecked = true;
+      bringTargetClear(covered);
+    }
     return () => {
       root.style.removeProperty("--page-header-stuck-size");
     };
@@ -101,10 +153,12 @@
   class="page-header"
   class:scrolls-away={!stays}
   class:at-top={atTop}
-  bind:borderBoxSize={blockSize}
+  bind:this={header}
 >
-  <a class="skip-link" href="#main">{t("layout.skipToContent")}</a>
-  <div class="bar">
+  <a class="skip-link" href="#main" onclick={skipToContent}
+    >{t("layout.skipToContent")}</a
+  >
+  <div class="bar" bind:borderBoxSize={barSize}>
     <a class="site-name" href={resolve("/")}>{t("site.name")}</a>
     <nav aria-label={t("site.navigation")}>
       <ul>
@@ -148,21 +202,32 @@
     position: relative;
   }
 
-  /* Until the header is measured, and without JavaScript, the page keeps
-     clear of one line of it, 4rem and its edge: the script's measure, set
-     on the element itself, takes the place of this one. */
+  /* The browser keeps a link's target, the skip link's main and the
+     keyboard's focus clear of the header. Until the header is measured,
+     and without JavaScript, it keeps clear of its bar on one line, 4rem
+     and its edge, or on two where the window is narrow enough for the
+     bar to wrap: the script's measure, set on the element itself, takes
+     the place of this one. */
   :global(:root:has(header.page-header)) {
     --page-header-stuck-size: calc(4rem + 1px);
+    scroll-padding-block-start: var(--page-header-stuck-size);
   }
 
-  /* The browser keeps a link's target, and the keyboard's focus, clear of
-     the header: but not while the focus is in the header itself, which
-     the browser would otherwise scroll the page up to bring clear of
-     itself, a step at each link. */
-  :global(
-    :root:has(header.page-header):not(:has(header.page-header:focus-within))
-  ) {
-    scroll-padding-block-start: var(--page-header-stuck-size);
+  /* The bar wraps onto two lines below about 29.5rem, at any text size. */
+  @media (width < 30rem) {
+    :global(:root:has(header.page-header)) {
+      --page-header-stuck-size: calc(5.875rem + 1px);
+    }
+  }
+
+  /* What has the focus in the header is taken, for scrolling it into
+     view, to be just under the header, where the browser's padding ends,
+     and so already in view. Otherwise Chrome scrolls the page to bring it
+     clear of the padding, which the header itself lies in: a step up the
+     page at each of its links. */
+  header a {
+    scroll-margin-block: calc(-1 * var(--page-header-stuck-size))
+      var(--page-header-stuck-size);
   }
 
   .window-size {

@@ -29,10 +29,11 @@ export interface Place {
 /**
  * Whether an element is under the header, which covers `covered` CSS pixels
  * from the window's top: some of it is in view and its top is behind the
- * header.
+ * header. A header that scrolls away with the page covers nothing, and an
+ * element cut by the window's own top is not under it.
  */
 export function isUnderHeader(place: Place, covered: number): boolean {
-  return place.bottom > 0 && place.top < covered;
+  return covered > 0 && place.bottom > 0 && place.top < covered;
 }
 
 /**

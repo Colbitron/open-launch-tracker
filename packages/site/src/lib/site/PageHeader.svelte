@@ -140,6 +140,11 @@
    * reached by Tab before the scripts ran, so that it never lies hidden.
    */
   function bringClearOnce(covered: number) {
+    // A header that scrolls away with the page covers nothing.
+    if (covered === 0) {
+      fragment = undefined;
+      return;
+    }
     const landed =
       fragment !== undefined &&
       Math.abs(window.scrollY - fragment.landing) <= 2;

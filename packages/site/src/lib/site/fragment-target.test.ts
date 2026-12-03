@@ -36,6 +36,9 @@ test("an element is under the header where its top is behind it and it shows", (
   expect(isUnderHeader({ top: 50, bottom: 90 }, 95)).toBe(true);
   expect(isUnderHeader({ top: 95, bottom: 140 }, 95)).toBe(false);
   expect(isUnderHeader({ top: -40, bottom: 0 }, 95)).toBe(false);
+  // A header that scrolls away: an element the window's top cuts is not
+  // under it (hydration once scrolled such a reader back 36 px).
+  expect(isUnderHeader({ top: -36, bottom: 8 }, 0)).toBe(false);
 });
 
 test("the browser lands on a target as far as the page scrolls", () => {

@@ -1,7 +1,9 @@
 import { expect, test } from "vitest";
 import {
   CLEAR_OF_WORDS,
+  footprint,
   SKY,
+  type Star,
   starsFor,
   starsShown,
 } from "#lib/home/starfield.js";
@@ -20,21 +22,40 @@ test("the sky is the same on every visit, and a larger window adds stars without
   expect(perMegapixel).toBeLessThan(SKY.starsPerMegapixel * 1.2);
 });
 
-test("no star is drawn on Earth or near any words", () => {
-  const stars = starsFor(1440, 1100);
+test("no star is drawn on Earth, or with any pixel within 3 CSS pixels of words once snapped", () => {
+  // The sky's own stars, and points and glows just clear of the words by
+  // their centers, a tenth of a pixel apart, where snapping moves a point.
+  const edge: Star[] = Array.from({ length: 60 }, (_, k) => ({
+    x: 890 + 3 + 0.3 + k / 10,
+    y: 270 + (k % 7),
+    brightness: 1,
+    radius: k % 2 === 0 ? 0.3 : 1.6,
+    color: [255, 255, 255],
+    glows: k % 2 === 1,
+  }));
+  const stars = [...starsFor(1440, 1100), ...edge];
   const earth = { x: 1104, y: 512, diameter: 512 };
-  const box = { left: 178, top: 200, right: 890, bottom: 340 };
-  const shown = starsShown(stars, earth, [box]);
-  expect(shown.length).toBeGreaterThan(stars.length * 0.7);
-  for (const { star } of shown) {
-    const fromEarth = Math.hypot(star.x - earth.x, star.y - earth.y);
-    expect(fromEarth).toBeGreaterThan(earth.diameter * 0.54);
-    const reach = star.radius + CLEAR_OF_WORDS;
-    const clear =
-      star.x + reach <= box.left ||
-      star.x - reach >= box.right ||
-      star.y + reach <= box.top ||
-      star.y - reach >= box.bottom;
-    expect(clear).toBe(true);
+  // Words at whole and half pixels.
+  const words = [
+    { left: 178, top: 200, right: 890, bottom: 340 },
+    { left: 178.5, top: 400.5, right: 420.5, bottom: 418.5 },
+  ];
+  for (const scale of [1, 1.25, 1.5, 2, 3]) {
+    const shown = starsShown(stars, earth, words, scale, scale);
+    expect(shown.length).toBeGreaterThan(stars.length * 0.7);
+    for (const { star } of shown) {
+      const fromEarth = Math.hypot(star.x - earth.x, star.y - earth.y);
+      expect(fromEarth).toBeGreaterThan(earth.diameter * 0.54);
+      const pixels = footprint(star, scale, scale);
+      for (const box of words) {
+        const gap = Math.max(
+          box.left - pixels.right / scale,
+          pixels.left / scale - box.right,
+          box.top - pixels.bottom / scale,
+          pixels.top / scale - box.bottom,
+        );
+        expect(gap).toBeGreaterThanOrEqual(CLEAR_OF_WORDS);
+      }
+    }
   }
 });

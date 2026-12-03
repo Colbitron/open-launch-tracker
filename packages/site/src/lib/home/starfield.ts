@@ -154,47 +154,76 @@ export function clearOfEarth(x: number, y: number, earth?: Disc): number {
   return t * t * (3 - 2 * t);
 }
 
-/** Whether a star of `radius` at (x, y) comes within `margin` of a box. */
-function touches(
-  x: number,
-  y: number,
-  radius: number,
-  margin: number,
-  box: Box,
-): boolean {
-  const reach = radius + margin;
-  return (
-    x + reach > box.left &&
-    x - reach < box.right &&
-    y + reach > box.top &&
-    y - reach < box.bottom
-  );
+/**
+ * The device pixels a star is drawn on, on a canvas of `scaleX` and
+ * `scaleY` device pixels to the CSS pixel: a point snapped to whole
+ * pixels, at least one across, or the square a glow is drawn in.
+ */
+export function footprint(star: Star, scaleX: number, scaleY: number): Box {
+  const x = star.x * scaleX;
+  const y = star.y * scaleY;
+  if (star.glows) {
+    const reach = star.radius * scaleX;
+    return {
+      left: x - reach,
+      top: y - reach,
+      right: x + reach,
+      bottom: y + reach,
+    };
+  }
+  const side = Math.max(1, Math.round(star.radius * 2 * scaleX));
+  const left = Math.floor(x - side / 2);
+  const top = Math.floor(y - side / 2);
+  return { left, top, right: left + side, bottom: top + side };
 }
 
-/** How far, in CSS pixels, a star keeps from the box of any words. */
+/** How far, in CSS pixels, a star's pixels keep from the box of any words. */
 export const CLEAR_OF_WORDS = 3;
 
 /**
- * The stars drawn: those not on Earth and not within CLEAR_OF_WORDS of
- * any of `words`, each with how much of it is drawn.
+ * Whether a star drawn on `pixels` (device pixels, `scaleX` and `scaleY`
+ * to the CSS pixel) comes within CLEAR_OF_WORDS of `box` (CSS pixels).
+ */
+function nearWords(
+  pixels: Box,
+  scaleX: number,
+  scaleY: number,
+  box: Box,
+): boolean {
+  return (
+    pixels.right / scaleX + CLEAR_OF_WORDS > box.left &&
+    pixels.left / scaleX - CLEAR_OF_WORDS < box.right &&
+    pixels.bottom / scaleY + CLEAR_OF_WORDS > box.top &&
+    pixels.top / scaleY - CLEAR_OF_WORDS < box.bottom
+  );
+}
+
+/** A star to draw: which of the stars it is, and how much of it is drawn. */
+export interface Shown {
+  readonly index: number;
+  readonly star: Star;
+  readonly share: number;
+}
+
+/**
+ * The stars drawn on a canvas of `scaleX` and `scaleY` device pixels to
+ * the CSS pixel: those not on Earth, and whose pixels, as snapped, keep
+ * CLEAR_OF_WORDS from every one of `words`.
  */
 export function starsShown(
   stars: readonly Star[],
   earth: Disc | undefined,
   words: readonly Box[],
-): { star: Star; share: number }[] {
-  const shown: { star: Star; share: number }[] = [];
-  for (const star of stars) {
+  scaleX: number,
+  scaleY: number,
+): Shown[] {
+  const shown: Shown[] = [];
+  for (const [index, star] of stars.entries()) {
     const share = clearOfEarth(star.x, star.y, earth);
     if (share <= 0) continue;
-    if (
-      words.some((box) =>
-        touches(star.x, star.y, star.radius, CLEAR_OF_WORDS, box),
-      )
-    ) {
-      continue;
-    }
-    shown.push({ star, share });
+    const pixels = footprint(star, scaleX, scaleY);
+    if (words.some((box) => nearWords(pixels, scaleX, scaleY, box))) continue;
+    shown.push({ index, star, share });
   }
   return shown;
 }
@@ -216,7 +245,7 @@ function paint(
  */
 export function drawStars(
   context: CanvasRenderingContext2D,
-  shown: readonly { star: Star; share: number }[],
+  shown: readonly Shown[],
   scaleX: number,
   scaleY: number,
 ): void {
@@ -224,9 +253,9 @@ export function drawStars(
   context.clearRect(0, 0, width, height);
   for (const { star, share } of shown) {
     const alpha = star.brightness * share;
-    const x = star.x * scaleX;
-    const y = star.y * scaleY;
     if (star.glows) {
+      const x = star.x * scaleX;
+      const y = star.y * scaleY;
       const reach = star.radius * scaleX;
       const glow = context.createRadialGradient(x, y, 0, x, y, reach);
       glow.addColorStop(0, paint(star.color, alpha));
@@ -236,25 +265,30 @@ export function drawStars(
       context.fillStyle = glow;
       context.fillRect(x - reach, y - reach, reach * 2, reach * 2);
     } else {
-      const side = Math.max(1, Math.round(star.radius * 2 * scaleX));
+      const { left, top, right, bottom } = footprint(star, scaleX, scaleY);
       context.fillStyle = paint(star.color, alpha);
-      context.fillRect(
-        Math.floor(x - side / 2),
-        Math.floor(y - side / 2),
-        side,
-        side,
-      );
+      context.fillRect(left, top, right - left, bottom - top);
     }
   }
 }
 
-/** What, besides text, the stars keep clear of: controls and marks. */
-const MARKS = "button, .button, svg, input, select";
+/**
+ * What, besides text, the stars keep clear of: controls, marks, and
+ * whatever has the keyboard's focus, as the skip link does when shown.
+ */
+const MARKS = "button, .button, svg, input, select, :focus";
+
+/**
+ * Text clipped to a pixel, for screen readers alone: what is visually
+ * hidden, and the skip link until it has the keyboard's focus (app.css).
+ * Its boxes are not clipped with it, so they are left out.
+ */
+const UNSEEN = ".visually-hidden, .skip-link:not(:focus)";
 
 /**
  * The boxes, in CSS pixels from the backdrop's top-left corner, of every
  * line of text and every control or mark over the backdrop `within`,
- * rounded out to whole pixels. Text for screen readers alone is left out.
+ * rounded out to whole pixels, but for text no one sees (UNSEEN).
  */
 function wordsOver(within: DOMRect): Box[] {
   const boxes: Box[] = [];
@@ -279,9 +313,7 @@ function wordsOver(within: DOMRect): Box[] {
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
     if (node.textContent?.trim() === "") continue;
-    // Text for screen readers alone is clipped to a pixel, but its boxes
-    // are not.
-    if (node.parentElement?.closest(".visually-hidden")) continue;
+    if (node.parentElement?.closest(UNSEEN)) continue;
     range.selectNodeContents(node);
     for (const rect of range.getClientRects()) add(rect);
   }
@@ -293,9 +325,11 @@ function wordsOver(within: DOMRect): Box[] {
 
 /**
  * Draws the sky on `canvas`, which covers `backdrop`, around `earth`, the
- * box of Earth's disc, and draws it again whenever the backdrop's size,
- * the screen's pixel ratio or the words over it change: a word that
- * moves never has a star behind it. Returns what stops it.
+ * box of Earth's disc. It looks again whenever the backdrop's or Earth's
+ * size, the screen's pixel ratio, the page's content or attributes, the
+ * typeface, the keyboard's focus, or a transition or animation changes,
+ * and draws again when what it would draw has changed: a word that moves
+ * never has a star behind it. Returns what stops it.
  */
 export function showSky(
   canvas: HTMLCanvasElement,
@@ -333,32 +367,31 @@ export function showSky(
       y: disc.top + disc.height / 2 - within.top,
       diameter: disc.width,
     };
-    const words = wordsOver(within);
-    // Nothing is drawn again unless something it depends on changed, as
-    // the countdown's figures change every second in the same boxes.
+    const size = [Math.ceil(width), Math.ceil(height)].join(" ");
+    if (size !== starsFrom) {
+      stars = starsFor(width, height);
+      starsFrom = size;
+    }
+    const scaleX = pixelsWide / width;
+    const scaleY = pixelsHigh / height;
+    const shown = starsShown(stars, at, wordsOver(within), scaleX, scaleY);
+    // Nothing is drawn again unless what would be drawn changed: not as
+    // the countdown's figures change every second, nor as the launch
+    // site's marker follows a turning globe, inside Earth's own clear
+    // space, which would clear and fill the whole canvas every frame.
     const from = JSON.stringify([
       pixelsWide,
       pixelsHigh,
       width,
       height,
       at,
-      words,
+      shown.map(({ index }) => index),
     ]);
     if (from === drawnFrom) return;
     drawnFrom = from;
-    const size = [Math.ceil(width), Math.ceil(height)].join(" ");
-    if (size !== starsFrom) {
-      stars = starsFor(width, height);
-      starsFrom = size;
-    }
     if (canvas.width !== pixelsWide) canvas.width = pixelsWide;
     if (canvas.height !== pixelsHigh) canvas.height = pixelsHigh;
-    drawStars(
-      context,
-      starsShown(stars, at, words),
-      pixelsWide / width,
-      pixelsHigh / height,
-    );
+    drawStars(context, shown, scaleX, scaleY);
   };
   const soon = () => {
     if (frame === 0) frame = requestAnimationFrame(draw);
@@ -416,6 +449,10 @@ export function showSky(
   document.fonts.addEventListener("loadingdone", soon);
   document.addEventListener("transitionend", soon);
   document.addEventListener("animationend", soon);
+  // The skip link is shown when it has the keyboard's focus, by a style
+  // that changes nothing the observers see.
+  document.addEventListener("focusin", soon);
+  document.addEventListener("focusout", soon);
   soon();
 
   return () => {
@@ -426,5 +463,7 @@ export function showSky(
     document.fonts.removeEventListener("loadingdone", soon);
     document.removeEventListener("transitionend", soon);
     document.removeEventListener("animationend", soon);
+    document.removeEventListener("focusin", soon);
+    document.removeEventListener("focusout", soon);
   };
 }

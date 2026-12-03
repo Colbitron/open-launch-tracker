@@ -393,6 +393,13 @@
     block-size: 100%;
   }
 
+  /* Decoration, which neither paper nor a viewer's own colors want. */
+  @media print, (forced-colors: active) {
+    .sky {
+      display: none;
+    }
+  }
+
   .earth {
     position: absolute;
     inline-size: var(--earth-d);

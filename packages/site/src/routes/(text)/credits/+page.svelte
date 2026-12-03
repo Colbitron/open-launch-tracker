@@ -21,6 +21,7 @@
   outside this repository.
 -->
 <script lang="ts">
+  import PageHead from "#lib/site/PageHead.svelte";
   import type { Snippet } from "svelte";
   import { asset } from "$app/paths";
   import { CESIUM_RELEASE } from "#lib/3d-view/cesium-version.js";
@@ -32,10 +33,7 @@
   const t = getTranslator();
 </script>
 
-<svelte:head>
-  <title>{t("credits.title")}</title>
-  <meta name="description" content={t("credits.description")} />
-</svelte:head>
+<PageHead title={t("credits.title")} description={t("credits.description")} />
 
 {#snippet entry(name: string, body: Snippet)}
   <div class="entry">

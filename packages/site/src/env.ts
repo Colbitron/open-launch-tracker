@@ -44,6 +44,6 @@ export const variables = defineEnvVars({
     static: true,
     schema: readSiteOrigin,
     description:
-      "The origin the site is served from, such as https://www.openlaunchtracker.org: analytics are offered only on a page served from it, so a copy of the build served elsewhere sends nothing; unset, no analytics. See src/lib/analytics/settings.ts.",
+      "The origin the site is served from, such as https://www.openlaunchtracker.org: analytics are offered only on a page served from it, so a copy of the build served elsewhere sends nothing; unset, no analytics. It also makes the full address of the preview image every page names for when a link to it is shared (src/routes/+layout.svelte). See src/lib/analytics/settings.ts.",
   },
 });

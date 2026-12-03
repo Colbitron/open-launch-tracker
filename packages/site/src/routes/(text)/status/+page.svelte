@@ -10,16 +10,14 @@
   text.
 -->
 <script lang="ts">
+  import PageHead from "#lib/site/PageHead.svelte";
   import { getTranslator } from "#lib/i18n.js";
   import StatusOfSources from "#lib/status-page/StatusOfSources.svelte";
 
   const t = getTranslator();
 </script>
 
-<svelte:head>
-  <title>{t("status.title")}</title>
-  <meta name="description" content={t("status.description")} />
-</svelte:head>
+<PageHead title={t("status.title")} description={t("status.description")} />
 
 {#snippet entry(name: string, text: string)}
   <div class="entry">

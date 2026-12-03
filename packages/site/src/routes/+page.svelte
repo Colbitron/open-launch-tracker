@@ -15,6 +15,7 @@
   Earth alone; a list that cannot be read is said to be so.
 -->
 <script lang="ts">
+  import PageHead from "#lib/site/PageHead.svelte";
   import type { MissionListEntry } from "@open-launch-tracker/flight-model";
   import { onMount } from "svelte";
   import { PUBLISHED_FILES_ADDRESS } from "$app/env/public";
@@ -167,10 +168,7 @@
   );
 </script>
 
-<svelte:head>
-  <title>{t("site.name")}</title>
-  <meta name="description" content={t("home.description")} />
-</svelte:head>
+<PageHead title={t("site.name")} description={t("home.description")} />
 
 <div class="page">
   <PageHeader />

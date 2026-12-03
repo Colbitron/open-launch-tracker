@@ -19,7 +19,12 @@
   (src/lib/site/StandingLine.svelte).
 
   It also preloads the heading typeface (src/lib/fonts/README.md), which
-  every page shows in its first screen.
+  every page shows in its first screen, and gives every page the same
+  preview image (static/open-graph.jpg) for when a link to it is shared.
+  Open Graph wants that image's full address, so it is made from the
+  build's SITE_ORIGIN; a build without one, as in dev, gives its path
+  alone. Each page's own title and description, with og:title and
+  og:description made from them, are in src/lib/site/PageHead.svelte.
 
   In a build with analytics, it also holds the question about them
   (src/lib/analytics/AnalyticsQuestion.svelte), and once a visitor has
@@ -37,7 +42,8 @@
     analyticsOffered,
     siteAnalytics,
   } from "#lib/analytics/site-analytics.js";
-  import { provideTranslator } from "#lib/i18n.js";
+  import { getTranslator, provideTranslator } from "#lib/i18n.js";
+  import { SITE_ORIGIN } from "$app/env/public";
   import { provideDataSaverChoice } from "#lib/data-saver-choice.svelte.js";
   import { provideNightImageryChoice } from "#lib/night-imagery-choice.svelte.js";
   import { provideVehicleDisplayChoice } from "#lib/vehicle-display-choice.svelte.js";
@@ -48,6 +54,11 @@
   const { data, children }: LayoutProps = $props();
 
   provideTranslator(() => data.language);
+  const t = getTranslator();
+
+  // The preview image shown wherever a link to any page is shared.
+  // SITE_ORIGIN is an origin with no path, or "" (src/env.ts).
+  const previewImage = `${SITE_ORIGIN}/open-graph.jpg`;
 
   // The viewer's choices for the whole site: the settings on a mission's
   // page show them, the text view the units too, the home page's chart
@@ -92,6 +103,14 @@
     type="font/woff2"
     crossorigin="anonymous"
   />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content={t("site.name")} />
+  <meta property="og:image" content={previewImage} />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={t("site.previewImage")} />
+  <meta name="twitter:card" content="summary_large_image" />
 </svelte:head>
 
 {@render children()}

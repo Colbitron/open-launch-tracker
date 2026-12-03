@@ -22,6 +22,7 @@
   seen in the built site.
 -->
 <script lang="ts">
+  import PageHead from "#lib/site/PageHead.svelte";
   import { POSTHOG_KEY, PUBLISHED_FILES_ADDRESS } from "$app/env/public";
   import {
     getAnalyticsChoice,
@@ -75,10 +76,7 @@
   const seconds = (ms: number) => isolated(String(ms / 1000));
 </script>
 
-<svelte:head>
-  <title>{t("privacy.title")}</title>
-  <meta name="description" content={t("privacy.description")} />
-</svelte:head>
+<PageHead title={t("privacy.title")} description={t("privacy.description")} />
 
 <h1>{t("privacy.heading")}</h1>
 <p class="lede">{t("privacy.lede")}</p>

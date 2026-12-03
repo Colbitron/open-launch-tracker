@@ -16,6 +16,7 @@
   under a few headings, with the questions a level below.
 -->
 <script lang="ts">
+  import PageHead from "#lib/site/PageHead.svelte";
   import { getTranslator } from "#lib/i18n.js";
   import type { PageProps } from "./$types";
 
@@ -138,10 +139,7 @@
   }
 </script>
 
-<svelte:head>
-  <title>{t("faq.title")}</title>
-  <meta name="description" content={t("faq.description")} />
-</svelte:head>
+<PageHead title={t("faq.title")} description={t("faq.description")} />
 
 <h1>{t("faq.heading")}</h1>
 <p class="lede">{t("faq.intro")}</p>

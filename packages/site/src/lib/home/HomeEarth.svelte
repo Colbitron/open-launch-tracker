@@ -74,7 +74,7 @@
    * The folder of the set of pictures: a new set goes in a new folder
    * (make-earth-pictures.ts), since each picture is kept a year.
    */
-  const PICTURES = "imagery/earth-pictures-1/1200/";
+  const PICTURES = "imagery/earth-pictures-2/1200/";
 
   const siteRoot = resolve("/");
   const picture = $derived(

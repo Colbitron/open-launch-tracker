@@ -14,6 +14,7 @@ import {
   RequestErrorEvent,
   RequestState,
   Resource,
+  PostProcessStage,
   UrlTemplateImageryProvider,
   Viewer,
 } from "cesium";
@@ -283,6 +284,57 @@ function useOwnFilesOnly(siteRoot: string): void {
 }
 
 /**
+ * The sky's glow beyond Earth's disc, on a see-through canvas. CesiumJS
+ * draws its sky atmosphere opaque, as if over black space: on a canvas
+ * with nothing behind it, its outer fade is a ring of near-black pixels
+ * of full opacity around Earth, a black line over whatever the page has
+ * beneath. Light over black is the same light let through in proportion
+ * to its brightness: where Earth was not drawn, each pixel's opacity
+ * becomes its brightest channel. Its color, already that light's over
+ * black, is then the premultiplied color the canvas takes, so over black
+ * it looks just as before, and over anything else the glow fades into
+ * it. Earth's own pixels are left as they are.
+ *
+ * Where Earth was drawn is read from the depth Earth's own tiles left, so
+ * the edge is Earth's drawn silhouette, pixel for pixel. That needs three
+ * things, all set with the stage (createGlobeViewer):
+ *
+ * - the globe's depth kept to the end of the frame, since CesiumJS
+ *   otherwise clears it after the globe and puts an ellipsoid of its own
+ *   in its place, whose edge is not Earth's;
+ * - one sample a pixel, no multisampling: with it, a pixel at Earth's
+ *   edge blends the colors of several samples, Earth's and the glow's,
+ *   but keeps one depth, so the stage would judge the whole pixel by one
+ *   sample, leaving some dark and opaque beyond Earth and others thinner
+ *   than Earth covers them. The glow softens Earth's edge instead;
+ * - one frustum, since with more the depth left is the nearest frustum's
+ *   alone. With more than one, which the home globe's fixed camera and
+ *   logarithmic depth never need, the stage leaves every pixel as it is:
+ *   the glow's dark edge comes back, and Earth stays whole.
+ */
+const GLOW_INTO_TRANSPARENCY = `
+uniform sampler2D colorTexture;
+uniform sampler2D depthTexture;
+uniform float oneFrustum;
+in vec2 v_textureCoordinates;
+// Where nothing was drawn, the depth reads back as just under 1; Earth's
+// own pixels, its limb included, read well under 0.99.
+const float FAR = 0.9999;
+void main(void)
+{
+  vec4 color = texture(colorTexture, v_textureCoordinates);
+  if (oneFrustum < 0.5 ||
+      czm_readDepth(depthTexture, v_textureCoordinates) < FAR) {
+    out_FragColor = color;
+    return;
+  }
+  vec3 light = clamp(color.rgb, 0.0, 1.0);
+  float glow = max(max(light.r, light.g), light.b);
+  out_FragColor = vec4(light, min(color.a, glow));
+}
+`;
+
+/**
  * Creates a viewer that shows Earth with our own imagery and none of
  * CesiumJS's widgets, after pointing CesiumJS at our own files and away
  * from Cesium ion. Throws if CesiumJS cannot start, for instance when WebGL
@@ -318,7 +370,10 @@ export function createGlobeViewer(options: GlobeOptions): Globe {
     // words, not in CesiumJS's English-only panel.
     showRenderLoopErrors: false,
     creditContainer: options.creditContainer,
-    ...(options.transparent === true ? { skyBox: false as const } : {}),
+    // See-through: no sky box, and one sample a pixel (GLOW_INTO_TRANSPARENCY).
+    ...(options.transparent === true
+      ? { skyBox: false as const, msaaSamples: 1 }
+      : {}),
     contextOptions: {
       webgl: {
         alpha: options.transparent === true,
@@ -379,6 +434,22 @@ export function createGlobeViewer(options: GlobeOptions): Globe {
   if (options.transparent === true) {
     scene.backgroundColor = Color.TRANSPARENT;
     if (scene.sun) scene.sun.show = false;
+    // Earth's depth kept to the end of the frame, for the stage below:
+    // nothing else is drawn on this globe for its depth to hide.
+    scene.globe.depthTestAgainstTerrain = true;
+    // How many frustums the frame has is not in CesiumJS's public types;
+    // its getter is (Scene/Scene.js, numberOfFrustums).
+    const frustums = scene as unknown as { numberOfFrustums: number };
+    scene.postProcessStages.add(
+      new PostProcessStage({
+        name: "glow-into-transparency",
+        fragmentShader: GLOW_INTO_TRANSPARENCY,
+        // Read as each frame is drawn, after its frustums are made.
+        uniforms: {
+          oneFrustum: () => (frustums.numberOfFrustums === 1 ? 1 : 0),
+        },
+      }),
+    );
   }
   return { viewer, earthImagery };
 }

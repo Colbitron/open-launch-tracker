@@ -54,6 +54,32 @@
    */
   let headingsSize = $state(0);
 
+  /**
+   * Keeps a link that takes the focus clear of the headings where the
+   * browser has not: Firefox, scrolling up near the page's end, left a
+   * row's link under them in spite of its scroll margin. Looked at once
+   * the browser has scrolled, the frame after the focus moves.
+   */
+  function keepClearOfHeadings(event: FocusEvent) {
+    const link = event.target;
+    if (narrow || !(link instanceof HTMLAnchorElement)) return;
+    // A heading's cell, which is what stays in view, not the row group.
+    const headings = link.closest("table")?.querySelector("thead th");
+    if (headings === null || headings === undefined) return;
+    requestAnimationFrame(() => {
+      if (document.activeElement !== link) return;
+      // The room the scroll margin keeps above the link besides the
+      // headings: its focus ring and a little more.
+      const room =
+        parseFloat(getComputedStyle(link).scrollMarginBlockStart) -
+        headingsSize;
+      const top = link.getClientRects()[0]?.top;
+      if (top === undefined) return;
+      const short = headings.getBoundingClientRect().bottom + room - top;
+      if (short > 0.5) window.scrollBy({ top: -short, behavior: "instant" });
+    });
+  }
+
   const COLUMNS = [
     { column: "mission", heading: "missions.columns.mission" },
     { column: undefined, heading: "missions.columns.state" },
@@ -115,7 +141,7 @@
   </tr>
 {/snippet}
 
-<table style:--headings-size="{headingsSize}px">
+<table style:--headings-size="{headingsSize}px" onfocusin={keepClearOfHeadings}>
   <caption class="visually-hidden">
     {t("missions.caption", {
       order: t(`missions.sort.${view.sort}.${view.order}`),
@@ -288,10 +314,13 @@
   }
 
   /* A link that takes the focus is scrolled clear of the headings, which
-     stay in view under the page's header: the browser keeps it clear of
-     the header itself (PageHeader.svelte). */
+     stay in view under the page's header, with its focus ring (app.css,
+     0.125rem wide and as far out) and a little room: the browser keeps it
+     clear of the header itself (PageHeader.svelte). */
   tbody a {
-    scroll-margin-block-start: calc(var(--headings-size, 0px) + 0.25rem);
+    scroll-margin-block-start: calc(
+      var(--headings-size, 0px) + 0.25rem + var(--space-xs)
+    );
   }
 
   .mission a {

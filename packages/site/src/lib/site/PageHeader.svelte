@@ -31,23 +31,28 @@
   (0px where it scrolls away), so that the browser scrolls a link's
   target and the keyboard's focus clear of it, and what else stays in
   view as the page scrolls, such as a table's headings, stays under it.
-  Until it is measured, and without JavaScript, it stays, and the page
-  keeps clear of its bar on one line, or on two where the window is
-  narrow; once measured, a fragment's target the browser left under it is
-  brought clear. The skip link moves the focus to the main content and
-  brings it under the header itself.
+  Until it is measured, and without JavaScript, it stays where the window
+  is wide enough for its bar to be one line, and the page keeps clear of
+  that line; where the window is narrower, and the bar may wrap onto any
+  number of lines, it scrolls away with the page until it is measured.
+  Once it is measured, a fragment's target the browser left under it is
+  brought clear, unless the reader has scrolled since
+  (fragment-target.ts). The skip link, pressed plainly, moves the focus to
+  the main content and brings it under the header itself.
 
   It has the class at-top while the page is scrolled to its top, with
   nothing under it, for a page that shows its backdrop through it there,
   as the home page shows its sky. It is a class, so that the home page's
   stars, which are drawn again when a class changes, are kept clear of
-  its words where they are then (src/lib/home/starfield.ts). Nothing about
-  it is animated.
+  its words where they are then (src/lib/home/starfield.ts). The header
+  neither moves nor fades: its look changes at once, as the page leaves
+  its top or comes back to it.
 -->
 <script lang="ts">
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
   import { getTranslator } from "#lib/i18n.js";
+  import { bringsTargetClear, fragmentId } from "#lib/site/fragment-target.js";
   import { HEADER_PAGES } from "#lib/site/site-pages.js";
 
   /**
@@ -93,19 +98,31 @@
   let atTop = $state(false);
   /** Whether the target of the address's fragment has been checked. */
   let targetChecked = false;
+  /**
+   * The fragment's target and where the browser put it, taken as the
+   * header mounts, while what the page keeps clear of is still the guess
+   * the browser scrolled by.
+   */
+  let fragment: ReturnType<typeof fragmentTarget>;
 
   /**
-   * Brings the target of the address's fragment clear of the header where
-   * the browser put it under it, as it does when it scrolls to the target
-   * before the header is measured, keeping clear of one line of it only.
+   * The target of the address's fragment, and where the browser put it
+   * when it scrolled to it: the padding it kept clear of then, before the
+   * header was measured, and the target's own scroll margin.
    */
-  function bringTargetClear(covered: number) {
-    const id = decodeURIComponent(location.hash.slice(1));
-    if (id === "") return;
+  function fragmentTarget() {
+    const id = fragmentId(location.hash);
+    if (id === undefined) return undefined;
     const target = document.getElementById(id);
-    if (target === null) return;
-    const { top, bottom } = target.getBoundingClientRect();
-    if (bottom > 0 && top < covered) target.scrollIntoView();
+    if (target === null) return undefined;
+    const padding = parseFloat(
+      getComputedStyle(document.documentElement).scrollPaddingBlockStart,
+    );
+    const margin = parseFloat(getComputedStyle(target).scrollMarginBlockStart);
+    return {
+      target,
+      landedTop: (Number.isNaN(padding) ? 0 : padding) + margin,
+    };
   }
 
   /**
@@ -113,15 +130,27 @@
    * under the header. The skip link is in the header's flow while it has
    * the focus, so the browser, left to itself, would scroll to the content
    * with the link still shown, and the link then going would leave the
-   * start of the content under the header by the link's height.
+   * start of the content under the header by the link's height. Only a
+   * plain press: one with a modifier key, which asks the browser for a new
+   * tab or window, is the browser's. The address is left as it is.
    */
   function skipToContent(event: MouseEvent) {
+    const plain =
+      event.button === 0 &&
+      !event.metaKey &&
+      !event.ctrlKey &&
+      !event.shiftKey &&
+      !event.altKey;
     const main = document.getElementById("main");
-    if (main === null) return;
+    if (!plain || main === null) return;
     event.preventDefault();
     main.focus({ preventScroll: true });
     main.scrollIntoView();
   }
+
+  $effect(() => {
+    fragment = fragmentTarget();
+  });
 
   $effect(() => {
     const root = document.documentElement;
@@ -130,7 +159,15 @@
     root.style.setProperty("--page-header-stuck-size", `${String(covered)}px`);
     if (!targetChecked) {
       targetChecked = true;
-      bringTargetClear(covered);
+      const place = fragment?.target.getBoundingClientRect();
+      if (
+        fragment !== undefined &&
+        place !== undefined &&
+        bringsTargetClear(place, covered, fragment.landedTop)
+      ) {
+        fragment.target.scrollIntoView();
+      }
+      fragment = undefined;
     }
     return () => {
       root.style.removeProperty("--page-header-stuck-size");
@@ -151,6 +188,7 @@
 
 <header
   class="page-header"
+  class:measured={blockSize !== undefined}
   class:scrolls-away={!stays}
   class:at-top={atTop}
   bind:this={header}
@@ -202,21 +240,26 @@
     position: relative;
   }
 
-  /* The browser keeps a link's target, the skip link's main and the
-     keyboard's focus clear of the header. Until the header is measured,
-     and without JavaScript, it keeps clear of its bar on one line, 4rem
-     and its edge, or on two where the window is narrow enough for the
-     bar to wrap: the script's measure, set on the element itself, takes
-     the place of this one. */
+  /* The browser keeps a link's target and the keyboard's focus clear of
+     the header. Until the header is measured, and without JavaScript, it
+     keeps clear of its bar on one line, 4rem and its edge: the script's
+     measure, set on the element itself, takes the place of this one. */
   :global(:root:has(header.page-header)) {
     --page-header-stuck-size: calc(4rem + 1px);
     scroll-padding-block-start: var(--page-header-stuck-size);
   }
 
-  /* The bar wraps onto two lines below about 29.5rem, at any text size. */
+  /* Below 30rem the bar wraps, onto two lines or, with large text in a
+     narrow window, more: no guess covers it, so until the header is
+     measured, and without JavaScript, it scrolls away with the page and
+     covers nothing. */
   @media (width < 30rem) {
-    :global(:root:has(header.page-header)) {
-      --page-header-stuck-size: calc(5.875rem + 1px);
+    header:not(.measured) {
+      position: relative;
+    }
+
+    :global(:root:has(header.page-header:not(.measured))) {
+      --page-header-stuck-size: 0px;
     }
   }
 

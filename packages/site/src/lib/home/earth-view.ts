@@ -8,7 +8,7 @@
 //
 // Nothing here needs CesiumJS, and nothing here may change without the
 // pictures being made again: see the pictures' note,
-// static/imagery/earth-pictures-1/README.md.
+// static/imagery/earth-pictures-2/README.md.
 
 /** WGS 84's equatorial and polar radii, in meters. */
 const EQUATORIAL_RADIUS_M = 6_378_137;

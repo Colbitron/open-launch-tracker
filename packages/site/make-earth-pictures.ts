@@ -16,7 +16,7 @@ import { createServer, runnerImport } from "vite";
 import type { Plugin } from "vite";
 
 // Makes the home page's prepared pictures of Earth
-// (static/imagery/earth-pictures-1/, whose note says what they are), one
+// (static/imagery/earth-pictures-2/, whose note says what they are), one
 // for each place of the Sun overhead in the set, with the site's own 3D
 // view in headless Chrome:
 //
@@ -38,7 +38,7 @@ import type { Plugin } from "vite";
 //
 // The pictures depend on the camera, the look of the globe and the
 // imagery, so make them again when any of those changes, into a new
-// folder (earth-pictures-2, and so on), and point the home page there
+// folder (earth-pictures-3, and so on), and point the home page there
 // (src/lib/home/HomeEarth.svelte, PICTURES): a picture's address never
 // changes what it holds, because browsers keep the pictures for a year.
 
@@ -57,7 +57,7 @@ const {
   PICTURE_SUN_LONGITUDES,
   sunOverhead,
 } = earthView;
-const FOLDER = "earth-pictures-1";
+const FOLDER = "earth-pictures-2";
 /** The side of each picture, in pixels, and the folder of the set it is in. */
 const SIZE_DEFAULT = 1200;
 

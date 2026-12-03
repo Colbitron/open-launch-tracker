@@ -13,7 +13,7 @@ import {
 // must be in the set, and the set nothing else.
 test("has a picture for every place of the Sun the page can ask for", () => {
   const folder = new URL(
-    "static/imagery/earth-pictures-1/1200/",
+    "static/imagery/earth-pictures-2/1200/",
     import.meta.url,
   );
   for (const latitude of PICTURE_SUN_LATITUDES)

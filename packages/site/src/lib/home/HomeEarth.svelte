@@ -4,8 +4,7 @@
   hero places:
 
   - the backdrop, behind the hero's words and the page's header: the sky,
-    a lighter copy of one face of the 3D view's starry sky, and Earth on it,
-    with a
+    stars the page draws itself (starfield.ts), and Earth on it, with a
     gradient of the page's navy centered on Earth, clear over Earth and
     its edge and four-fifths navy where the words are, and at its foot a
     fade into the plain navy of the rest of the page. It is decoration, and
@@ -35,6 +34,7 @@
   import { webglAvailable } from "#lib/3d-view/webgl-available.js";
   import { getDataSaverChoice } from "#lib/data-saver-choice.svelte.js";
   import { placeInPicture, pictureFor } from "#lib/home/earth-view.js";
+  import { showSky } from "#lib/home/starfield.js";
   import { getTranslator } from "#lib/i18n.js";
   import PositionMark from "#lib/mission/PositionMark.svelte";
   import { getNightImageryChoice } from "#lib/night-imagery-choice.svelte.js";
@@ -76,11 +76,6 @@
   const PICTURES = "imagery/earth-pictures-1/1200/";
 
   const siteRoot = resolve("/");
-  /**
-   * The home page's own sky: a lighter copy of one face of the sky box the
-   * mission pages draw (static/imagery/home-sky-1/README.md).
-   */
-  const stars = `url("${siteRoot}imagery/home-sky-1/1024/px.jpg")`;
   const picture = $derived(
     presentMs === undefined
       ? undefined
@@ -96,13 +91,6 @@
   const pictureShown = $derived(
     picture !== undefined && picture !== failedPicture,
   );
-  /**
-   * Whether the stars may be asked for: once the picture of Earth is in,
-   * or did not come, so that the sky, mostly under the navy, never slows
-   * Earth down on a slow connection.
-   */
-  let starsWanted = $state(false);
-
   type Shown = "picture" | "loading" | "live" | "failed" | "noWebgl";
   let shown = $state<Shown>("picture");
 
@@ -226,6 +214,8 @@
   // is cut by the foot of the first screen, and the pad may lie below it.
   // The caption speaks of the marker only then.
   let backdrop = $state<HTMLElement>();
+  let earthBox = $state<HTMLElement>();
+  let sky = $state<HTMLCanvasElement>();
   let markerElement = $state<HTMLElement>();
   let markerSeen = $state(false);
   $effect(() => {
@@ -252,6 +242,14 @@
     return () => {
       sizes.disconnect();
     };
+  });
+
+  // The stars, drawn at the screen's own pixels, and again as the window,
+  // the screen or the words over them change.
+  $effect(() => {
+    if (sky === undefined || backdrop === undefined) return;
+    if (earthBox === undefined) return;
+    return showSky(sky, backdrop, earthBox);
   });
 
   let left = false;
@@ -311,14 +309,8 @@
 
 <!-- Decoration, but for the live globe's canvas, which names itself once
      it is live (home-globe.ts). -->
-<!-- The sky's picture is given here, not in the styles: a relative
-     address there would be read against the stylesheet's own. -->
-<div
-  class="backdrop"
-  style:background-image={starsWanted ? stars : undefined}
-  bind:this={backdrop}
->
-  <div class="earth">
+<div class="backdrop" bind:this={backdrop}>
+  <div class="earth" bind:this={earthBox}>
     <div class="box">
       {#if picture !== undefined && pictureShown}
         <img
@@ -328,12 +320,8 @@
           alt=""
           decoding="async"
           fetchpriority="high"
-          onload={() => {
-            starsWanted = true;
-          }}
           onerror={() => {
             failedPicture = picture;
-            starsWanted = true;
           }}
         />
       {/if}
@@ -361,6 +349,9 @@
     <!-- The keyboard's focus on the live globe, drawn over the gradient. -->
     <div class="focus-ring" aria-hidden="true"></div>
   </div>
+  <!-- Over the gradient, so that the stars keep their own brightness;
+       none is drawn on Earth or behind any words. -->
+  <canvas class="sky" aria-hidden="true" bind:this={sky}></canvas>
   <div class="fade"></div>
 </div>
 
@@ -389,12 +380,24 @@
     inset-inline: 0;
     inset-block: calc(-1 * var(--reach)) 0;
     overflow: clip;
-    /* One face of the 3D view's sky, which does not tile: wide enough that
-       no seam falls inside the first screen. */
     background-color: var(--color-space);
-    background-position: 50% 0;
-    background-size: max(100rem, 100%) auto;
     pointer-events: none;
+  }
+
+  /* The stars: drawn by starfield.ts at the screen's own pixels, one
+     canvas pixel to each of the screen's. */
+  .sky {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  /* Decoration, which neither paper nor a viewer's own colors want. */
+  @media print, (forced-colors: active) {
+    .sky {
+      display: none;
+    }
   }
 
   .earth {
@@ -483,7 +486,8 @@
     font-size: 0.75rem;
   }
 
-  /* The page's navy laid over the sky, by distance from Earth's center in
+  /* The page's navy laid over the backdrop and Earth's square, under the
+     stars (the canvas, .sky), by distance from Earth's center in
      Earth diameters: none to 0.51, Earth and its thin blue edge; then 55%
      at 0.57, 76% at 0.66 and 80% from 1.3 on. Words stay at least 0.68
      from the center, where it is 76% or more (the page's .words); their contrast was measured

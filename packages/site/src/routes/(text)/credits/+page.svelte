@@ -162,6 +162,15 @@
     <p class="asked">{t("credits.imagery.moon.asked")}</p>
   {/snippet}
   {@render entry(t("credits.imagery.moon.name"), moon)}
+
+  {#snippet sky()}
+    <p>{t("credits.imagery.sky.text")}</p>
+    <p class="asked">{t("credits.imagery.sky.asked")}</p>
+    <p class="where">
+      <a href="https://svs.gsfc.nasa.gov/3572/">svs.gsfc.nasa.gov/3572</a>
+    </p>
+  {/snippet}
+  {@render entry(t("credits.imagery.sky.name"), sky)}
 </dl>
 <p>
   <LinkInMessage message={t("credits.imagery.nasaGuidelines", LINK_STAND_INS)}>

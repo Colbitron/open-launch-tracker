@@ -14,8 +14,8 @@
 // the reads that are due and sleeps until the next. So:
 //
 // - The lead from the list alone. Which mission leads comes from the list,
-//   by the maintainer's order (home-missions.ts), in `mergedView`; no
-//   status file changes it.
+//   by the maintainer's order (home-missions.ts); no status file changes
+//   it.
 // - The lead's files by the mission page's own loader. For an Upcoming
 //   lead, the feed opens the mission page's loader (mission-loader.svelte
 //   .ts) on it, and opens it on the next one when the lead changes. The
@@ -40,7 +40,6 @@
 //   answer that arrives then is dropped.
 // - A chart that could not be read is not remembered as none: it is asked
 //   for again a minute later, or at once when its replay is charted again.
-import type { MissionListEntry } from "@open-launch-tracker/flight-model";
 import { homeMissions, nextEdgeMs } from "#lib/home/home-missions.js";
 import type { HomeMissions } from "#lib/home/home-missions.js";
 import type { AltitudeLine, ListRead } from "#lib/home/read-home.js";
@@ -59,10 +58,10 @@ import type {
 } from "#lib/mission-page/server-time.js";
 
 /** How often the list is read again while the page is on show. */
-export const LIST_EVERY_MS = 60_000;
+const LIST_EVERY_MS = 60_000;
 
 /** The least time between two reads of one kind, in milliseconds. */
-export const MIN_GAP_MS = 1_000;
+const MIN_GAP_MS = 1_000;
 
 /** How often the feed looks again by itself while the tab is on show. */
 const WATCH_EVERY_MS = 1_000;
@@ -89,7 +88,7 @@ export interface HomeView {
   readonly presentMs: number;
   /** The list as last read: undefined until the first answer. */
   readonly list: ListRead | undefined;
-  /** The merged view's lead and lists; undefined without a list. */
+  /** The lead and lists, from the list alone; undefined without a list. */
   readonly home: HomeMissions | undefined;
   /**
    * The lead's state, as its own mission page loader holds it, while the
@@ -125,23 +124,6 @@ export interface HomeFeed {
   retryLead(): void;
   /** The page is left: every read and timer stops. */
   stop(): void;
-}
-
-/**
- * The lead and lists, from the list alone, by the maintainer's order
- * (home-missions.ts), and the next moment the present alone changes the
- * lead's places (`nextEdgeMs`). No status file changes which mission
- * leads: what it says is shown for the lead, as its mission page's own
- * loader holds it (mission-loader.svelte.ts).
- */
-export function mergedView(
-  missions: readonly MissionListEntry[],
-  presentMs: number,
-): { home: HomeMissions; nextEdgeMs: number | undefined } {
-  return {
-    home: homeMissions(missions, presentMs),
-    nextEdgeMs: nextEdgeMs(missions, presentMs),
-  };
 }
 
 /** One read on its way: what it is for, and how to call it off. */
@@ -204,28 +186,31 @@ export function createHomeFeed(options: {
   const heard = (reading: ServerTimeReading | undefined) => {
     if (reading !== undefined) clock = serverClockAfter(clock, reading);
   };
-  const merged = (presentMs: number) =>
-    typeof list === "object" ? mergedView(list.missions, presentMs) : undefined;
+  /** The lead and lists from the list alone, by the maintainer's order. */
+  const shown = (presentMs: number): HomeMissions | undefined =>
+    typeof list === "object"
+      ? homeMissions(list.missions, presentMs)
+      : undefined;
 
-  /** The lead whose files are read, and the replay charted, now. */
+  /** The lead the loader is to be on, and the replay charted, now. */
   const targets = () => {
     const presentMs = presentShownMs(clock, now());
-    const view = merged(presentMs);
+    const home = shown(presentMs);
     const lead =
-      view === undefined || view.home.lead.kind === "none"
-        ? undefined
-        : view.home.lead;
+      home === undefined || home.lead.kind === "none" ? undefined : home.lead;
+    const edgeMs =
+      typeof list === "object"
+        ? nextEdgeMs(list.missions, presentMs)
+        : undefined;
     return {
-      status:
+      /** The lead's mission, while it is Upcoming: the loader's to read. */
+      upcomingLead:
         lead?.mission.lifecycleState === "Upcoming"
           ? lead.mission.missionId
           : undefined,
-      chart: chartWanted ? view?.home.showcase?.missionId : undefined,
+      chart: chartWanted ? home?.showcase?.missionId : undefined,
       /** How long until the present alone may change the lead. */
-      edgeInMs:
-        view?.nextEdgeMs === undefined
-          ? undefined
-          : view.nextEdgeMs - presentMs,
+      edgeInMs: edgeMs === undefined ? undefined : edgeMs - presentMs,
     };
   };
 
@@ -297,15 +282,15 @@ export function createHomeFeed(options: {
     timer = undefined;
     if (stopped || !visible) return;
     const nowMs = monotonic();
-    const { status, chart, edgeInMs } = targets();
+    const { upcomingLead, chart, edgeInMs } = targets();
 
     // A new Upcoming lead: its loader is opened on it, which gives up
     // whatever it read of the last and loads the new one at once; nothing
     // of a mission that no longer leads is kept.
-    if (status !== loaderMission) {
-      loaderMission = status;
-      if (status !== undefined) loader ??= makeLoader();
-      loader?.open(status);
+    if (upcomingLead !== loaderMission) {
+      loaderMission = upcomingLead;
+      if (upcomingLead !== undefined) loader ??= makeLoader();
+      loader?.open(upcomingLead);
       onChange();
     }
     if (chart !== chartTarget) {
@@ -361,16 +346,16 @@ export function createHomeFeed(options: {
   return {
     view(nowMs) {
       const presentMs = presentShownMs(clock, nowMs);
-      const view = merged(presentMs);
-      const showcase = view?.home.showcase?.missionId;
+      const home = shown(presentMs);
+      const showcase = home?.showcase?.missionId;
       const leadMission =
-        view === undefined || view.home.lead.kind === "none"
+        home === undefined || home.lead.kind === "none"
           ? undefined
-          : view.home.lead.mission;
+          : home.lead.mission;
       return {
         presentMs,
         list,
-        home: view?.home,
+        home,
         lead:
           loader !== undefined &&
           loaderMission !== undefined &&

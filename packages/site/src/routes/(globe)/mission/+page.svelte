@@ -30,6 +30,7 @@
   put it somewhere else meanwhile.
 -->
 <script lang="ts">
+  import PageHead from "#lib/site/PageHead.svelte";
   import { onMount, tick, untrack } from "svelte";
   import { PUBLISHED_FILES_ADDRESS } from "$app/env/public";
   import { resolve } from "$app/paths";
@@ -147,10 +148,7 @@
   });
 </script>
 
-<svelte:head>
-  <title>{title}</title>
-  <meta name="description" content={t("missionPage.description")} />
-</svelte:head>
+<PageHead {title} description={t("missionPage.description")} />
 
 <!-- Always present, so that each change is read out when it is made. -->
 <p class="visually-hidden" role="status">{heard}</p>

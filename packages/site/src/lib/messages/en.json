@@ -3,6 +3,7 @@
     "name": "Open Launch Tracker",
     "notAffiliated": "Open Launch Tracker is not affiliated with or endorsed by SpaceX, NASA or any other organization whose missions or data it shows.",
     "aboutThisSite": "About this site",
+    "previewImage": "Open Launch Tracker: rocket launches in 3D, live or in replay. Free, open source, and just for fun. Beside the words, Earth seen from space over the Americas.",
     "navigation": "Site",
     "pages": {
       "missions": "Missions",
@@ -389,7 +390,7 @@
     "timelineFollowed": "Unavailable: the timeline is following the mission."
   },
   "home": {
-    "description": "Where launch vehicles and spacecraft are, live and in replay: the next launch and its countdown, what is flying now and the latest replays, each position marked Predicted or Tracked.",
+    "description": "Where launch vehicles and spacecraft are, live and in replay: the next launch and its countdown, what is flying now and the latest replays.",
     "heading": "Launch vehicles and spacecraft, live and in replay",
     "noScript": "This page needs JavaScript to show the next launch and the latest replays. Every mission is on the Missions page.",
     "unreadable": "The list of missions could not be read. Reload the page to try again.",
@@ -563,7 +564,7 @@
   "missionPage": {
     "title": "Mission · $t(site.name)",
     "titleOf": "{{name}} · $t(site.name)",
-    "description": "A mission on Open Launch Tracker: where its vehicles are on a globe, live and in replay, with every position marked Predicted or Tracked.",
+    "description": "A mission on Open Launch Tracker: where its vehicles are on a globe, live and in replay.",
     "heading": "Mission",
     "needsJavaScript": "This page needs JavaScript. A mission page reads the mission named in its address from the site's published files, in your browser, and can show nothing of it otherwise.",
     "loading": "Loading the mission…",

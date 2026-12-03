@@ -7,6 +7,7 @@
   it runs the width of the page, since its table needs the room.
 -->
 <script lang="ts">
+  import PageHead from "#lib/site/PageHead.svelte";
   import { getTranslator } from "#lib/i18n.js";
   import MissionsBrowser from "#lib/missions-page/MissionsBrowser.svelte";
   import PageFooter from "#lib/site/PageFooter.svelte";
@@ -15,10 +16,7 @@
   const t = getTranslator();
 </script>
 
-<svelte:head>
-  <title>{t("missions.title")}</title>
-  <meta name="description" content={t("missions.description")} />
-</svelte:head>
+<PageHead title={t("missions.title")} description={t("missions.description")} />
 
 <div class="page">
   <PageHeader />

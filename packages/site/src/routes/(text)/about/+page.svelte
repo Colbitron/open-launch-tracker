@@ -7,6 +7,7 @@
   not repeated here.
 -->
 <script lang="ts">
+  import PageHead from "#lib/site/PageHead.svelte";
   import { resolve } from "$app/paths";
   import { getTranslator } from "#lib/i18n.js";
   import PositionMark from "#lib/mission/PositionMark.svelte";
@@ -16,10 +17,7 @@
   const t = getTranslator();
 </script>
 
-<svelte:head>
-  <title>{t("about.title")}</title>
-  <meta name="description" content={t("about.description")} />
-</svelte:head>
+<PageHead title={t("about.title")} description={t("about.description")} />
 
 <h1>{t("about.heading")}</h1>
 <p class="lede">{t("about.what")}</p>

@@ -49,10 +49,11 @@
 
   provideTranslator(() => data.language);
 
-  // The viewer's choices for the whole site: the settings show them on
-  // every page, the text view the units too, and the 3D view takes whether
-  // the night side shows the night imagery, whether the data saver is on
-  // and how vehicles are drawn.
+  // The viewer's choices for the whole site: the settings on a mission's
+  // page show them, the text view the units too, the home page's chart
+  // follows the units, and the 3D view takes whether the night side shows
+  // the night imagery, whether the data saver is on and how vehicles are
+  // drawn.
   provideUnitsPreference();
   provideNightImageryChoice();
   provideDataSaverChoice();

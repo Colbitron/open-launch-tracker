@@ -343,11 +343,16 @@
     overflow: clip;
   }
 
-  /* The header lies over the sky, which shows through it. */
-  .page > :global(header) {
-    position: relative;
-    z-index: 1;
-    border-block-end-color: transparent;
+  /* On a wide screen the header lies over the sky, which shows through it
+     while the page is at its top. Once anything scrolls under it, it is on
+     the page's navy (PageHeader.svelte), over the stars, Earth and the
+     words. Its edge is there either way, unseen at the top, so nothing
+     moves. */
+  @media (width >= 62rem) {
+    .page > :global(header.at-top) {
+      background-color: transparent;
+      border-block-end-color: transparent;
+    }
   }
 
   main {
@@ -457,11 +462,6 @@
      screen (HomeEarth.svelte), at least 3rem below the words. The header
      is on its own navy, with the sky starting under it. */
   @media (width < 62rem) {
-    .page > :global(header) {
-      background-color: var(--color-space);
-      border-block-end-color: var(--color-border);
-    }
-
     .hero {
       display: flex;
       flex-direction: column;

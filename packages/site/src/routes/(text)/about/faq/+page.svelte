@@ -221,12 +221,18 @@
       margin: 0;
     }
 
+    /* Under the page's header, where it stays (PageHeader.svelte). */
     .on-this-page nav {
       position: sticky;
-      inset-block-start: var(--space-m);
+      inset-block-start: calc(
+        var(--page-header-stuck-size, 0px) + var(--space-m)
+      );
       box-sizing: border-box;
-      /* No taller than the window, and scrolls within itself if it is. */
-      max-block-size: calc(100svh - 2 * var(--space-m));
+      /* No taller than the window leaves under the header, and scrolls
+         within itself if it is. */
+      max-block-size: calc(
+        100svh - var(--page-header-stuck-size, 0px) - 2 * var(--space-m)
+      );
       overflow-y: auto;
       padding: var(--space-s) var(--space-m);
       border: 1px solid var(--color-border);

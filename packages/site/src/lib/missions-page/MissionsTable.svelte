@@ -190,10 +190,12 @@
     text-align: start;
   }
 
+  /* The headings stay in view as the rows scroll, under the page's header
+     where it stays (PageHeader.svelte). */
   thead th {
     position: sticky;
     z-index: 1;
-    inset-block-start: 0;
+    inset-block-start: var(--page-header-stuck-size, 0px);
     padding: 0;
     border-block-end: 1px solid var(--color-control-edge);
     background-color: var(--color-space);

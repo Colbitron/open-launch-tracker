@@ -1,7 +1,10 @@
 <!--
-  The settings: a button in the header of every page, and a small popup
-  under it with the viewer's choices that belong to the whole site, each
-  kept in their browser.
+  The settings: a button in the site name's box on a mission's page
+  (SiteHeader.svelte), and a small popup under it with the viewer's choices
+  that belong to the whole site, each kept in their browser. The pages with
+  no globe have no settings: the units, the one choice they could show,
+  change only what a mission's page shows and the home page's chart, which
+  follows the choice made there (docs/spec/site.md, "Units and times").
 
   What is in it:
   - the units, which the text view's own switch also shows and changes
@@ -43,15 +46,9 @@
   interface Props {
     /** Whether to offer what only the 3D view shows: the night imagery. */
     viewOffered: boolean;
-    /**
-     * Whether the button stands alone at the end of a page's header, with
-     * an edge of its own, rather than in the site name's box; false if
-     * omitted.
-     */
-    alone?: boolean;
   }
 
-  const { viewOffered, alone = false }: Props = $props();
+  const { viewOffered }: Props = $props();
 
   const t = getTranslator();
   const id = $props.id();
@@ -71,31 +68,21 @@
   const GAP_PX = 8;
 
   /**
-   * Puts the popup under the header its button is in. In the site name's
-   * box the popup's start is at the box's start; for a button alone at the
-   * end of a page's header, its end is at the button's end. The popup is
-   * placed against the page, not the screen, so it stays with the header
-   * if the page scrolls under it.
+   * Puts the popup under the site name's box its button is in, its start
+   * at the box's start. The popup is placed against the page, not the
+   * screen, so it stays with the box if the page scrolls under it.
    */
   function place() {
     if (button === undefined || popup === undefined) return;
     const box = (button.closest("header") ?? button).getBoundingClientRect();
-    const own = button.getBoundingClientRect();
     const screenInline = document.documentElement.clientWidth;
     const rtl = getComputedStyle(button).direction === "rtl";
     popup.style.insetBlockStart = `${String(box.bottom + window.scrollY + GAP_PX)}px`;
-    // How far the popup's edge is from the screen's edge it is placed
+    // How far the popup's start is from the screen's edge it is placed
     // against.
-    let offset: number;
-    if (alone) {
-      offset = Math.max(rtl ? own.left : screenInline - own.right, GAP_PX);
-      popup.style.insetInlineStart = "auto";
-      popup.style.insetInlineEnd = `${String(offset)}px`;
-    } else {
-      offset = Math.max(rtl ? screenInline - box.right : box.left, GAP_PX);
-      popup.style.insetInlineEnd = "auto";
-      popup.style.insetInlineStart = `${String(offset)}px`;
-    }
+    const offset = Math.max(rtl ? screenInline - box.right : box.left, GAP_PX);
+    popup.style.insetInlineEnd = "auto";
+    popup.style.insetInlineStart = `${String(offset)}px`;
     // No wider than the screen leaves beside it, its scrollbar left out,
     // which the stylesheet's 100vw counts in.
     popup.style.maxInlineSize = `${String(Math.max(screenInline - offset - GAP_PX, 0))}px`;
@@ -157,7 +144,6 @@
 
 <button
   class="open"
-  class:alone
   type="button"
   bind:this={button}
   popovertarget="{id}-popup"
@@ -339,9 +325,9 @@
 </div>
 
 <style>
-  /* On a globe page the button is part of the site name's box, beside the
-     name and as tall as it, so the box is no taller for it: a line sets the
-     two apart. It is 44 CSS pixels wide. */
+  /* The button is part of the site name's box, beside the name and as tall
+     as it, so the box is no taller for it: a line sets the two apart. It is
+     44 CSS pixels wide. */
   .open {
     display: flex;
     align-items: center;
@@ -372,28 +358,6 @@
      the globe. */
   .open:focus-visible {
     outline-offset: -0.25rem;
-  }
-
-  /* Alone at the end of a page's header: a control of its own, with its
-     edge and fill, 44 CSS pixels square. */
-  .open.alone {
-    block-size: var(--control-size);
-    border: 1px solid var(--color-control-edge);
-    border-radius: var(--radius);
-    background-color: var(--color-control);
-  }
-
-  .open.alone:hover {
-    background-color: var(--color-control-hover);
-  }
-
-  .open.alone:active,
-  .open.alone[aria-expanded="true"] {
-    background-color: var(--color-control-active);
-  }
-
-  .open.alone:focus-visible {
-    outline-offset: 0.125rem;
   }
 
   .open svg {

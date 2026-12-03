@@ -181,6 +181,11 @@
         "text": "CGI Moon Kit, 2025 color map.",
         "asked": "NASA's Scientific Visualization Studio, with Ernie Wright (STC) and Noah Petro (NASA/GSFC)."
       },
+      "sky": {
+        "name": "The stars behind the mission pages",
+        "text": "The Tycho Catalog Skymap, version 2.0, as CesiumJS ships it for its sky box.",
+        "asked": "NASA/Goddard Space Flight Center Scientific Visualization Studio."
+      },
       "nasaGuidelines": "NASA's imagery is used under NASA's {{link}}, which ask that NASA be acknowledged as the source.",
       "nasaGuidelinesLink": "Images and Media Usage Guidelines"
     },

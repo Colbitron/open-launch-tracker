@@ -440,6 +440,20 @@
     );
   }
 
+  /* On a wide screen the words' box spans the page, over Earth, while
+     what is in it keeps clear of Earth (above): the box lets a pointer
+     through to the live globe, so that all of Earth can be turned, and
+     what is in it takes the pointer as before. */
+  @media (width >= 62rem) {
+    .words {
+      pointer-events: none;
+    }
+
+    .words > :global(*) {
+      pointer-events: auto;
+    }
+  }
+
   .lead {
     margin: 0;
     color: var(--color-text-muted);

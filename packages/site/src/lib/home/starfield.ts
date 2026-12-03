@@ -10,64 +10,33 @@
 // larger window has more stars, not larger ones. Nothing moves.
 //
 // The canvas lies over the page's gradient, so that the stars keep their
-// own brightness, and no star is drawn on Earth or behind any words: that
-// is what keeps every word's contrast whatever the variant (the
-// variants' note, VARIANTS).
+// own brightness: under it, as the old picture was, a star where the
+// words are could show at most a fifth of its brightness. No star is
+// drawn on Earth or behind any words, which is what keeps every word's
+// contrast. The maintainer chose this sky, the densest and brightest of
+// three tried, on 2026-12-02.
 
-/** One way the sky may look; the three differ in density and brightness. */
-export interface SkyVariant {
+/** How the sky looks. */
+export const SKY = {
   /** Stars per million CSS pixels of backdrop. */
-  readonly starsPerMegapixel: number;
+  starsPerMegapixel: 850,
   /** The faintest and the brightest a star is drawn, from 0 to 1. */
-  readonly faintest: number;
-  readonly brightest: number;
+  faintest: 0.45,
+  brightest: 1,
   /**
    * How strongly the faint stars outnumber the bright ones: a star's
    * brightness is the faintest plus the rest times a random number in
    * [0, 1) raised to this power.
    */
-  readonly spread: number;
+  spread: 1.8,
   /** How much of a star's color may lean to blue or to orange, from 0. */
-  readonly tint: number;
-}
-
-/**
- * The three variants, from subtle to bold, for the maintainer to choose
- * from (SKY_VARIANT). Under the gradient, as the old picture was, a star
- * where the words are could show at most a fifth of its brightness; over
- * it a star shows all of it, and none is behind any words.
- */
-export const VARIANTS = {
-  subtle: {
-    starsPerMegapixel: 320,
-    faintest: 0.32,
-    brightest: 0.8,
-    spread: 2.4,
-    tint: 0,
-  },
-  middle: {
-    starsPerMegapixel: 520,
-    faintest: 0.4,
-    brightest: 0.95,
-    spread: 2.2,
-    tint: 0.08,
-  },
-  bold: {
-    starsPerMegapixel: 850,
-    faintest: 0.45,
-    brightest: 1,
-    spread: 1.8,
-    tint: 0.14,
-  },
-} as const satisfies Record<string, SkyVariant>;
-
-/** The sky the home page shows: one of VARIANTS, chosen by name. */
-export const SKY_VARIANT: keyof typeof VARIANTS = "middle";
+  tint: 0.14,
+} as const;
 
 /** The side of each square that has its own stars, in CSS pixels. */
 const CELL = 128;
 
-/** Brighter than this share of the variant's range, a star has a glow. */
+/** Brighter than this share of the sky's range, a star has a glow. */
 const GLOWING = 0.78;
 
 /** A star, in CSS pixels from the backdrop's top-left corner. */
@@ -141,13 +110,9 @@ function countOf(mean: number, next: () => number): number {
  * Every star of a backdrop `width` by `height` CSS pixels, before any is
  * left out for Earth or for words.
  */
-export function starsFor(
-  variant: SkyVariant,
-  width: number,
-  height: number,
-): Star[] {
+export function starsFor(width: number, height: number): Star[] {
   const stars: Star[] = [];
-  const mean = (variant.starsPerMegapixel * CELL * CELL) / 1_000_000;
+  const mean = (SKY.starsPerMegapixel * CELL * CELL) / 1_000_000;
   for (let j = 0; j * CELL < height; j += 1) {
     for (let i = 0; i * CELL < width; i += 1) {
       const next = random(cellSeed(i, j));
@@ -155,14 +120,14 @@ export function starsFor(
       for (let k = 0; k < count; k += 1) {
         const x = (i + next()) * CELL;
         const y = (j + next()) * CELL;
-        const share = next() ** variant.spread;
+        const share = next() ** SKY.spread;
         const brightness =
-          variant.faintest + (variant.brightest - variant.faintest) * share;
+          SKY.faintest + (SKY.brightest - SKY.faintest) * share;
         const glows = share > GLOWING;
         // A point of 0.6 to 1.2 CSS pixels, one or two of a laptop's
         // pixels, or a glowing star larger.
         const radius = glows ? 1.6 + next() * 0.8 : 0.3 + next() * 0.3;
-        const lean = (next() * 2 - 1) * variant.tint;
+        const lean = (next() * 2 - 1) * SKY.tint;
         const color: [number, number, number] =
           lean >= 0
             ? [255 - 120 * lean, 255 - 60 * lean, 255]
@@ -336,7 +301,6 @@ export function showSky(
   canvas: HTMLCanvasElement,
   backdrop: HTMLElement,
   earth: HTMLElement,
-  variant: SkyVariant = VARIANTS[SKY_VARIANT],
 ): () => void {
   const context = canvas.getContext("2d");
   if (context === null) return () => undefined;
@@ -384,7 +348,7 @@ export function showSky(
     drawnFrom = from;
     const size = [Math.ceil(width), Math.ceil(height)].join(" ");
     if (size !== starsFrom) {
-      stars = starsFor(variant, width, height);
+      stars = starsFor(width, height);
       starsFrom = size;
     }
     if (canvas.width !== pixelsWide) canvas.width = pixelsWide;

@@ -1,7 +1,6 @@
 import { expect, test } from "vitest";
 import {
   CLEAR_OF_WORDS,
-  footprint,
   SKY,
   type Star,
   starsFor,
@@ -22,17 +21,43 @@ test("the sky is the same on every visit, and a larger window adds stars without
   expect(perMegapixel).toBeLessThan(SKY.starsPerMegapixel * 1.2);
 });
 
-test("no star is drawn on Earth, or with any pixel within 3 CSS pixels of words once snapped", () => {
-  // The sky's own stars, and points and glows just clear of the words by
-  // their centers, a tenth of a pixel apart, where snapping moves a point.
-  const edge: Star[] = Array.from({ length: 60 }, (_, k) => ({
-    x: 890 + 3 + 0.3 + k / 10,
-    y: 270 + (k % 7),
-    brightness: 1,
-    radius: k % 2 === 0 ? 0.3 : 1.6,
-    color: [255, 255, 255],
-    glows: k % 2 === 1,
-  }));
+/**
+ * Every device pixel a star can tint, worked out here on its own: a point's
+ * snapped square, or each whole pixel a glow's square cuts into.
+ */
+function tinted(star: Star, scale: number) {
+  const x = star.x * scale;
+  const y = star.y * scale;
+  if (star.glows) {
+    const reach = star.radius * scale;
+    return {
+      left: Math.floor(x - reach),
+      top: Math.floor(y - reach),
+      right: Math.ceil(x + reach),
+      bottom: Math.ceil(y + reach),
+    };
+  }
+  const side = Math.max(1, Math.round(star.radius * 2 * scale));
+  const left = Math.floor(x - side / 2);
+  const top = Math.floor(y - side / 2);
+  return { left, top, right: left + side, bottom: top + side };
+}
+
+test("no star is drawn on Earth, or tints any pixel within 3 CSS pixels of words", () => {
+  // The sky's own stars, and points and glows of every size just clear of
+  // the words by their centers, a twentieth of a pixel apart, beside both
+  // a whole-pixel and a half-pixel edge.
+  const edge: Star[] = Array.from({ length: 240 }, (_, k) => {
+    const glows = k % 2 === 1;
+    return {
+      x: (k % 4 < 2 ? 890 : 420.5) + 3 + (glows ? 1.6 : 0.3) + (k >> 2) / 20,
+      y: k % 4 < 2 ? 270 : 409,
+      brightness: 1,
+      radius: glows ? 1.6 + ((k >> 2) % 9) / 10 : 0.3 + ((k >> 2) % 4) / 10,
+      color: [255, 255, 255],
+      glows,
+    };
+  });
   const stars = [...starsFor(1440, 1100), ...edge];
   const earth = { x: 1104, y: 512, diameter: 512 };
   // Words at whole and half pixels.
@@ -40,13 +65,13 @@ test("no star is drawn on Earth, or with any pixel within 3 CSS pixels of words 
     { left: 178, top: 200, right: 890, bottom: 340 },
     { left: 178.5, top: 400.5, right: 420.5, bottom: 418.5 },
   ];
-  for (const scale of [1, 1.25, 1.5, 2, 3]) {
+  for (const scale of [1, 1.25, 1.5, 1.75, 2, 2.5, 3]) {
     const shown = starsShown(stars, earth, words, scale, scale);
     expect(shown.length).toBeGreaterThan(stars.length * 0.7);
     for (const { star } of shown) {
       const fromEarth = Math.hypot(star.x - earth.x, star.y - earth.y);
       expect(fromEarth).toBeGreaterThan(earth.diameter * 0.54);
-      const pixels = footprint(star, scale, scale);
+      const pixels = tinted(star, scale);
       for (const box of words) {
         const gap = Math.max(
           box.left - pixels.right / scale,

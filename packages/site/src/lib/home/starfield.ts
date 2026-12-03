@@ -156,8 +156,9 @@ export function clearOfEarth(x: number, y: number, earth?: Disc): number {
 
 /**
  * The device pixels a star is drawn on, on a canvas of `scaleX` and
- * `scaleY` device pixels to the CSS pixel: a point snapped to whole
- * pixels, at least one across, or the square a glow is drawn in.
+ * `scaleY` device pixels to the CSS pixel, as whole pixels: a point
+ * snapped to them, at least one across, or the square a glow is drawn in,
+ * rounded out, since a fractional edge still tints the pixel it cuts.
  */
 export function footprint(star: Star, scaleX: number, scaleY: number): Box {
   const x = star.x * scaleX;
@@ -165,10 +166,10 @@ export function footprint(star: Star, scaleX: number, scaleY: number): Box {
   if (star.glows) {
     const reach = star.radius * scaleX;
     return {
-      left: x - reach,
-      top: y - reach,
-      right: x + reach,
-      bottom: y + reach,
+      left: Math.floor(x - reach),
+      top: Math.floor(y - reach),
+      right: Math.ceil(x + reach),
+      bottom: Math.ceil(y + reach),
     };
   }
   const side = Math.max(1, Math.round(star.radius * 2 * scaleX));
@@ -262,8 +263,9 @@ export function drawStars(
       glow.addColorStop(0.22, paint(star.color, alpha * 0.85));
       glow.addColorStop(0.45, paint(star.color, alpha * 0.22));
       glow.addColorStop(1, paint(star.color, 0));
+      const { left, top, right, bottom } = footprint(star, scaleX, scaleY);
       context.fillStyle = glow;
-      context.fillRect(x - reach, y - reach, reach * 2, reach * 2);
+      context.fillRect(left, top, right - left, bottom - top);
     } else {
       const { left, top, right, bottom } = footprint(star, scaleX, scaleY);
       context.fillStyle = paint(star.color, alpha);
@@ -272,11 +274,16 @@ export function drawStars(
   }
 }
 
+/** What, besides text, the stars keep clear of: controls and marks. */
+const MARKS = "button, .button, svg, input, select";
+
 /**
- * What, besides text, the stars keep clear of: controls, marks, and
- * whatever has the keyboard's focus, as the skip link does when shown.
+ * The small controls whose focus outline the stars keep clear of, the
+ * skip link among them. Not `<main>`, which the skip link focuses, nor any
+ * other container, nor the live globe's canvas, inside Earth's own clear
+ * space: their boxes would empty the sky.
  */
-const MARKS = "button, .button, svg, input, select, :focus";
+const CONTROLS = "a[href], button, input, select, textarea, summary";
 
 /**
  * Text clipped to a pixel, for screen readers alone: what is visually
@@ -320,6 +327,24 @@ function wordsOver(within: DOMRect): Box[] {
   for (const element of document.body.querySelectorAll(MARKS)) {
     add(element.getBoundingClientRect());
   }
+  const focused = document.activeElement;
+  if (focused instanceof HTMLElement && focused.matches(CONTROLS)) {
+    const style = getComputedStyle(focused);
+    const ring =
+      style.outlineStyle === "none"
+        ? 0
+        : Number.parseFloat(style.outlineWidth) +
+          Math.max(0, Number.parseFloat(style.outlineOffset) || 0);
+    const rect = focused.getBoundingClientRect();
+    add(
+      new DOMRect(
+        rect.left - ring,
+        rect.top - ring,
+        rect.width + 2 * ring,
+        rect.height + 2 * ring,
+      ),
+    );
+  }
   return boxes;
 }
 
@@ -343,6 +368,10 @@ export function showSky(
   let stars: Star[] = [];
   let starsFrom = "";
   let drawnFrom = "";
+  // Whether the canvas holds what was last drawn: not once its backing
+  // store is sized, which clears it even to the same size, nor once its
+  // context is lost.
+  let painted = false;
   let frame = 0;
 
   const draw = () => {
@@ -387,11 +416,15 @@ export function showSky(
       at,
       shown.map(({ index }) => index),
     ]);
-    if (from === drawnFrom) return;
-    drawnFrom = from;
+    if (painted && from === drawnFrom) return;
     if (canvas.width !== pixelsWide) canvas.width = pixelsWide;
     if (canvas.height !== pixelsHigh) canvas.height = pixelsHigh;
+    // This sizing is followed by the drawing below: its own records say
+    // nothing new.
+    sized.takeRecords();
     drawStars(context, shown, scaleX, scaleY);
+    drawnFrom = from;
+    painted = true;
   };
   const soon = () => {
     if (frame === 0) frame = requestAnimationFrame(draw);
@@ -418,6 +451,25 @@ export function showSky(
   }
   sizes.observe(backdrop);
   sizes.observe(earth);
+
+  // A backing store sized by anyone, even to the size it had, is cleared.
+  const sized = new MutationObserver(() => {
+    painted = false;
+    soon();
+  });
+  sized.observe(canvas, {
+    attributes: true,
+    attributeFilter: ["width", "height"],
+  });
+  const lost = () => {
+    painted = false;
+  };
+  const restored = () => {
+    painted = false;
+    soon();
+  };
+  canvas.addEventListener("contextlost", lost);
+  canvas.addEventListener("contextrestored", restored);
 
   const changes = new MutationObserver(soon);
   changes.observe(document.body, {
@@ -459,6 +511,9 @@ export function showSky(
     cancelAnimationFrame(frame);
     sizes.disconnect();
     changes.disconnect();
+    sized.disconnect();
+    canvas.removeEventListener("contextlost", lost);
+    canvas.removeEventListener("contextrestored", restored);
     ratio?.removeEventListener("change", onRatio);
     document.fonts.removeEventListener("loadingdone", soon);
     document.removeEventListener("transitionend", soon);

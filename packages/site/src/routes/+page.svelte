@@ -357,22 +357,14 @@
      from the first measure on, so that the page does not fade as it
      opens. Without JavaScript the header keeps its navy. */
   @media (width >= 62rem) {
+    /* How far the fade runs, and the room above the hero's words. */
+    .page {
+      --header-fade: 3rem;
+    }
+
     .page > :global(header.at-top) {
       background-color: transparent;
       border-block-end-color: transparent;
-    }
-
-    /* While the navy fades in, a star can slide under the header's words:
-       a ring of the navy round each letter keeps them clear of it. It is
-       not seen at the top, where the stars keep clear of the words, nor
-       on the navy. */
-    .page > :global(header .bar a) {
-      text-shadow:
-        0 0 1px var(--color-space),
-        0 0 2px var(--color-space),
-        0 0 2px var(--color-space),
-        0 0 3px var(--color-space),
-        0 0 4px var(--color-space);
     }
 
     @supports not (animation-timeline: scroll()) {
@@ -387,7 +379,7 @@
       .page > :global(header) {
         animation: header-over-sky linear both;
         animation-timeline: scroll(root block);
-        animation-range: 0 3rem;
+        animation-range: 0 var(--header-fade);
       }
     }
   }
@@ -416,7 +408,9 @@
     position: relative;
     box-sizing: border-box;
     min-block-size: 47rem;
-    padding-block: 3rem 2rem;
+    /* The room above the words is the header's fade (above), so the
+       header is wholly navy before they can reach it. */
+    padding-block: var(--header-fade) 2rem;
   }
 
   /* The words keep at least 0.68 of Earth's diameter from its center,

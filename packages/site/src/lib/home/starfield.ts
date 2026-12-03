@@ -11,7 +11,9 @@
 //
 // The canvas lies under the page's gradient, which dims the stars the
 // farther they are from Earth. No star is drawn on Earth or behind any
-// words, which is what keeps every word's contrast. The maintainer chose
+// words, which is what keeps every word's contrast; nor where it would
+// pass behind the page header's words while the header's navy is still
+// fading in as the page scrolls (headerKeepOut). The maintainer chose
 // this sky, the densest and brightest of three tried, and the gradient
 // over it, on 2026-12-02.
 
@@ -292,6 +294,45 @@ const CONTROLS = "a[href], button, input, select, textarea, summary";
 const UNSEEN = ".visually-hidden, .skip-link:not(:focus)";
 
 /**
+ * Where the page header's words would pass over the sky while its navy
+ * fades in, so no star is drawn there: under each word, as wide as the
+ * word, from the backdrop's top down to the header's foot, at the page's
+ * top, and on by the length of the fade (--header-fade, app.css), the
+ * scroll by which the header is wholly navy. The backdrop scrolls with the
+ * page and the header stays, so each star in that band would slide behind
+ * a word while the header is not yet navy enough to hide it. In CSS pixels
+ * from the backdrop's top-left corner, as the backdrop is at the page's
+ * top. None where the header does not fade, or does not stay.
+ */
+function headerKeepOut(within: DOMRect): Box[] {
+  const header = document.querySelector("header.page-header");
+  if (!(header instanceof HTMLElement)) return [];
+  const style = getComputedStyle(header);
+  const fade = Number.parseFloat(style.getPropertyValue("--header-fade"));
+  if (!(fade > 0) || style.position !== "sticky") return [];
+  // The header stays at the window's top, where it also is at the page's
+  // top, so its words' boxes are the same either way; the backdrop is
+  // where it would be at the page's top.
+  const backdropTop = within.top + window.scrollY;
+  const foot = header.getBoundingClientRect().bottom - backdropTop + fade;
+  const boxes: Box[] = [];
+  const range = document.createRange();
+  for (const word of header.querySelectorAll(".bar a")) {
+    range.selectNodeContents(word);
+    for (const rect of range.getClientRects()) {
+      if (rect.width < 2) continue;
+      boxes.push({
+        left: Math.floor(rect.left - within.left),
+        top: 0,
+        right: Math.ceil(rect.right - within.left),
+        bottom: Math.ceil(foot),
+      });
+    }
+  }
+  return boxes;
+}
+
+/**
  * The boxes, in CSS pixels from the backdrop's top-left corner, of every
  * line of text and every control or mark over the backdrop `within`,
  * rounded out to whole pixels, but for text no one sees (UNSEEN).
@@ -402,7 +443,13 @@ export function showSky(
     }
     const scaleX = pixelsWide / width;
     const scaleY = pixelsHigh / height;
-    const shown = starsShown(stars, at, wordsOver(within), scaleX, scaleY);
+    const shown = starsShown(
+      stars,
+      at,
+      [...wordsOver(within), ...headerKeepOut(within)],
+      scaleX,
+      scaleY,
+    );
     // Nothing is drawn again unless what would be drawn changed: not as
     // the countdown's figures change every second, nor as the launch
     // site's marker follows a turning globe, inside Earth's own clear

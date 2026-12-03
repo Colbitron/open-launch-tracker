@@ -52,7 +52,12 @@
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
   import { getTranslator } from "#lib/i18n.js";
-  import { bringsTargetClear, fragmentId } from "#lib/site/fragment-target.js";
+  import {
+    bringsTargetClear,
+    browserLanding,
+    fragmentId,
+    isUnderHeader,
+  } from "#lib/site/fragment-target.js";
   import { HEADER_PAGES } from "#lib/site/site-pages.js";
 
   /**
@@ -96,33 +101,79 @@
    * its navy as the page scrolls.
    */
   let atTop = $state(false);
-  /** Whether the target of the address's fragment has been checked. */
-  let targetChecked = false;
+  /** Whether what is left under the header has been checked. */
+  let firstMeasureChecked = false;
   /**
-   * The fragment's target and where the browser put it, taken as the
-   * header mounts, while what the page keeps clear of is still the guess
-   * the browser scrolled by.
+   * Whether the reader has scrolled, or pressed a key, pointer or finger,
+   * since the header mounted: where they are is then their own choice.
+   */
+  let readerActed = false;
+  /**
+   * The fragment's target, and where the browser scrolled the page to show
+   * it, taken as the header mounts, while what the page keeps clear of is
+   * still what the browser scrolled by.
    */
   let fragment: ReturnType<typeof fragmentTarget>;
 
-  /**
-   * The target of the address's fragment, and where the browser put it
-   * when it scrolled to it: the padding it kept clear of then, before the
-   * header was measured, and the target's own scroll margin.
-   */
+  /** The target of the address's fragment, and where the browser landed. */
   function fragmentTarget() {
     const id = fragmentId(location.hash);
     if (id === undefined) return undefined;
     const target = document.getElementById(id);
     if (target === null) return undefined;
-    const padding = parseFloat(
-      getComputedStyle(document.documentElement).scrollPaddingBlockStart,
-    );
+    const root = document.documentElement;
+    const padding = parseFloat(getComputedStyle(root).scrollPaddingBlockStart);
     const margin = parseFloat(getComputedStyle(target).scrollMarginBlockStart);
-    return {
-      target,
-      landedTop: (Number.isNaN(padding) ? 0 : padding) + margin,
-    };
+    const keptClear = (Number.isNaN(padding) ? 0 : padding) + margin;
+    const start = target.getBoundingClientRect().top + window.scrollY;
+    const maxScroll = root.scrollHeight - root.clientHeight;
+    return { target, landing: browserLanding(start, keptClear, maxScroll) };
+  }
+
+  /**
+   * Once the header is first measured and stays: brings what it was left
+   * covering clear of it. The browser kept clear of a guess at its height,
+   * or of nothing, until then. The fragment's target, unless the reader
+   * has scrolled or pressed anything since the page loaded, scrolled before
+   * the scripts ran being told by the page not being where the browser
+   * landed; and what has the keyboard's focus, such as a link the reader
+   * reached by Tab before the scripts ran, so that it never lies hidden.
+   */
+  function bringClearOnce(covered: number) {
+    const landed =
+      fragment !== undefined &&
+      Math.abs(window.scrollY - fragment.landing) <= 2;
+    const target = fragment?.target;
+    if (
+      target !== undefined &&
+      bringsTargetClear(
+        target.getBoundingClientRect(),
+        covered,
+        readerActed || !landed,
+      )
+    ) {
+      target.scrollIntoView();
+    }
+    fragment = undefined;
+    const focused = document.activeElement;
+    if (
+      focused instanceof HTMLElement &&
+      focused !== document.body &&
+      header?.contains(focused) !== true
+    ) {
+      const place = focused.getBoundingClientRect();
+      // Not a whole region, such as main after the skip link, which no
+      // scroll could show whole.
+      const fits = place.height < window.innerHeight - covered;
+      if (fits && isUnderHeader(place, covered)) {
+        // Clear by its focus ring too (app.css) and a little more.
+        const room = 8;
+        window.scrollBy({
+          top: Math.floor(place.top - covered - room),
+          behavior: "instant",
+        });
+      }
+    }
   }
 
   /**
@@ -150,6 +201,18 @@
 
   $effect(() => {
     fragment = fragmentTarget();
+    const acted = () => {
+      readerActed = true;
+    };
+    const kinds = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
+    for (const kind of kinds) {
+      window.addEventListener(kind, acted, { capture: true, passive: true });
+    }
+    return () => {
+      for (const kind of kinds) {
+        window.removeEventListener(kind, acted, { capture: true });
+      }
+    };
   });
 
   $effect(() => {
@@ -157,17 +220,9 @@
     if (blockSize === undefined) return;
     const covered = stays ? blockSize : 0;
     root.style.setProperty("--page-header-stuck-size", `${String(covered)}px`);
-    if (!targetChecked) {
-      targetChecked = true;
-      const place = fragment?.target.getBoundingClientRect();
-      if (
-        fragment !== undefined &&
-        place !== undefined &&
-        bringsTargetClear(place, covered, fragment.landedTop)
-      ) {
-        fragment.target.scrollIntoView();
-      }
-      fragment = undefined;
+    if (!firstMeasureChecked) {
+      firstMeasureChecked = true;
+      bringClearOnce(covered);
     }
     return () => {
       root.style.removeProperty("--page-header-stuck-size");

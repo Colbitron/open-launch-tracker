@@ -58,11 +58,15 @@
    * Keeps a link that takes the focus clear of the headings where the
    * browser has not: Firefox, scrolling up near the page's end, left a
    * row's link under them in spite of its scroll margin. Looked at once
-   * the browser has scrolled, the frame after the focus moves.
+   * the browser has scrolled, the frame after the focus moves. Only for
+   * the keyboard's focus: a link pressed with a pointer is never moved,
+   * which would take it from under the pointer before the press ends, so
+   * that the press missed it.
    */
   function keepClearOfHeadings(event: FocusEvent) {
     const link = event.target;
     if (narrow || !(link instanceof HTMLAnchorElement)) return;
+    if (!link.matches(":focus-visible")) return;
     // A heading's cell, which is what stays in view, not the row group.
     const headings = link.closest("table")?.querySelector("thead th");
     if (headings === null || headings === undefined) return;

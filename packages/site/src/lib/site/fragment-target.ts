@@ -1,9 +1,8 @@
-// The target of the address's fragment, and whether the page's header
-// (PageHeader.svelte) should bring it clear of itself once it is measured.
-// The browser scrolls to the target before the header is measured, keeping
-// clear of the header's guessed height only, so the target can be left
-// under it; but the reader may have scrolled on since, and their place is
-// theirs.
+// What the page's header (PageHeader.svelte) brings clear of itself once it
+// is first measured. Until then the browser kept clear of a guess at its
+// height, or of nothing, so the target of the address's fragment, or what
+// already has the keyboard's focus, can be left under it; but a reader who
+// has scrolled or pressed anything since keeps their place.
 
 /**
  * The id the address's fragment names, as `location.hash` gives it, with
@@ -21,25 +20,46 @@ export function fragmentId(hash: string): string | undefined {
   }
 }
 
-/** Where a fragment's target is in the window, in CSS pixels from its top. */
-export interface TargetPlace {
+/** Where an element is in the window, in CSS pixels from its top. */
+export interface Place {
   readonly top: number;
   readonly bottom: number;
 }
 
 /**
- * Whether to scroll the target clear of the header: only where it is under
- * the header (`covered` CSS pixels from the window's top), and only where it
- * is still where the browser put it (`landedTop`, the padding the browser
- * kept clear of then and the target's own scroll margin), so that a reader
- * who has scrolled since keeps their place.
+ * Whether an element is under the header, which covers `covered` CSS pixels
+ * from the window's top: some of it is in view and its top is behind the
+ * header.
+ */
+export function isUnderHeader(place: Place, covered: number): boolean {
+  return place.bottom > 0 && place.top < covered;
+}
+
+/**
+ * Whether to scroll the fragment's target clear of the header: where it is
+ * under it, and the reader has not scrolled or pressed anything since the
+ * page loaded, which would make where they are their own choice.
  */
 export function bringsTargetClear(
-  place: TargetPlace,
+  place: Place,
   covered: number,
-  landedTop: number,
+  readerActed: boolean,
 ): boolean {
-  const under = place.bottom > 0 && place.top < covered;
-  const whereLanded = Math.abs(place.top - landedTop) <= 1;
-  return under && whereLanded;
+  return !readerActed && isUnderHeader(place, covered);
+}
+
+/**
+ * Where the browser scrolls the page to show a fragment's target, in CSS
+ * pixels from the page's top: the target's start less the padding kept
+ * clear and its own scroll margin, held between the page's top and the
+ * furthest the page scrolls, which a target near the page's end cannot
+ * reach. A page somewhere else was scrolled by the reader before the
+ * page's scripts ran.
+ */
+export function browserLanding(
+  targetStart: number,
+  keptClear: number,
+  maxScroll: number,
+): number {
+  return Math.min(Math.max(targetStart - keptClear, 0), Math.max(maxScroll, 0));
 }

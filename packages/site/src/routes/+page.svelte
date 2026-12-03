@@ -365,9 +365,10 @@
     padding-block: 3rem 2rem;
   }
 
-  /* The words keep at least two-thirds of Earth's diameter from its
-     center, where the gradient behind them is 76% navy or more: on a
-     narrower window they wrap sooner rather than come nearer. The hero is
+  /* The words keep at least 0.68 of Earth's diameter from its center,
+     clear of Earth and just past the gradient's near stop (.veil in
+     HomeEarth.svelte): on a narrower window they wrap sooner rather than
+     come nearer. The hero is
      the measure: 50% plus 24rem is Earth's center, 32rem its diameter. */
   .words {
     position: relative;

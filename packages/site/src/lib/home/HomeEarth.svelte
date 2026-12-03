@@ -5,9 +5,10 @@
 
   - the backdrop, behind the hero's words and the page's header: the sky,
     stars the page draws itself (starfield.ts), and Earth on it, with a
-    gradient of the page's navy centered on Earth, clear over Earth and
-    its edge and four-fifths navy where the words are, and at its foot a
-    fade into the plain navy of the rest of the page. It is decoration, and
+    gradient of the page's navy over both, centered on Earth, clear over
+    Earth and its edge and darkening from just short of the words to the
+    window's far side, and at its foot a fade into the plain navy of the
+    rest of the page. It is decoration, and
     hidden from assistive technology. On a wide screen Earth is beside the
     words, at the inline end; on a narrow one it is larger, centered, and
     rises at the foot of the first screen, under the words.
@@ -310,6 +311,9 @@
 <!-- Decoration, but for the live globe's canvas, which names itself once
      it is live (home-globe.ts). -->
 <div class="backdrop" bind:this={backdrop}>
+  <!-- Under the gradient (.veil), which dims the stars the farther they
+       are from Earth; none is drawn on Earth or behind any words. -->
+  <canvas class="sky" aria-hidden="true" bind:this={sky}></canvas>
   <div class="earth" bind:this={earthBox}>
     <div class="box">
       {#if picture !== undefined && pictureShown}
@@ -349,9 +353,6 @@
     <!-- The keyboard's focus on the live globe, drawn over the gradient. -->
     <div class="focus-ring" aria-hidden="true"></div>
   </div>
-  <!-- Over the gradient, so that the stars keep their own brightness;
-       none is drawn on Earth or behind any words. -->
-  <canvas class="sky" aria-hidden="true" bind:this={sky}></canvas>
   <div class="fade"></div>
 </div>
 
@@ -486,21 +487,24 @@
     font-size: 0.75rem;
   }
 
-  /* The page's navy laid over the backdrop and Earth's square, under the
-     stars (the canvas, .sky), by distance from Earth's center in
-     Earth diameters: none to 0.51, Earth and its thin blue edge; then 55%
-     at 0.57, 76% at 0.66 and 80% from 1.3 on. Words stay at least 0.68
-     from the center, where it is 76% or more (the page's .words); their contrast was measured
-     over the brightest picture and the live globe. */
+  /* The page's navy laid over the stars (the canvas, .sky) and Earth's
+     square, by distance from Earth's center in Earth diameters: none to
+     0.51, Earth and its thin blue edge; 20% at 0.57; 35% at 0.62, just
+     short of the words, which keep at least 0.68 (the page's .words); and
+     on to 90% at 2.4, past the far side of a wide window, so that the
+     stars dim the farther they are from Earth. The maintainer set these
+     stops on 2026-12-02. No star is drawn behind words, so every word is
+     on plain navy whatever the gradient; their contrast was measured over
+     the picture and the live globe. */
   .veil {
     position: absolute;
     inset: -200vmax;
     background-image: radial-gradient(
       circle at center,
       rgb(6 10 19 / 0) calc(var(--earth-d) * 0.51),
-      rgb(6 10 19 / 0.55) calc(var(--earth-d) * 0.57),
-      rgb(6 10 19 / 0.76) calc(var(--earth-d) * 0.66),
-      rgb(6 10 19 / 0.8) calc(var(--earth-d) * 1.3)
+      rgb(6 10 19 / 0.2) calc(var(--earth-d) * 0.57),
+      rgb(6 10 19 / 0.35) calc(var(--earth-d) * 0.62),
+      rgb(6 10 19 / 0.9) calc(var(--earth-d) * 2.4)
     );
   }
 

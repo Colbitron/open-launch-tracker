@@ -9,12 +9,11 @@
 // place, so a visit, a reload or a wider window shows the same sky, and a
 // larger window has more stars, not larger ones. Nothing moves.
 //
-// The canvas lies over the page's gradient, so that the stars keep their
-// own brightness: under it, as the old picture was, a star where the
-// words are could show at most a fifth of its brightness. No star is
-// drawn on Earth or behind any words, which is what keeps every word's
-// contrast. The maintainer chose this sky, the densest and brightest of
-// three tried, on 2026-12-02.
+// The canvas lies under the page's gradient, which dims the stars the
+// farther they are from Earth. No star is drawn on Earth or behind any
+// words, which is what keeps every word's contrast. The maintainer chose
+// this sky, the densest and brightest of three tried, and the gradient
+// over it, on 2026-12-02.
 
 /** How the sky looks. */
 export const SKY = {

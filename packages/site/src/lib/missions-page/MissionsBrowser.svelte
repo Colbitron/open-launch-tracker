@@ -728,12 +728,17 @@
     margin-block-start: var(--space-xl);
   }
 
-  /* The filters stay in view beside the table as it scrolls, and scroll
-     within themselves where they are taller than the window. */
+  /* The filters stay in view beside the table as it scrolls, under the
+     page's header where it stays (PageHeader.svelte), and scroll within
+     themselves where they are taller than the window leaves them. */
   .side {
     position: sticky;
-    inset-block-start: var(--space-m);
-    max-block-size: calc(100svh - 2 * var(--space-m));
+    inset-block-start: calc(
+      var(--page-header-stuck-size, 0px) + var(--space-m)
+    );
+    max-block-size: calc(
+      100svh - var(--page-header-stuck-size, 0px) - 2 * var(--space-m)
+    );
     overflow-y: auto;
     overscroll-behavior: contain;
     /* Room for a focused box's ring inside the scrolling edge. */

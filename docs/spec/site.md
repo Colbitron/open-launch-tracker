@@ -49,7 +49,7 @@ Every mission has a text view, so the information does not depend on the 3D view
 - Amber, `#f2b666`, is for what the globe draws of a vehicle's position, its marker and the part of its trajectory flown, and for the marks that stand for a marker in the page's lists and keys. It is never used for a link or a button, so a marker is never read as one.
 - Headings are in Archivo, under the SIL Open Font License, as a subset the site serves itself. It is never loaded from Google or any other host. Running text is in the viewer's own interface typeface.
 - A decorative sky, space and Earth drawn behind a page's content, is for the home page alone. Every other page's content sits on plain navy. The 3D view of a globe page is the page's subject, not such a sky, and this rule does not touch it.
-- Text pages, the Missions page and the home page have a header across the page with the site's name, its navigation (Missions, About, FAQ and Status) and the settings. The header does not show a countdown. The mission page keeps the site name's box over the globe.
+- Text pages, the Missions page and the home page have a header across the page with the site's name and its navigation (Missions, About, FAQ and Status), and no settings. It stays at the top of the window as the page scrolls (the maintainer's words of 2026-12-02: "Let's also make the nav sticky."), on the page's navy, so it stays readable over whatever passes under it; at the top of the home page on a wide screen, with nothing under it, the sky shows through it as before, and its look changes at once, with no animation and no move of the layout. Where it would cover more than a quarter of the window's height, as on a small phone at a large text size, where it wraps onto several lines, it scrolls away with the page instead. A link to a part of a page, the skip link and the keyboard's focus land clear of it. The header does not show a countdown. The mission page keeps the site name's box over the globe, with the settings.
 
 ## Accessibility
 
@@ -64,7 +64,7 @@ The interface around the globe meets WCAG AA: keyboard operation, contrast, scre
 
 ## Units and times
 
-Metric by default, with an imperial switch. Times are shown in the viewer's local time and in UTC. A time of day that counts from a T-zero known only to the minute is shown to the minute, with a note saying so; times on the mission clock keep their seconds, since it counts from liftoff.
+Metric by default, with an imperial switch in the settings on the mission page, the only place the switch is (the maintainer's words of 2026-12-02: "I also don't think we need the settings to switch from imperial to metric—it doesn't seem like that would do anything outside of a replay/mission page."). The home page's altitude chart follows the same stored choice, so it shows miles only once a viewer has chosen imperial on a mission page. Times are shown in the viewer's local time and in UTC. A time of day that counts from a T-zero known only to the minute is shown to the minute, with a note saying so; times on the mission clock keep their seconds, since it counts from liftoff.
 
 ## Analytics and privacy
 

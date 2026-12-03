@@ -48,6 +48,76 @@
 
   const t = getTranslator();
 
+  /**
+   * How tall the headings are, in CSS pixels: what a row's link keeps
+   * clear of, below the page's header, when it takes the focus.
+   */
+  let headingsSize = $state(0);
+
+  /**
+   * How the reader last moved the focus: by the keyboard, from a key's
+   * press until a pointer's, or by a pointer, from a pointer's press until
+   * a key's; and whether a pointer's button is down. Kept here rather than
+   * read from :focus-visible, which a browser set to show every focus ring
+   * (Firefox's browser.display.show_focus_rings) matches for a pointer too.
+   */
+  let lastInput: "keyboard" | "pointer" | undefined;
+  let pointerDown = false;
+
+  $effect(() => {
+    const onKey = () => {
+      lastInput = "keyboard";
+    };
+    const onPointerDown = () => {
+      lastInput = "pointer";
+      pointerDown = true;
+    };
+    const onPointerUp = () => {
+      pointerDown = false;
+    };
+    const options = { capture: true, passive: true };
+    window.addEventListener("keydown", onKey, options);
+    window.addEventListener("pointerdown", onPointerDown, options);
+    window.addEventListener("pointerup", onPointerUp, options);
+    window.addEventListener("pointercancel", onPointerUp, options);
+    return () => {
+      window.removeEventListener("keydown", onKey, options);
+      window.removeEventListener("pointerdown", onPointerDown, options);
+      window.removeEventListener("pointerup", onPointerUp, options);
+      window.removeEventListener("pointercancel", onPointerUp, options);
+    };
+  });
+
+  /**
+   * Keeps a link that takes the focus clear of the headings where the
+   * browser has not: Firefox, scrolling up near the page's end, left a
+   * row's link under them in spite of its scroll margin. Looked at once
+   * the browser has scrolled, the frame after the focus moves. Only for
+   * the keyboard's focus: a link pressed with a pointer is never moved,
+   * which would take it from under the pointer before the press ends, so
+   * that the press missed it.
+   */
+  function keepClearOfHeadings(event: FocusEvent) {
+    const link = event.target;
+    if (narrow || !(link instanceof HTMLAnchorElement)) return;
+    if (lastInput !== "keyboard" || pointerDown) return;
+    // A heading's cell, which is what stays in view, not the row group.
+    const headings = link.closest("table")?.querySelector("thead th");
+    if (headings === null || headings === undefined) return;
+    requestAnimationFrame(() => {
+      if (document.activeElement !== link || pointerDown) return;
+      // The room the scroll margin keeps above the link besides the
+      // headings: its focus ring and a little more.
+      const room =
+        parseFloat(getComputedStyle(link).scrollMarginBlockStart) -
+        headingsSize;
+      const top = link.getClientRects()[0]?.top;
+      if (top === undefined) return;
+      const short = headings.getBoundingClientRect().bottom + room - top;
+      if (short > 0.5) window.scrollBy({ top: -short, behavior: "instant" });
+    });
+  }
+
   const COLUMNS = [
     { column: "mission", heading: "missions.columns.mission" },
     { column: undefined, heading: "missions.columns.state" },
@@ -109,13 +179,13 @@
   </tr>
 {/snippet}
 
-<table>
+<table style:--headings-size="{headingsSize}px" onfocusin={keepClearOfHeadings}>
   <caption class="visually-hidden">
     {t("missions.caption", {
       order: t(`missions.sort.${view.sort}.${view.order}`),
     })}
   </caption>
-  <thead>
+  <thead bind:offsetHeight={headingsSize}>
     <tr>
       {#each COLUMNS as { column, heading } (heading)}
         {#if column === undefined || narrow}
@@ -190,10 +260,12 @@
     text-align: start;
   }
 
+  /* The headings stay in view as the rows scroll, under the page's header
+     where it stays (PageHeader.svelte). */
   thead th {
     position: sticky;
     z-index: 1;
-    inset-block-start: 0;
+    inset-block-start: var(--page-header-stuck-size, 0px);
     padding: 0;
     border-block-end: 1px solid var(--color-control-edge);
     background-color: var(--color-space);
@@ -277,6 +349,16 @@
     padding-inline: 0 var(--space-s);
     border-block-end: 1px solid var(--color-border);
     vertical-align: baseline;
+  }
+
+  /* A link that takes the focus is scrolled clear of the headings, which
+     stay in view under the page's header, with its focus ring (app.css,
+     0.125rem wide and as far out) and a little room: the browser keeps it
+     clear of the header itself (PageHeader.svelte). */
+  tbody a {
+    scroll-margin-block-start: calc(
+      var(--headings-size, 0px) + 0.25rem + var(--space-xs)
+    );
   }
 
   .mission a {

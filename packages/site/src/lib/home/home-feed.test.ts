@@ -301,7 +301,7 @@ test("drops a list answer that a later read has overtaken, and one that arrives 
 
 test("the lead's loader follows the lead: moved to a new one, the old one's late answer ignored, and given up when the lead is not Upcoming", async () => {
   const late = waiting();
-  serve(
+  const requests = serve(
     () =>
       new Map<string, Served>([
         ["missions/b/mission.json", missionFileOf("b")],
@@ -335,12 +335,16 @@ test("the lead's loader follows the lead: moved to a new one, the old one's late
   await vi.advanceTimersByTimeAsync(0);
   expect(JSON.stringify(feed.view(Date.now()))).toBe(before);
 
-  // The list says A has ended: no loader state is shown for it.
+  // The list says A has ended: no loader state is shown for it, and the
+  // loader reads none of its files again.
   missions = [{ ...upcoming("a", START - DAY), lifecycleState: "Ended" }];
   await vi.advanceTimersByTimeAsync(MINUTE);
   const view = feed.view(Date.now());
   expect(view.home?.lead.kind).toBe("ended");
   expect(view.lead).toBeUndefined();
+  const read = total(requests);
+  await vi.advanceTimersByTimeAsync(2 * MINUTE);
+  expect(total(requests)).toBe(read);
   feed.stop();
 });
 
@@ -502,7 +506,18 @@ const elsewhere = {
   },
 };
 
+/** The status file counted, of a newer version than this build reads. */
+const newer = JSON.stringify({
+  ...(JSON.parse(serializeStatusFile(counted)) as object),
+  version: 2,
+});
+
 const ROWS: readonly Row[] = [
+  {
+    name: "counting, days ahead, outside its live window",
+    steps: [{ listed: START + 2 * DAY, status: countingTo(START + 2 * DAY) }],
+    shown: { kind: "next", tZeroMs: START + 2 * DAY, note: undefined },
+  },
   {
     name: "counting, in its live window",
     steps: [{ listed: T45, status: counted }],
@@ -577,6 +592,18 @@ const ROWS: readonly Row[] = [
       problem: { kind: "inconsistent" },
       recovery: { kind: "try-again", trying: false, tried: false },
     },
+  },
+  {
+    name: "a status file newer than this build: Reload this page",
+    steps: [
+      { listed: T45, status: counted },
+      {
+        listed: T45,
+        status: counted,
+        files: { "missions/flight/status.json": newer },
+      },
+    ],
+    shown: { tell: "reload", recovery: { kind: "reload" } },
   },
   {
     name: "lifted off a minute ago by its files, the list still Upcoming: live",

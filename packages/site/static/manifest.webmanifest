@@ -1,7 +1,7 @@
 {
   "name": "Open Launch Tracker",
-  "short_name": "Launch Tracker",
-  "start_url": "/",
+  "short_name": "OL Tracker",
+  "start_url": "./",
   "display": "browser",
   "theme_color": "#060a13",
   "background_color": "#060a13",

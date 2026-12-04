@@ -171,7 +171,6 @@ describe("the trajectory builder", () => {
         ).toEqual([]);
       }
     },
-    30_000,
   );
 
   test("gives vehicles flying together the same path until they separate", () => {

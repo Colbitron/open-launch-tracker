@@ -160,7 +160,6 @@ test.each(["nrol97", "roman"])(
       expect(tailFirst(boostbackEnd + EASE_SECONDS)).toBeGreaterThan(0.999);
     }
   },
-  30_000,
 );
 
 test("over Roman, the second stage stays on the center core's nose, pointing as it does, as the side boosters leave", async () => {

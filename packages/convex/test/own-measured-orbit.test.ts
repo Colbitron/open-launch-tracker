@@ -180,7 +180,7 @@ describe("a flown mission's own measured orbit", () => {
     // Nothing changed since: the next publish writes nothing.
     const again = await publish("sl-10-42");
     expect(again.outcome).toBe("unchanged");
-  }, 60_000);
+  });
 
   test("Starship Flight 15, whose record names no launch of its own, reads no measured orbit and is published as before", async () => {
     await convex.mutation(internal.missionSettings.seedFromFile, {});
@@ -218,5 +218,5 @@ describe("a flown mission's own measured orbit", () => {
     expect(trajectoryKeys("starship-flight-15")).toEqual([
       "v1/missions/starship-flight-15/trajectories-1-0f47e55a729069.json",
     ]);
-  }, 60_000);
+  });
 });

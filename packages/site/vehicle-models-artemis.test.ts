@@ -524,4 +524,4 @@ test("far out, Orion points along its velocity in the inertial frame, not the tu
   )?.nose;
   expect(degreesBetween(nose ?? [0, 0, 0], inSpace)).toBeLessThan(0.01);
   expect(degreesBetween(nose ?? [0, 0, 0], velocityMPerS)).toBeGreaterThan(90);
-}, 30_000);
+});

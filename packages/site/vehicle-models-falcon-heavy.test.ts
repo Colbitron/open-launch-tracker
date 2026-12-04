@@ -225,7 +225,7 @@ test("over Roman, the second stage stays on the center core's nose, pointing as 
       );
     }
   }
-}, 30_000);
+});
 
 test("Roman, alone once deployed, keeps its solar array to the Sun and its telescope square to the Sun line, on its way out and at L2", async () => {
   const trajectory = (await trajectoriesOf("roman")).find(
@@ -285,4 +285,4 @@ test("Roman, alone once deployed, keeps its solar array to the Sun and its teles
     // NASA: pitch 54° to 126° from the Sun; the pose is the middle.
     expect(degreesBetween(pose.nose, sunWay)).toBeCloseTo(90, 0);
   }
-}, 30_000);
+});

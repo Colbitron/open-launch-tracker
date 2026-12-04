@@ -163,7 +163,7 @@ test("over Starlink Group 10-42, the Falcon 9 booster flies tail first from sepa
       );
     }
   }
-}, 30_000);
+});
 
 test("the mission records' vehicles get their models: Starlink Group 10-42 both Falcon 9 models, NROL-97 and Roman Falcon Heavy's four, Roman its own, each fairing going at its separation", () => {
   // Read from the hand-written records, so that a vehicle renamed there

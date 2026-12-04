@@ -280,7 +280,7 @@ describe("publishNow", () => {
     // Once the list has landed, the next publish skips it again.
     const settled = await publishNow("nrol97");
     expect(settled.files.map(({ kind }) => kind)).not.toContain("missionList");
-  }, 60_000);
+  });
 
   test("keeps every entry in a table of its own, which gives the list every mission's document gives, byte for byte, and is built from them when empty", async () => {
     await convex.mutation(internal.missionSettings.seedFromFile, {});
@@ -383,7 +383,7 @@ describe("publishNow", () => {
       reviewed: true,
     });
     expect(entryOf("roman")).not.toHaveProperty("rocket");
-  }, 30_000);
+  });
 
   test("never stores an entry with only some of its rocket, launch site and reviewed, which the list's reader would refuse", async () => {
     await convex.mutation(internal.missionSettings.seedFromFile, {});
@@ -430,7 +430,7 @@ describe("publishNow", () => {
     expect(statusOf("roman").lifecycleState).toBe("Ended");
     // The same lifecycle, decided again in other words: nothing to publish.
     expect((await end("End it, as I said")).publish.needed).toBe(false);
-  }, 30_000);
+  });
 
   test("after a first publish that stopped once its status file was begun, the command says a publish is needed", async () => {
     await convex.mutation(internal.missionSettings.seedFromFile, {});
@@ -690,7 +690,7 @@ describe("publishNow", () => {
       expect((await publishNow("roman")).outcome).toBe("unchanged");
       expect((await change("end", "Ended")).publish.needed).toBe(false);
     });
-  }, 30_000);
+  });
 
   test("the command says an end still to come takes effect only at a publish after it, whatever its answer", async () => {
     await convex.mutation(internal.missionSettings.seedFromFile, {});
@@ -715,7 +715,7 @@ describe("publishNow", () => {
     const again = await end("End it in an hour, as I said");
     expect(again.publish.needed).toBe(false);
     expect(again.publish.reason).toContain("still to come");
-  }, 30_000);
+  });
 
   test("numbers revisions from what the store says was published, and records a superseded trajectory file as due for removal", async () => {
     await publishNow("nrol97");

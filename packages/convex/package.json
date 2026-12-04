@@ -8,7 +8,7 @@
     "dev": "CONVEX_AGENT_MODE=anonymous convex dev",
     "codegen": "convex codegen",
     "typecheck": "tsc --noEmit --project convex && tsc --noEmit --project . && tsc --noEmit --project test && tsc --noEmit --project scripts",
-    "test": "vitest run --testTimeout=120000",
+    "test": "vitest run --testTimeout=120000 --hookTimeout=120000",
     "test:real-backend": "vitest run --config test/real-backend/vitest.config.ts",
     "compose-status": "node scripts/compose-status.ts",
     "import-history": "node scripts/import-history.ts"

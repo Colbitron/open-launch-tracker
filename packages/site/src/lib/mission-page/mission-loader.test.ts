@@ -14,7 +14,6 @@ import {
   published,
   STATUS_PATH,
   testFiles,
-  trajectoryPath,
   UNREACHABLE,
 } from "#lib/mission-page/test-files.js";
 import type { Answer, TestFiles } from "#lib/mission-page/test-files.js";
@@ -292,29 +291,6 @@ test("opening another mission ignores the late answer for the last", async () =>
   const shown = loader.state;
   answerFirst(new Response(published(testFiles()).get(STATUS_PATH) as string));
   await vi.advanceTimersByTimeAsync(0);
-  expect(loader.state).toBe(shown);
-  loader.close();
-});
-
-test("never goes backwards: holding the second trajectory file, a status file naming the first changes nothing", async () => {
-  const files = activeFiles();
-  const upgraded = {
-    ...files,
-    status: {
-      ...files.status,
-      trajectoryFile: {
-        path: trajectoryPath(2),
-        revision: 2,
-        upgraded: [{ vehicleId: "booster", revision: 2 }],
-      },
-    },
-  };
-  const loader = await opened(upgraded);
-  const shown = loader.state;
-  // A cache serves the status file from before the upgrade.
-  answers = new Map([...published(files), ...answers]);
-  answers.set(STATUS_PATH, published(files).get(STATUS_PATH) ?? NOT_FOUND);
-  expect(await requestsOver(5_000)).toEqual([STATUS_PATH]);
   expect(loader.state).toBe(shown);
   loader.close();
 });

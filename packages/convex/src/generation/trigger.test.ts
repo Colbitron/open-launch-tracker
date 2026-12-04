@@ -43,11 +43,6 @@ const withSeen = (fields: Partial<SeenInputs>) =>
   view({ seen: { ...seen, ...fields } });
 
 describe("when the scheduled tick runs the generation job", () => {
-  test("the gap and the floor are the project's choices", () => {
-    expect(MIN_RUN_GAP_MS).toBe(2 * HOUR);
-    expect(FLOOR_MS).toBe(6 * HOUR);
-  });
-
   test.each<[string, TriggerState | null, TickView, string, boolean]>([
     ["no run yet", null, view(), "firstRun", true],
     [

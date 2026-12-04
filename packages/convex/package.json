@@ -14,7 +14,6 @@
     "compose-status": "node scripts/compose-status.ts",
     "import-history": "node scripts/import-history.ts",
     "interpret-countdown-export": "node scripts/interpret-countdown-export.ts",
-    "measure-cache": "node scripts/measure-cache.ts",
     "run-generation": "node scripts/run-generation.ts"
   },
   "dependencies": {

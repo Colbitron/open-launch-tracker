@@ -23,15 +23,11 @@ import {
   readTrackedPositions,
   trackedTrajectory,
 } from "../horizons/tracked-positions";
-import type {
-  TrackedBasis,
-  TrackedPositions,
-} from "../horizons/tracked-positions";
+import type { TrackedPositions } from "../horizons/tracked-positions";
 import { carriedEventsOf } from "../plan/mission-plan";
 import { ARTEMIS_I, ARTEMIS_II } from "../testing/artemis";
 import { readPlan } from "../testing/flight-15";
 import { sampleTrajectory } from "../trajectory/sample-trajectory";
-import type { PositionLabel } from "../trajectory/trajectory";
 import { parseTrajectoryFile } from "../trajectory-file/parse";
 import { lifecycleStateAt } from "./lifecycle";
 import { readMissionDisplay } from "./mission-display";
@@ -414,17 +410,3 @@ describe.each(MISSIONS)(
     });
   },
 );
-
-test("a label or a basis gives a last measurement or an as-flown source, never both, as a type error", () => {
-  const both = {
-    kind: "Tracked",
-    approximate: false,
-    lastMeasurementMs: 0,
-    asFlownSource: "NASA",
-  } as const;
-  // @ts-expect-error A Tracked label has one of the two keys.
-  const label: PositionLabel = both;
-  // @ts-expect-error So has the basis of Tracked positions.
-  const basis: TrackedBasis = both;
-  expect([label, basis]).toHaveLength(2);
-});

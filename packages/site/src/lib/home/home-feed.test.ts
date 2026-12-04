@@ -20,9 +20,6 @@ import { createHomeFeed } from "#lib/home/home-feed.js";
 import type { HomeFeed, HomeReaders } from "#lib/home/home-feed.js";
 import { leadDisplay } from "#lib/home/lead-display.js";
 import type { LeadDisplay } from "#lib/home/lead-display.js";
-import flyingAndReplays from "#lib/home/FlyingAndReplays.svelte?raw";
-import en from "#lib/messages/en.json";
-import homePage from "../../routes/+page.svelte?raw";
 import { readAltitudeLines } from "#lib/home/read-home.js";
 import type { AltitudeLine } from "#lib/home/read-home.js";
 import { liveStateStatus } from "#lib/mission-page/live-state-files.js";
@@ -717,25 +714,4 @@ test("without its files: an Upcoming lead is shown loading, an Active one with i
     tZeroMs: roman.tZeroMs,
     showsPad: false,
   });
-});
-
-// temporary: steers the 2026-12-01 home page decisions; remove at the
-// next milestone.
-test("no line says why the lead leads, and no link says whether a mission opens live or in replay", () => {
-  // The maintainer's word on staging, 2026-12-01: "Better to not say
-  // anything about it I think." Every link to a mission is its name or
-  // "Open the mission".
-  const home: Record<string, unknown> = en.home;
-  for (const gone of [
-    "nextAppears",
-    "nextAppearsNamed",
-    "viewLive",
-    "openReplay",
-  ]) {
-    expect(Object.keys(home)).not.toContain(gone);
-  }
-  expect(home.openMission).toBe("Open the mission");
-  for (const source of [flyingAndReplays, homePage]) {
-    expect(source).not.toMatch(/home\.(nextAppears|viewLive|openReplay)/u);
-  }
 });

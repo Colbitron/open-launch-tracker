@@ -19,7 +19,7 @@
 // line is the function, its arguments and FDLIBM's result, each number as
 // its IEEE 754 bits in hexadecimal, then what the case is. A lasting test.
 
-import { describe, expect, test } from "vitest";
+import { expect, test } from "vitest";
 import {
   acos,
   asin,
@@ -379,12 +379,9 @@ const CASES = VECTORS.trim()
     throw new Error(`math-golden: no function "${name}": ${line}`);
   });
 
-describe("the flight model's FDLIBM ports", () => {
-  test("are held to FDLIBM's own results at 295 arguments", () => {
-    expect(CASES).toHaveLength(295);
-  });
-
-  test.each(CASES)("give FDLIBM's result for %s", (_what, own, fdlibm) => {
-    expect(own).toBe(fdlibm);
-  });
+test("the flight model's FDLIBM ports give FDLIBM's own results, bit for bit, at all 295 arguments", () => {
+  expect(CASES).toHaveLength(295);
+  expect(
+    CASES.filter(([, own, fdlibm]) => own !== fdlibm).map(([what]) => what),
+  ).toEqual([]);
 });

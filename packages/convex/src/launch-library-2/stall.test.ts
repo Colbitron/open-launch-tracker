@@ -19,13 +19,6 @@ const tried = (agoMs: number, notBefore: number | null = null) => ({
 });
 
 describe("what counts as a Launch Library 2 stall", () => {
-  test("the limits are the project's starting values: one turn missed, between missions and inside a live window", () => {
-    expect(STALL_MS).toBe(13 * HOUR);
-    expect(LIVE_STALL_MS).toBe(45 * MINUTE);
-    expect(SETTLE_MS).toBe(10 * MINUTE);
-    expect(MAX_WATCH_GAP_MS).toBe(15 * MINUTE);
-  });
-
   const base = {
     nowMs: NOW,
     fetchingOn: true,

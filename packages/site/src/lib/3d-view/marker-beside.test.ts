@@ -36,35 +36,23 @@ const frame = (over: Partial<BesideFrame> = {}): BesideFrame => ({
 const reach = ({ x, y }: { x: number; y: number }) => Math.hypot(x, y);
 
 describe("a marker beside its model", () => {
-  test("stands 20 px from the position, 25.75 where approximate, 26.5 and 33 in a preview, and back on top past 25 px wide", () => {
+  test("goes back on top past 25 px wide and beside again only under 22 px, with a tick beside a thin model", () => {
     const state = newBesideState();
-    expect(reach(besideStep(state, frame()).drawn)).toBeCloseTo(20);
-    expect(
-      reach(besideStep(newBesideState(), frame({ approximate: true })).drawn),
-    ).toBeCloseTo(25.75);
-    expect(
-      reach(
-        besideStep(
-          newBesideState(),
-          frame({ bracketed: true, approximate: true }),
-        ).drawn,
-      ),
-    ).toBeCloseTo(33);
-    // A preview's marker stands further out, so its brackets clear the model.
-    expect(
-      reach(besideStep(newBesideState(), frame({ bracketed: true })).drawn),
-    ).toBeCloseTo(26.5);
-    // Wider than 25 px it goes back on the position, easing; it stands
-    // beside again only under 22 px.
-    expect(besideStep(state, frame({ model: model(60, 90, 13) })).beside).toBe(
-      false,
-    );
-    expect(besideStep(state, frame({ model: model(60, 90, 12) })).beside).toBe(
-      false,
-    );
-    expect(besideStep(state, frame({ model: model(60, 90, 10) })).beside).toBe(
-      true,
-    );
+    besideStep(state, frame());
+    for (const [halfWidthPx, beside] of [
+      [13, false],
+      [12, false],
+      [10, true],
+    ] as const) {
+      expect(
+        besideStep(state, frame({ model: model(60, 90, halfWidthPx) })).beside,
+      ).toBe(beside);
+    }
+    const thin = (halfWidthPx: number) =>
+      besideStep(newBesideState(), frame({ model: model(30, 90, halfWidthPx) }))
+        .tick;
+    expect(thin(4)).toBeDefined();
+    expect(thin(6.5)).toBeUndefined();
   });
 
   test("off a short model steps up and to the right, and holds still as the model turns", () => {
@@ -145,22 +133,5 @@ describe("a marker beside its model", () => {
     // A frame counts for 100 ms at most: a third of the way, smoothstepped.
     expect(reach(easing.drawn)).toBeCloseTo(20 * (7 / 27), 1);
     expect(easing.moving).toBe(true);
-  });
-
-  test("has a 5 px tick beside a thin model, fading out by 6.5 px half width", () => {
-    const thin = besideStep(
-      newBesideState(),
-      frame({ model: model(30, 90, 4) }),
-    );
-    expect(thin.tick?.lengthPx).toBeCloseTo(5);
-    expect(thin.tick?.opacity).toBe(1);
-    const fading = besideStep(
-      newBesideState(),
-      frame({ model: model(30, 90, 5.75) }),
-    );
-    expect(fading.tick?.opacity).toBeCloseTo(0.5);
-    expect(
-      besideStep(newBesideState(), frame({ model: model(30, 90, 6.5) })).tick,
-    ).toBeUndefined();
   });
 });

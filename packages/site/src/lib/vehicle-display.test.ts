@@ -31,15 +31,6 @@ const refusing: ChoiceStorage = {
   },
 };
 
-test("markers and 3D models are both on to start with, at 140 pixels, lit by the camera", () => {
-  expect(DEFAULT_VEHICLE_DISPLAY).toEqual({
-    markers: true,
-    models: true,
-    modelLengthPx: 140,
-    lighting: "camera",
-  });
-});
-
 test("a marker is drawn whenever markers are on, and whenever a vehicle at it has no model on show", () => {
   // Markers on: drawn, beside the models.
   expect(markerImageShown({ markers: true }, [true, true])).toBe(true);

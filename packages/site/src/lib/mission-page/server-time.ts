@@ -96,8 +96,7 @@ export interface ServerClock {
  * moves toward the lower bound: a fifth. A page 4 seconds behind, from a
  * cache's `Age`, catches up in 20 seconds, its mission clock running at
  * 1.2 times real time, a second every 833 ms; a running replay runs at 1.2
- * times its speed meanwhile. Whether to catch up so, or to step at once,
- * is not yet decided (docs/spec/live-mode.md, "How it works").
+ * times its speed meanwhile (docs/spec/live-mode.md, "How it works").
  */
 export const CATCH_UP_RATE = 0.2;
 

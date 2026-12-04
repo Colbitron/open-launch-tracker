@@ -1,8 +1,9 @@
 // Rules 1 and 2 of "Launch direction and target orbit"
 // (docs/spec/flight-model.md) for a generated record, in order: "Use the
 // most recent similar mission that has measured orbit data: same pad and
-// same mission family, such as the same Starlink group." and "Otherwise
-// use the table of known orbits in the data folder." An Upcoming Falcon 9
+// same mission family, such as the same Starlink group, launched no more
+// than 90 days before it." and "Otherwise use the table of known orbits in
+// the data folder." An Upcoming Falcon 9
 // mission gets a launch direction, a target orbit and planned end points
 // for its booster and second stage, with their sources, from the similar
 // launch's measured orbit or from the table's row, and is built to them;

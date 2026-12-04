@@ -58,7 +58,7 @@ In practice callers use `publishMission`, which does all of this for every vehic
 
 ## Same bytes in every runtime
 
-The same inputs give the same published bytes in Node, where the tests and the site's build run, and in Convex's runtime, where the publisher runs. ECMAScript fixes the result of `+`, `-`, `*`, `/` and `Math.sqrt`, but leaves `Math.sin`, `Math.cos`, `**` and the other elementary functions to each engine, and those once differed by a bit between Node and Convex. So:
+The same inputs give the same published bytes in Node, where the tests and the site's build run, and in Convex's runtime, where the publisher runs. ECMAScript fixes the result of `+`, `-`, `*`, `/` and `Math.sqrt`, but leaves `Math.sin`, `Math.cos`, `**` and the other elementary functions to each engine, and those once differed by a bit between Node and Convex. So ([ADR 0007](../../docs/adr/0007-same-bytes-in-every-runtime.md)):
 
 - `src/math/math.ts` is a line-by-line port of [FDLIBM](https://netlib.org/fdlibm/) 5.3 (with one `atan2` fix from FreeBSD's msun), built only from exactly specified operations. It keeps FDLIBM's license notices as a legal comment, which the site's build keeps in every browser chunk that holds the port and checks word for word (`packages/site/third-party-notices.ts`).
 - A lint rule in `eslint.config.js` refuses, in `src/` outside the tests, every `Math` function ECMAScript leaves to the engine, `Math.random`, and `**`.

@@ -87,8 +87,7 @@ export const missionList = internalQuery({
 
 /**
  * One page of the whole stored mission list, unlisted entries too, for the
- * launch matching, which must be given every mission a launch could name
- * ("Matching a launch to a SpaceX mission" in the package README).
+ * launch matching, which must be given every mission a launch could name.
  * `readInFull` is false when the store whose content this is was of an
  * answer read only partly (its `storedSha256` is set only for one read in
  * full), so that entries left out of it may be missing.

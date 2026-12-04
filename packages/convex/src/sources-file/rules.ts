@@ -1,7 +1,7 @@
 /**
  * The rules of the sources file, `v1/sources.json`: when each source last
- * answered, for the site's status page (README.md, "The sources file").
- * Pure: convex/sourcesFile.ts stores what these return and writes the file.
+ * answered, for the site's status page. Pure: convex/sourcesFile.ts stores
+ * what these return and writes the file.
  *
  * What is kept. One small document for each source holds its record: when
  * it last gave an answer that read, when its job last found nothing to ask
@@ -50,9 +50,8 @@ const MINUTE_MS = 60_000;
 /**
  * How long a note waits for others before its write: 5 minutes. The status
  * page's judgment allows for it (packages/site/src/lib/source-state.ts,
- * `STATUS_PAGE_LAG_MS`), so a source read on time is never called late
- * for it. Shorter, the file is written more often for the same news
- * (README.md, "Its cost on the free plan" under "The sources file").
+ * `STATUS_PAGE_LAG_MS`), so a source read on time is never called late for
+ * it. Shorter, the file is written more often for the same news.
  */
 export const GATHER_MS = 5 * MINUTE_MS;
 
@@ -76,7 +75,7 @@ export const NOTE_STEP_MS = 5 * MINUTE_MS;
  * a write as any note does, about every 10 minutes while the countdown
  * file is read, and a write that fails then is not retried either, until
  * one succeeds. So a failing month costs no more writes than a working
- * one (README.md, "Its cost on the free plan" under "The sources file").
+ * one.
  */
 export const RETRY_DELAYS_MS: readonly number[] = [1, 2, 5, 10].map(
   (minutes) => minutes * MINUTE_MS,

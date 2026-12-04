@@ -156,9 +156,9 @@ const bstar = finiteNumber();
  * would lie below the surface is reported too.
  *
  * An empty list is a shape change. CelesTrak answers a query with no data
- * with an HTTP 404 whose body is the text "No GP data found" (seen on
- * 2026-11-17), and the fetcher must never hand an answer that is not a
- * success to this reader: see the package README. A CSV answer is read
+ * with an HTTP 404 whose body is the text "No GP data found", and the
+ * fetcher must never hand an answer that is not a
+ * success to this reader. A CSV answer is read
  * through `csvRecords` (csv.ts) first.
  */
 export function readCelesTrakOrbitData(

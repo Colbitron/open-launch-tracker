@@ -4,8 +4,7 @@
  * paused, the replay speed, the view center and the camera's zoom and angle
  * about it. The mission page keeps it
  * as the viewer goes (ShownMission.svelte) and reads it when the mission is
- * next shown. The rules are here, as plain functions with tests; the README's
- * "Coming back to a mission" gives the reasons.
+ * next shown. The rules are here, as plain functions with tests.
  *
  * What is stored: one item in the browser's sessionStorage, under the key
  * "open-launch-tracker:places-left", holding at most

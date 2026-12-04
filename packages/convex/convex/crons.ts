@@ -24,11 +24,10 @@ crons.interval(
   {},
 );
 
-// Plans the Launch Library 2 reads: each query twice a day between missions
-// and twice an hour inside a live window (README.md, "Cadence, and the
-// hourly limit"), never more
-// than the hourly limit allows. It does nothing, touching nothing, while fetching is off
-// (LAUNCH_LIBRARY_2_FETCHING), and nothing while the source is stopped.
+// Plans the Launch Library 2 reads: each query twice a day between missions and twice an
+// hour inside a live window, never more than the hourly limit allows. It does nothing,
+// touching nothing, while fetching is off (LAUNCH_LIBRARY_2_FETCHING), and nothing while
+// the source is stopped.
 crons.interval(
   "plan Launch Library 2 reads",
   { minutes: 5 },
@@ -38,8 +37,8 @@ crons.interval(
 
 // Tells the maintainer, once per stall, when a Launch Library 2 query has gone
 // untried for 13 hours between missions or 45 minutes inside a live window
-// while fetching is on. It does nothing, touching nothing, while fetching
-// is off (LAUNCH_LIBRARY_2_FETCHING) (README.md, "Its stall watch").
+// while fetching is on. It does nothing, touching nothing, while fetching is
+// off (LAUNCH_LIBRARY_2_FETCHING).
 crons.interval(
   "watch Launch Library 2 reads",
   { minutes: 5 },
@@ -47,11 +46,10 @@ crons.interval(
   {},
 );
 
-// Runs the CelesTrak job twice a day, at 09:17 and 21:17 UTC, clear of
-// 00:00 to 06:00 UTC. Each run makes at most one request to CelesTrak, and
-// does nothing, touching nothing, while fetching is off (CELESTRAK_FETCHING);
-// run by hand it does the same (README.md, "On a schedule" under "The
-// CelesTrak job").
+// Runs the CelesTrak job twice a day, at 09:17 and 21:17 UTC, clear of 00:00
+// to 06:00 UTC. Each run makes at most one request to CelesTrak, and does
+// nothing, touching nothing, while fetching is off (CELESTRAK_FETCHING); run
+// by hand it does the same.
 crons.cron(
   "ask CelesTrak for orbit data",
   "17 9,21 * * *",
@@ -63,8 +61,7 @@ crons.cron(
 // clear of 00:00 to 06:00 UTC. Each run makes at most 4 requests to
 // Horizons, 1 when nothing changed, asks nothing while Roman is not Active,
 // and does nothing, touching nothing, while fetching is off
-// (HORIZONS_FETCHING); run by hand it does the same (README.md, "On a
-// schedule" under "The Horizons job").
+// (HORIZONS_FETCHING); run by hand it does the same.
 crons.cron(
   "refresh Roman's Tracked positions from Horizons",
   "23 7 * * *",
@@ -75,8 +72,7 @@ crons.cron(
 // Runs the generation job only when an input it reads was stored with new
 // content, at most once in 2 hours, or when a T-zero has come, and at least
 // every 6 hours (src/generation/trigger.ts). It reads nothing and runs
-// nothing unless GENERATION_SCHEDULED is "on" (README.md, "On a schedule:
-// the trigger").
+// nothing unless GENERATION_SCHEDULED is "on".
 crons.interval(
   "run the generation job when its inputs change",
   { minutes: 5 },

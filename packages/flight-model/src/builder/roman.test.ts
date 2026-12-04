@@ -181,15 +181,13 @@ describe("Roman's trajectories", () => {
     // climb keeps its launch plane and the first burn's end position stays
     // in it, but the first burn yaws onto the lower parking inclination,
     // tilting its plane about 1.1°, and the departure burn turns the plane
-    // back up to the departure orbit's inclination, moving the node with it
-    // (packages/flight-model/README.md, "Roman", "Aiming the plane at
-    // NASA's"). That the node is reached is the aim's own tolerance, a
-    // microradian, and lasting. The parking orbit's inclination is not a
-    // lasting test but a pin of an estimate, not a bar: it is the model's
-    // estimate of how Roman's plane came about, which no source gives, held
-    // so that a change to the steering shows. Change it when a source gives
-    // Roman's ascent, or when the climb's plane is flown in the inertial
-    // frame.
+    // back up to the departure orbit's inclination, moving the node with it.
+    // That the node is reached is the aim's own tolerance, a microradian,
+    // and lasting. The parking orbit's inclination is not a lasting test but
+    // a pin of an estimate, not a bar: it is the model's estimate of how
+    // Roman's plane came about, which no source gives, held so that a change
+    // to the steering shows. Change it when a source gives Roman's ascent,
+    // or when the climb's plane is flown in the inertial frame.
     const stage = vehicle(built(), "upper-stage");
     const inertialAt = (event: string) => {
       const phase = stage.phases.find(({ endEvent }) => endEvent === event);

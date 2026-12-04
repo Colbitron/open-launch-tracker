@@ -1,7 +1,7 @@
 /**
  * How long a publish may take, and how it retries. These keep one that
- * meets a failing R2 or Cloudflare short, and inside both services' limits
- * (the package README, "The publisher").
+ * meets a failing R2 or Cloudflare short, and inside both services'
+ * limits.
  */
 
 /**

@@ -38,7 +38,7 @@ export interface CountdownEntry {
   tZeroValue: number | null;
 }
 
-/** More entries than this is reported, not walked. The file held 4 on 2026-11-14. */
+/** More entries than this is reported, not walked. The file holds a handful. */
 const MAX_ENTRIES = 1000;
 
 // 2000-01-01 to 2100-01-01 UTC. A `Seconds` outside it is not a launch date.

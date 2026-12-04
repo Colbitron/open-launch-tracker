@@ -36,7 +36,6 @@
  *   the link running, by the cron while none runs, and by `resume` for a
  *   link that died.
  *
- * See "The scheduled publisher" in the package README.
  *
  *   pnpm exec convex run publisherSchedule:status '{}'
  *   pnpm exec convex run publisherSchedule:tick '{}'

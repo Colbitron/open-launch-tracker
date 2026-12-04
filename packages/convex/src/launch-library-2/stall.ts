@@ -93,9 +93,9 @@ export const SETTLE_MS = 2 * PLANNER_PERIOD_MS;
 /**
  * Two runs of the watch at most this far apart are taken to have seen
  * fetching on all the time between them: three runs of the five-minute
- * cron job that runs it (README.md). The watch writes nothing while
- * fetching is off or the source is stopped, so a longer gap may hide a
- * time when it was, and the watch starts its own time again.
+ * cron job that runs it. The watch writes nothing while fetching is off
+ * or the source is stopped, so a longer gap may hide a time when it
+ * was, and the watch starts its own time again.
  */
 export const MAX_WATCH_GAP_MS = 3 * PLANNER_PERIOD_MS;
 

@@ -81,8 +81,8 @@ export interface StageLanding {
   /**
    * `landing.landing_location`. `null` when Launch Library 2 gives none,
    * or when it did not read (a difference says so). Its name can disagree
-   * with the description: in the main service's Flight 15 record of
-   * 2026-11-15 it is "Orbital Launch Mount B" while the description says the
+   * with the description: in the main service's Flight 15 record it is
+   * "Orbital Launch Mount B" while the description says the
    * booster splashed down in the Gulf of Mexico.
    */
   location: LandingLocation | null;
@@ -252,7 +252,7 @@ export interface LaunchLibrary2LaunchesPage {
 /** More than this is reported, not walked. Launch Library 2 pages hold at most 100. */
 const MAX_LAUNCHES = 1000;
 const MAX_STAGES = 100;
-/** The 207 launches of 2026-11-15 had at most 3 info URLs and 37 updates each. */
+/** The 207 launches in the saved answers had at most 3 info URLs and 37 updates each. */
 const MAX_INFO_URLS = 50;
 const MAX_UPDATES = 200;
 const MAX_URL_LENGTH = 1000;
@@ -324,7 +324,7 @@ const lastPage: Rule<boolean> = {
  * the detailed mode, so another mode is reported.
  *
  * Which fields may be `null` is decided from the Flight 15 response, the
- * one seen, and from which states are plausible: see the package README.
+ * one seen, and from which states are plausible.
  * `failreason` is an empty string there when there is no reason, and is
  * read as `null`.
  */
@@ -592,7 +592,7 @@ function readUpdateInfoUrls(
       const update = check.object(value, entryPath);
       if (!update) return null;
       const field = check.field(update, "info_url");
-      // An update with no address, as 2 of 2,338 on 2026-11-15 have.
+      // An update with no address, as 2 of 2,338 in the saved answers have.
       if (field === "") return null;
       return check.takeField(update, entryPath, "info_url", orNull(address));
     });

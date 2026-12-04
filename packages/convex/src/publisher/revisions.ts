@@ -214,12 +214,11 @@ function handCorrected(before: VehicleBasis, now: VehicleBasis): boolean {
 
 /**
  * The revisions to publish under, from what may be in the bucket and the
- * files built first. As the flight-model README puts it, a publisher
- * "passes one more than its last for a file whose content changed, the
- * same for one that did not, and in `upgraded` its last list carried
- * forward, with each vehicle for which better data arrived given the new
- * revision, and without any vehicle that no longer has a trajectory"
- * ("What the caller passes").
+ * files built first. A publisher passes one more than its last for a file
+ * whose content changed, the same for one that did not, and in `upgraded`
+ * its last list carried forward, with each vehicle for which better data
+ * arrived given the new revision, and without any vehicle that no longer
+ * has a trajectory.
  *
  * Its last is the highest revision that may be in the bucket, not only the
  * last R2 confirmed: a mission file whose write stopped part-way may be
@@ -233,8 +232,7 @@ function handCorrected(before: VehicleBasis, now: VehicleBasis): boolean {
  * only for a better source (such as Tracked positions or a measured orbit)
  * or a hand correction, and an event time or profile change redraws it
  * silently, so rerunning the generator over 200 missions does not announce
- * 200 upgrades (the package README, "When a rebuilt trajectory is
- * upgraded"). Each vehicle whose trajectory changed, or that
+ * 200 upgrades. Each vehicle whose trajectory changed, or that
  * has one it did not have, and, by what each was built from
  * (`VehicleBasis`):
  *
@@ -327,7 +325,7 @@ export type WriteDecision =
  * only when R2 took these very bytes and no other content's write may have
  * landed since. A trajectory file's path is never written with bytes other
  * than those first sent to it: "An address is never used again for
- * different content" (the flight-model README).
+ * different content" (docs/published-files.md).
  */
 export function writeDecision(
   stored: StoredFile | null,
@@ -602,7 +600,7 @@ export function clearedPossiblyLanded(
  * the status file's longest cache lifetime (`max-age` plus
  * `stale-while-revalidate`) plus one hour after the status file stops
  * naming it, and never remove the revision the current status file names"
- * (the flight-model README, "Publishing and reading").
+ * (docs/published-files.md, "Caching and refreshing").
  */
 export const SUPERSEDED_TRAJECTORY_KEPT_MS =
   (STATUS_FILE_MAX_AGE_S + STATUS_FILE_STALE_WHILE_REVALIDATE_S) * 1000 +

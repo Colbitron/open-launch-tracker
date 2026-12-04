@@ -241,8 +241,8 @@ function ordered(record: Json): Json {
 }
 
 /**
- * Lays a mission's overlay over its generated record, as the README of
- * this package describes ("Hand facts over a generated record"). The
+ * Lays a mission's overlay over its generated record (data/README.md,
+ * "Overlays"). The
  * overlay's event items must already be laid, by `generateEvents` given
  * the same overlay; here they are found and listed. It never throws for
  * anything in its inputs. It refuses, with reports, an overlay for another

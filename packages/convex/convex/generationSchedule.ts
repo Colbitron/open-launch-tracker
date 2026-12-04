@@ -1,8 +1,7 @@
 /**
  * What the generation job's scheduled tick (`generation:tick`) reads to
  * decide, and keeps, in its one document, `generationTrigger`: a few small
- * documents a tick, and two writes for each run it starts. See "On a
- * schedule: the trigger" under "The generation job" in the package README.
+ * documents a tick, and two writes for each run it starts.
  *
  *   pnpm exec convex run generationSchedule:state '{}'
  */

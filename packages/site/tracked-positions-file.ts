@@ -1,7 +1,6 @@
 // Writes a mission's file of Tracked positions for the data folder,
 // data/tracked-positions/<mission id>.json, from NASA/JPL Horizons' tables
-// of its followed payload (packages/flight-model/README.md, "Roman's
-// Tracked positions"), or from NASA's as-flown ephemeris message of it
+// of its followed payload, or from NASA's as-flown ephemeris message of it
 // ("Orion's Tracked positions"). make-tracked-positions.ts is its command;
 // this module is apart from it because it imports the flight-model library,
 // which Node cannot load as it is, so the command loads it through Vite's
@@ -680,8 +679,7 @@ export function moonPositionsPath(missionId: OrionMissionId): string {
 }
 
 /**
- * How near the published Moon passes to Horizons' finer tables of it, as
- * the flight model's README states it ("The Moon's positions").
+ * How near the published Moon passes to Horizons' finer tables of it.
  */
 const MOON_MISS: Readonly<Record<OrionMissionId, string>> = {
   "artemis-i":

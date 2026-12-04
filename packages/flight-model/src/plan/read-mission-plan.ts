@@ -1294,8 +1294,7 @@ function readEarthOrientation(
  * The frames a record may give a measured state in, each taken as the
  * ICRF: the ICRF itself, and EME2000, Earth's mean equator and equinox of
  * J2000, which NASA's files of Orion name. The two differ by a fixed turn
- * of about 0.02 arcseconds (packages/flight-model/README.md, "SLS and
- * Artemis I and II", "The frame"), which is not applied.
+ * of about 0.02 arcseconds, which is not applied.
  */
 const MEASURED_STATE_FRAMES = ["ICRF", "EME2000"] as const;
 

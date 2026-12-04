@@ -34,8 +34,8 @@ function expected(path: string, what: string, value: unknown): never {
  * Reads an object that must have the given required keys and may have the
  * given optional ones. It returns a new object holding only those keys, so
  * any other key in the file is ignored and never copied anywhere: a newer
- * file that adds keys still reads, as the version policy in the package
- * README requires. Only the object's own keys count, never inherited ones.
+ * file that adds keys still reads, as the version policy in
+ * docs/published-files.md requires. Only the object's own keys count, never inherited ones.
  */
 export function readObject(
   value: unknown,

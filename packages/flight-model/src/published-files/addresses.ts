@@ -2,7 +2,7 @@
 // copies some of them from third parties, such as an operator's site. These
 // readers accept only addresses a page can put in a link or a request
 // without further checks of their shape. What a page must still do is in
-// the package README, under "Addresses".
+// docs/published-files.md, under "Addresses".
 
 import { describeValue, fail, readString } from "../trajectory-file/read-json";
 import { PUBLISHED_FILE_LIMITS } from "./limits";

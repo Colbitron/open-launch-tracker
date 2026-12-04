@@ -1,6 +1,5 @@
 // The rules that join a mission's published files, which no reader can
-// check alone because each reads one file. See the package README, "How the
-// files refer to each other".
+// check alone because each reads one file.
 
 import type {
   MissionEvent,

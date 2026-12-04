@@ -58,7 +58,7 @@ export type {
 /**
  * Beyond this distance from Earth's center a followed payload that is the
  * view center has its path drawn about the frame center, in place of its
- * line over the turning Earth (the design of 2026-11-18): as Roman
+ * line over the turning Earth: as Roman
  * from about six hours after its deployment.
  */
 const PATH_ABOUT_FRAME_FROM_M = 1e8;

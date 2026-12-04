@@ -1097,8 +1097,7 @@ export const SLS_SOLID_ROCKET_BOOSTER_OFFSET_M =
  * and the back of a wing. On a screen they come out near #e8e9eb, #b9bcc1,
  * #ce702e, #9a9da3, #c4c7cc, #dfe1e4, #385c9b and #8f9199. The cells are as
  * light as a dark blue can be and still stand 3 to 1 against black, so that
- * the wings show against space; until 2026-11-18 they were #1c2642, 1.4 to
- * 1. Engines are MODEL_COLORS.engine, and the openings of their nozzles and
+ * the wings show against space. Engines are MODEL_COLORS.engine, and the openings of their nozzles and
  * of the launch vehicle stage adapter MODEL_COLORS.vent.
  */
 export const SLS_ORION_COLORS = {

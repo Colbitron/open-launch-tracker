@@ -2,8 +2,7 @@
 // missions published: what one list write reads and writes, measured from
 // the function log's usage, and what building the table that holds every
 // entry costs, the first time it is empty, as on a deployment that
-// published before it existed. Run with `pnpm test:real-backend`; see the
-// package README, "The mission list's entries".
+// published before it existed. Run with `pnpm test:real-backend`.
 import { createHash } from "node:crypto";
 import {
   MISSION_LIST_PATH,
@@ -292,9 +291,8 @@ const total = (steps: Usage) =>
   );
 
 /**
- * The list's SHA-256 after the writes below. First taken from the code
- * before `listedSha256`, on 2026-11-21, with entries then without their
- * rocket, launch site and reviewed; taken again with them on 2026-11-30.
+ * The list's SHA-256 after the writes below, with every entry's rocket,
+ * launch site and reviewed.
  */
 const LIST_SHA256_BEFORE =
   "a74cf6eb19a7965e446662f97eceb21c60725b3a3b70c10754f624704ea4724e";

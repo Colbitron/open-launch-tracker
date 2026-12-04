@@ -133,7 +133,7 @@ describe.each([
   });
 
   test("climbs towards the droneship, yawed about 3.5° from the launch direction", () => {
-    // The profile, the record and the package README give the yawed
+    // The profile and the record give the yawed
     // climb's figures; a fall back to the launch plane would leave them
     // wrong with every other test still passing.
     const climb = climbOf(plan, PROFILE);

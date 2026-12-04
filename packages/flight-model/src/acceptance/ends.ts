@@ -32,8 +32,7 @@ export interface TargetOrbit extends Orbit {
    * longitude 0 at T-zero; see `ascendingNodeLongitudeRad`), and how far the
    * end may be from it. Inclination alone cannot tell a launch to the
    * north-east from one to the south-east; the node can. When it is absent
-   * the orbit's plane is not checked. The package README says how to obtain
-   * it.
+   * the orbit's plane is not checked.
    */
   readonly ascendingNode?: {
     readonly longitudeRad: number;

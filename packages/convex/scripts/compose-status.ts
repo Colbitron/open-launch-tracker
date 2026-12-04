@@ -6,7 +6,7 @@ import { runnerImport } from "vite";
 
 // Runs the status composer (src/status-composer/) over tables exported from
 // a deployment, as `statusComposer:compose` runs it over what the stores
-// hold (README, "The status composer"):
+// hold:
 //
 //   pnpm --filter @open-launch-tracker/convex compose-status -- \
 //     --tables <folder> [--details <folder>] [--generated-at <ISO 8601 instant>] \
@@ -16,8 +16,8 @@ import { runnerImport } from "vite";
 // spacexCountdownSightings, spacexMissionDetails, launchLibrary2Launches
 // and launchLibrary2QueryStates, each `<table>.jsonl` as `convex data
 // <table> --format jsonLines` writes it. --details is a folder of saved
-// mission details, as for run-generation, since an export of today's
-// development deployment holds none. The records are generated once, at
+// SpaceX mission details, each `.json` file one detail as fetched, for an
+// export that holds none. The records are generated once, at
 // --generated-at (the newest sighting's answer unless given), as the
 // generation job would have kept them then; the composer then runs at each
 // --present (the same instant unless given) and, with --around-t-zero, at
@@ -194,8 +194,8 @@ async function main(): Promise<void> {
     }
   }
 
-  // The sightings, resolved as interpret-countdown-export resolves them:
-  // only those whose raw answer is the stored content's.
+  // The sightings, resolved only where their raw answer is the stored
+  // content's: an export holds no raw answers' bodies.
   const sightingRows = rows(tables, "spacexCountdownSightings");
   const generatedAtMs =
     values["generated-at"] === undefined

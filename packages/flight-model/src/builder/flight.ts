@@ -40,12 +40,9 @@ export const POINT_SPACING_SECONDS = 2;
  * like 0.15 m/s² against the acceptance bar's 0.2 m/s² of gravity residual.
  *
  * The file's rounding of times adds nothing, because every point time is on
- * a whole millisecond (`pointTimes`). Until 2026-11-18 the inner times were
- * equal fractions of a stretch, and the file's rounding of one moved its
- * point along the path by the vehicle's own speed times up to half a
- * millisecond, which shows as an acceleration as the rounding of positions
- * does: up to 3.9 m on Starship Flight 15's ship in its coast at 7.7 km/s,
- * about 45 times the 0.087 m the rounding of positions can move a point.
+ * a whole millisecond (`pointTimes`). A point between milliseconds would be
+ * moved along its path by the vehicle's speed times up to half a
+ * millisecond: up to 3.9 m on Starship Flight 15's ship in its coast.
  */
 export const INERTIAL_POINT_SPACING_SECONDS = 10;
 
@@ -348,8 +345,8 @@ function draftOf(
  * Unpowered flight, as one or two drafts. Once the vehicle is falling
  * and drag passes `ENTRY_DRAG_MPER_S2`, the rest is entry, in the
  * Earth-fixed frame. Before that it carries the profile's phase name, in
- * the inertial frame if drag stays below that limit throughout, as the
- * package README asks of a coast above the atmosphere, and Earth-fixed
+ * the inertial frame if drag stays below that limit throughout, as a
+ * coast above the atmosphere should be, and Earth-fixed
  * otherwise.
  */
 function unpoweredDrafts(

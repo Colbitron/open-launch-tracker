@@ -25,7 +25,7 @@ export type PlannedReturn =
   | { readonly kind: "no-landing" };
 
 /**
- * One source of a planned return, in data/README.md's form for a source:
+ * One source of a planned return, in the data folder's form for a source:
  * a field and its value (`sourceField` and `value`), or an entry's own
  * words (`quote`).
  */
@@ -75,8 +75,7 @@ export interface ReturnSiteEvidence {
 
 /**
  * The booster's planned return from SpaceX's return site, or none, with the
- * reports on it, every one a note, as the README of this package describes
- * ("Assembling a mission record"):
+ * reports on it, every one a note:
  *
  * - "Droneship" is a droneship, naming no ship and with no position;
  * - "Landing Zone" is the landing zone that the booster's landing wording

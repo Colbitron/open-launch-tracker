@@ -200,8 +200,8 @@ function publishRecord(
     const plan = library.readMissionPlan(record, { eventCatalog, sites });
     const display = library.readMissionDisplay(record, plan);
     // The mission's identity is the one the record carries; its file is
-    // named after it (data/README.md). A record copied to another name
-    // would otherwise publish the same mission twice, under two ids.
+    // named after it. A record copied to another name would otherwise
+    // publish the same mission twice, under two ids.
     const fileName = name.slice(0, -".json".length);
     if (fileName !== display.missionId) {
       throw new Error(
@@ -214,9 +214,8 @@ function publishRecord(
       );
     }
     // A record whose vehicles have no planned end point has no trajectory
-    // to build, and is published with its events alone and no profile,
-    // as a generated record is for a rocket with no profile yet
-    // (packages/flight-model/README.md, "What the caller passes").
+    // to build, and is published with its events alone and no profile, as
+    // a generated record is for a rocket with no profile yet.
     const needsProfile = plan.vehicles.some(
       ({ plannedEnd }) => plannedEnd !== undefined,
     );
@@ -227,10 +226,9 @@ function publishRecord(
     // A lifecycle set by hand in the settings file applies to the mission whichever folder its record is in.
     const lifecycleOverride = settings.get(display.missionId)?.lifecycle;
     // The followed payload's Tracked positions, where the data folder has
-    // them (data/README.md, "Tracked positions").
+    // them.
     const tracked = trackedPositions.get(display.missionId);
-    // The Moon's positions, where the data folder has them (data/README.md,
-    // "The Moon's positions").
+    // The Moon's positions, where the data folder has them.
     const body = bodyPositions.get(display.missionId);
     return library.publishMission(
       {
@@ -247,8 +245,7 @@ function publishRecord(
         // A revision rises each time its file changes, which only a
         // publisher that keeps what it published before can know. A build
         // keeps nothing between builds, so it can only publish every time
-        // as for the first. What that costs a page left open across a
-        // deploy is in the README ("Revisions").
+        // as for the first.
         revisions: library.FIRST_REVISIONS,
       },
     );

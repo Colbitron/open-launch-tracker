@@ -9,8 +9,7 @@
  * so there is no file for each mission. One prerendered page serves them
  * all, and a query is the one part of an address that every static host
  * hands to that page untouched: nothing has to be configured for a shared
- * link to open (the README's "The mission page's address" gives the
- * choices weighed). The moment on the mission clock stays in `t`, beside
+ * link to open. The moment on the mission clock stays in `t`, beside
  * it (moment-in-address.ts), and each is read and written without
  * disturbing the other.
  *

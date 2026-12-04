@@ -107,7 +107,7 @@ export const LONGEST_COUNTED_GAP_MS = 250;
  * liftoff, so that a replay opens on the flight about to start, a press of
  * Run away, rather than at the start of its coverage, which can be most of
  * an hour earlier with nothing moving. The number is the maintainer's
- * choice (packages/site/README.md, "Refreshing").
+ * choice.
  */
 export const OPENS_BEFORE_LIFTOFF_SECONDS = 15;
 

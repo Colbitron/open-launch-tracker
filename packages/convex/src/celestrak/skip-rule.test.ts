@@ -32,8 +32,8 @@ const SECRET = "Government/Top Secret";
 
 describe("the skip rule", () => {
   test.each([
-    // Classified national security launches: the next two due on the
-    // development deployment on 2026-11-17, and NROL-97, which answered 404.
+    // Classified national security launches: two real ones, and NROL-97,
+    // which answered 404.
     [
       "USSF-627",
       launch("Falcon 9 Block 5", "USSF-627", SECRET, LEO),

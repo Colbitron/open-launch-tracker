@@ -3,7 +3,7 @@
 // loopback address, over a launch put in the table the Launch Library 2 job
 // stores. The answers are the real excerpt of 2026-11-17, sent compressed
 // when the request asks for it, and CelesTrak's real "no data" body. Run
-// with `pnpm test:real-backend`; see the package README.
+// with `pnpm test:real-backend`.
 import { gzipSync } from "node:zlib";
 import {
   afterAll,

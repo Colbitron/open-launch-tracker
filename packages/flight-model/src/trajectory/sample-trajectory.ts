@@ -45,8 +45,8 @@ export interface MissionClockSpan {
 
 /**
  * A trajectory's span on the mission clock: the times of its first and last
- * points. `sampleTrajectory` is undefined outside it; the package README says
- * what to show there. Throws a `MalformedTrajectoriesError` for a trajectory
+ * points. `sampleTrajectory` is undefined outside it; docs/published-files.md
+ * says what to show there. Throws a `MalformedTrajectoriesError` for a trajectory
  * with no points, which is not well formed.
  */
 export function trajectorySpan(trajectory: Trajectory): MissionClockSpan {

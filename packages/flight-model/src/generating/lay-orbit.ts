@@ -45,7 +45,7 @@ import { readPlannedReturns } from "./planned-return";
 import type { GenerationReport } from "./reports";
 import { report } from "./reports";
 
-/** The rockets rules 1 and 2 are applied to: Falcon 9, the one rocket with Starlink rows as of 2026-11-18. */
+/** The rockets rules 1 and 2 are applied to: Falcon 9, the one rocket with Starlink rows. */
 const ROCKETS: ReadonlySet<string> = new Set(["Falcon 9"]);
 
 /**

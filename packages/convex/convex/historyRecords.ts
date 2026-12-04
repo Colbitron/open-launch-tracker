@@ -1,7 +1,7 @@
 /**
- * History records: the history runner's records of past missions, made on
- * the machine that runs the generator, imported into Convex by hand and published by hand,
- * each once, as Ended (README.md, "History records").
+ * History records: the history runner's records of past missions, made on the machine that
+ * runs the generator, imported into Convex by hand and published by hand, each once, as
+ * Ended.
  *
  *   pnpm --filter @open-launch-tracker/convex import-history -- <the runner's output folder>
  *   pnpm exec convex run historyRecords:publish '{"batch": 20}'
@@ -34,8 +34,8 @@ type Env = Readonly<Record<string, string | undefined>>;
 
 /**
  * The largest record text imported, in UTF-8 bytes: well under Convex's
- * 1 MiB for a document, and about 7 times the largest the runner wrote
- * on 2026-11-21, 74 KB.
+ * 1 MiB for a document, and about 7 times the largest the runner writes,
+ * 74 KB.
  */
 export const MAX_RECORD_BYTES = 512 * 1024;
 

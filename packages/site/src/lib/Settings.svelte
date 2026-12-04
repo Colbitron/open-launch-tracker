@@ -454,7 +454,7 @@
   /* A browser without popovers would show the popup open in the page, and
      its button would do nothing, so neither is shown: the units' switch
      stays in the text view, and the night imagery is on. The site's
-     baseline has popovers (README.md, "The settings"). */
+     baseline has popovers. */
   @supports not selector(:popover-open) {
     .open,
     .popup {

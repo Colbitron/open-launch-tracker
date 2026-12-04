@@ -99,9 +99,8 @@ export interface Trajectory {
  * How a trajectory ends, where it is built to end at rest on the ground:
  * on a fixed site, exactly, or on a droneship, at the typical position the
  * mission record gives, with that position's uncertainty, a radius where
- * one is known, and its basis, "published" or "inferred"
- * (packages/flight-model/README.md, "Planned ends"). A vehicle is shown at
- * its last point after its trajectory only where it ends so.
+ * one is known, and its basis, "published" or "inferred". A vehicle is
+ * shown at its last point after its trajectory only where it ends so.
  *
  * The kinds are an open set: a reader keeps a kind it does not know as
  * `other`, a trajectory that does not end at rest on the ground, so a kind

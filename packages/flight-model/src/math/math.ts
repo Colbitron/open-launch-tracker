@@ -6,8 +6,8 @@
 // but leaves `Math.sin`, `Math.cos`, `Math.atan2`, `Math.exp`, `Math.log`,
 // `Math.hypot`, `Math.pow` and the `**` operator, among others, to each
 // implementation ("implementation-approximated"). Node and Convex's default
-// runtime were measured to differ by one bit in `Math.sin` and `Math.cos`
-// on 2026-11-16, enough to change a trajectory file. Each function here is
+// runtime differ by one bit in `Math.sin` and `Math.cos`, enough to change
+// a trajectory file. Each function here is
 // built only from the exactly specified operations, the exactly specified
 // `Math.abs`, `Math.floor`, `Math.trunc` and integer bitwise operators, and
 // typed arrays to read and write a number's two 32-bit words, so every

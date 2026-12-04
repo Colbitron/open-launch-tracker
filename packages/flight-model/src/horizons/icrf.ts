@@ -90,7 +90,7 @@ export function earthOrientationFromMoonPositions({
  *
  * This is how Roman's record derived its departure orbit and its comparison
  * with the ephemeris (`data/missions/roman.json`, `departureOrbit.derivation`
- * and `flown.asFlownComparison`), read at T-zero on 2026-11-16.
+ * and `flown.asFlownComparison`), read at T-zero.
  */
 export function earthOrientationFromMoonVectors(
   tables: MoonVectorsAtInstant,

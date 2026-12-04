@@ -1,6 +1,5 @@
 // fetchAnswer against small servers on the loopback address: no network.
-// Node's fetch stands in for Convex's runtime, which the README's local run
-// exercised against the stand-in.
+// Node's fetch stands in for Convex's runtime.
 import { createServer, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { gzipSync } from "node:zlib";

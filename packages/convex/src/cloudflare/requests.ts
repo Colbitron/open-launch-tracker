@@ -28,18 +28,17 @@ export type WrittenFileKind = PublishedFileKind | "sourcesFile";
 export const SOURCES_FILE_MAX_AGE_S = 30;
 
 /**
- * The status file's `max-age` and `stale-while-revalidate`, in seconds:
- * starting values, to be set from the cache measurement at the start of
- * publishing to staging (operations.md, "Status file details that
- * matter"). Together they are one 5-second poll inside a live window
+ * The status file's `max-age` and `stale-while-revalidate`, in seconds,
+ * which Cloudflare's free plan honors (operations.md, "Status file details
+ * that matter"). Together they are one 5-second poll inside a live window
  * (live-mode.md).
  */
 export const STATUS_FILE_MAX_AGE_S = 2;
 export const STATUS_FILE_STALE_WHILE_REVALIDATE_S = 3;
 
 /**
- * The `Cache-Control` each kind is written with, as the flight-model
- * README's "Publishing and reading" gives them: a trajectory file never
+ * The `Cache-Control` each kind is written with, as docs/published-files.md
+ * ("Caching and refreshing") gives them: a trajectory file never
  * changes at its address; the status file a short `max-age` with
  * `stale-while-revalidate` and no `s-maxage`, which would disable it
  * (operations.md); the mission file and the mission list a minute.
@@ -174,11 +173,10 @@ export function isPreconditionFailed(
  * A purge by address of one cached copy of the one file, through
  * Cloudflare's zone API. Cloudflare keeps a copy for each `Origin` a
  * request sends and one for requests with none ("Cache keys"). Unset,
- * `originHeader` names the copy with none, with the file as a string, the
- * form the publisher sent alone until the cache measurement of 2026-11-17;
+ * `originHeader` names the copy with none, with the file as a string;
  * set, the copy for that `Origin`, with the file as `{ url, headers }`,
  * the form Cloudflare's API reference gives for a copy cached for a
- * request's headers, which the measurement's probe sent. Each request is
+ * request's headers. Each request is
  * of one form only, as the reference gives `files` as an array of strings
  * or an array of objects, not both.
  */

@@ -1,5 +1,5 @@
-// The published mission list, version 1. The package README documents it for
-// readers without this code; change both together. The version policy is
+// The published mission list, version 1. docs/published-files.md documents
+// it for readers without this code; change both together. The version policy is
 // the trajectory file's: a reader ignores keys it does not know, so adding
 // a key keeps the version, and any change that would make a version-1
 // reader misread a file raises it, including a new value in a closed set.

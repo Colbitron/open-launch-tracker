@@ -2,8 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { runnerImport } from "vite";
 
-// Writes the vehicle models' files into static/models/ (README, "Vehicle
-// models"):
+// Writes the vehicle models' files into static/models/:
 //
 //   pnpm --filter @open-launch-tracker/site models
 //

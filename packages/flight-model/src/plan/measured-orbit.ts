@@ -356,8 +356,7 @@ export type PassAtLaunch =
  * south, is `southwest`, the heading of about 190° the table of usual
  * launch directions gives for one.
  *
- * The method is the one this package's README gives for a target orbit's
- * plane ("Building a trajectory", "The target orbit's plane"), both ways:
+ * The method is the one for a target orbit's plane, both ways:
  * the measured node, carried back from its epoch to T-zero by its
  * regression (`nodeRegressionRateRadPerS`), less the Greenwich sidereal
  * angle at T-zero (`greenwichMeanSiderealAngleRad`), is a longitude on

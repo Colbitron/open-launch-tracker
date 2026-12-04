@@ -63,8 +63,7 @@ const STANDARD_GRAVITY_M_PER_S2 = 9.806_65;
 const DEGREE = Math.PI / 180;
 
 /**
- * The vehicles with trajectories: Orion's begins at its deployment
- * (packages/flight-model/README.md, "SLS and Artemis I and II").
+ * The vehicles with trajectories: Orion's begins at its deployment.
  */
 const VEHICLES = [
   "solid-rocket-booster-1",

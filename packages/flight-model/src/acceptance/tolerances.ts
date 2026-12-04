@@ -1,8 +1,7 @@
 /**
  * The numbers behind the acceptance bar's words, set from the Flight 15
  * prototype's trajectories and recorded, each with its reason, under
- * "Acceptance bar" in docs/spec/flight-model.md; the package README's "The
- * acceptance bar" gives what each built trajectory came to against them.
+ * "Acceptance bar" in docs/spec/flight-model.md.
  * They hold a trajectory to its own published events and to physics, not to
  * a webcast. Change a value here and in the spec together.
  */
@@ -46,16 +45,14 @@ export interface AcceptanceTolerances {
    * The widest gap between consecutive points of an Earth-fixed phase, with
    * times rounded to the millisecond as the file writes them. With
    * `accelerationMPerS2` it bounds how far a point can sit out of line with
-   * its neighbors unseen: about 1 667 m with the defaults (see the package
-   * README).
+   * its neighbors unseen: about 1 667 m with the defaults.
    */
   readonly earthFixedPointSpacingSeconds: number;
   /**
    * The widest gap between consecutive points of an inertial phase, with
    * times rounded as above. With `gravityResidualMPerS2` it bounds a point
    * out of line to about 480 m with the defaults; cubic Hermite
-   * interpolation itself strays by 6 m at this spacing on a 400 km orbit
-   * (see the package README).
+   * interpolation itself strays by 6 m at this spacing on a 400 km orbit.
    */
   readonly inertialPointSpacingSeconds: number;
   /**

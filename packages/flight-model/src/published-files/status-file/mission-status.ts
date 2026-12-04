@@ -124,7 +124,7 @@ export const TIME_PRECISION_MS: Readonly<Record<TimePrecision, number>> = {
 /**
  * How precisely T-zero is known: to the second, as SpaceX's countdown file
  * gives it, or only to the minute, as Launch Library 2's `net` is for a
- * past mission ("T-zero and its precision" in the package README). A page
+ * past mission. A page
  * shows a time of day that counts from T-zero no finer than this. A closed
  * set, unlike a reported time's precisions: a reader that guessed at one
  * it does not know would show T-zero more precisely than it is known, so
@@ -273,7 +273,7 @@ export interface TrajectoryFileRevision {
 
 /**
  * One mission's status file. The rules that tie its fields together are
- * those `parseStatusFile` checks; see the package README.
+ * those `parseStatusFile` checks.
  */
 export interface MissionStatus {
   /**

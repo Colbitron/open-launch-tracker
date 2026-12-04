@@ -33,8 +33,8 @@ const PUBLISHING_TIMEOUT_MS = 60_000;
  * is off a whole millisecond: an aimed burn's cut-off, solved for where the
  * fall comes down, and a capsule's parachute openings, solved for the
  * altitudes they open at. Each moves smoothly with what is solved, so it is
- * left where it falls. Measured on the missions of 2026-11-18, the most any
- * moves is 4.5 cm: Artemis I's drogue parachutes opening at 119 m/s,
+ * left where it falls. On the published missions the most any moves is
+ * 4.5 cm: Artemis I's drogue parachutes opening at 119 m/s,
  * 0.38 ms from a whole millisecond. A point the builder had merely left
  * between milliseconds moved up to 5.4 m.
  */
@@ -48,7 +48,7 @@ const SOLVED_INSTANT_MOVE_M = Math.sqrt(3) * 0.05;
  * millimeter per second, changes it by at most 0.23 m over the widest
  * built step, a minute of coast, and a solved instant's rounding, above,
  * adds under 0.09 m: 0.5 m leaves room over the 0.32 m that sum allows and
- * the 0.16 m measured on the missions of 2026-11-18. With points between
+ * the 0.16 m measured on the published missions. With points between
  * milliseconds it changed by 1.5 m on NROL-97 and by 6.4 m to 9.5 m on
  * every other mission. The difference itself is not held to a bound: on a
  * minute of coast the path's own curve makes it 270 m, which the acceptance

@@ -3,7 +3,7 @@
 // loopback stand-in for R2 and Cloudflare (stand-ins.ts), and the
 // scheduled publisher's pass after it, which must leave every history
 // mission alone. Every record is invented (history.ts). Run with
-// `pnpm test:real-backend`; see the package README, "History records".
+// `pnpm test:real-backend`.
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {

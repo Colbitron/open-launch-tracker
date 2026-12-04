@@ -12,7 +12,6 @@
  *   pnpm exec convex run statusComposer:compose '{"missionId": "nrol136"}'
  *   pnpm exec convex run statusComposer:compose '{"missionId": "nrol136", "presentMs": 1795264170000}'
  *
- * See "The status composer" in the package README.
  */
 import { statusFilePath } from "@open-launch-tracker/flight-model";
 import { v } from "convex/values";

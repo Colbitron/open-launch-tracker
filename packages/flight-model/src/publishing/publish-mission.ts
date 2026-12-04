@@ -133,12 +133,11 @@ export interface MissionToPublish {
  * whose content changed, the same for one that did not, and in `upgraded`
  * the last list carried forward, with each vehicle for which better data
  * arrived at this revision, and without any vehicle that no longer has a
- * trajectory. A revision that changes only events, removes a trajectory
- * or adds a key upgrades no vehicle (the package README, "The status
- * file"). There is no default, so that a publisher that keeps its history,
- * such as the Convex publisher, cannot publish revision 1 for ever by
- * leaving it out. One that keeps nothing, such as the static build, passes
- * `FIRST_REVISIONS` and says why.
+ * trajectory. A revision that changes only events, removes a trajectory or
+ * adds a key upgrades no vehicle. There is no default, so that a publisher
+ * that keeps its history, such as the Convex publisher, cannot publish
+ * revision 1 for ever by leaving it out. One that keeps nothing, such as
+ * the static build, passes `FIRST_REVISIONS` and says why.
  */
 export interface Revisions {
   readonly missionFile: number;
@@ -705,10 +704,9 @@ function checkTracked(
  * vehicle that carried it, at the deployment: a payload leaves its carrier
  * where the carrier is, so a start much farther off says the file is wrong,
  * not the plan. Roman's, flown back to the deployment, is 89 km from the
- * second stage's Predicted end, the 8.5 s the stage runs ahead of it
- * (README, "Roman"); 500 km leaves room for a carrier's timing off by
- * tens of seconds, and refuses positions of another spacecraft or a file
- * read in kilometers as meters.
+ * second stage's Predicted end, the 8.5 s the stage runs ahead of it; 500
+ * km leaves room for a carrier's timing off by tens of seconds, and refuses
+ * positions of another spacecraft or a file read in kilometers as meters.
  */
 const MOST_APART_AT_DEPLOYMENT_M = 500_000;
 
@@ -1042,14 +1040,14 @@ function recordedOutcomes(
 
 /**
  * Checks that each outcome to be published agrees with the trajectory
- * published beside it, as the page relies on (packages/site/README.md,
- * "Reported losses"): a lost vehicle's trajectory ends by the loss; a
- * vehicle not as planned has its corrected trajectory; and a vehicle as
- * planned has a trajectory that ends at its planned end's time, which its
- * reported time's span does not end before. A report that the vehicle got
- * there sooner cannot be published beside a trajectory that carries it
- * there at its planned time: the page would show it still flying after it
- * was reported down. Throws a `PublishingError` otherwise.
+ * published beside it, as the page relies on: a lost vehicle's trajectory
+ * ends by the loss; a vehicle not as planned has its corrected
+ * trajectory; and a vehicle as planned has a trajectory that ends at its
+ * planned end's time, which its reported time's span does not end before.
+ * A report that the vehicle got there sooner cannot be published beside a
+ * trajectory that carries it there at its planned time: the page would
+ * show it still flying after it was reported down. Throws a
+ * `PublishingError` otherwise.
  */
 function checkAgainstTrajectories(
   plan: MissionPlan,
@@ -1068,8 +1066,7 @@ function checkAgainstTrajectories(
       end === undefined ? "does not exist" : `runs to ${String(end)} s`;
     switch (outcome.kind) {
       case "vehicle-lost":
-        // The page shows a loss only where the trajectory ends by then
-        // (packages/site/README.md, "Reported losses").
+        // The page shows a loss only where the trajectory ends by then.
         if (
           end === undefined ||
           wholeMilliseconds(end) >

@@ -5,8 +5,7 @@
 // answers are the excerpts of the tables Horizons gave on 2026-11-18
 // (test/horizons-recorded-answers.ts), sent compressed, a made-up new
 // solution of them, and a 503. It waits the job's 10 s between requests on
-// the real clock, about 30 s in all. Run with `pnpm test:real-backend`;
-// see the package README.
+// the real clock, about 30 s in all. Run with `pnpm test:real-backend`.
 import { gzipSync } from "node:zlib";
 import {
   afterAll,

@@ -8,9 +8,11 @@ Issues and pull requests are welcome. To report a vulnerability, use [SECURITY.m
 - **Words:** use the terms in [GLOSSARY.md](GLOSSARY.md) exactly, in code, copy and discussion. Each entry also lists the words to avoid.
 - **Scope and design:** the spec starts at [docs/spec/README.md](docs/spec/README.md), which points you to the file for each part of the product.
 - **Reasons:** when a choice looks surprising, check the decision records in [docs/adr](docs/adr) before changing it.
+- **Adding a mission** is the likeliest outside contribution: [data/README.md](data/README.md), "Adding a mission", walks through it.
 
 ## Making a change
 
+- Keep each pull request to one focused change.
 - `pnpm check` must pass locally before a change is merged. There is no cloud CI, so this is the only check; it takes about 10 minutes or more on an ordinary laptop. `pnpm format` fixes formatting.
 - Keep tests few and purposeful: test what would be costly to get wrong, not every line.
 - The project runs on free tiers. A change that would cost money to run needs the maintainer's approval before it is built.

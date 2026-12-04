@@ -1,8 +1,7 @@
 import type { TimelineName } from "./timelines";
 
 /**
- * The forms in which SpaceX writes a timeline time ("Where the wordings
- * came from" in data/README.md): hours, minutes and seconds, `00:53:00`,
+ * The forms in which SpaceX writes a timeline time: hours, minutes and seconds, `00:53:00`,
  * with one to three hour digits, such as `0:54:39`; followed by up to 64
  * spaces or tabs and no other white space; and, in the pre-launch timeline
  * only, signed with "- ", `- 00:53:00`. Nothing else is read: not

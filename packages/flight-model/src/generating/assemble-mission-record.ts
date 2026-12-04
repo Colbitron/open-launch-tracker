@@ -69,7 +69,7 @@ export interface SpaceXListEntryFields {
 export interface SuppliedTZero {
   readonly utc: string;
   readonly precision: TimePrecision;
-  /** A URL, in data/README.md's form for a source. */
+  /** A URL, in the data folder's form for a source. */
   readonly source: string;
   /** The field or entry of the source it came from, such as `net`. */
   readonly sourceField?: string;
@@ -547,8 +547,7 @@ function withLiftoffAtTZero(
 
 /**
  * Assembles a mission record for a past SpaceX mission from its generated
- * events and the facts the caller supplies, as the README of this package
- * describes ("Assembling a mission record"). It never throws for anything
+ * events and the facts the caller supplies. It never throws for anything
  * in its inputs: it refuses, with reports, a mission `generateEvents`
  * refused, one whose launch site is not a known site, one with no T-zero or
  * no name, and any record `readMissionPlan` or `readMissionDisplay` would

@@ -3,12 +3,11 @@
  * Horizons while its mission is Active (docs/spec/data-sources.md, "JPL
  * Horizons": "Refresh Roman's once a day while the mission is Active."). A
  * cron job runs it once a day at 07:23 UTC (crons.ts), and it makes a
- * request only where `HORIZONS_FETCHING` is `on` (README.md, "On a
- * schedule" under "The Horizons job"). Run by hand:
+ * request only where `HORIZONS_FETCHING` is `on`. Run by hand:
  *
  *   pnpm exec convex run horizons:refreshTrackedPositions '{}'
  *
- * One run, by the rules in src/horizons/ (README.md, "The Horizons job"):
+ * One run, by the rules in src/horizons/:
  *
  * 1. With fetching off it does nothing, touching nothing, and says so; it
  *    asks nothing either while the mission is not Active, by its record and

@@ -86,8 +86,8 @@ describe("the climb before separation", () => {
 
   test("falls back to the launch plane where the yawed climb cannot be flown, so the mission builds as before the yaw", () => {
     // 7.4° from the launch direction, more than the second stage can turn
-    // back from when its first burn burns 82 % of its mass, as the profile's
-    // did before 2026-11-18; in the launch plane both vehicles build. At the
+    // back from when its first burn burns 82 % of its mass, as an earlier
+    // profile did; in the launch plane both vehicles build. At the
     // profile's 86 % the stage turns back from up to about 20°, and beyond
     // that the booster cannot reach the droneship from the launch plane, so
     // the profile itself gives no such case on sl-10-42's timeline.

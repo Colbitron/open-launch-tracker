@@ -5,19 +5,18 @@
  * they are tested with files in memory and no network.
  *
  * In the fewest requests the formats allow. A mission's files are found
- * one through the other (the flight-model library's README, "How the files
- * refer to each other"): the mission file by the mission's identity, the
+ * one through the other: the mission file by the mission's identity, the
  * status file by the mission file's `statusFile`, the trajectory file by
  * the status file's `trajectoryFile.path`. So loading is three requests,
  * one after the other, or two before the mission's first trajectory file.
  * Reading again is one request, for the status file; the mission file or
- * the trajectory file is asked for again only when the status file names
- * a revision the page does not hold.
+ * the trajectory file is asked for again only when the status file names a
+ * revision the page does not hold.
  *
  * Files are held and replaced together. What a page holds is always one
  * set that the library's `crossFileInconsistencies` found to agree. A read
  * that cannot give a whole such set changes nothing: the page keeps the
- * last good set, as the library's README asks of it, and reads again at
+ * last good set, as docs/published-files.md asks of it, and reads again at
  * the next poll.
  *
  * Never backwards. A cache can serve an older copy of a file for up to its

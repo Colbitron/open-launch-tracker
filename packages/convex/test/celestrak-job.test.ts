@@ -428,8 +428,8 @@ describe("the CelesTrak job", () => {
   });
 
   test("a launch whose latest sets are stored, asked again past 30 days after T-zero, is asked once for its first sets, which are kept beside the latest", async () => {
-    // As on the development deployment before 2026-11-18: asked with
-    // gp.php, so its records and sets name no query and read as latest.
+    // Asked with the older gp.php query, so its records and sets name no
+    // query and read as latest.
     const launch = await storeLaunch("2026-157", 20 * DAY);
     const latest = readGpAnswer(
       realGpExcerpt2026157,
@@ -517,7 +517,7 @@ describe("the CelesTrak job", () => {
   });
 
   test("a launch's measured orbit is kept from its first element sets only, with its link and pad from SpaceX's list, and the backfill finds nothing to change", async () => {
-    // Stored before 2026-11-18, with gp.php: latest, and no query record.
+    // Stored with the older gp.php query: latest, and no query record.
     const stored = await storeLaunch("2026-157", 4 * DAY);
     const db = convex.db.ctx().db;
     const row = convex.db

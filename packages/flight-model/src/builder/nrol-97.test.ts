@@ -127,7 +127,7 @@ describe("NROL-97's trajectories", () => {
     // approximate every point it moves: the shared climb, the center core,
     // and the side boosters' flight back. The pad, where every trajectory
     // starts, and a landing zone, where a side booster ends, are exact
-    // whatever the heading (packages/flight-model/README.md, "NROL-97").
+    // whatever the heading.
     const exact = built().map((trajectory) =>
       trajectory.phases.flatMap(({ points }) =>
         points

@@ -1,7 +1,7 @@
 /**
  * The sources file, `v1/sources.json`: when each source last answered, for
- * the site's status page (README.md, "The sources file"). Nothing here
- * runs unless `SOURCES_FILE_PUBLISHING` is `on`: the fetch jobs' notes
+ * the site's status page. Nothing here runs unless
+ * `SOURCES_FILE_PUBLISHING` is `on`: the fetch jobs' notes
  * (convex/sourcesNotes.ts) return at once, so no write is ever asked for.
  *
  * - `write`, scheduled by a note `GATHER_MS` after it, makes the file from
@@ -145,8 +145,7 @@ export const seedRecords = internalMutation({
 /**
  * A write's first step, which writes nothing: the records to write and
  * what was last written. No lease is taken, as two writes overlap only if
- * one is asked for within the second a write takes (README.md, "Known
- * limits" under "The sources file").
+ * one is asked for within the second a write takes.
  */
 export const take = internalQuery({
   args: {},

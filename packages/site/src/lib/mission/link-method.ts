@@ -1,6 +1,6 @@
 /**
  * How the page passes on a link to the moment on show, and what came of
- * it ("The moment in the address" in the site's README).
+ * it.
  *
  * The method is chosen when the page loads, never on a press, so that the
  * button's words are always true and the button is there only where

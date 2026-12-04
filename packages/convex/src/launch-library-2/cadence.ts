@@ -4,9 +4,8 @@
  * an account; the job stays well inside that, so that the project's two
  * deployments together, both switched on, still would.
  *
- * The cadence polls by condition (packages/convex/README.md, "Cadence, and
- * the hourly limit"): each query is asked twice a day between missions and
- * twice an hour inside a live window. After a launch (below,
+ * The cadence polls by condition: each query is asked twice a day between
+ * missions and twice an hour inside a live window. After a launch (below,
  * `HOURLY_AFTER_T_ZERO_MS`): twice an hour until the launch's status is
  * final, hourly from 3 hours after T-zero, and no longer after 24 hours.
  *

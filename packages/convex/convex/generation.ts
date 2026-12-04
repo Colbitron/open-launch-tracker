@@ -12,7 +12,6 @@
  *   pnpm exec convex run generationRecords:generated '{"link": "nrol136"}'
  *   pnpm exec convex run generation:dryRun '{"link": "nrol136"}'
  *
- * See "The generation job" in the package README.
  */
 import {
   crossFileInconsistencies,

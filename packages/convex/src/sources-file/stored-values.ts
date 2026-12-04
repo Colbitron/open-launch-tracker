@@ -4,8 +4,7 @@
  * store. Each is kept small on purpose: a note reads its source's record
  * and the file's state, and writes the record, at every try of a fetch
  * job while the switch is on, and the database I/O is counted in bytes of
- * the documents read and written (README.md, "Its cost on the free plan"
- * under "The sources file").
+ * the documents read and written.
  */
 import { SOURCE_IDS } from "@open-launch-tracker/flight-model";
 import { v } from "convex/values";

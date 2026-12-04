@@ -1,5 +1,5 @@
 {
-  // Commands run by hand in Node, such as check-launch-matching.ts, with
+  // Commands run by hand in Node, such as import-history.ts, with
   // Node's types. Node's types are allowed here and in test/ only, never in
   // src/ or convex/.
   "extends": "../../../tsconfig.base.json",

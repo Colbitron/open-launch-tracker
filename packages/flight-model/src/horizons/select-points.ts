@@ -9,8 +9,7 @@ import { pointAsWritten } from "../trajectory-file/serialize";
  * anything the 3D view can show of a spacecraft thousands of kilometers out,
  * keeps the speed the text view shows within 0.14 m/s of Horizons' near
  * Earth, and costs little: Roman's ephemeris to 2027-01-17 publishes 336
- * points, 25 kB, where 100 m would publish 186
- * (packages/flight-model/README.md, "Which states to publish").
+ * points, 25 kB, where 100 m would publish 186.
  */
 export const PUBLISHED_EPHEMERIS_TOLERANCE_M = 10;
 
@@ -36,8 +35,7 @@ export const PUBLISHED_EPHEMERIS_TOLERANCE_M = 10;
  *
  * The tolerance holds against the points given, not between them: how far the
  * curve may stray between two of the table's own states is the table's
- * spacing's to answer (packages/flight-model/README.md, "Which states to
- * publish").
+ * spacing's to answer.
  */
 export function selectPublishedPoints(
   points: readonly TrajectoryPoint[],

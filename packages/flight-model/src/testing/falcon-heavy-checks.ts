@@ -36,7 +36,7 @@ export function withinRange(
  * which span every published mass: the mass it leaves after the first
  * burn, the mass at ignition it implies less the share it burns (about
  * 42.0 t), and the Merlin Vacuum from its least throttle to full thrust on
- * it (about 1.52 to 2.38 g), as the profile and the README state.
+ * it (about 1.52 to 2.38 g), as the profile states.
  */
 export function secondStageOwnLaw(profile: VehicleProfile): {
   readonly afterFirstBurnKg: number;

@@ -9,8 +9,7 @@
  * Version 1, written by the project before any launch was recorded: the
  * rules are guesses from the fields' names and the one copy of the
  * countdown file saved after a liftoff (Flight 15's), to be rewritten from
- * a recording. See "Live timing" in the package README and "Detection
- * rules, version 1" in live-mode.md.
+ * a recording. See "Detection rules, version 1" in live-mode.md.
  */
 import type {
   Hold,
@@ -85,7 +84,7 @@ export interface TimingInput {
  * hold; the interpreter can still give `"none"` for a mission the composer
  * has made Active, when the countdown file changes after liftoff was taken
  * (`changed-after-liftoff`) or a source becomes unrecognized, and the
- * composer must then not write it (package README, "Live timing").
+ * composer must then not write it.
  */
 export type StatusTiming =
   | {
@@ -100,8 +99,7 @@ export type StatusTiming =
       readonly tZeroMs: number;
       /**
        * Launch Library 2's `net` is claimed to the minute only, whatever its
-       * `net_precision` says: the project's finding ("T-zero and its
-       * precision" in the flight-model README).
+       * `net_precision` says: the project's finding.
        */
       readonly tZeroPrecision: "minute";
     }
@@ -124,7 +122,7 @@ export type ScrubOutcome = Extract<ReportedOutcome, { readonly kind: "scrub" }>;
  */
 export type Liftoff = "notYet" | "unconfirmed" | "passed" | "unknown";
 
-/** A rule that gave part of the state; the package README lists them ("Live timing"). */
+/** A rule that gave part of the state. */
 export type TimingRule =
   | "countdown-counting"
   | "countdown-hold"

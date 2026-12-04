@@ -11,8 +11,7 @@
  * time (server-time.ts), never the viewer's clock.
  *
  * **The thresholds are the project's choice,** not the spec's. Each source is judged against the cadence its fetch job reads it
- * at (packages/convex/README.md, "Cadence" under the SpaceX fetch jobs and
- * under the Launch Library 2 fetch job; docs/spec/data-sources.md), and an
+ * at (docs/spec/data-sources.md), and an
  * allowance for the planner's own step: OK until one read is missed (one
  * cadence and the allowance), late until two are (two cadences and the
  * allowance), and not answering after that. For the two timing sources the
@@ -54,22 +53,21 @@
  * A known limit: one T-zero for every source. The interpreter times each
  * source from that source's own T-zero (`countdownReadDeadline` from the
  * countdown entry's, `assessLaunchLibrary2` from Launch Library 2's
- * `net`); the status file carries one T-zero, the timing source's, and
- * the window here opens an hour before it for every source. Where the
- * other source gives the timing and the two T-zeros differ, the line can
- * say OK for a source the interpreter already takes as too old: SpaceX
- * timing up to 2 minutes OK and 1 late, when Launch Library 2's time is
- * more than about a minute later than SpaceX's; Launch Library 2 OK for
- * the first 35 minutes of the window and late until 65, when its own time
- * is more than 30 minutes earlier than the status file's, which can be
- * hours past the interpreter's "too old". A source whose own T-zero is
- * later than the status file's by more than its fast "not answering" span
- * can be called not answering while the interpreter takes it as current.
- * Any rule from one T-zero shows a false state somewhere; closing it needs
- * each source's own T-zero in the status file, a change of the published
- * format not yet decided (packages/site/README.md, "The state of
- * the sources", "A known limit"). The status page judges every source on
- * its cadence between live windows, so it does not meet it.
+ * `net`); the status file carries one T-zero, the timing source's, and the
+ * window here opens an hour before it for every source. Where the other
+ * source gives the timing and the two T-zeros differ, the line can say OK
+ * for a source the interpreter already takes as too old: SpaceX timing up
+ * to 2 minutes OK and 1 late, when Launch Library 2's time is more than
+ * about a minute later than SpaceX's; Launch Library 2 OK for the first 35
+ * minutes of the window and late until 65, when its own time is more than
+ * 30 minutes earlier than the status file's, which can be hours past the
+ * interpreter's "too old". A source whose own T-zero is later than the
+ * status file's by more than its fast "not answering" span can be called
+ * not answering while the interpreter takes it as current. Any rule from
+ * one T-zero shows a false state somewhere; closing it needs each source's
+ * own T-zero in the status file, a change of the published format not yet
+ * decided. The status page judges every source on its cadence between live
+ * windows, so it does not meet it.
  */
 import type {
   LifecycleState,
@@ -350,7 +348,7 @@ export type StatusPageLine =
 
 /**
  * Every source the sources file can name, in the library's order, for the
- * status page at `presentMs` (packages/site/README.md, "The status page").
+ * status page at `presentMs`.
  *
  * Each is judged on its cadence between live windows, as the fetch jobs
  * read it, with {@link STATUS_PAGE_LAG_MS} added to its allowance: inside

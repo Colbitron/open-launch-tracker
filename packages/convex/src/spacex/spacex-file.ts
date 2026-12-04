@@ -34,7 +34,7 @@ const CORRELATION_ID = /^[0-9A-F]{64}$/;
 
 /**
  * A `correlationId`, which joins a mission list entry to its countdown file
- * entry. All 210 in the mission list of 2026-11-14 had this form.
+ * entry. Every one seen has this form.
  */
 export const correlationId: Rule<string> = {
   expected: "64 uppercase hexadecimal digits",

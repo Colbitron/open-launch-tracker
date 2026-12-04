@@ -1,8 +1,7 @@
 /**
  * Where a published file goes in the bucket: the published area's folder,
  * named for the major version of the files, and in it the file's path,
- * the layout the site reads (packages/site/README.md, "Where the
- * published files are"). This publisher writes version 1, so `v1/`.
+ * the layout the site reads (docs/published-files.md). This publisher writes version 1, so `v1/`.
  */
 import {
   MISSION_FILE_VERSION,

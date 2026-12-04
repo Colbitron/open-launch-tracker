@@ -11,7 +11,7 @@
  *
  * The two links are external addresses, which the mission file's reader
  * has checked to be well formed, public `https` addresses and nothing
- * more. They are used as the flight-model library's README permits
+ * more. They are used as docs/published-files.md permits
  * ("Addresses"): each only as the `href` of a link the viewer follows,
  * never requested or embedded. The reader does not check that a host is
  * the operator's, and no file says which hosts are: the page trusts the

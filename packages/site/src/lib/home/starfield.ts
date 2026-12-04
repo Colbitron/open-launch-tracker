@@ -15,7 +15,7 @@
 // pass behind the page header's words while the header's navy is still
 // fading in as the page scrolls (headerKeepOut). The maintainer chose
 // this sky, the densest and brightest of three tried, and the gradient
-// over it, on 2026-12-02.
+// over it.
 
 /** How the sky looks. */
 export const SKY = {

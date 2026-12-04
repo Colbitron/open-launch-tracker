@@ -30,8 +30,8 @@ const DEG_PER_RAD = 180 / Math.PI;
  * The latest a measured orbit's epoch may lie after the mission's T-zero
  * for it to be taken as the orbit the second stage left its payloads on:
  * 7 days. Official element sets appear 10 to 65 hours after liftoff
- * (docs/spec/data-sources.md, "CelesTrak"); the first sets fetched on
- * 2026-11-18 and 19 had median epochs 2.12 to 5.44 days after T-zero.
+ * (docs/spec/data-sources.md, "CelesTrak"); the first sets fetched had
+ * median epochs 2.12 to 5.44 days after T-zero.
  * Three Starlink Group 15 launches' sets, at 2.69 to 3.25 days, lay within
  * 10 km of one another, about 257 to 266 km, rising a little with age
  * (whether by raising or by scatter is not known); Starlink Group 10-42's,

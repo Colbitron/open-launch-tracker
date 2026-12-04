@@ -2,8 +2,7 @@ import { createInstance, type TFunction } from "i18next";
 import { createContext } from "svelte";
 import en from "#lib/messages/en.json";
 
-// English is the only language for now. "Adding a language" in the README
-// says what another one needs.
+// English is the only language for now.
 const resources = { en: { translation: en } };
 
 /** A language the interface is available in. */

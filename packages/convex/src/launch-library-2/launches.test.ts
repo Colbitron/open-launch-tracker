@@ -316,7 +316,7 @@ describe("the Launch Library 2 launches reader", () => {
       partlyReadLaunches(readLaunchLibrary2Launches(excerpt))[0]
         ?.launchDesignator,
     ).toBeNull();
-    // Of another form, such as one value seen on 2026-11-15, or with a piece.
+    // Of another form, such as one value seen in a saved answer, or with a piece.
     for (const odd of ["1026-U03", "2026-157A", 2026]) {
       const result = designatorOf(odd);
       expect(differencesOf(result, "partlyRead")).toMatchObject([

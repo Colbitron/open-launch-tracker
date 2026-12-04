@@ -239,7 +239,7 @@ function readOutcomes(
     switch (outcome.kind) {
       case "scrub":
         // live-mode.md: "the mission stays Upcoming". A publisher removes
-        // the scrubs at liftoff; see the package README.
+        // the scrubs at liftoff.
         if (lifecycleState !== "Upcoming") {
           fail(
             outcomePath,
@@ -341,8 +341,7 @@ function readTrajectoryFile(
   // A revision may upgrade no trajectory: one that changes only events, or
   // removes a vehicle's trajectory, or adds a key, is a new file at a new
   // address with nothing upgraded. So nothing ties `upgraded` to the
-  // current revision beyond the range read above (the package README,
-  // "The status file").
+  // current revision beyond the range read above.
   return {
     path: readPublishedPath(json.path, `${path}.path`),
     revision,

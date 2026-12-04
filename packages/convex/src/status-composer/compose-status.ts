@@ -8,8 +8,7 @@
  *
  * Its rules are the project's, written before any launch was recorded, on
  * top of the countdown interpreter's version 1, whose rules are guesses
- * too. Every choice in them is listed, as the project's and open, in
- * "The status composer" in the package README.
+ * too. Every choice in them is the project's and open (`ProjectChoice`).
  */
 import {
   crossFileInconsistencies,
@@ -174,7 +173,7 @@ export interface ToAlert {
   readonly message: string;
 }
 
-/** A choice the project made in the composer, applied to this answer; each is open, in the package README. */
+/** A choice the project made in the composer, applied to this answer; each is open. */
 export type ProjectChoice =
   | "lifecycle-from-the-interpreter"
   | "inferred-scrubs-not-published"

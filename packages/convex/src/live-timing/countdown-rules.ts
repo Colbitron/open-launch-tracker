@@ -5,8 +5,7 @@
  * Flight 15's, which still gave its T-zero with `TZeroPaused` false hours
  * later; that copy does not show that liftoff happened. Some of them fail
  * toward a wrong clock rather than toward no timing (live-mode.md,
- * "Detection rules, version 1"). The package README ("Live timing") lists
- * them by the names used here.
+ * "Detection rules, version 1").
  */
 import { PUBLISHED_FILE_LIMITS } from "@open-launch-tracker/flight-model";
 import {

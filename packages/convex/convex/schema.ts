@@ -106,9 +106,7 @@ export const horizonsStoredValidator = v.object({
  * What the SpaceX jobs and the Launch Library 2 job store, and what the
  * publisher has published. Times are UTC milliseconds since the Unix
  * epoch. Every record is split so that no document, array or write can
- * exceed Convex's limits, whatever a reader accepts; the package README
- * ("What is stored") gives the reasons, the limits and the free-plan
- * arithmetic.
+ * exceed Convex's limits, whatever a reader accepts.
  */
 export default defineSchema({
   /**
@@ -298,8 +296,7 @@ export default defineSchema({
   })
     /**
      * For the status composer and the scheduled publisher, which read a
-     * mission's tries from a lower bound rather than every try
-     * ("Sightings read from a lower bound" in the package README).
+     * mission's tries from a lower bound rather than every try.
      */
     .index("by_tried_at", ["triedAt"]),
 
@@ -567,9 +564,9 @@ export default defineSchema({
     skip: v.optional(skipValidator),
     /**
      * Which GP query the newest try asked (src/celestrak/requests.ts,
-     * `GpQuery`): `first`, `gp-first.php`, since 2026-11-18. Optional:
-     * absent on a launch last tried with `gp.php` before then, which reads
-     * as `latest`, and on one skipped and never tried.
+     * `GpQuery`): `first`, `gp-first.php`. Optional: absent on a launch
+     * last tried with the older `gp.php` query, which reads as `latest`,
+     * and on one skipped and never tried.
      */
     query: v.optional(gpQueryValidator),
     /**
@@ -617,7 +614,7 @@ export default defineSchema({
     /**
      * The path and query asked, such as
      * `/NORAD/elements/gp-first.php?INTDES=2026-246&FORMAT=CSV`, or
-     * `/NORAD/elements/gp.php?…` for an answer asked before 2026-11-18.
+     * `/NORAD/elements/gp.php?…` for an answer asked with the older query.
      */
     path: v.string(),
     requestedAt: v.number(),
@@ -640,8 +637,8 @@ export default defineSchema({
     /**
      * Which GP query gave it: `first`, the object's first element set
      * (`gp-first.php`), or `latest`, its latest when asked (`gp.php`).
-     * Optional: absent on the sets stored before 2026-11-18, all asked
-     * with `gp.php`, which read as `latest`. A set a first answer gives
+     * Optional: absent on sets stored by the older query, all asked with
+     * `gp.php`, which read as `latest`. A set a first answer gives
      * that a latest one had stored already, the same object at the same
      * epoch, is marked `first`.
      */
@@ -1049,18 +1046,17 @@ export default defineSchema({
 
   /**
    * The sources file's record of each source, one small document each, and
-   * the state of its writes, one document (README.md, "The sources file").
-   * Both are empty unless `SOURCES_FILE_PUBLISHING` is `on`.
+   * the state of its writes, one document. Both are empty unless
+   * `SOURCES_FILE_PUBLISHING` is `on`.
    */
   sourceRecords: defineTable(sourceRecordFields).index("by_source", ["source"]),
   sourcesFileState: defineTable(sourcesFileStateFields),
 
   /**
    * The history runner's records of past missions, one document per
-   * mission: the record's text exactly as the runner wrote it, its
-   * SHA-256, and when and from which file of which run it was imported
-   * (README.md, "History records"). Written only by
-   * `historyRecords:importRecords`, run by hand; read only by the
+   * mission: the record's text exactly as the runner wrote it, its SHA-256,
+   * and when and from which file of which run it was imported. Written only
+   * by `historyRecords:importRecords`, run by hand; read only by the
    * publishes of history missions, run by hand. Nothing scheduled reads it.
    */
   historyRecords: defineTable({

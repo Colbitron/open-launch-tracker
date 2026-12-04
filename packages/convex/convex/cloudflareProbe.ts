@@ -8,22 +8,18 @@
  * the first proof that HMAC-SHA-256 runs in Convex's runtime, that the R2
  * keys can write to the bucket, and that the purge token can purge.
  *
- * Run with no arguments it writes `probe/probe.json` as a status file and
- * purges it, as it always has. Four optional arguments serve the cache
- * measurement (README, "The cache measurement"): `name` writes
- * `probe/<name>.json` instead, `fileKind` sends it with a trajectory
- * file's cache lifetime instead of a status file's, `purge: false` writes
- * it without asking for the purge, and `purgeOrigin` purges once more
- * after the publisher's purge, the copy for that `Origin` alone, as
- * Cloudflare caches a copy for each `Origin` a client sends: it served the
- * measurement before the publisher's purge named the sites, and still
- * serves one for an origin `SITE_ORIGINS` does not name. No argument can
- * make it write outside `probe/`. An argument it refuses throws before anything is requested;
- * otherwise it makes no request while a setting is missing or malformed,
- * as the client ensures. What it returns holds no secret and, of the
- * settings, only two public kinds of address: the published origin,
- * within the file's address, and, for a purge not taken, the origins of
- * `SITE_ORIGINS` it names.
+ * Run with no arguments it writes `probe/probe.json` as a status file and purges it, as it
+ * always has. Four optional arguments serve the cache measurement: `name` writes
+ * `probe/<name>.json` instead, `fileKind` sends it with a trajectory file's cache lifetime
+ * instead of a status file's, `purge: false` writes it without asking for the purge, and
+ * `purgeOrigin` purges once more after the publisher's purge, the copy for that `Origin`
+ * alone, as Cloudflare caches a copy for each `Origin` a client sends: it served the
+ * measurement before the publisher's purge named the sites, and still serves one for an
+ * origin `SITE_ORIGINS` does not name. No argument can make it write outside `probe/`. An
+ * argument it refuses throws before anything is requested; otherwise it makes no request
+ * while a setting is missing or malformed, as the client ensures. What it returns holds no
+ * secret and, of the settings, only two public kinds of address: the published origin, within
+ * the file's address, and, for a purge not taken, the origins of `SITE_ORIGINS` it names.
  */
 import { v } from "convex/values";
 import { readCloudflareSettings } from "../src/cloudflare";

@@ -2,8 +2,7 @@
 // mission detail must give its hand-written record's events exactly; the
 // rules that report are each shown once on an invented timeline, read
 // through an invented mapping, so that no real mission but Flight 15 is
-// copied here. The wordings the neighbor checks name are the ones
-// data/README.md names.
+// copied here. The wordings the neighbor checks name are the real ones.
 
 import { describe, expect, test } from "vitest";
 import eventNamesJson from "../../../../data/event-names.json";

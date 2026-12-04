@@ -1,8 +1,7 @@
 // A body's positions from NASA/JPL Horizons, for the view centered on it:
 // the Moon's, for Artemis I and II (docs/spec/3d-view.md, "View centers").
 // The data folder keeps them in `data/body-positions/<mission id>.json`,
-// which a script writes from a Horizons table saved by hand
-// (packages/flight-model/README.md, "The Moon's positions"). Like a
+// which a script writes from a Horizons table saved by hand. Like a
 // followed payload's Tracked positions they are geocentric states in the
 // ICRF, kept as Horizons gave them, with Earth's orientation at the
 // mission's T-zero that turns them into this library's inertial frame: the
@@ -56,7 +55,7 @@ export interface BodyPositions {
  * Earth's center, and the orientation taken at T-zero; otherwise a
  * `HorizonsResponseError` or a `RangeError` is thrown. No state is left
  * out: the Moon's 6-hour states are already as few as the site's
- * interpolation needs (the package README, "The Moon's positions").
+ * interpolation needs.
  */
 export function bodyPositionsFromTable(
   table: HorizonsVectorTable,

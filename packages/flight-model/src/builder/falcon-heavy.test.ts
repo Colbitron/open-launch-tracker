@@ -154,9 +154,8 @@ describe("what the Falcon Heavy test plan asks of its engines", () => {
     // 30.0189°. The burn turns that 0.0189° near the orbit's southernmost
     // point, where thrust across the plane mostly swings the node, so it
     // spends all its 38.2 m/s across the plane. sl-10-42 has the same gap,
-    // smaller and better placed. No remedy is established yet
-    // (packages/flight-model/README.md, "A Falcon Heavy"). Any other check
-    // failing, or this one passing, fails the test.
+    // smaller and better placed. No remedy is established yet. Any other
+    // check failing, or this one passing, fails the test.
     expect(
       [...results].filter(([, met]) => !met).map(([name]) => name),
     ).toEqual(["second burn's share across the orbit's plane"]);

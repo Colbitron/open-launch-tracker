@@ -36,7 +36,7 @@ export type JsonValue =
 export type JsonObject = Readonly<Record<string, JsonValue>>;
 
 /**
- * Where an item's fact comes from, in data/README.md's form for a source: a
+ * Where an item's fact comes from, in the data folder's form for a source: a
  * URL, a path to a file in `data/snapshots/`, or `"estimate"` with its
  * `reasoning`; beside it, the item's other keys of that form (`quote`,
  * `quotes`, `sourceField`, `note`, `notConfirmed`, …), kept as written.
@@ -286,7 +286,7 @@ function readSourcedObject(value: unknown, path: string): JsonObject {
   return json;
 }
 
-/** A source in data/README.md's form, at `<path>.source`. */
+/** A source in the data folder's form, at `<path>.source`. */
 function readSource(
   json: Readonly<Record<string, unknown>>,
   path: string,
@@ -608,7 +608,7 @@ function placeOf(item: OverlayItem): {
  * `MalformedTrajectoriesError` naming the first problem and where it is,
  * with paths starting `missionOverlay`: a `missionId` that is not a
  * mission id; no items; an item of another kind, without `replaces`, or
- * without a source in data/README.md's form (a URL, a path in
+ * without a source in the data folder's form (a URL, a path in
  * `data/snapshots/`, or `"estimate"` with its `reasoning`); a T-zero,
  * launch direction or target orbit that gives no `source` of its own, as
  * the record's form asks of an object holding numbers; a hand correction

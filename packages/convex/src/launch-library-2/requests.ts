@@ -26,8 +26,8 @@ export const launchLibrary2QueryNames: Readonly<
 /**
  * Launches per answer. Launch Library 2 listed 207 SpaceX launches from
  * 2025-07-17 to 2026-11-13, about one every 2.3 days, so 10 reach about
- * three weeks each way. A detailed launch was 53 to 57 KB on 2026-11-15,
- * so an answer is about 0.6 MB.
+ * three weeks each way. A detailed launch is 53 to 57 KB, so an answer is
+ * about 0.6 MB.
  */
 export const LAUNCHES_PER_ANSWER = 10;
 
@@ -50,8 +50,8 @@ export function launchLibrary2Address(
 }
 
 /**
- * The whole request must finish within this. A page of 100 took about 20
- * seconds from the main service on 2026-11-15; this asks for 10.
+ * The whole request must finish within this. A page of 100 takes about 20
+ * seconds from the main service; this asks for 10.
  */
 export const REQUEST_TIMEOUT_MS = 30_000;
 /**

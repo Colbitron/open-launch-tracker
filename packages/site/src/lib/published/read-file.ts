@@ -63,12 +63,11 @@ const MEBIBYTE = 1024 * 1024;
 
 /**
  * The byte caps, each sized from the flight-model library's documented
- * limits (its README, "Limits" and "The trajectory file"): what a file of
- * that kind can reach with every limit its reader enforces at once, with
- * room to spare, since the library gives most of them as "about". Only the
- * status file's and the mission list's are numbers the library exports;
- * the others are this site's reading of the library's figures, and change
- * with them.
+ * limits: what a file of that kind can reach with every limit its reader
+ * enforces at once, with room to spare, since the library gives most of
+ * them as "about". Only the status file's and the mission list's are
+ * numbers the library exports; the others are this site's reading of the
+ * library's figures, and change with them.
  */
 export const MAX_FILE_BYTES = {
   /** `PUBLISHED_FILE_LIMITS.maxStatusFileBytes`, 8 192, which its reader enforces. */

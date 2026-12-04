@@ -200,7 +200,7 @@ export function canBeCentered(
  * - One vehicle still flying: that vehicle; or L2, where its path is drawn
  *   about L2 (`l2`) and it is nearer L2 than Earth's center.
  * - None, or several, or no moment to judge by: the whole Earth.
- * - Never the Moon (packages/site/README.md, "View centers", says why).
+ * - Never the Moon (docs/spec/3d-view.md, "View centers").
  *
  * Which of this, a place left, or the center on show wins is opening.ts's
  * to say (`startingCenter`).

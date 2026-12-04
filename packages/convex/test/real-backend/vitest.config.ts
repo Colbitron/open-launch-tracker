@@ -1,6 +1,6 @@
 // The tests against Convex's local backend, kept out of `pnpm test` and so
 // out of `pnpm check`: they need the backend binary and take minutes. Run
-// them with `pnpm test:real-backend` (see the README).
+// them with `pnpm test:real-backend`.
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({

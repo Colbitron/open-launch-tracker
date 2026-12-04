@@ -3,8 +3,7 @@
  * 5 minutes): only when an input it reads has been stored again with new
  * content, or a moment its result depends on has come, with a gap between
  * runs and a floor under them. Pure; convex/generation.ts and
- * convex/generationSchedule.ts read and keep what it needs. See "On a
- * schedule: the trigger" under "The generation job" in the package README.
+ * convex/generationSchedule.ts read and keep what it needs.
  */
 import { LIFTOFF_READ_DELAY_MS } from "../live-timing";
 import type { GenerationResult, StoredLaunch } from "./upcoming";

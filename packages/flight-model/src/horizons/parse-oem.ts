@@ -1,10 +1,9 @@
 // A reader for CCSDS Orbit Ephemeris Messages in their text form (KVN),
 // versions 2.0 and 3.0: the form of NASA's as-flown trajectory of Artemis I's
-// Orion and of its best estimated trajectory of Artemis II's
-// (packages/flight-model/README.md, "Orion's Tracked positions"). It gives
-// each segment's states in the form the Horizons reader gives a table's, so
-// that one machinery chooses which to publish and turns them into the
-// inertial frame.
+// Orion and of its best estimated trajectory of Artemis II's. It gives each
+// segment's states in the form the Horizons reader gives a table's, so that
+// one machinery chooses which to publish and turns them into the inertial
+// frame.
 
 import type { HorizonsState } from "./parse-vectors";
 
@@ -60,8 +59,7 @@ const VERSIONS = ["2.0", "3.0"] as const;
 /**
  * What a segment's metadata must say for its states to be read as
  * geocentric states in UTC in Earth's mean equator and equinox of J2000,
- * the only kind the library turns into its inertial frame (README, "The
- * frame").
+ * the only kind the library turns into its inertial frame.
  */
 const REQUIRED = {
   CENTER_NAME: "EARTH",

@@ -17,10 +17,7 @@ export const PROJECT_VERSION = "0.1";
 export const PRODUCT = `${PROJECT_NAME}/${PROJECT_VERSION}`;
 
 /**
- * Optional: the project's address, such as its website. The domain,
- * openlaunchtracker.org, was bought on 2026-11-14 and is verified for
- * email, but no page is served there yet, so this stays unset until one
- * is. When set, it is added to the User-Agent as " (+<address>)".
+ * Optional: the project's address, such as its website. When set, it is added to the User-Agent as " (+<address>)".
  */
 export const PROJECT_URL = "PROJECT_URL";
 const MAX_PROJECT_URL_LENGTH = 200;

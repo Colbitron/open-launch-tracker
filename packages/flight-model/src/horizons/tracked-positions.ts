@@ -4,12 +4,9 @@
 // turns them into this library's inertial frame and the date of the last
 // measurement behind them, or, for as-flown data, who gave it. The data
 // folder keeps them in `data/tracked-positions/<mission id>.json`, which a
-// script writes from Horizons' tables or NASA's file
-// (packages/flight-model/README.md, "Roman's Tracked positions" and
-// "Orion's Tracked positions"); the Convex package's Horizons job, run once
-// a day, gives `publishMission` the same model from fresh tables,
-// through `trackedPositionsFromTables` (packages/convex/README.md, "The
-// Horizons job").
+// script writes from Horizons' tables or NASA's file; the Convex package's
+// Horizons job, run once a day, gives `publishMission` the same model from
+// fresh tables, through `trackedPositionsFromTables`.
 
 import { fly } from "../builder/dynamics";
 import { IN_SPACE } from "../builder/orbit-flight";
@@ -46,8 +43,7 @@ import { selectPublishedPoints } from "./select-points";
  * builder already publishes. A spacecraft on its way to L2 coasts under
  * gravity but for its own burns, which the ephemeris carries within the
  * phase; nothing names them, so the phase is not split at them, nor at the
- * ephemeris' jumps (packages/flight-model/README.md, "Roman's Tracked
- * positions").
+ * ephemeris' jumps.
  */
 export const TRACKED_PHASE_NAME = "coast";
 
@@ -111,7 +107,7 @@ export type TrackedPositions = TrackedBasis & {
    * The source's geocentric states in the ICRF, as it gave them, in meters
    * and meters per second, in strictly increasing time: the ones chosen
    * for publishing. NASA's as-flown files name their frame EME2000, which
-   * is taken as the ICRF (README, "The frame").
+   * is taken as the ICRF.
    */
   readonly states: readonly HorizonsState[];
   /**
@@ -168,8 +164,7 @@ export function mergedHorizonsStates(
  * the year before where that day would fall after the revision, since the
  * header cannot state a measurement later than itself; the instant is 00:00
  * UTC of that day, since no time of day is given. The project's reading,
- * not Horizons' (packages/flight-model/README.md, "Roman's Tracked
- * positions"). Undefined where the header gives no such date or no
+ * not Horizons'. Undefined where the header gives no such date or no
  * revision.
  */
 export function lastMeasurementMsOf(

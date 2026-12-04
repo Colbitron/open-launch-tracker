@@ -10,11 +10,9 @@
  * do either of two things with `Date`, and one response cannot tell which:
  *
  * - rewrite it, so that it is the time of the answer, whatever the copy's
- *   age. Cloudflare does: measured at one of its data centers on
- *   2026-11-17, a cached answer's `Date` was the time of the answer, at
- *   every `Age` from 4 to 173, and never later than the true time (the
- *   Convex package's README, "The cache measurement", "The result"). The
- *   time is then `Date`;
+ *   age. Cloudflare does: a cached answer's `Date` is the time of the
+ *   answer, at every `Age`, and never later than the true time. The time
+ *   is then `Date`;
  * - keep the origin's, as HTTP's own rule for caches has it, so that the
  *   answer was made `Age` seconds after `Date`. The time is then `Date`
  *   plus `Age`.

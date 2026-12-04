@@ -7,7 +7,7 @@
 - **Browsers** read published files only. They never connect to Convex.
 - **Resend** emails alerts to the maintainer, on its free plan; see "Alerts" below.
 
-See [ADR 0001](../adr/0001-viewers-read-published-files-only.md). Convex is kept ready for accounts later; nothing in the MVP signs anyone in.
+See [ADR 0001](../adr/0001-viewers-read-published-files-only.md) and [ADR 0008](../adr/0008-convex-as-the-backend.md). Convex is kept ready for accounts later; nothing in the MVP signs anyone in.
 
 Status file details that matter:
 

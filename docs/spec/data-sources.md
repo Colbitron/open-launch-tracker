@@ -1,6 +1,6 @@
 # Data sources
 
-All fetching happens in our scheduled jobs. Viewers' browsers never call a source directly. The "To verify" section at the end lists what has not been confirmed.
+All fetching happens in our scheduled jobs. Viewers' browsers never call a source directly.
 
 ## Rules for every source
 
@@ -22,26 +22,15 @@ Public, unauthenticated, undocumented JSON that spacex.com itself loads. SpaceX 
 | Vehicle tracker | `https://content.spacex.com/cms-assets/starship_tracker_public.json` | When SpaceX switches it on: per ship, a `current` sample with latitude, longitude, altitude and speed, and a `trajectory` of positions 60 seconds apart without speed. Otherwise an empty object, `{}` |
 
 - Timelines are planned times, not what happened. Timeline times are hours, minutes and seconds, written in more than one form; a pre-launch time is the time before T-zero, whether or not it is signed.
-- `missionStatus` lags: Flight 15 still read "upcoming" hours after liftoff. Take liftoff from the countdown file.
+- `missionStatus` lags: Flight 15's still read "upcoming" about 23 hours after liftoff. Take liftoff from the countdown file.
+- The countdown file carries no `cache-control` header, and bodies are sent uncompressed when no `Accept-Encoding` is sent.
 - The mission list holds every mission SpaceX lists, several hundred entries. One `link` ends with a space, and one, `globalstarfm15`, appears on two entries. A `link` is kept exactly as given and encoded when it is put in an address, and does not identify a single entry.
 - Event descriptions are free text with many spellings of the same event. The flight model maps them to canonical events; see [flight-model.md](flight-model.md).
 - Read the countdown file on the same cadence spacex.com itself uses: every 10 minutes, every minute inside the last hour before T-zero, and every second in the last 3 seconds. After T-zero, read it every minute until the live window closes.
-- How this file behaves through a hold, a scrub and a liftoff has not been observed; see [live-mode.md](live-mode.md).
+- How this file behaves through a hold and a scrub has not been observed; see [live-mode.md](live-mode.md).
 - When the vehicle tracker has data, its `current` sample's position is Tracked. What the `trajectory` samples represent is not yet known: the only copy with data seen is an Internet Archive capture from `sxcontent9668.azureedge.us`, taken after a ship had come down, and its `trajectory` samples include altitudes thousands of kilometers below the surface.
 
-The four files answered every request through Starship Flight 15's return, its deorbit burn, entry and catch.
-
-- None of the four files changed at all.
-- Every one of the vehicle tracker's 40 answers was the same cached empty object, last modified on 2026-07-26, served with `cache-control: public, max-age=600` from a copy more than two days old, so it cannot show what the origin held. The mission detail's `vehicleTrackerEnabled` stayed false. Together these suggest that SpaceX did not switch the tracker on for this mission; they do not show it.
-- The mission list still gave the mission's status as "upcoming" about 23 hours after liftoff.
-- The countdown file kept the mission's entry with its T-zero, not paused, and carried no `cache-control` header.
-- Bodies are sent uncompressed when no `Accept-Encoding` is sent.
-
-So for Starship Flight 15 these files gave the plan and T-zero, and nothing about what happened after liftoff.
-
-What we take from this: outcomes must come from another source.
-
-What `vehicleTrackerEnabled` says when true, and what the tracker's `trajectory` samples represent, remain open (see "To verify"), to be looked for on a later mission.
+Through Starship Flight 15's return, its deorbit burn, entry and catch, the four files gave the plan and T-zero and nothing about what happened after liftoff, so outcomes must come from another source.
 
 ## Launch Library 2
 
@@ -57,7 +46,7 @@ Current orbit data for cataloged objects, and supplemental data built from Space
 - Query by launch designator in JSON or CSV; CelesTrak's usage policy asks for CSV, which is a third of JSON's size. Catalog numbers passed 99999 in July 2026, so the older two-line format cannot hold new objects.
 - Fetch each data set at most once per two-hour update.
 - A "no data" answer is an HTTP 404, whose body is the text "No GP data found", and 50 error responses in two hours gets the caller's address blocked. Ask only for objects expected to have data, and stop asking once a mission's stage or ship has come down. CelesTrak's usage policy asks a program to stop on any answer but a 200 and report it to a person, a 404 included; the CelesTrak job does, and never asks again a launch that answered "no data".
-- **The job runs twice a day, in production.** CelesTrak is used only while the job keeps to CelesTrak's usage policy. A cron job runs it at 09:17 and 21:17 UTC, gated on the same setting as runs by hand. Twice a day is the cheapest schedule: the job makes about 13 requests to CelesTrak a month however often it runs, and only the database reads change with the schedule, about 2 MB a month of database I/O for twice a day (about 4 MB every 6 hours, about 13 MB every 2 hours); a launch's data then arrives up to 12 hours after it first can, which matters for nothing built so far. Starship flights are asked about like any other launch, although Starship Flight 15 answered 404 about 94 hours after liftoff and the skip rule does not catch Starship flights: a 404 stops CelesTrak fetching for every launch and emails the maintainer until it is cleared by hand, perhaps once every month or two, and Flight 14 was cataloged. The job asks for each launch's first official element sets, `gp-first.php`, instead of its latest, so that the altitudes are near insertion. What it stores is read: an Upcoming mission may take a similar launch's measured orbit (rule 1 in [flight-model.md](flight-model.md)), and a flown mission that opts in has its second stage corrected from its own satellites' measured orbit.
+- **The job runs twice a day, in production.** CelesTrak is used only while the job keeps to CelesTrak's usage policy. A cron job runs it at 09:17 and 21:17 UTC, gated on the same setting as runs by hand. Twice a day is the cheapest schedule: the job makes about 13 requests to CelesTrak a month however often it runs, and only the database reads change with the schedule, about 2 MB a month of database I/O for twice a day (about 4 MB every 6 hours, about 13 MB every 2 hours); a launch's data then arrives up to 12 hours after it first can, which matters for nothing built so far. Starship flights are asked about like any other launch, and the skip rule does not catch them: a 404 stops CelesTrak fetching for every launch and emails the maintainer until it is cleared by hand. The job asks for each launch's first official element sets, `gp-first.php`, instead of its latest, so that the altitudes are near insertion. What it stores is read: an Upcoming mission may take a similar launch's measured orbit (rule 1 in [flight-model.md](flight-model.md)), and a flown mission that opts in has its second stage corrected from its own satellites' measured orbit.
 - SpaceX's figures for a Starlink payload batch appear within about 4 hours of liftoff. Official element sets appear 10 to 65 hours after liftoff.
 - CelesTrak states no redistribution terms for the SpaceX-supplied figures. Publish only positions derived from them. CelesTrak's usage policy does not ask for notice of use, and none has been sent.
 
@@ -107,12 +96,3 @@ US Space Command's catalog, for three things: past orbits of followed payloads, 
 ## What we do not use
 
 Webcast video, from X, YouTube or spacex.com. Both platforms' terms forbid automated access without written permission, and spacex.com's player is an embedded X broadcast.
-
-## To verify
-
-- The cadence on which spacex.com reads its own countdown file, reported from a reading of its page code.
-
-- Whether the maritime hazard notices give usable droneship positions.
-- Whether Space-Track holds element sets for objects CelesTrak returned nothing for.
-- What `vehicleTrackerEnabled` says, from a mission detail file in which it is `true`. Still open: it stayed false through Starship Flight 15's return.
-- What the vehicle tracker's `trajectory` samples represent, from a tracker file captured during a mission. Still open: the tracker file, served from a cache, stayed empty through Starship Flight 15's return.

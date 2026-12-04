@@ -18,6 +18,6 @@ The project should stay open while remaining usable by agencies and companies su
 - Contributions are accepted under GPL-3.0-only, so relicensing later, including moving to a later GPL version, needs every contributor's agreement.
 - GPL-3.0-only is compatible with the Apache-2.0 and MIT libraries we expect to use (CesiumJS and the Convex client).
 
-## Note, 2026-11-18: the project's own 3D model files
+## The project's own 3D model files
 
 The model files the project's script makes (`packages/site/static/models/*.glb`) are licensed under CC BY 4.0, like the data, and the script that makes them stays under GPL-3.0-only with the rest of the code. The decision above is unchanged. The site serves the files as its static assets; they are not data published under `data/`, and they are made by the code, so they are named here on their own rather than left to be read into either license. CC BY 4.0 lets anyone reuse a model file with credit, in any project.

@@ -1,6 +1,6 @@
 # USSF-317's liftoff, 2026-11-21: an excerpt of our own recording
 
-The test data for [packages/convex/src/status-composer/ussf317-replay.test.ts](../../../../packages/convex/src/status-composer/ussf317-replay.test.ts), which replays USSF-317's night through the countdown interpreter and the status composer ("Detection rules, version 1" in [live-mode.md](../../../../docs/spec/live-mode.md), "What USSF-317's liftoff showed").
+The test data for [packages/convex/src/status-composer/ussf317-replay.test.ts](../../../../packages/convex/src/status-composer/ussf317-replay.test.ts), which replays USSF-317's night through the countdown interpreter and the status composer ("Detection rules, version 1" in [live-mode.md](../../../../docs/spec/live-mode.md)).
 
 It is an excerpt of the development deployment's Convex tables, recorded every 2 minutes from 01:30 to 07:21 UTC on 2026-11-21 (165 snapshots, kept outside the repository), not of any answer from SpaceX or Launch Library 2: it holds no countdown file, no mission detail and no Launch Library 2 answer, and no field that names a person.
 

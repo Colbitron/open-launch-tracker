@@ -173,7 +173,7 @@ export interface ToAlert {
   readonly message: string;
 }
 
-/** A choice the project made in the composer, applied to this answer; each is open. */
+/** A choice the project made in the composer, applied to this answer (docs/spec/live-mode.md). */
 export type ProjectChoice =
   | "lifecycle-from-the-interpreter"
   | "inferred-scrubs-not-published"
@@ -383,8 +383,8 @@ function decideTiming(
 
   // After a status file has said Active or Ended, nothing here writes one
   // that says less: the status file cannot say "live timing unavailable"
-  // for a mission it has made Active, and going back to Upcoming on its own
-  // is an open question.
+  // for a mission it has made Active, and it never goes back to Upcoming on
+  // its own.
   if (liftedOffBefore && liftoff.how === "not-passed") {
     return {
       refusal: "liftoff-no-longer-shown",
@@ -863,8 +863,8 @@ export function composeStatus(input: ComposerInput): ComposerAnswer {
     missionFileRevision: revisions.missionFile,
     ...decided.timing,
     // Version 1 infers scrubs only from the countdown file, which reports
-    // none: until it is settled whether an inferred scrub is an outcome,
-    // none is published, so none has to be removed at liftoff.
+    // none, and an inferred scrub is not published as an outcome
+    // (docs/spec/live-mode.md), so none has to be removed at liftoff.
     outcomes: [],
     ...(trajectoryFile === undefined ? {} : { trajectoryFile }),
     sourcesLastAnsweredMs: sources.kept,

@@ -33,7 +33,8 @@ mission list ──missionFile──▶ mission file ──statusFile──▶ s
 
 - **Instants** are ISO 8601 UTC exactly as `Date.prototype.toISOString` writes them (`"2026-11-13T22:47:36.000Z"`), from 1957-01-01 up to 2100-01-01.
 - **Mission-clock times** are seconds from T-zero, negative before it, rounded to the millisecond.
-- **Positions and velocities** are in meters and meters per second, in one of two frames, both centered on Earth with z along its rotation axis: `earth-fixed` (WGS 84) and `earth-centered-inertial`, whose axes match the Earth-fixed axes at T-zero and then stay fixed. Converting needs only the mission-clock time: Earth turns at ω = 7.292115 × 10⁻⁵ rad/s. So a trajectory never needs recomputing when T-zero moves.
+- **Positions and velocities** are in meters and meters per second, in one of two frames, both centered on Earth with z along its rotation axis: `earth-fixed` (WGS 84, x toward latitude 0, longitude 0, and y toward latitude 0, longitude 90° east) and `earth-centered-inertial`, whose axes match the Earth-fixed axes at T-zero and then stay fixed. Converting needs only the mission-clock time: Earth turns at ω = 7.292115 × 10⁻⁵ rad/s. So a trajectory never needs recomputing when T-zero moves.
+- **Labels.** A position is Predicted, computed from the mission plan with no measurement of that vehicle, or Tracked, derived from measurements of that vehicle, including one projected from its last measurement. Either may be `approximate`: its place or time is known only roughly, as after a reported loss or along a launch direction known only by its quadrant. Show an approximate position as approximate.
 - **Ids** are data. Index them with a `Map`, never a plain object: `__proto__` is an accepted id.
 - **Unknown keys** are ignored at any level. A reader refuses a `format` it does not know and a `version` it does not support.
 
@@ -107,6 +108,8 @@ A small complete file:
 | `orbitFromMeasurement` | Optional `{"by":"celestrak","epoch"}`: the second stage's orbit was corrected from its payloads' measured orbit. Never beside `orbitTakenFrom` |
 | `viewCenters` | Optional list of view centers beyond Earth and the vehicles: `sun-earth-l2`, `moon`. Ignore a name you do not know |
 
+Limits: ids and names up to 200 characters, an event's wording up to 500, an address up to 1000; at most 1000 vehicles, 10 000 events, 1000 vehicles per event and 20 000 vehicle ids across all events; `revision` at most 10⁹.
+
 ## The status file
 
 | Key | Value |
@@ -118,14 +121,14 @@ A small complete file:
 | `hold` | Optional `{"missionClockSeconds"}`, from −172 800 to 0: the clock is stopped at that value |
 | `timingSource` | Optional: `spacex-countdown`, `launch-library-2` (a scheduled time) or `none` (live timing unavailable: stop the clock) |
 | `outcomes` | Reported outcomes, in the order reported (below) |
-| `trajectoryFile` | Optional `{"path","revision","upgraded":[{"vehicleId","revision"}]}`. Fetch `path` when `revision` differs from your copy's. A vehicle is in `upgraded` when better data arrived for it, with the revision of its latest upgrade |
+| `trajectoryFile` | Optional `{"path","revision","upgraded":[{"vehicleId","revision"}]}`. Fetch `path` when `revision` differs from your copy's. A vehicle is in `upgraded` when better data arrived for it, with the revision of its latest upgrade. Each vehicle appears once, with a revision from 2 up to `revision`; a revision may upgrade no vehicle, so `upgraded` may be empty |
 | `sourcesLastAnswered` | `{"<source>": instant}` for any of `spacex-countdown`, `spacex-mission-list`, `spacex-mission-detail`, `spacex-vehicle-tracker`, `launch-library-2`, `celestrak`, `jpl-horizons`: the last answer that passed our checks. Skip an entry you cannot read |
 
 **Rules by state.**
 
-- **Upcoming:** `timingSource` is present; with `none` there is no `tZero`, since T-zero is never guessed. Scrubs may be reported; no vehicle has an outcome.
-- **Hold:** only with `spacex-countdown`. `tZero` stays the one planned when the clock stopped; the clock shows the held value.
-- **Active or Ended:** `tZero` is the actual liftoff; no hold, no scrub; each vehicle has at most one outcome. Scrubs are removed at liftoff.
+- **Upcoming:** `timingSource` is present; with `none` there is no `tZero`, since T-zero is never guessed, and with any other source there is one. Scrubs may be reported; no vehicle has an outcome.
+- **Hold:** only with `spacex-countdown`. `tZero` stays the one planned when the clock stopped; the clock shows the held value. A hold never sits beside a scrub of the current attempt.
+- **Active or Ended:** `tZero` is the actual liftoff; `timingSource` is not `none`; no hold, no scrub; each vehicle has at most one outcome. Scrubs are removed at liftoff.
 - A mission may go back from Active to Upcoming when liftoff was reported in error.
 
 **Outcomes.** Each has `kind` and `reportedBy`.
@@ -164,7 +167,7 @@ A status file is at most 8192 bytes; the reader refuses a longer one unread.
     }
   ],
   "trajectoryFile": {
-    "path": "missions/starship-flight-15/trajectories-2.json",
+    "path": "missions/starship-flight-15/trajectories-2-3f9a0c1d2e4b5a.json",
     "revision": 2,
     "upgraded": [{ "vehicleId": "booster", "revision": 2 }]
   },

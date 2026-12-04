@@ -8,7 +8,7 @@ This file is SpaceX's material, not data we produce, so the CC BY 4.0 license do
 |---|---|---|
 | `mission-detail.json` | `https://content.spacex.com/api/spacex-website/missions/sl-10-42` | 2026-11-15 02:58:49 (request start) |
 
-This one fetch was made for a snapshot, once, with curl, following no redirect, and answered HTTP 200 with `application/json`, 16,581 bytes, SHA-256 `f1770bdce10d4cc38ef6dc12f8ce039d73598e9a6e2d939cca1924e5b150271e`. The file here was those bytes, unchanged, until its prose was cut on 2026-11-20. A copy fetched on 2026-11-14 by the sweep that `data/README.md` describes ("Where the wordings came from") was byte-identical; that copy is not kept.
+This one fetch was made for a snapshot, once, with curl, following no redirect, and answered HTTP 200 with `application/json`, 16,581 bytes, SHA-256 `f1770bdce10d4cc38ef6dc12f8ce039d73598e9a6e2d939cca1924e5b150271e`. The file here was those bytes, unchanged, until its prose was cut on 2026-11-20. A copy fetched on 2026-11-14 was byte-identical; that copy is not kept.
 
 ## What the file showed
 

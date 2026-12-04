@@ -1,7 +1,7 @@
 // Writes a mission's file of Tracked positions for the data folder,
 // data/tracked-positions/<mission id>.json, from NASA/JPL Horizons' tables
-// of its followed payload, or from NASA's as-flown ephemeris message of it
-// ("Orion's Tracked positions"). make-tracked-positions.ts is its command;
+// of its followed payload, or from NASA's as-flown ephemeris message of it.
+// make-tracked-positions.ts is its command;
 // this module is apart from it because it imports the flight-model library,
 // which Node cannot load as it is, so the command loads it through Vite's
 // module runner.

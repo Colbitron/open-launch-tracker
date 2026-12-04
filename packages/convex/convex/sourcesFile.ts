@@ -6,7 +6,7 @@
  *
  * - `write`, scheduled by a note `GATHER_MS` after it, makes the file from
  *   the records and writes it with the R2 client, which purges every copy
- *   of its address ("The purge" under "Writing published files to R2"),
+ *   of its address, one copy for each site's `Origin` and one for none,
  *   only when its bytes differ from the last ones R2 took.
  * - `take` and `finish` are the write's two steps in the store: the first
  *   reads the records, and writes nothing; the second records what the

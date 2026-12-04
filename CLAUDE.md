@@ -10,7 +10,7 @@ A free, open-source site showing where launch vehicles and spacecraft are, live 
 ## Standing rules
 
 - Stay on free tiers. Anything that would cost money goes to the maintainer for approval before it is built.
-- Run checks locally. There is no cloud CI.
+- Run `pnpm check` locally before every push. GitHub Actions also runs it on every pull request and push to main.
 - Keep tests few and purposeful; mark steering tests temporary and remove them at milestones.
 - Production deploys happen only when the maintainer says so.
 - Webcast video is never read automatically.

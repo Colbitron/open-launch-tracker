@@ -208,4 +208,4 @@ test("over the whole of Starship Flight 15, no model's windward side turns more 
       ).toBeLessThan(MOST_FALL_TURN_DEGREES_A_SECOND);
     }
   }
-}, 30_000);
+});

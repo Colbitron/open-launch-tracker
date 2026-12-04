@@ -103,7 +103,7 @@ describe("correctOrbitFromMeasurement", () => {
       { publishedAtMs: facts(0).publishedAtMs, revisions: FIRST_REVISIONS },
     );
     expect(before.files[1].text).not.toContain("orbitFromMeasurement");
-  }, 30_000);
+  });
 
   test("refuses, and leaves the record to its caller, sets whose epoch is past the bound, or a mission not yet flown", () => {
     const late = correctOrbitFromMeasurement(

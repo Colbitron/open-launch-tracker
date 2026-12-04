@@ -33,7 +33,7 @@ The site package's [README](packages/site/README.md) has its other commands, and
 pnpm check
 ```
 
-`pnpm check` runs the formatting check, linting, type-checking, tests and production builds for the whole workspace, and fails if any of them fails. It takes about 10 minutes or more on an ordinary laptop. There is no cloud CI; run it before every change. `pnpm format` fixes formatting.
+`pnpm check` runs the formatting check, linting, type-checking, tests and production builds for the whole workspace, and fails if any of them fails. It takes about 10 minutes or more on an ordinary laptop. Run it before every push. GitHub Actions also runs it on every pull request and push to main. `pnpm format` fixes formatting.
 
 ## Layout
 

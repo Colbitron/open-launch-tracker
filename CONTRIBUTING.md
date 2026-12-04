@@ -14,7 +14,7 @@ Issues and pull requests are welcome. To report a vulnerability, use [SECURITY.m
 
 - Keep each pull request to one focused change.
 - Be civil in issues and pull requests. The maintainer may lock or remove threads that aren't.
-- `pnpm check` must pass locally before a change is merged. There is no cloud CI, so this is the only check; it takes about 10 minutes or more on an ordinary laptop. `pnpm format` fixes formatting.
+- Run `pnpm check` locally before every push; it takes about 10 minutes or more on an ordinary laptop. GitHub Actions also runs it on every pull request and push to main, and it must pass there before a change is merged. `pnpm format` fixes formatting.
 - Keep tests few and purposeful: test what would be costly to get wrong, not every line.
 - The project runs on free tiers. A change that would cost money to run needs the maintainer's approval before it is built.
 - Webcast video is never read automatically.

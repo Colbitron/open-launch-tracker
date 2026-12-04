@@ -428,5 +428,5 @@ describe("the publisher, with what the Horizons job stores", () => {
       key.startsWith("v1/missions/roman/trajectories-"),
     );
     expect(fromJob.map(([key]) => key)).not.toEqual([fromFile?.[0]]);
-  }, 60_000);
+  });
 });

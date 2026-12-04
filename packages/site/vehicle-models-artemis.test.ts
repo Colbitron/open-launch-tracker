@@ -312,7 +312,6 @@ test.each(MISSIONS)(
       before = placed;
     }
   },
-  30_000,
 );
 
 const cross = (a: Vector3, b: Vector3): Vector3 => [
@@ -440,7 +439,6 @@ test.each(MISSIONS)(
       }
     }
   },
-  60_000,
 );
 
 test.each(MISSIONS)(
@@ -490,7 +488,6 @@ test.each(MISSIONS)(
       }
     }
   },
-  60_000,
 );
 
 test("far out, Orion points along its velocity in the inertial frame, not the turning Earth's", async () => {
@@ -524,4 +521,4 @@ test("far out, Orion points along its velocity in the inertial frame, not the tu
   )?.nose;
   expect(degreesBetween(nose ?? [0, 0, 0], inSpace)).toBeLessThan(0.01);
   expect(degreesBetween(nose ?? [0, 0, 0], velocityMPerS)).toBeGreaterThan(90);
-}, 30_000);
+});

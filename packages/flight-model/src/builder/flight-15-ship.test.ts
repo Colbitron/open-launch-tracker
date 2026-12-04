@@ -495,4 +495,4 @@ describe("Starship Flight 15's ship", () => {
       CATCH_APPROACH.largestTiltRad,
     );
   });
-}, 30_000);
+});

@@ -22,7 +22,7 @@
     "prepare": "svelte-kit sync",
     "generate": "svelte-kit sync",
     "typecheck": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings && tsc --project tsconfig.node.json",
-    "test": "vitest run --testTimeout=30000"
+    "test": "vitest run --testTimeout=120000 --hookTimeout=120000"
   },
   "dependencies": {
     "@open-launch-tracker/flight-model": "workspace:*",

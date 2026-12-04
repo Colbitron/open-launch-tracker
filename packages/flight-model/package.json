@@ -9,7 +9,7 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "vitest run --testTimeout=30000"
+    "test": "vitest run --testTimeout=120000 --hookTimeout=120000"
   },
   "devDependencies": {
     "typescript": "catalog:",

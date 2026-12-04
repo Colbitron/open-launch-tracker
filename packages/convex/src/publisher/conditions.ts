@@ -1,6 +1,6 @@
 /**
  * When a publish alerts the maintainer, pure, in the manner of a source's
- * alerts ("Alerts" in the package README): a condition raises an alert
+ * alerts: a condition raises an alert
  * when it opens, or when it differs from the one of its kind already open;
  * it is closed, with a `recovered` alert, by a publish that put every file
  * of the mission in the bucket; and one that returns within 6 hours of

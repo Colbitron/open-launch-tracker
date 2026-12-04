@@ -3,8 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { runnerImport } from "vite";
 
-// Writes a mission's file of Tracked positions (data/README.md, "Tracked
-// positions").
+// Writes a mission's file of Tracked positions.
 //
 // Roman's, data/tracked-positions/roman.json, from NASA/JPL Horizons' tables
 // of target -211 saved by hand:

@@ -40,7 +40,7 @@ import {
  * gives h ≈ 0.144 s. Events at whole milliseconds, as every timeline the
  * project reads gives them (in whole seconds), are not moved in time by
  * the file; an event between milliseconds is, by up to half a millisecond,
- * which this does not cover (see the package README).
+ * which this does not cover.
  */
 export const SHORTEST_GAP_WITHIN_ASCENT_SECONDS = (() => {
   const halfStep = (decimals: number) => 0.5 / powerOfTen(decimals);

@@ -5,8 +5,7 @@
  *
  * Any source may change shape without notice, and SpaceX's website files are
  * undocumented, so each reader tells four outcomes apart (see "Rules for
- * every source" in docs/spec/data-sources.md, and the package README for
- * what a caller does with each):
+ * every source" in docs/spec/data-sources.md):
  *
  * - `read`: the file has the shape we rely on; `value` is the typed record.
  * - `partlyRead`: the file is made of entries that stand on their own, such
@@ -378,7 +377,7 @@ export const text: Rule<string> = {
   fallback: "",
 };
 
-/** The longest `link` in the mission list of 2026-11-14 had 27 characters. */
+/** The longest `link` in SpaceX's mission list has 27 characters. */
 const MAX_IDENTIFIER_LENGTH = 128;
 /** C0 controls, DEL and C1 controls. */
 const CONTROL_CHARACTER = /\p{Cc}/u;

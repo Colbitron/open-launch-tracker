@@ -1173,8 +1173,7 @@ function slabs(
     // counterclockwise as seen from outside, and these corners go round
     // counterclockwise seen from below. Given the other way round, every
     // face of the slab faced into it, and with back faces hidden a fin
-    // was drawn by its far inside walls, as Super Heavy's were until
-    // 2026-11-18.
+    // was drawn by its far inside walls.
     solid(mesh, face(slab.fromM), face(slab.toM), colors);
   }
 }

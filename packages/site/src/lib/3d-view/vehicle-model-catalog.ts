@@ -232,15 +232,15 @@ const slsBooster = (
 });
 
 /**
- * Orion's four models, one after another by the missions' events, each
- * riding on the ICPS until its deployment: at launch under its abort system
- * until the abort system's jettison; with its wings stowed until they open;
- * with them out; and its crew module alone from the service module's
- * jettison. The first three share their base, the main engine's nozzle,
- * and one replaces another in place; the crew module's base is its heat
- * shield, ORION_CREW_MODULE_FROM_M up Orion (vehicle-models.md, "SLS and
- * Orion"). Orion points by the rules of a spacecraft (vehicle-orientation.ts)
- * and along its velocity in the inertial frame, flying far out.
+ * Orion's four models, one after another by the missions' events, each riding
+ * on the ICPS until its deployment: at launch under its abort system until
+ * the abort system's jettison; with its wings stowed until they open; with
+ * them out; and its crew module alone from the service module's jettison. The
+ * first three share their base, the main engine's nozzle, and one replaces
+ * another in place; the crew module's base is its heat shield,
+ * ORION_CREW_MODULE_FROM_M up Orion. Orion points by the rules of a
+ * spacecraft (vehicle-orientation.ts) and along its velocity in the inertial
+ * frame, flying far out.
  */
 const orionShape = (
   id: "orion-launch" | "orion-stowed" | "orion" | "orion-crew-module",
@@ -433,14 +433,14 @@ export const VEHICLE_MODELS: Readonly<
     ORION_CREW_MODULE.sourced.lengthM.value,
     ORION_CREW_MODULE.sourced.diameterM.value / 2,
   ),
-  // The Roman Space Telescope, deployed (vehicle-models.md, "Roman"). It
-  // rides on nothing: its trajectory begins at its deployment, and before
-  // that it is inside the fairing, so nothing of it is drawn until then.
-  // It is drawn to its rocket's scale, Falcon Heavy's with its fairing, as
-  // the stack rule has it, alone at L2 too: at the slider's start about
-  // 19 px long far out and 25 px from 25 km, its marker beside it
-  // (marker-beside.ts), rather than at a scale of its own once alone. It
-  // points by the Sun (vehicle-orientation.ts, "observatory").
+  // The Roman Space Telescope, deployed. It rides on nothing: its
+  // trajectory begins at its deployment, and before that it is inside the
+  // fairing, so nothing of it is drawn until then. It is drawn to its
+  // rocket's scale, Falcon Heavy's with its fairing, as the stack rule has
+  // it, alone at L2 too: at the slider's start about 19 px long far out
+  // and 25 px from 25 km, its marker beside it (marker-beside.ts), rather
+  // than at a scale of its own once alone. It points by the Sun
+  // (vehicle-orientation.ts, "observatory").
   roman: {
     id: "roman",
     file: "roman.glb",

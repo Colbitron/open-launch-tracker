@@ -21,7 +21,7 @@ export const PROFILE = readVehicleProfile(profileJson, EVENT_CATALOG);
 /**
  * The Falcon 9 profile with its second stage's first burn burning another
  * share of the stage's mass, for the tests of a profile with less reach:
- * 0.82 is the share it burned before 2026-11-18.
+ * 0.82 is an earlier profile's share.
  */
 export function profileBurning(
   propellantFractionBurned: number,

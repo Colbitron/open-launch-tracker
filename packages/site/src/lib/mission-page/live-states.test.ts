@@ -221,7 +221,7 @@ test("a scrub that names no attempt is taken as the current one's only while no 
     body: "The T-zero published for this mission may be the one that was canceled, so no countdown is shown. The mission stays Upcoming, and gets a new T-zero when one is published.",
   });
   // The status cannot say when it was reported, so a new T-zero published
-  // after it is held up by it too (the README's "Known limits").
+  // after it is held up by it too.
   expect(
     shown({ ...counting, tZeroMs: T_ZERO.scheduled, outcomes: [unnamed] })
       .countdown.state,

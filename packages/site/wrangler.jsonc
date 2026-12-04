@@ -1,12 +1,10 @@
-// The site on Cloudflare, as a Workers project with static assets only: the
-// files of the site's build, and no Worker code. See the README, "The
-// staging site" and "The production site". Wrangler is not a dependency:
-// run it as `pnpm dlx wrangler@4.162.0`, and deploy staging with
-// `pnpm --filter @open-launch-tracker/site run deploy:staging` (README,
-// "The staging site"); production is deployed only with the maintainer's
-// explicit approval, with `deploy:production`; it and any deploy of production refuse to run
-// without CONFIRM_PRODUCTION_DEPLOY=yes. No account id is kept here;
-// Wrangler takes it from its login.
+// The site on Cloudflare, as a Workers project with static assets only: the files of the
+// site's build, and no Worker code. Wrangler is not a dependency: run it as `pnpm dlx
+// wrangler@4.162.0`, and deploy staging with `pnpm --filter @open-launch-tracker/site run
+// deploy:staging`; production is deployed only with the maintainer's explicit approval, with
+// `deploy:production`; it and any deploy of production refuse to run without
+// CONFIRM_PRODUCTION_DEPLOY=yes. No account id is kept here; Wrangler takes it from its
+// login.
 {
   // Nothing at the top level is a deployment. The top level has no assets
   // and no Worker code, so `wrangler deploy` without `--env staging` or
@@ -47,8 +45,7 @@
         // the home page, and the static build has no 404 page.
         "not_found_handling": "none",
       },
-      // The staging site's address (README, "The staging site"). Change it
-      // here, and build:staging's
+      // The staging site's address. Change it here, and build:staging's
       // SITE_ORIGIN with it, which the build checks against it.
       "routes": [
         { "pattern": "staging.openlaunchtracker.org", "custom_domain": true },
@@ -64,8 +61,7 @@
     // (staging-marker.ts, with SITE_ENVIRONMENT=production). Deployed only
     // with the maintainer's explicit approval (docs/spec/operations.md,
     // "Environments and deploys"). The root, openlaunchtracker.org, is
-    // redirected here by a Redirect Rule on the zone, not by this project
-    // (README, "The production site").
+    // redirected here by a Redirect Rule on the zone, not by this project.
     "production": {
       "name": "open-launch-tracker-production",
       "compatibility_date": "2026-11-13",

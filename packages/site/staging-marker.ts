@@ -10,11 +10,11 @@ import { CESIUM_FOLDER } from "./cesium-assets.ts";
 // Every build gets `_headers`, which tells browsers to keep the imagery's
 // pictures for a year and never ask for them again: a set of imagery is
 // never changed in place, since a new one goes in a new folder, as each
-// folder's note says. See the README, "What the imagery is sent with". The
-// same goes for the site's own code under _app/immutable/, whose names
-// carry a hash of their contents, and for CesiumJS's own files, whose
-// folder carries CesiumJS's version (cesium-assets.ts).
-// It also gives every response the security headers in SECURITY_RULE.
+// folder's note says. The same goes for the site's own code under
+// _app/immutable/, whose names carry a hash of their contents, and for
+// CesiumJS's own files, whose folder carries CesiumJS's version
+// (cesium-assets.ts). It also gives every response the security headers in
+// SECURITY_RULE.
 //
 // SITE_ENVIRONMENT, read from the environment of the build, is "staging"
 // for the staging site, "production" for the production site, and unset for
@@ -23,8 +23,7 @@ import { CESIUM_FOLDER } from "./cesium-assets.ts";
 // gets a robots.txt that disallows everything. A production build gets
 // neither: it gets a robots.txt that allows everything and names its
 // sitemap, and the sitemap, sitemap.xml, of the site's fixed pages. Any
-// other build gets no robots.txt and no sitemap. See the README, "The
-// staging site" and "The production site".
+// other build gets no robots.txt and no sitemap.
 //
 // A staging or production build is also held to its SITE_ORIGIN, which
 // build:staging and build:production set and the site reads (src/env.ts):
@@ -258,8 +257,8 @@ function dataHost(script: "build:staging" | "build:production"): string {
 }
 
 /**
- * The staging data host development published to until it went quiet on
- * 2026-11-26. It no longer changes, so a build that read it would show
+ * The staging data host development published to until it went quiet. It
+ * no longer changes, so a build that read it would show
  * missions that had stopped, which is worse than reading staging; and since
  * build:staging no longer names it, it is written here.
  */
@@ -268,10 +267,8 @@ const RETIRED_STAGING_DATA_HOST = "staging-data.openlaunchtracker.org";
 /**
  * The staging addresses no production build may name: the staging site's,
  * the retired staging data host, and build:staging's data host while that is
- * not production's own. Since development went quiet, on 2026-11-26, the
- * staging site reads production's published files (README, "What the
- * staging site reads"), so build:staging names production's data host,
- * which the production build names as its own.
+ * not production's own. Since development went quiet, the staging site reads production's published files, so build:staging names
+ * production's data host, which the production build names as its own.
  */
 function stagingAddresses(): string[] {
   const production = dataHost("build:production");

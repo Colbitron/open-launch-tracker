@@ -176,8 +176,8 @@ export type WriteOutcome =
 /**
  * Writes the file to R2 and asks for no purge: for the probe alone, to
  * measure what the cache serves after a write that is not followed by a
- * purge (README, "The cache measurement"). It reads the same settings as
- * `publishFile` and, like it, makes no request while any is missing.
+ * purge. It reads the same settings as `publishFile` and, like it, makes
+ * no request while any is missing.
  */
 export async function writeFileOnly(
   env: Readonly<Record<string, string | undefined>>,
@@ -250,7 +250,7 @@ async function writeFile(
  * cache, as `publishFile` does, without writing it: to retry the purge of
  * a `writtenNotPurged`, whole, whichever copies were taken before. With
  * `originHeader`, for the probe alone, it purges only the copy cached for
- * requests that sent that `Origin` (README, "The probe").
+ * requests that sent that `Origin`.
  */
 export async function purgeAddress(
   env: Readonly<Record<string, string | undefined>>,

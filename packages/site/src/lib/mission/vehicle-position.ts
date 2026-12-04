@@ -4,7 +4,7 @@
 // and one without has none in either.
 //
 // Inside the span the answer is the flight-model library's sample. Outside
-// it the rule is the library's README's ("Outside a trajectory's span"):
+// it the rule is docs/published-files.md's ("The trajectory file"):
 // before the start the vehicle stands at its first point only if the
 // trajectory starts at rest on the ground, as a rocket's does on its pad,
 // and otherwise has no position, as a followed payload has none of its own
@@ -44,15 +44,15 @@ const AT_REST_M_PER_S = ACCEPTANCE_TOLERANCES.atRestMPerS;
  * relative to the ground. Every trajectory the builder makes starts at
  * rest on its pad.
  *
- * How a trajectory ends is no guess: since 2026-11-19 a trajectory built
- * to end at rest on a fixed site or a droneship says so (its `end`, the
- * library's README, "The trajectory file"). The same guess stands for an
- * end only in a file in which no trajectory has an `end`: every file
- * published before that, and any newer one with no vehicle built to an end
- * at rest, as Artemis I's and II's and the history runner's missions drawn
- * only to staging. There it cannot tell a vehicle resting on a
- * droneship from one that came down in the sea and whose trajectory was
- * built ending at rest, which would be shown floating where it came down.
+ * How a trajectory ends is no guess: a trajectory built
+ * to end at rest on a fixed site or a droneship says so (its `end`). The
+ * same guess stands for an end only in a file in which no trajectory has
+ * an `end`: every file published before that, and any newer one with no
+ * vehicle built to an end at rest, as Artemis I's and II's and the history
+ * runner's missions drawn only to staging. There it cannot tell a vehicle
+ * resting on a droneship from one that came down in the sea and whose
+ * trajectory was built ending at rest, which would be shown floating where
+ * it came down.
  */
 const ON_THE_GROUND_BELOW_M = 10_000;
 

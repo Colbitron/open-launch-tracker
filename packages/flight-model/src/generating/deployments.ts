@@ -6,9 +6,8 @@
 // attached once every event has its vehicles.
 //
 // The reason a choice is needed: the plan reader refuses a vehicle with two
-// events of one name (data/README.md, "Two events with one name for one
-// vehicle"), and a rideshare lists one `deployment` per payload, all carried
-// by the upper stage.
+// events of one name, and a rideshare lists one `deployment` per payload,
+// all carried by the upper stage.
 
 import type { EventCatalog } from "../plan/event-catalog";
 import type { DraftEvent, EntryEvent } from "./generated-event";

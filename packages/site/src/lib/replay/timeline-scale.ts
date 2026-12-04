@@ -127,8 +127,7 @@ export interface CompressedShape {
  * The compressed scale's shape, chosen by looking at four missions on a
  * screen 1440 CSS pixels wide and on a phone: a Falcon 9 launch of an hour,
  * Starship Flight 15 at 22.5 hours, a Moon mission of 26 days and a
- * telescope followed for five years (packages/site/README.md, "The
- * timeline's scales", has the numbers).
+ * telescope followed for five years.
  *
  * - **Straight for two minutes.** A launch's first crowd of events comes
  *   just after that: engine cutoff, staging and the next ignition within

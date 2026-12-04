@@ -11,22 +11,20 @@
 // T-zero, as every vehicle's is, so that the Moon and Orion agree.
 //
 // How it is turned. No source in the published files gives the Moon's
-// orientation, so it is CesiumJS's: the IAU's model of the Moon's rotation
-// as CesiumJS 1.147 gives it (`IauOrientationAxes`, the axes its own
+// orientation, so it is CesiumJS's: the IAU's model of the Moon's rotation as
+// CesiumJS 1.147 gives it (`IauOrientationAxes`, the axes its own
 // `Scene/Moon.js` turns its Moon by), at the moment on show as a calendar
 // date. Not `Transforms.computeIcrfToMoonFixedMatrix`: in 1.147 it builds the
-// rotation from a heading, pitch and roll that keep no face toward Earth,
-// and the point beneath Earth wanders the whole Moon over a month. The IAU
-// axes keep it within 6.3° of longitude and 6.8° of latitude of the near
-// side's middle over Artemis I, and within 0.06° of the optical libration
-// worked out apart from them (packages/site/README.md, "The Moon view
-// center"). Its
-// three axes are given in the ICRF; the trajectory file gives the inertial
-// frame's axes in the ICRF too (`inertialAxesInIcrf`), so each Moon axis is
-// turned into the inertial frame by its part along each of them, and then
-// into the Earth-fixed frame as the position is. The map's longitude 0 is
-// its middle (static/imagery/moon-svs-4720/README.md, "Layout"), which the
-// patches put on the Moon's prime meridian, the meridian that faces Earth.
+// rotation from a heading, pitch and roll that keep no face toward Earth, and
+// the point beneath Earth wanders the whole Moon over a month. The IAU axes
+// keep it within 6.3° of longitude and 6.8° of latitude of the near side's
+// middle over Artemis I, and within 0.06° of the optical libration worked out
+// apart from them. Its three axes are given in the ICRF; the trajectory file
+// gives the inertial frame's axes in the ICRF too (`inertialAxesInIcrf`), so
+// each Moon axis is turned into the inertial frame by its part along each of
+// them, and then into the Earth-fixed frame as the position is. The map's
+// longitude 0 is its middle, which the patches put on the Moon's prime
+// meridian, the meridian that faces Earth.
 //
 // The patches. The sphere is drawn as patches (moon-tiles.ts), each a
 // `Primitive` of our own mesh with our own shaders, chosen before each frame

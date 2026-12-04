@@ -6,8 +6,7 @@
  * docs/spec/data-sources.md: every 10 minutes, every minute inside the last
  * hour before T-zero, every second in the last 3 seconds, and every minute
  * after T-zero until the live window closes. The other three follow from
- * the spec's rules; the README gives the reasons and the free-plan
- * arithmetic. A file that keeps failing backs off (`backoff`).
+ * the spec's rules. A file that keeps failing backs off (`backoff`).
  */
 import {
   backoff,

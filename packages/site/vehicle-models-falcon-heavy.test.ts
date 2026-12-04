@@ -241,8 +241,7 @@ test("Roman, alone once deployed, keeps its solar array to the Sun and its teles
   const tZeroMs = Date.parse(record.tZero.utc);
   const spec = VEHICLE_MODELS.roman;
   const positions = planVehiclePositions(trajectory);
-  // T+10 days, on its way out, and T+81 days, in its loop about L2, near
-  // the live moment of 2026-11-19, when the pose was chosen.
+  // T+10 days, on its way out, and T+81 days, in its loop about L2.
   for (const days of [10, 81]) {
     const seconds = days * 86_400;
     const pose = vehicleOrientationAt(

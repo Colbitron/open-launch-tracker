@@ -25,7 +25,7 @@ export type PlannedReturn =
   | { readonly kind: "no-landing" };
 
 /**
- * One source of a planned return, in data/README.md's form for a source:
+ * One source of a planned return, in the data folder's form for a source:
  * a field and its value (`sourceField` and `value`), or an entry's own
  * words (`quote`).
  */
@@ -55,7 +55,7 @@ export type RecordPlannedReturn = (
 export const RETURN_SITE_VEHICLE = "booster";
 
 const ABOUT =
-  "The planned return of this vehicle, from SpaceX's mission list returnSite, read by the rules in data/README.md, 'Outcomes from Launch Library 2'. Only addLaunchLibrary2Outcomes reads it, to judge an outcome for a vehicle with no planned end point; it is not one, so no trajectory is built to it, a planned end point given by hand wins over it, and an outcome judged against it stays in the record for people and is not published.";
+  "The planned return of this vehicle, from SpaceX's mission list returnSite, read by the rules in data/README.md, 'Outcomes and events from Launch Library 2'. Only addLaunchLibrary2Outcomes reads it, to judge an outcome for a vehicle with no planned end point; it is not one, so no trajectory is built to it, a planned end point given by hand wins over it, and an outcome judged against it stays in the record for people and is not published.";
 
 /** What the planned return is made from: the list entry's and the detail's. */
 export interface ReturnSiteEvidence {
@@ -75,8 +75,7 @@ export interface ReturnSiteEvidence {
 
 /**
  * The booster's planned return from SpaceX's return site, or none, with the
- * reports on it, every one a note, as the README of this package describes
- * ("Assembling a mission record"):
+ * reports on it, every one a note:
  *
  * - "Droneship" is a droneship, naming no ship and with no position;
  * - "Landing Zone" is the landing zone that the booster's landing wording

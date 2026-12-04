@@ -11,7 +11,7 @@
 // from the held value with a new T-zero, and a scrub stays on record while
 // the mission is Upcoming. They are plain `MissionStatus` values, written
 // to text only by the flight-model library's own writer, which refuses
-// what the format does not allow (its README, "The status file", "Rules").
+// what the format does not allow.
 //
 // Used by the tests of what the page derives from each, and by the
 // development aid that serves them from the dev server

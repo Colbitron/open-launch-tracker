@@ -7,8 +7,7 @@
  * once, and closes it, with a `recovered`, at the first clean publish
  * without it.
  *
- * The noise rule, from "Left to the composer" under "Live timing" in the
- * package README: Launch Library 2 is tried for every mission whose
+ * The noise rule: Launch Library 2 is tried for every mission whose
  * countdown entry has no T-zero, which is every mission days ahead, and a
  * status its rules do not know, such as "To Be Confirmed", is not
  * recognized. So a Launch Library 2 status not recognized is told only
@@ -52,7 +51,7 @@ export interface LaunchReadTimes {
  * Whether a read of Launch Library 2 that may report the launch is still
  * to come for a mission at T-zero `tZeroMs`: a launch is matched and read,
  * no read of it has answered since T-zero, and T-zero is less than
- * `LAUNCH_REPORT_DUE_MS` ago. The project's choice, 2026-11-22.
+ * `LAUNCH_REPORT_DUE_MS` ago. The project's choice.
  */
 export function launchReportStillDue(
   tZeroMs: number,

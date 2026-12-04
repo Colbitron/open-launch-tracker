@@ -3,8 +3,7 @@
  * says which rule of CelesTrak's it keeps: its usage policy,
  * https://celestrak.org/usage-policy.php (updated 2026-11-16), and its GP
  * documentation, https://celestrak.org/NORAD/documentation/gp-data-formats.php
- * (updated 2026-06-23), both read on 2026-11-17. The package README
- * ("The CelesTrak job") quotes them. A limit marked "the project's" is
+ * (updated 2026-06-23), both read on 2026-11-17. A limit marked "the project's" is
  * stricter than anything CelesTrak states.
  */
 import { LAUNCH_DESIGNATOR } from "../launch-library-2/launches";
@@ -25,12 +24,12 @@ export function isLaunchDesignator(value: unknown): value is string {
  * each object's latest. The GP documentation: "There are also queries to
  * show the first or last GP data available." The job asks `first`, so that
  * the sets are near insertion, before satellites raise their orbits. A
- * stored value with no query was asked with `gp.php`, before 2026-11-18,
- * and reads as `latest` (`queryOrLatest`).
+ * stored value with no query was asked with the older `gp.php`, and reads
+ * as `latest` (`queryOrLatest`).
  */
 export type GpQuery = "first" | "latest";
 
-/** The query a stored value was asked with: `latest` when it records none, as before 2026-11-18. */
+/** The query a stored value was asked with: `latest` when it records none, as the older query's do. */
 export function queryOrLatest(query: GpQuery | undefined): GpQuery {
   return query ?? "latest";
 }
@@ -152,7 +151,7 @@ export const ERROR_COUNT_WINDOW_MS = 2 * HOUR;
 export const REQUEST_TIMEOUT_MS = 30_000;
 /**
  * A body larger than this is not read. A launch's GP answer is about 160
- * bytes an object: 4,595 bytes for 29 objects on 2026-11-17.
+ * bytes an object: 4,595 bytes for 29 objects.
  */
 export const MAX_ANSWER_BYTES = 1024 * 1024;
 /**

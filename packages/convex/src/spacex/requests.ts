@@ -16,12 +16,11 @@ export interface RequestLimits {
 const MIB = 1024 * 1024;
 
 /**
- * Limits chosen from the sizes seen on 2026-11-14 (README, "What is
- * stored"), with room for growth but below what one action can parse in
- * Convex's 64 MiB of memory.
+ * Limits chosen from the sizes seen, with room for growth
+ * but below what one action can parse in Convex's 64 MiB of memory.
  */
 export const requestLimits: Readonly<Record<SpaceXFile, RequestLimits>> = {
-  // 2,849,666 bytes with 743 missions on 2026-11-14.
+  // About 2.8 MB with 743 missions.
   missionList: { timeoutMs: 30_000, maxBytes: 8 * MIB },
   // 16.5 KB for Flight 15.
   missionDetail: { timeoutMs: 15_000, maxBytes: 1 * MIB },

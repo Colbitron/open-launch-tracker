@@ -11,8 +11,7 @@ import type { TimelineEntryReference } from "./timelines";
  *   its own rule, or, when its record is assembled, a fact the record
  *   needs that the inputs do not give, or, when hand facts are laid over
  *   it, an overlay item that no longer fits it, or, when its outcomes are
- *   added, a record the readers then refuse (the README of this package
- *   says which code is which).
+ *   added, a record the readers then refuse.
  *   Nothing is repaired.
  * - `note`: for the maintainer to know; nothing is left out.
  */

@@ -11,8 +11,8 @@
  *     https://data.openlaunchtracker.org/      another origin
  *
  * The published area this build reads is the folder under it named for the
- * major version of the files this build understands, as the flight-model
- * library's README recommends ("Introducing a new version"):
+ * major version of the files this build understands, as
+ * docs/published-files.md has it ("Versions"):
  *
  *     /published/v1/
  *
@@ -28,7 +28,7 @@
  * `trajectoryFile.path`), and must lie within the mission's own folder,
  * `missions/<mission id>/`, at any depth; `missions/<mission id>/status.json`
  * and `missions/<mission id>/trajectories-<revision>.json` are the layout
- * the library's README recommends for them. The rule is the page's, not
+ * the library's publisher writes. The rule is the page's, not
  * the library's: a status file carries no mission identity, so a mission
  * file that named another mission's status file would show that mission's
  * state under this one's name. A page treats a path outside the folder as

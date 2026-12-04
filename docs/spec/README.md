@@ -15,4 +15,6 @@ Vocabulary is in [GLOSSARY.md](../../GLOSSARY.md); use its terms exactly. The re
 | [operations.md](operations.md) | Architecture, repo layout, checks, environments, deploys, costs, secrets, alerts |
 | [milestones.md](milestones.md) | Build order, what "done" means for each milestone and for the MVP, open risks to test first |
 
+The format of the files the site reads, for anyone reading them, is in [docs/published-files.md](../published-files.md).
+
 When a decision here changes, change it in one place: a term in the glossary, a reason in a decision record, a behavior in the spec file that owns it.

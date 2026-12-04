@@ -247,8 +247,7 @@ const ACROSS_GONE_SHARE = 0.12;
  * 9.3° at T+198 s on Artemis II, and its turn from its thrust to its
  * velocity at main engine cutoff, 6.8° and 6.1°, are drawn as jumps. The
  * turns at the jettison were 25.9° and 31°, and eased, until the stretch
- * after it was flown at steady thrust (packages/flight-model/README.md,
- * "The core stage's long burn").
+ * after it was flown at steady thrust.
  */
 const PHASE_JUMP_DEG = 10;
 const PHASE_JUMP_SECONDS = 1;

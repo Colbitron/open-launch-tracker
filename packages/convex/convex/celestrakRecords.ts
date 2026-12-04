@@ -808,7 +808,7 @@ export const askAgain = internalMutation({
 
 /**
  * For the maintainer, once on each deployment after the push of the measured
- * orbits (added on 2026-11-18), and again to repair a document left
+ * orbits, and again to repair a document left
  * `notUsable` by a mission-list entry or Launch Library 2 link stored
  * later: makes the measured orbit document of every launch whose query has
  * data, from the rows already stored, as `recordAnswer` makes one for each

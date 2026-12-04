@@ -1,15 +1,13 @@
-// The published status file, version 1. The package README documents it for
-// readers without this code; change both together. The version policy is
-// the trajectory file's: a reader ignores keys it does not know, so adding
-// a key keeps the version, and any change that would make a version-1
-// reader misread a file raises it, including a new value in a closed set.
-// Outcome kinds, outcome reporters and sources are open: a reader keeps an
-// outcome or a reporter it does not know and ignores a source it does not
-// know. The one exception is before the first publication outside the
-// machine it was built on, when no page can hold an older copy: a change that would
-// otherwise raise the version was made within version 1 instead, as
-// `tZeroPrecision` was (the package README, "Changes kept within version 1
-// before the first publication").
+// The published status file, version 1. docs/published-files.md documents it for
+// readers without this code; change both together. The version policy is the trajectory
+// file's: a reader ignores keys it does not know, so adding a key keeps the
+// version, and any change that would make a version-1 reader misread a file raises
+// it, including a new value in a closed set. Outcome kinds, outcome reporters and
+// sources are open: a reader keeps an outcome or a reporter it does not know and
+// ignores a source it does not know. The one exception is before the first
+// publication outside the machine it was built on, when no page can hold an older
+// copy: a change that would otherwise raise the version was made within version 1
+// instead, as `tZeroPrecision` was.
 
 import type { LifecycleState } from "../lifecycle-state";
 import type { SourceId, TimingSource, TZeroPrecision } from "./mission-status";

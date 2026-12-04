@@ -467,8 +467,7 @@ function fly(
   // first stretch after separation flown to it, as after a hand
   // correction's departure. The climb before separation, though yawed
   // towards the droneship where it can be (`climbOf`), stays Predicted and
-  // not approximate, since the effect is small at the globe's scale:
-  // packages/flight-model/README.md, "Predicted, not approximate".
+  // not approximate, since the effect is small at the globe's scale.
   const endIsApproximate = timeline.vehicle.plannedEnd.kind === "droneship";
   let towardsApproximateEnd = false;
   const stretches = stretchesWithStarts(timeline);

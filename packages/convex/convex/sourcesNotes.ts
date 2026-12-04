@@ -1,7 +1,7 @@
 /**
  * What each fetch job notes of its source for the sources file, in the
- * mutation that records its try (README.md, "The sources file"). It
- * defines no function; convex/sourcesFile.ts writes the file.
+ * mutation that records its try. It defines no function;
+ * convex/sourcesFile.ts writes the file.
  *
  * With `SOURCES_FILE_PUBLISHING` not `on`, a note returns before reading
  * anything, so a job's mutation reads and writes what it did before. With

@@ -1,5 +1,5 @@
 {
-  "about": "The Moon's positions over Artemis II, from NASA/JPL Horizons' ephemeris of the Moon (301) from Earth's center, for the view centered on the Moon: every state of the tables, as Horizons gave it, with Earth's orientation at T-zero, which turns them into the flight model's inertial frame by the same axes as the mission's Orion. The site's build and Convex's publisher both read this file and publish the Moon in the mission's trajectory file, as a body (packages/flight-model/README.md, \"The Moon's positions\"). Written by a command, not by hand: pnpm --filter @open-launch-tracker/site tracked-positions -- moon artemis-ii <table.txt> <later table.txt>, from the tables saved outside this repository, which are not kept here. See data/README.md, \"The Moon's positions\".",
+  "about": "The Moon's positions over Artemis II, from NASA/JPL Horizons' ephemeris of the Moon (301) from Earth's center, for the view centered on the Moon: every state of the tables, as Horizons gave it, with Earth's orientation at T-zero, which turns them into the flight model's inertial frame by the same axes as the mission's Orion. The site's build and Convex's publisher both read this file and publish the Moon in the mission's trajectory file, as a body. Written by a command, not by hand: pnpm --filter @open-launch-tracker/site tracked-positions -- moon artemis-ii <table.txt> <later table.txt>, from the tables saved outside this repository, which are not kept here. See data/README.md, \"Tracked positions and the Moon\".",
   "missionId": "artemis-ii",
   "bodyId": "moon",
   "credit": "NASA/JPL Horizons (https://ssd.jpl.nasa.gov/horizons/): Solar System Dynamics Group, Horizons On-Line Ephemeris System, Jet Propulsion Laboratory; the Moon's ephemeris DE441, as the table's header names it.",
@@ -49,7 +49,7 @@
       "statesKept": 38,
       "firstState": "2026-04-01T22:00:00Z",
       "lastState": "2026-04-11T04:00:00Z",
-      "derivation": "Every state of the two tables, six hours apart, merged by instant: where two tables give a state at one instant they give the same state, digit for digit, and it is kept once. From before T-zero to past the mission's end. None is left out: through the file's rounding the site's interpolation passes within 10.3 m of every state of Horizons' 10-minute table of the Moon over Artemis II (packages/flight-model/README.md, 'The Moon's positions')."
+      "derivation": "Every state of the two tables, six hours apart, merged by instant: where two tables give a state at one instant they give the same state, digit for digit, and it is kept once. From before T-zero to past the mission's end. None is left out: through the file's rounding the site's interpolation passes within 10.3 m of every state of Horizons' 10-minute table of the Moon over Artemis II."
     },
     "stateColumns": [
       "utc",

@@ -2,9 +2,8 @@
  * The generation job's rules, pure: from what the SpaceX and Launch Library
  * 2 jobs store, which missions are Upcoming, what each is made from, and
  * the record the flight-model library assembles for it. `convex/generation.ts`
- * reads the stores and keeps what this returns; the script
- * `scripts/run-generation.ts` runs the same function over exported tables.
- * See "The generation job" in the package README.
+ * reads the stores and keeps what this returns; `scripts/compose-status.ts`
+ * runs the same function over exported tables.
  */
 import {
   applyOverlay,
@@ -86,10 +85,9 @@ export function mayBeUpcoming(entry: MissionListEntry): boolean {
  *   made, with a `past-stated-t-zero` report.
  * `countdownFetchedAt` is when the stored countdown file was last fetched
  * (`storedFetchedAt`): when its answer came, or its store finished, which
- * is later than the request's start the interpreter measures from.
- * The countdown interpreter is to replace this with its own reading of
- * holds, scrubs and liftoffs (the package README, "What the countdown
- * interpreter must supply").
+ * is later than the request's start the interpreter measures from. The
+ * countdown interpreter is to replace this with its own reading of holds,
+ * scrubs and liftoffs.
  */
 export function liftoffState(
   timing: MissionTiming,
@@ -237,8 +235,7 @@ const kept = (report: GenerationReport): KeptReport => ({
  * - `generated`: a record, with the library's reports;
  * - `refused`: the library, or the job, held it, with every reason;
  * - `awaitingDetail`: no mission detail is stored, so it has no events, and
- *   no record is made (the package README, "A mission without a stored
- *   detail");
+ *   no record is made;
  * - `handWritten`: data/missions/ has its record, which is the truth for it.
  */
 export type MissionOutcome =

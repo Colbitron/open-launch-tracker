@@ -1,8 +1,8 @@
 // A generated mission's name. The rule is made here and nowhere else:
 // another rule would change this file alone.
 //
-// Why a rule is needed: SpaceX's mission list titles 144 of the 208 missions
-// swept on 2026-11-14 "Starlink Mission", so its title does not tell them
+// Why a rule is needed: SpaceX's mission list titles 144 of 208 recent
+// missions "Starlink Mission", so its title does not tell them
 // apart. Launch Library 2 names each "Starlink Group G-N", which matches
 // SpaceX's own link for it, `sl-G-N`. So the name is the Starlink group from
 // the link, and SpaceX's title otherwise.

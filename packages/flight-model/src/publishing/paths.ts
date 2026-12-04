@@ -1,6 +1,5 @@
 // Where the publisher puts each file in the published area, relative to its
-// root, in the layout the site reads (packages/site/README.md, "Where the
-// published files are"): the mission list and each mission file at fixed
+// root, in the layout the site reads (docs/published-files.md): the mission list and each mission file at fixed
 // places, and everything else of a mission within its own folder.
 
 /** The mission list's path. */
@@ -17,8 +16,7 @@ export function statusFilePath(missionId: string): string {
 }
 
 /**
- * A trajectory file's path, which its status file names: its revision, as
- * the package README recommends, and a digest of its text. The digest is
+ * A trajectory file's path, which its status file names: its revision and a digest of its text. The digest is
  * what keeps an address from ever being used again for different content:
  * two publishers, or two builds, that each number their first file 1 still
  * write different trajectories to different addresses.

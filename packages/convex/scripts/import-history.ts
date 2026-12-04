@@ -5,7 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 // Imports the history runner's records into Convex's table of history
-// records, run by hand (README, "History records"):
+// records, run by hand:
 //
 //   pnpm --filter @open-launch-tracker/convex import-history -- <the runner's output folder>
 //

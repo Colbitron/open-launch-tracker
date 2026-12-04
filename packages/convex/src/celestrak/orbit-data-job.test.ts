@@ -1,5 +1,5 @@
-// The CelesTrak job's rules, each kept by one of CelesTrak's that the
-// package README quotes ("The CelesTrak job"): the format and the reader,
+// The CelesTrak job's rules, each kept by one of CelesTrak's (requests.ts
+// quotes its usage policy): the format and the reader,
 // the settings and the User-Agent, which launch is asked about and when,
 // the deployment's limits, and the stop on any answer but a 200.
 import { describe, expect, test } from "vitest";

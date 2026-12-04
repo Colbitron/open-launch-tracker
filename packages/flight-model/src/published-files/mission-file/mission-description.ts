@@ -109,8 +109,7 @@ export interface DisplayedEvent {
  * elsewhere as the operator's, so a reader refuses a value it does not
  * know. `launch-library-2` was added within version 1 before the public
  * release: a reader before it refuses a file with it, so the site was
- * deployed first (the README of this package,
- * "Versions").
+ * deployed first.
  */
 export const EVENT_TIMES = [
   "published",
@@ -167,7 +166,7 @@ export type LaunchDirectionHalf = (typeof LAUNCH_DIRECTION_HALVES)[number];
  * its followed payloads drawn in the Earth-Moon rotating frame about it,
  * as for Artemis I and II. The set is open: a reader leaves out a name it
  * does not know, and offers one center fewer, which misleads nobody, so
- * adding one, as the Moon's was on 2026-11-18, keeps the version.
+ * adding one, as the Moon's was, keeps the version.
  */
 export const EXTRA_VIEW_CENTERS = ["sun-earth-l2", "moon"] as const;
 
@@ -200,7 +199,7 @@ export interface OrbitFromMeasurement {
 
 /**
  * One mission's mission file. The rules that tie its fields together are
- * those `parseMissionFile` checks; see the package README.
+ * those `parseMissionFile` checks.
  */
 export interface MissionDescription {
   /**

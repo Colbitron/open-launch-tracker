@@ -2,8 +2,7 @@
  * The scheduled publisher's rules, pure: its switch, its cadence, which
  * missions are in their live windows, when each is next checked outside
  * one, which status files are worth writing there, and the stall watch's
- * damping. convex/publisherSchedule.ts runs them; the package README
- * ("The scheduled publisher") gives the reasons.
+ * damping. convex/publisherSchedule.ts runs them.
  */
 import {
   flightsEndMissionClockSeconds,

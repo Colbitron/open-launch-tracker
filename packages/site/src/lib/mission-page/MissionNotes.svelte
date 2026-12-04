@@ -42,8 +42,8 @@
 </script>
 
 {#snippet external(url: string, words: string)}
-  <!-- An address from the published files, used only as the flight-model
-       library's README permits: as the address of a link. -->
+  <!-- An address from the published files, used only as
+       docs/published-files.md permits: as the address of a link. -->
   <a href={url} target="_blank" rel="external noopener noreferrer">
     {t("missionPage.newTab", { link: words })}
   </a>

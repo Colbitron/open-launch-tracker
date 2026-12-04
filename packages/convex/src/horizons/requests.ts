@@ -1,10 +1,10 @@
 /**
- * What the Horizons job asks NASA/JPL Horizons for, and the limits it keeps
- * (README.md, "The Horizons job"). Every limit here is the project's:
- * Horizons' API is public and keyless, and the job asks it for one
- * spacecraft, Roman (target -211), at most once a day while its mission is
- * Active (docs/spec/data-sources.md, "JPL Horizons": "Refresh Roman's once
- * a day while the mission is Active.").
+ * What the Horizons job asks NASA/JPL Horizons for, and the limits it
+ * keeps. Every limit here is the project's: Horizons' API is public and
+ * keyless, and the job asks it for one spacecraft, Roman (target -211), at
+ * most once a day while its mission is Active (docs/spec/data-sources.md,
+ * "JPL Horizons": "Refresh Roman's once a day while the mission is
+ * Active.").
  *
  * Every request is a vector table of the form the flight model's reader
  * reads (`parseHorizonsVectors`): geocentric (`500@399`) geometric states
@@ -25,9 +25,8 @@ export const HORIZONS_API_PATH = "/api/horizons.api";
 
 /**
  * A mission whose followed payload's Tracked positions the job refreshes:
- * Roman only. The three tables are those the change of 2026-11-18 that
- * followed Roman merged into
- * data/tracked-positions/roman.json, as its `ephemeris.requests` name them:
+ * Roman only. The three tables are those
+ * data/tracked-positions/roman.json was written from, as its `ephemeris.requests` name them:
  * every minute of the first day from Horizons' first state, every ten
  * minutes to 2026-09-02, and every hour from the first whole hour to
  * `HOURLY_AHEAD_MS` past the present.
@@ -180,7 +179,7 @@ export const MIN_REQUEST_INTERVAL_MS = 10 * SECOND;
  * waits between them.
  */
 export const RUN_LEASE_MS = 9 * MINUTE;
-/** One request must finish within this; the hourly table took about 16 s on 2026-11-18. */
+/** One request must finish within this; the hourly table takes about 16 s. */
 export const REQUEST_TIMEOUT_MS = 90 * SECOND;
 /**
  * A body larger than this is not read. The hourly table to 2027-01-17 was

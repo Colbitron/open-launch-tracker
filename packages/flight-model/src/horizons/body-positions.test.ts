@@ -1,6 +1,5 @@
-// A permanent test of a body's positions in publishing (packages/
-// flight-model/README.md, "The Moon's positions"): the Moon is refused when
-// it is turned by other axes than Orion's, which would put them apart.
+// A permanent test of a body's positions in publishing: the Moon is refused
+// when it is turned by other axes than Orion's, which would put them apart.
 
 import { expect, test } from "vitest";
 import moonArtemisIJson from "../../../../data/body-positions/artemis-i.json";

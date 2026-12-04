@@ -6,8 +6,8 @@
  * error message never repeats more than a short name.
  *
  * Each is far beyond any mission we show. Raising one is a change to the
- * trajectory file (see the package README), so a reader of an older version
- * may refuse a file that uses it.
+ * trajectory file, so a reader of an older version may refuse a file that
+ * uses it.
  */
 export const LIMITS = {
   /**

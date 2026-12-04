@@ -1,7 +1,7 @@
 /**
  * The one place a source is requested. It defines no Convex function; it
  * lives in convex/ rather than src/ because src/ cannot call `fetch`, by
- * design (see the package README).
+ * design.
  *
  * Every request sends the configured User-Agent, never follows a redirect,
  * gives up after a time limit and reads at most a size limit of body,

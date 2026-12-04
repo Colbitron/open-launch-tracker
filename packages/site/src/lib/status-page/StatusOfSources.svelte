@@ -1,7 +1,7 @@
 <!--
   The state of every source, on the status page (docs/spec/site.md,
   "Pages"; docs/spec/live-mode.md, "Source state"), from the sources file
-  the publisher writes (packages/site/README.md, "The status page"): a
+  the publisher writes (docs/published-files.md, "The sources file"): a
   sentence that sums up, one line for each source in the mission page's
   own words, and when the file was read.
 

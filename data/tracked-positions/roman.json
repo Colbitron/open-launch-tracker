@@ -1,5 +1,5 @@
 {
-  "about": "The Tracked positions of the Roman Space Telescope after its deployment, from NASA/JPL Horizons' ephemeris of target -211: the states the published trajectory holds, as Horizons gave them, with the date of the last measurement behind them and Earth's orientation at T-zero, which turns them into the flight model's inertial frame. The site's build and Convex's publisher both read this file and publish Roman, Followed, with a Tracked trajectory from it (packages/flight-model/README.md, \"Roman's Tracked positions\"). Written by a command, not by hand: pnpm --filter @open-launch-tracker/site tracked-positions -- <tables>, from Horizons' tables saved outside this repository, which are not kept here. See data/README.md, \"Tracked positions\".",
+  "about": "The Tracked positions of the Roman Space Telescope after its deployment, from NASA/JPL Horizons' ephemeris of target -211: the states the published trajectory holds, as Horizons gave them, with the date of the last measurement behind them and Earth's orientation at T-zero, which turns them into the flight model's inertial frame. The site's build and Convex's publisher both read this file and publish Roman, Followed, with a Tracked trajectory from it. Written by a command, not by hand: pnpm --filter @open-launch-tracker/site tracked-positions -- <tables>, from Horizons' tables saved outside this repository, which are not kept here. See data/README.md, \"Tracked positions and the Moon\".",
   "missionId": "roman",
   "vehicleId": "roman-space-telescope",
   "credit": "NASA/JPL Horizons (https://ssd.jpl.nasa.gov/horizons/): Solar System Dynamics Group, Horizons On-Line Ephemeris System, Jet Propulsion Laboratory.",
@@ -37,7 +37,7 @@
       "Revised: Nov 10, 2026",
       "Post-launch trajectory from GSFC FDF. Last tracking data was November 08. Prediction thereafter."
     ],
-    "derivation": "The header gives the month and day of the last tracking data, with no year and no time of day. The year is the revision's, the latest such day not after the revision (Nov 10, 2026); the instant is 00:00 UTC of that day, since no time of day is given. The project's reading, not Horizons' (packages/flight-model/README.md, 'Roman's Tracked positions'). Every state is labeled Tracked with it, the measured part and the projection after it alike, as the glossary's Tracked allows ('including one projected forward from the last measurement'); the site shows the day alone.",
+    "derivation": "The header gives the month and day of the last tracking data, with no year and no time of day. The year is the revision's, the latest such day not after the revision (Nov 10, 2026); the instant is 00:00 UTC of that day, since no time of day is given. The project's reading, not Horizons'. Every state is labeled Tracked with it, the measured part and the projection after it alike, as the glossary's Tracked allows ('including one projected forward from the last measurement'); the site shows the day alone.",
     "notConfirmed": "The time of day of the last measurement, and which time zone the header's date is in: neither is stated."
   },
   "earthOrientationAtTZero": {
@@ -457,5 +457,5 @@
       ["2027-01-17T00:00:00Z",-1264724005.0964308,787624476.4813757,338949924.70491004,-256.1107867526518,-127.34138583334129,-139.8971702018616]
     ]
   },
-  "note": "Known limits: the ephemeris jumps where Horizons joins one orbit solution to the next, by 28.2 km on 2026-08-31 between 04:33 and 04:34 UTC, 16.3 km on 2026-09-04 and 0.2 to 3.4 km about weekly, and the published path crosses each jump between the states either side of it, in one phase. Nothing here is fetched again by itself: a later job will write fresher states through the same reader (packages/flight-model/README.md, 'Roman's Tracked positions')."
+  "note": "Known limits: the ephemeris jumps where Horizons joins one orbit solution to the next, by 28.2 km on 2026-08-31 between 04:33 and 04:34 UTC, 16.3 km on 2026-09-04 and 0.2 to 3.4 km about weekly, and the published path crosses each jump between the states either side of it, in one phase. Nothing here is fetched again by itself: a later job will write fresher states through the same reader."
 }

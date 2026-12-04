@@ -1,8 +1,7 @@
 /**
  * What a run of the generation job reads besides SpaceX's stored files
  * (convex/spacexData.ts), and what it keeps, in one transaction at its
- * end: each Upcoming mission's result, the run, and its alerts. See "The
- * generation job" in the package README.
+ * end: each Upcoming mission's result, the run, and its alerts.
  */
 import { paginationOptsValidator } from "convex/server";
 import { v } from "convex/values";
@@ -29,7 +28,7 @@ const MAX_KEPT_ROWS = 1000;
  * the project's choice, under Convex's 4,096 reads a transaction ("Too
  * many reads in a single function execution (limit: 4096)", as the local
  * backend refuses more), leaving the rest for the run's writes and
- * alerts. The stored mission list held 743 links on 2026-11-17. Past the
+ * alerts. The stored mission list holds about 750 links. Past the
  * bound, the rows of the links left over are read, which costs bytes and
  * changes nothing else.
  */

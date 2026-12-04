@@ -41,8 +41,7 @@ const longId = (index: number): string =>
   `falcon-heavy-side-booster-${String(index).padStart(3, "0")}`;
 
 /**
- * The largest status file we can realistically foresee, as the README
- * states it: 20 vehicles upgraded, at three-digit revisions, with 29-
+ * The largest status file we can realistically foresee: 20 vehicles upgraded, at three-digit revisions, with 29-
  * character ids and a 65-character path; every source; three outcomes of
  * kinds this version does not know, each from an unknown reporter with a
  * 40-character name; and either, before liftoff, five scrubs, each with its

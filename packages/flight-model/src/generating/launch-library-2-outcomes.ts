@@ -270,8 +270,7 @@ function describePlan(plan: Plan): string {
 
 /**
  * Gives the outcomes Launch Library 2's launch reports for a past mission's
- * vehicles, by the rule in data-sources.md ("Launch Library 2"), as the
- * README of this package describes ("Outcomes from Launch Library 2"). It
+ * vehicles, by the rule in data-sources.md ("Launch Library 2"). It
  * reads only the launch's `id` and `status`, and each stage's landing: its
  * `attempt`, `success` and `landing_location` (`id` and `name`). For each
  * vehicle a stage is matched to:
@@ -286,8 +285,7 @@ function describePlan(plan: Plan): string {
  *   as planned when the source also reports the vehicle intact elsewhere,
  *   is not read: the fields read cannot say a vehicle is intact.
  *
- * Every case the rule cannot settle is reported instead (the README's
- * table), and a vehicle held by hand gets nothing. An outcome as planned
+ * Every case the rule cannot settle is reported instead, and a vehicle held by hand gets nothing. An outcome as planned
  * against a planned return is for people only, since only a planned end
  * point can be published as reached. It never throws for anything in its
  * inputs.
@@ -535,7 +533,7 @@ function judge(
     };
   }
   const given = `Given by the flight model's addLaunchLibrary2Outcomes, not hand-checked.`;
-  // By data/README.md, "Outcomes from Launch Library 2", for a planned return from SpaceX's return site
+  // For a planned return from SpaceX's return site
   // alone: "Droneship" names no ship, so a landing on any droneship is at
   // the planned place; and a splashdown at sea is at any area of ocean.
   const returnKind = returnKindOf(plan);

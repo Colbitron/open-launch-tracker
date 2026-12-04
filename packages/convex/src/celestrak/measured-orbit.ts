@@ -4,8 +4,7 @@
  * flight model's `measuredOrbitFromElementSets` over the launch's first
  * element sets, with what names the launch for `similarLaunchFor`: its
  * T-zero, its SpaceX link, its name by the naming rule and its pad. Pure;
- * convex/celestrakRecords.ts reads the rows and keeps what this returns. See
- * "Measured orbits" under "The CelesTrak job" in the package README.
+ * convex/celestrakRecords.ts reads the rows and keeps what this returns.
  */
 import {
   measuredOrbitFromElementSets,

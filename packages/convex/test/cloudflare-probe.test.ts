@@ -149,8 +149,8 @@ describe("cloudflareProbe", () => {
     ).toEqual(["name", "fileKind", "purge", "purgeOrigin"]);
   });
 
-  // For the cache measurement (README, "The cache measurement"): kept for as
-  // long as the probe keeps these options.
+  // For the cache measurement: kept for as long as the probe keeps these
+  // options.
   test("for the measurement, writes probe/<name>.json with a trajectory file's lifetime and no purge", async () => {
     const result = await runProbe(
       env(),

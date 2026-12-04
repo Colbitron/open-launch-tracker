@@ -59,7 +59,7 @@ const MAX_TIMELINE_ENTRIES = 1000;
 const MAX_WEBCASTS = 100;
 
 // "Hr/Min/Sec", as the timeline's own header says, in the forms SpaceX writes
-// (see "Where the wordings came from" in data/README.md): "00:02:31", with a
+// "00:02:31", with a
 // one-digit hour "0:54:39", either followed by spaces or tabs, such as
 // "00:02:31 ". Up to three hour digits leaves room for missions over 4 days.
 // On the pre-launch timeline a time may also be signed with "- ", as in

@@ -2,7 +2,7 @@
  * The deployment settings that let the Horizons job make a request.
  * Fetching is off unless the maintainer switches it on, as for every other
  * source, so a fresh deployment, including anyone's local one, makes no
- * request (README.md, "On a schedule" under "The Horizons job").
+ * request.
  */
 import type { FetchSettings } from "../source-state";
 import { isAllowedOrigin } from "../spacex/fetch-settings";

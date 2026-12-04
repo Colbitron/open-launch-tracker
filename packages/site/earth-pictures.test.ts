@@ -8,9 +8,8 @@ import {
 } from "./src/lib/home/earth-view.js";
 
 // The home page asks for the picture of the present hour, and a missing
-// picture at that address would be answered 404 and kept a year
-// (README, "What the imagery is sent with"): every name it can ask for
-// must be in the set, and the set nothing else.
+// picture at that address would be answered 404 and kept a year: every
+// name it can ask for must be in the set, and the set nothing else.
 test("has a picture for every place of the Sun the page can ask for", () => {
   const folder = new URL(
     "static/imagery/earth-pictures-2/1200/",

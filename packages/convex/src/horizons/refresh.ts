@@ -1,5 +1,5 @@
 /**
- * The Horizons job's rules, pure (README.md, "The Horizons job"):
+ * The Horizons job's rules, pure:
  *
  * - What an answer means (`readAnswer`): a vector table the flight model's
  *   reader reads, of the target asked, stating its revision and its last

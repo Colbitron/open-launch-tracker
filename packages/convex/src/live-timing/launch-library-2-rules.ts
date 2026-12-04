@@ -59,8 +59,8 @@ const USABLE_PRECISIONS: readonly LaunchLibrary2Term[] = [
  * name together. Any other is not recognized, even one whose meaning seems
  * plain, such as a hold or a partial failure.
  *
- * Where each was seen: 1, 2 and 3 in the development deployment's tables
- * of 2026-11-17; 9 in the Flight 15 snapshot; 6, "Launch in Flight", in
+ * Where each was seen: 1, 2 and 3 in the development deployment's tables;
+ * 9 in the Flight 15 snapshot; 6, "Launch in Flight", in
  * USSF-317's stored launch from a minute after its liftoff on 2026-11-21;
  * 4, "Launch Failure", in saved answers of Starship Flights 7, 8 and 9. A
  * partial failure has been seen in no saved answer, so its id and name are

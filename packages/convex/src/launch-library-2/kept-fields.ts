@@ -47,7 +47,7 @@ const landing = {
 
 /**
  * Exactly the fields `readLaunchLibrary2Launches` reads, which are those the
- * README says the match, the fallback T-zero and the outcomes will need, plus
+ * match, the fallback T-zero and the outcomes need, plus
  * the page's `count` and `previous`. The links in `info_urls` and `updates`
  * are kept only when they are SpaceX's own (`spaceXLinksOnly`).
  */

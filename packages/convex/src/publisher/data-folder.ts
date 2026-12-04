@@ -1,8 +1,7 @@
 /**
  * The data folder, as the publisher reads it for now: each file it needs
  * imported by name as JSON, which Convex's bundler follows out of this
- * package and inlines, as the bundling spike found ("Running the flight
- * model in Convex" in the package README). So the data reaches a
+ * package and inlines. So the data reaches a
  * deployment only with a push of the functions, and a new mission record
  * or vehicle profile needs its import line below.
  *
@@ -112,7 +111,7 @@ const OVERLAYS: ReadonlyMap<string, unknown> = new Map<string, unknown>([
  * Each file of data/tracked-positions/, by the name of its file, which is
  * its mission id: the Tracked positions of the mission's followed payload,
  * written by a command from NASA/JPL Horizons' tables or NASA's as-flown
- * file (data/README.md, "Tracked positions").
+ * file.
  */
 const TRACKED_POSITIONS: ReadonlyMap<string, unknown> = new Map<
   string,
@@ -126,8 +125,7 @@ const TRACKED_POSITIONS: ReadonlyMap<string, unknown> = new Map<
 /**
  * Each file of data/body-positions/, by the name of its file, which is its
  * mission id: the Moon's positions over the mission, written by a command
- * from NASA/JPL Horizons' table of the Moon (data/README.md, "The Moon's
- * positions").
+ * from NASA/JPL Horizons' table of the Moon.
  */
 const BODY_POSITIONS: ReadonlyMap<string, unknown> = new Map<string, unknown>([
   ["artemis-i", bodyArtemisI],

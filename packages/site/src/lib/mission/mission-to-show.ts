@@ -4,8 +4,7 @@
 // to ShowMission.svelte; nothing here loads anything.
 //
 // Most fields are the published files' own, as their readers return them,
-// so the route copies them across and invents nothing (the README's
-// "Showing a mission" gives the join). The mission is then taken in once,
+// so the route copies them across and invents nothing. The mission is then taken in once,
 // by takeInMission, which checks what the files cannot check alone and
 // works out what the parts below share.
 import {

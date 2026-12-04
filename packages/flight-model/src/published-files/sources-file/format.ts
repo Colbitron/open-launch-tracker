@@ -1,6 +1,6 @@
 // The published sources file, version 1: when each source last answered,
 // for the status page (docs/spec/site.md, "Pages"; docs/spec/live-mode.md,
-// "Source state"). The package README documents it for readers without
+// "Source state"). docs/published-files.md documents it for readers without
 // this code ("The sources file"); change both together. The version policy
 // is the other files': a reader ignores keys it does not know, so adding a
 // key keeps the version, and any change that would make a version-1 reader

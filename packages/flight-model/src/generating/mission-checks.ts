@@ -1,9 +1,8 @@
 // The checks that hold a whole mission back. Some repeat a rule the plan
 // reader enforces (`readMissionPlan`, `well-formed.ts`), some anticipate the
 // trajectory builder's (`vehicle-timeline.ts`) as far as events show them,
-// and some hold the faults in SpaceX's timelines that data/README.md lists
-// ("Faults in the source timelines") by the generator's own rule; the README
-// of this package says which is which. None of them repairs anything.
+// and some hold known faults in SpaceX's timelines by the generator's own
+// rule. None of them repairs anything.
 //
 // The reader's rules judge the events the reader would be given, so they
 // see the kept events alone. The others judge the timeline or whether the
@@ -35,7 +34,7 @@ function concerning<T extends { readonly vehicleIds: readonly string[] }>(
   return events.filter(({ vehicleIds }) => vehicleIds.includes(vehicleId));
 }
 
-/** A wording given twice in one mission (data/README.md, "Faults"). */
+/** A wording given twice in one mission, a fault in SpaceX's timeline. */
 function repeatedWordings(entries: readonly EntryEvent[]): GenerationReport[] {
   const byKey = new Map<string, EntryEvent[]>();
   for (const event of entries) {
@@ -135,12 +134,11 @@ function checkedAgainst(
 /**
  * An event listed after another with a later time, in one timeline, SpaceX's
  * or Launch Library 2's, among the entries whose time could be read, kept or
- * left out, where the two concern a vehicle in common, or one concerns
- * none (`checkedAgainst`): the order is each
- * vehicle's. Events of different vehicles may be listed in either order:
- * SpaceX lists Crew-13's booster flip after its upper stage's first engine
- * start, with a time 4 s before it, and both times fit their neighbors
- * (data/README.md, "Faults in the source timelines").
+ * left out, where the two concern a vehicle in common, or one concerns none
+ * (`checkedAgainst`): the order is each vehicle's. Events of different
+ * vehicles may be listed in either order: SpaceX lists Crew-13's booster
+ * flip after its upper stage's first engine start, with a time 4 s before
+ * it, and both times fit their neighbors.
  */
 function timesOutOfOrder(entries: readonly LeftOutEvent[]): GenerationReport[] {
   return [...TIMELINE_NAMES, LAUNCH_LIBRARY_2_TIMELINE].flatMap((timeline) => {
@@ -257,9 +255,8 @@ function engineEvents<T extends EntryEvent>(
  * timeline but was left out has no cutoff in the plan, so it is a fault. A
  * start with no cutoff entry at all is a fault where the timeline goes on to
  * a later numbered start or cutoff, kept or left out; where nothing later is
- * numbered, the timeline ends there, which is not a fault (data/README.md,
- * "Faults"). A ship's first start is within hot staging, so these apply to
- * upper stages alone.
+ * numbered, the timeline ends there, which is not a fault. A ship's first
+ * start is within hot staging, so these apply to upper stages alone.
  */
 function engineBurns(
   events: readonly DraftEvent[],

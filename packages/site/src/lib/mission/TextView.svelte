@@ -1547,8 +1547,7 @@
                 <dd class="measured">
                   <!-- The day alone, in UTC: the last measurement's source
                        gives a day with no time of day, which another time
-                       zone would move (the flight-model library's README,
-                       "Roman's Tracked positions"). -->
+                       zone would move. -->
                   {#if status.label.asFlownSource !== undefined}
                     <!-- As-flown data names its source and has no date:
                          every position is measured as of its own moment

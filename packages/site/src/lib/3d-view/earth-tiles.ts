@@ -11,8 +11,7 @@
 // - Levels 4 to 6 are never asked of the site's own host. The site holds
 //   none of them, and its host sends a 404 there with the year-long
 //   `Cache-Control` of the imagery's pictures, so a browser would keep the
-//   404 for a year (seen live on staging on 2026-11-20; README, "Earth
-//   imagery"). With no data host, as with published files on the site's
+//   404 for a year. With no data host, as with published files on the site's
 //   own origin, those levels are not asked for anywhere.
 
 /** Earth's two sets of imagery: by day, and at night. */

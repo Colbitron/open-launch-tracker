@@ -58,7 +58,7 @@ test("the ground's daylight goes slowly through twilight, and the night imagery 
     expect(throughTwilight(degreesDown).groundAlone).toBeCloseTo(0.3);
     expect(throughTwilight(degreesDown).nightImagery).toBeCloseTo(1);
   }
-  // 11.5 degrees down, where the README says it is night: the ramp
+  // 11.5 degrees down, where it is night: the ramp
   // reaches its end at 11.54.
   expect(throughTwilight(11.5).ground).toBeLessThan(0.005);
   expect(throughTwilight(11.5).nightImagery).toBeGreaterThan(0.99);

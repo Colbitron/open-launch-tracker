@@ -277,8 +277,7 @@ function readFamilies(
 }
 
 /**
- * A fact's source, as data/README.md's "A source beside every number"
- * gives one; and, where it is a mission record of the data folder, the
+ * A fact's source, as data/README.md's "Conventions" give one; and, where it is a mission record of the data folder, the
  * field of the record it is and the record's own sources, carried through.
  */
 function readSourced(value: unknown, path: string): void {

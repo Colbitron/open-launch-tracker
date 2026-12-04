@@ -1,12 +1,12 @@
 /**
  * The sources file, `v1/sources.json`: when each source last answered, for
- * the site's status page (README.md, "The sources file"). Nothing here
- * runs unless `SOURCES_FILE_PUBLISHING` is `on`: the fetch jobs' notes
+ * the site's status page. Nothing here runs unless
+ * `SOURCES_FILE_PUBLISHING` is `on`: the fetch jobs' notes
  * (convex/sourcesNotes.ts) return at once, so no write is ever asked for.
  *
  * - `write`, scheduled by a note `GATHER_MS` after it, makes the file from
  *   the records and writes it with the R2 client, which purges every copy
- *   of its address ("The purge" under "Writing published files to R2"),
+ *   of its address, one copy for each site's `Origin` and one for none,
  *   only when its bytes differ from the last ones R2 took.
  * - `take` and `finish` are the write's two steps in the store: the first
  *   reads the records, and writes nothing; the second records what the
@@ -145,8 +145,7 @@ export const seedRecords = internalMutation({
 /**
  * A write's first step, which writes nothing: the records to write and
  * what was last written. No lease is taken, as two writes overlap only if
- * one is asked for within the second a write takes (README.md, "Known
- * limits" under "The sources file").
+ * one is asked for within the second a write takes.
  */
 export const take = internalQuery({
   args: {},

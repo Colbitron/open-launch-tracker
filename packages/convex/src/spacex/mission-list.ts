@@ -35,7 +35,7 @@ export interface MissionListEntry {
   returnSite: string | null;
 }
 
-/** More entries than this is reported, not walked. The list held 743 on 2026-11-14. */
+/** More entries than this is reported, not walked. The list holds several hundred. */
 const MAX_MISSIONS = 20_000;
 
 /**

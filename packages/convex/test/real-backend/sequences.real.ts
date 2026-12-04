@@ -4,8 +4,7 @@
 // scheduler and concurrency. Stand-ins on the loopback address answer for
 // SpaceX, Launch Library 2 and Resend. Time is the machine's own, so where
 // the stand-in's tests move a fake clock these wait, or pass the times in.
-// Run with `pnpm test:real-backend`; see "Run the tests against a local
-// backend" in the README.
+// Run with `pnpm test:real-backend`.
 import { readFileSync } from "node:fs";
 import {
   afterAll,
@@ -647,7 +646,7 @@ describe("the planner and the watchdog, whose cron jobs fire at the same instant
       result,
     );
     // At least one, so the limit is shown to exist. How many varies from
-    // run to run (54 to 63 in 100 rounds on 2026-11-16) and is not asserted.
+    // run to run (about 55 to 65 in 100 rounds) and is not asserted.
     expect(result.watchdogRetries.length).toBeGreaterThan(0);
   });
 

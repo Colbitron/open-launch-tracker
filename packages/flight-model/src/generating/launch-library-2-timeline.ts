@@ -1,6 +1,5 @@
-// Launch Library 2's timeline for a launch, as the source of a mission's
-// events where SpaceX's mission detail has no timeline at all (data/README.md,
-// "Events from Launch Library 2's timeline"), and the mapping of its entry types to canonical events,
+// Launch Library 2's timeline for a launch, as the source of a mission's events where SpaceX's
+// mission detail has no timeline at all, and the mapping of its entry types to canonical events,
 // data/launch-library-2-timeline-types.json, read. Nothing here fetches.
 
 import type { EventCatalog } from "../plan/event-catalog";

@@ -124,10 +124,9 @@ export type HeadingOrbitType = (typeof HEADING_ORBIT_TYPES)[number];
 /**
  * The altitude an orbit type's heading is worked out at, which Launch
  * Library 2 does not give: a circular orbit 500 km up, the project's choice
- * of a typical low orbit. The heading over the ground hardly depends on
- * it: from SLC-4E, 191.0° for a sun-synchronous orbit at 300 km and 193.7°
- * at 800 km, 183.0° and 183.3° for a polar one (the package README, "An
- * Upcoming mission drawn only as far as staging").
+ * of a typical low orbit. The heading over the ground hardly depends on it:
+ * from SLC-4E, 191.0° for a sun-synchronous orbit at 300 km and 193.7° at
+ * 800 km, 183.0° and 183.3° for a polar one.
  */
 export const ORBIT_TYPE_ALTITUDE_M = 500_000;
 

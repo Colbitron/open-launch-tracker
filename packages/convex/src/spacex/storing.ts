@@ -1,6 +1,5 @@
 /**
- * What to store from each answer, following the table in the package
- * README ("Source readers"): a file that reads replaces the last good data,
+ * What to store from each answer, by the reader's outcome: a file that reads replaces the last good data,
  * a file that partly reads adds the entries that read and keeps every other
  * entry, and anything else keeps the last good data as it is. Pure: the
  * Convex mutation that records an answer applies what these return.
@@ -359,7 +358,7 @@ const MB = 1_000_000;
 /**
  * The bytes of raw answers kept per file, of the free plan's 1 GB of file
  * storage: 720 MB in all, leaving room for the other sources. They are
- * defaults open to change (README, "Defaults that can be changed").
+ * defaults open to change.
  */
 export const rawBudgets: Readonly<Record<SpaceXFile, number>> = {
   countdown: 300 * MB,

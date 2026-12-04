@@ -1,5 +1,5 @@
-// The published trajectory file, version 1. The package README documents it
-// for readers without this code; change both together. A reader ignores
+// The published trajectory file, version 1. docs/published-files.md documents
+// it for readers without this code; change both together. A reader ignores
 // keys it does not know, so adding a key keeps the version; any change that
 // would make a version-1 reader misread a file, such as removing, renaming
 // or redefining a key or a point column, raises it.
@@ -75,7 +75,7 @@ export interface PhaseJson {
  * How a trajectory ends, where it is built to end at rest on the ground at
  * its planned end: `fixed-site`, or `droneship` with the typical position's
  * uncertainty (a radius, where one is known) and its basis ("published" or
- * "inferred"). Added on 2026-11-19 without a change of version: a reader
+ * "inferred"). Added without a change of version: a reader
  * from before it ignores it. The kinds are an open set: a reader takes a
  * kind it does not know as a trajectory that does not end at rest.
  */
@@ -134,8 +134,7 @@ export interface TrajectoryFileJson {
   readonly trajectories: readonly TrajectoryJson[];
   /**
    * Present only where the mission's files place a body, as Artemis I's
-   * and II's place the Moon. Added on 2026-11-18 without a change of
-   * version: a reader from before it ignores it, as it ignores every key
+   * and II's place the Moon. Added without a change of version: a reader from before it ignores it, as it ignores every key
    * it does not know.
    */
   readonly bodies?: BodiesJson;

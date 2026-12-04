@@ -3,7 +3,7 @@
 // the tables the SpaceX and Launch Library 2 jobs store, the one mission
 // detail being sl-10-42's committed snapshot under invented links. Nothing
 // here requests anything: no source, no bucket. Run with
-// `pnpm test:real-backend`; see the package README.
+// `pnpm test:real-backend`.
 import { beforeEach, describe, expect, inject, test } from "vitest";
 import { internal } from "../../convex/_generated/api";
 import type { CountdownEntry } from "../../src/spacex";

@@ -22,7 +22,7 @@ export const PUBLISHED_FILES_ORIGIN = "PUBLISHED_FILES_ORIGIN";
 /**
  * The origins of the sites whose pages read the files, comma-separated:
  * Cloudflare keeps a copy of a file for each `Origin` it is asked with,
- * so a purge must name each of them (README, "The purge").
+ * so a purge must name each of them.
  */
 export const SITE_ORIGINS = "SITE_ORIGINS";
 /** At most this many site origins, so that a purge stays a few requests. */

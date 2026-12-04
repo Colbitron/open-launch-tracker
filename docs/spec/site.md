@@ -33,7 +33,7 @@ A mission generated automatically, from history or before it flies, carries a no
 
 A mission whose launch heading no source gives, only the quadrant of the compass it lay in, carries one short line on its page that says so, such as "Heading known only as northeasterly.", with the positions that heading shapes marked approximate ([flight-model.md](flight-model.md), "Launch direction and target orbit"). A mission drawn only as far as staging, whose heading no source gives at all, carries one line in the same place that says both, such as "Drawn only as far as staging, on a heading estimated only as southward; the rest of the flight is not drawn." Its heading is taken from Launch Library 2's orbit type when it names one, otherwise from the pad's usual direction, and marked approximate.
 
-A past mission whose events come from Launch Library 2's timeline, because SpaceX's page for it has none, carries one line in the same place that says so: "The event times come from Launch Library 2's timeline, as the operator's page for this mission has none." The page says where the times came from because they are not the operator's ([data/README.md](../../data/README.md), "Events from Launch Library 2's timeline").
+A past mission whose events come from Launch Library 2's timeline, because SpaceX's page for it has none, carries one line in the same place that says so: "The event times come from Launch Library 2's timeline, as the operator's page for this mission has none." The page says where the times came from because they are not the operator's ([data/README.md](../../data/README.md)).
 
 An Upcoming mission whose target orbit is taken from an earlier similar launch carries one line in the same place that names that launch and its date, such as "Orbit taken from Starlink Group 15-18, launched 2026-10-24." Its positions are not marked approximate for it, because a copied orbit is a prediction like any other, and every Predicted trajectory already carries the standing note. The published mission file carries the source launch's full T-zero instant; the line gives the date in UTC and has no link to the launch.
 
@@ -60,7 +60,7 @@ The interface around the globe meets WCAG AA: keyboard operation, contrast, scre
 ## Translation
 
 - Translation support is built in from the start. English is the only language at first.
-- All interface text lives in message files, with none written directly in components.
+- All interface text lives in message files, with none written directly in components. The library is i18next: MIT-licensed, no dependencies, no hosted service, no build step, and typed keys.
 - Dates, times and numbers are formatted for the viewer's locale.
 - Layout works right to left: use logical CSS properties, and mirror direction-dependent controls.
 

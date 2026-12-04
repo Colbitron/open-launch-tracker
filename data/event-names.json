@@ -398,7 +398,7 @@
       "carriedByTrajectory": true,
       "carriedReason": "Carried by the vehicle that carries the payload, by splitting its phase in force. It does not separate vehicles: no payload's trajectory flies with the carrying vehicle's before it (see liftoff).",
       "separatesVehicles": false,
-      "description": "A payload, or several, or a payload batch, leaves the vehicle carrying it, listed as one moment. One canonical event covers every payload: the payload's name, its maker and who manifested it stay in the wording, which the published mission file carries beside the canonical name, and the mission record names the payload in the event's vehicleIds. Used for a single spacecraft, a crew or cargo capsule, each payload of a rideshare, and a payload batch whose deployment SpaceX lists at one time; deployment-start and deployment-end are for a batch listed with a start and an end. A followed payload's trajectory begins here (see liftoff; packages/flight-model/README.md, 'SLS and Artemis I and II')."
+      "description": "A payload, or several, or a payload batch, leaves the vehicle carrying it, listed as one moment. One canonical event covers every payload: the payload's name, its maker and who manifested it stay in the wording, which the published mission file carries beside the canonical name, and the mission record names the payload in the event's vehicleIds. Used for a single spacecraft, a crew or cargo capsule, each payload of a rideshare, and a payload batch whose deployment SpaceX lists at one time; deployment-start and deployment-end are for a batch listed with a start and an end. A followed payload's trajectory begins here (see liftoff)."
     },
     {
       "name": "deployment-start",
@@ -787,7 +787,7 @@
       "vehicleKinds": ["payload"],
       "seenIn": ["spacex-timelines-2026-11-14"],
       "exampleMission": "crs35",
-      "note": "Dragon's, on crs33, crs34, crs35, crew12 and crew13. SpaceX's Starlink mission sl-11-39 (2025-10-03) also lists it, five minutes before T-zero among an ordinary Falcon 9 countdown, with no Dragon aboard. So a generator must find a payload in the mission before attaching it, and report the entry otherwise; see 'What a generator must check' in data/README.md."
+      "note": "Dragon's, on crs33, crs34, crs35, crew12 and crew13. SpaceX's Starlink mission sl-11-39 (2025-10-03) also lists it, five minutes before T-zero among an ordinary Falcon 9 countdown, with no Dragon aboard. So a generator must find a payload in the mission before attaching it, and report the entry otherwise; see 'A generator must check' in data/README.md."
     },
     {
       "wording": "Booster propellant load complete",
@@ -1060,7 +1060,7 @@
       "vehicleKinds": ["upper-stage"],
       "seenIn": ["spacex-timelines-2026-11-14"],
       "exampleMission": "imap",
-      "note": "Not numbered. Checked in all four missions that use it, imap, nusantaralima, crew11 and mpower-d: each time it follows '1st and 2nd stages separate' and comes before '2nd stage engine cutoff (SECO-1)', so it is the upper stage's first start, SES-1. A mission using it elsewhere would need that start's number; see 'What a generator must check' in data/README.md."
+      "note": "Not numbered. Checked in all four missions that use it, imap, nusantaralima, crew11 and mpower-d: each time it follows '1st and 2nd stages separate' and comes before '2nd stage engine cutoff (SECO-1)', so it is the upper stage's first start, SES-1. A mission using it elsewhere would need that start's number; see 'A generator must check' in data/README.md."
     },
     {
       "wording": "2nd stage engine starts (SES-1)\n",
@@ -4972,7 +4972,7 @@
       "event": "landing-burn-start",
       "vehicleKinds": ["ship"],
       "seenIn": ["starship-flight-15", "spacex-timelines-2026-11-14"],
-      "note": "Does not name its vehicle. Checked on Starship Flights 10 to 15: each time it comes after 'Starship entry' and the ship's transonic and subsonic entries, and Super Heavy's own is 'Super Heavy landing burn start', so it is the ship's. On another rocket the same words could mean a booster's; see 'What a generator must check' in data/README.md.",
+      "note": "Does not name its vehicle. Checked on Starship Flights 10 to 15: each time it comes after 'Starship entry' and the ship's transonic and subsonic entries, and Super Heavy's own is 'Super Heavy landing burn start', so it is the ship's. On another rocket the same words could mean a booster's; see 'A generator must check' in data/README.md.",
       "exampleMission": "starship-flight-14"
     },
     {

@@ -225,8 +225,8 @@ function checkHeader(header: readonly string[]): void {
   expect("Output format", /^2 \(position and velocity\)$/, "VEC_TABLE='2'");
   // A CSV row's time-tag names no time scale, so the header's must be UT.
   expect("Start time", /\bUT$/, "TIME_TYPE='UT'");
-  // With REF_PLANE='FRAME' the header had no "Reference plane" line on
-  // 2026-11-18; one would mean another plane.
+  // With REF_PLANE='FRAME' the header has no "Reference plane" line; one
+  // would mean another plane.
   const plane = header.find((line) => /^Reference plane\s*:/.test(line));
   if (plane !== undefined) {
     throw new HorizonsResponseError(

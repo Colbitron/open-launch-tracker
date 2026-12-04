@@ -2,7 +2,7 @@
  * Live mode's timing from what the jobs store: version 1 of the rules that
  * read SpaceX's countdown file and Launch Library 2's matched launch, checked
  * against one real liftoff, USSF-317's, and no real hold or scrub. Pure; the
- * status composer calls it. See "Live timing" in the package README.
+ * status composer calls it.
  */
 export {
   COUNTDOWN_LIVE_READ_AGE_LIMIT_MS,

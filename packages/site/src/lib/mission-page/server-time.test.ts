@@ -118,8 +118,7 @@ function simulate(run: Run) {
 }
 
 test("Cloudflare, as measured: a MISS with no Age, then Age 4 on nearly every read, leaves the present at Date", () => {
-  // Rows of the measurement of 2026-11-17 (the Convex package's README,
-  // "The cache measurement", series 8): Chrome on the staging site's page
+  // Rows measured from Cloudflare's cache: Chrome on the staging site's page
   // reading the data host's file every 5 seconds. This computer's clock as
   // each request was made and as it was answered, the answer's Date and
   // its Age; a MISS has none.

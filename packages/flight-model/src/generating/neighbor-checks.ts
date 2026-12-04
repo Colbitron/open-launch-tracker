@@ -1,5 +1,5 @@
-// The wordings whose reading rests on the entries around them ("What a
-// generator must check" in data/README.md). Each check takes the mission's
+// The wordings whose reading rests on the entries around them (data/README.md,
+// "Outcomes and events from Launch Library 2"). Each check takes the mission's
 // events in the order listed, pre-launch timeline first, and says whether
 // one event's reading holds there. An event whose check fails is left out
 // and reported, never attached under another reading.

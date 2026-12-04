@@ -263,7 +263,7 @@ describe("a Starlink Group 15 mission from SLC-4E, which the table has no row fo
   });
 
   test("passes over the similar launch where the orbit is past the profile's reach, saying its thrust is too little", () => {
-    // The profile as it was before 2026-11-18, burning 82 % of the second
+    // An earlier profile, burning 82 % of the second
     // stage's mass in its first burn, reaches 64° from SLC-4E and no more.
     const laid = layLaunchDirectionAndOrbit(
       mission,

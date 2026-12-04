@@ -1,6 +1,6 @@
 /**
- * From a mission's published files to what the mission page shows: the
- * join the README describes ("Showing a mission"), as plain functions that
+ * From a mission's published files to what the mission page shows, as
+ * plain functions that
  * load nothing. The files are given as the flight-model library's readers
  * returned them, already checked against each other with the library's
  * `crossFileInconsistencies`.
@@ -206,11 +206,10 @@ function reportedLosses(status: MissionStatus): ReportedLoss[] {
 /**
  * The scrubs a status file reports: the one of the current attempt, if
  * there is one, and those of earlier attempts, in the order reported.
- * Which is the current attempt's is the project's choice (the README's
- * "Known limits"):
+ * Which is the current attempt's is the project's choice:
  *
  * - With a T-zero, a scrub whose canceled T-zero is the file's is the
- *   current attempt's (the library's README, "Outcomes"); where several
+ *   current attempt's (docs/published-files.md, "The status file"); where several
  *   are, the last reported. The two are compared at T-zero's precision
  *   ({@link sameAttempt}): a scrub read from SpaceX's countdown names the
  *   canceled T-zero to the second, while Launch Library 2 may still give
@@ -257,9 +256,8 @@ const PRECISION_MS: Readonly<Record<TZeroPrecision, number>> = {
 /**
  * Whether a scrub's canceled T-zero is the attempt of the file's T-zero:
  * both fall in the same second, or minute, as T-zero is known to. A
- * T-zero known to the minute keeps Launch Library 2's seconds (the
- * library's README, "Rules"), so the two are each taken to
- * the start of their span.
+ * T-zero known to the minute keeps Launch Library 2's seconds, so the
+ * two are each taken to the start of their span.
  */
 export function sameAttempt(
   canceledTZeroMs: number,

@@ -1,8 +1,7 @@
-// Permanent tests of Roman's Tracked positions (packages/flight-model/
-// README.md, "Roman's Tracked positions"): the data folder's file holds
-// Earth's orientation as the four reads of the Moon give it, digit for
-// digit; the year of the last measurement; and what publishing Roman with
-// them gives, and refuses.
+// Permanent tests of Roman's Tracked positions: the data folder's file
+// holds Earth's orientation as the four reads of the Moon give it, digit
+// for digit; the year of the last measurement; and what publishing Roman
+// with them gives, and refuses.
 
 import { describe, expect, test } from "vitest";
 import trackedJson from "../../../../data/tracked-positions/roman.json";

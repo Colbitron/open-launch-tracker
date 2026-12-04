@@ -50,8 +50,7 @@ export function normalizeDescription(description: string): string {
 
 /**
  * A payload's deployment as SpaceX words a rideshare's: the payload named,
- * the verb, and who manifested it ("Same event, different words" in
- * data/README.md), matched against a normalized description. Without the
+ * the verb, and who manifested it, matched against a normalized description. Without the
  * manifester the verb alone is not enough: "Fairing deployment" and "Main
  * Parachutes Deploy" are other events.
  */

@@ -14,8 +14,7 @@ import type { MissionListEntry } from "./spacex";
  * - and no other launch given names that `link`.
  *
  * Everything else is reported, launch by launch and mission by mission, with
- * the reason, and nothing is picked. See "Matching a launch to a SpaceX
- * mission" in the Convex package's README.
+ * the reason, and nothing is picked.
  */
 
 /** A launch and the mission it matches. */
@@ -26,8 +25,8 @@ export interface LaunchMatch {
   addresses: string[];
   /**
    * The launch's SpaceX mission addresses whose `link` is on no mission
-   * given, verbatim. Almost always empty; in the answers of 2026-11-15 one
-   * launch carried one beside the page of the mission it matches.
+   * given, verbatim. Almost always empty; in the saved answers one launch
+   * carried one beside the page of the mission it matches.
    */
   addressesNamingNoMission: string[];
 }
@@ -79,7 +78,7 @@ export interface LaunchMatching {
 }
 
 // SpaceX's page for a mission, in the two forms Launch Library 2's editors
-// were seen to write on 2026-11-15: https://www.spacex.com/launches/<link>,
+// are seen to write: https://www.spacex.com/launches/<link>,
 // with or without "www.", and the older
 // https://www.spacex.com/launches/mission/?missionId=<link>. The scheme and
 // host are compared without regard to case, as they are in an address; the

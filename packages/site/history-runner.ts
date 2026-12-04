@@ -64,8 +64,7 @@ import {
 // generated mission records and a report (README, "Generating past
 // missions"). Every input is read from outside the repository and every
 // output written outside it: they are SpaceX's material and what is made
-// from it, which the repository does not keep (data/README.md, "Where the
-// wordings came from").
+// from it, which the repository does not keep.
 
 /** The repository's root, two folders above this file. */
 const repositoryRoot = fileURLToPath(new URL("../../", import.meta.url));
@@ -648,8 +647,7 @@ const TO_THE_SECOND = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
 
 /**
  * T-zero from Launch Library 2's `net`, as given, with its seconds, stated
- * to the minute: the project's finding about those times (the flight
- * model's README, "T-zero and its precision").
+ * to the minute: the project's finding about those times.
  */
 function tZeroFrom(match: Match): SuppliedTZero {
   return {

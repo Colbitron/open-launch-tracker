@@ -157,9 +157,8 @@ export interface FollowedTrajectoryFacts {
  * The Tracked part's own plausibility is not judged: the spacing limit and
  * the hold to Earth's gravity describe what the builder makes from a plan,
  * and measured states far from Earth, hours apart and near the Moon, would
- * fail both honestly (packages/flight-model/README.md, "Orion's Tracked
- * positions"). Throws like `plannedTrajectoryViolations` for what it cannot
- * judge.
+ * fail both honestly. Throws like `plannedTrajectoryViolations` for what it
+ * cannot judge.
  */
 export function followedTrajectoryViolations(
   trajectory: Trajectory,

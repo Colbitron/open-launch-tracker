@@ -9,7 +9,7 @@
  * the launches the job has stored, so it makes no request of its own.
  *
  * And the stall watch, `watch`, which a cron job runs every 5 minutes
- * (crons.ts; README.md, "Its stall watch").
+ * (crons.ts).
  */
 import { unfinishedStore } from "../src/attempts";
 import {

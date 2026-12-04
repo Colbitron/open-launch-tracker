@@ -141,7 +141,7 @@ Viewing a mission at a chosen moment later than the present on its mission clock
 _Avoid_: Forecast, look-ahead, future (a preview promises nothing), prediction (Predicted says how a position is known)
 
 **Place left**:
-Where a viewer left a mission, so that coming back to it puts them back there: whether the clock was live, running or paused, the moment on show unless it was live, the replay speed, the view center and the camera's zoom and angle about it. The browser keeps one per tab for each of the three missions most recently left, for 24 hours after it was last on show, and the code and the site README call it a place.
+Where a viewer left a mission, so that coming back to it puts them back there: whether the clock was live, running or paused, the moment on show unless it was live, the replay speed, the view center and the camera's zoom and angle about it. The browser keeps one per tab for each of the three missions most recently left, for 24 hours after it was last on show, and the code calls it a place.
 _Avoid_: Position (that is a vehicle's), state, session, bookmark, saved view
 
 **Place (along the timeline)**:

@@ -1,10 +1,8 @@
-// Permanent tests of Orion on Artemis I and Artemis II (packages/
-// flight-model/README.md, "Orion's Tracked positions" and "Orion's entry"):
-// the data folder's files of its Tracked positions, and what publishing each
-// mission with them gives: Orion Followed, Tracked from its deployment,
-// where the upper stage is, to its last measured state, and Predicted from
-// there through entry interface to its splashdown, every event at its
-// record's time.
+// Permanent tests of Orion on Artemis I and Artemis II: the data folder's
+// files of its Tracked positions, and what publishing each mission with them
+// gives: Orion Followed, Tracked from its deployment, where the upper stage
+// is, to its last measured state, and Predicted from there through entry
+// interface to its splashdown, every event at its record's time.
 
 import { describe, expect, test } from "vitest";
 import trackedArtemisIJson from "../../../../data/tracked-positions/artemis-i.json";
@@ -139,7 +137,7 @@ describe.each(MISSIONS)(
       // The curve, as published, passes within the published tolerance of
       // every state the data file keeps. The states NASA's files hold and
       // the data file leaves out are not in the repository; the curve was
-      // measured against them on 2026-11-18 (docs/spec/flight-model.md).
+      // measured against them (docs/spec/flight-model.md).
       const furthestM = Math.max(
         ...tracked.states.map((state) => {
           const time = (state.instantMs - plan.tZeroMs) / 1000;
@@ -386,7 +384,7 @@ describe.each(MISSIONS)(
       );
 
       // A phase given to the trajectory at no state is refused, not drawn
-      // from the wrong point (the fix of 2026-11-18).
+      // from the wrong point.
       const [firstPhase, ...rest] = tracked.phases ?? [];
       const firstMs = tracked.states[0]?.instantMs ?? Number.NaN;
       if (firstPhase === undefined) throw new Error("no phase");

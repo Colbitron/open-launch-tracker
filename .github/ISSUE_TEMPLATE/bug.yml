@@ -1,0 +1,23 @@
+name: Bug report
+description: Something on the site is wrong or broken.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      description: A link to the page, mission or moment, if there is one. The mission page's address includes the moment on show.
+      placeholder: https://www.openlaunchtracker.org/mission/?id=…
+  - type: input
+    id: browser
+    attributes:
+      label: Browser
+      description: Browser and version, and the device or operating system.
+      placeholder: Firefox 140 on Windows 11

@@ -7,8 +7,7 @@
 // loopback stand-in for R2 and Cloudflare (stand-ins.ts). The countdown
 // file's tries are rows put in its table, each a read whose body is not
 // kept, so the interpreter takes the stored entry. Nothing here requests
-// anything of any host. Run with `pnpm test:real-backend`; see the
-// package README.
+// anything of any host. Run with `pnpm test:real-backend`.
 import {
   afterAll,
   afterEach,

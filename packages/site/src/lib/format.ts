@@ -91,8 +91,7 @@ export interface Formatters {
    * The day of an instant in UTC, with no time of day, such as "November
    * 8, 2026": the form for a day given with no time, which another time
    * zone would move to the day before or after. Tracked positions' last
-   * measurements are such days so far (the flight-model library's README,
-   * "Roman's Tracked positions").
+   * measurements are such days so far.
    */
   readonly utcDate: (instantMs: number) => string;
   /** The same, short, such as "Nov 8, 2026", to sit beside a marker. */

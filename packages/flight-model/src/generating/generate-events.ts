@@ -330,8 +330,7 @@ function vehiclesConcerned(
 
 /**
  * Generates a mission's vehicles and events from SpaceX's two timelines for
- * it, as the README of this package describes ("Generating a mission's
- * events"). It never throws for anything in the timelines: what it cannot
+ * it. It never throws for anything in the timelines: what it cannot
  * read or attach is left out and reported, and what it holds the mission
  * back for is reported as refused. Nothing is repaired by the generator.
  *

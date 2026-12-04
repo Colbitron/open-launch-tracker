@@ -4,7 +4,7 @@
 // in which a publish stops part-way are made with `stopAfter`, which stops
 // the action at that step as if it had died there, leaving its lease; the
 // test then lets the lease run out, as time would, and publishes again.
-// Run with `pnpm test:real-backend`; see the package README.
+// Run with `pnpm test:real-backend`.
 import { createHash } from "node:crypto";
 import {
   afterAll,

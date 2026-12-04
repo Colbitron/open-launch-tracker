@@ -9,8 +9,8 @@ import { LIMITS } from "../trajectory/limits";
  * Where a limit is the same fact as one of the trajectory model's `LIMITS`,
  * it is taken from there, so that every vehicle id, event name and time a
  * trajectory file accepts is accepted here too. Each is far beyond any
- * mission we show; raising one is a change to the files (see the package
- * README), so a reader of an older version may refuse a file that uses it.
+ * mission we show; raising one is a change to the files, so a reader of an
+ * older version may refuse a file that uses it.
  */
 export const PUBLISHED_FILE_LIMITS = {
   /**
@@ -96,8 +96,7 @@ export const PUBLISHED_FILE_LIMITS = {
    * exceed and its reader refuses to read past (counting UTF-16 code units,
    * which are never more than the bytes). Every viewer reads it every 5
    * seconds in a live window. The largest realistic file, constructed in
-   * the status file's tests, is 2875 bytes, about a third of it; see the
-   * package README.
+   * the status file's tests, is 2875 bytes, about a third of it.
    */
   maxStatusFileBytes: 8_192,
 } as const;

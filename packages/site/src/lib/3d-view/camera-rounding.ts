@@ -7,8 +7,8 @@
 // own `camera.changed` event (Camera.js, `_updateCameraChanged`), and the
 // heading is read by taking the camera into a frame east-north-up of where
 // it stands and back, which changes the last digits of its direction. At
-// some camera places that change passes the comparison: measured on
-// 2026-12-01, the home page's old globe, with nothing touched, drew 4.6
+// some camera places that change passes the comparison: the home page's
+// old globe, with nothing touched, drew 4.6
 // frames a second for as long as it was open, while a mission page, whose
 // camera stood elsewhere, drew none.
 //

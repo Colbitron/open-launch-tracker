@@ -1,8 +1,7 @@
 // A capsule's return from beyond the atmosphere: from a state in space,
 // through entry on the capsule's own lift and a descent under drogue and
 // main parachutes, to a splashdown at the plan's time, solved together.
-// Orion's entry, from its last measured state (packages/flight-model/
-// README.md, "Orion's entry").
+// Orion's entry, from its last measured state.
 
 import { earthFixedFromInertial } from "../geometry/frames";
 import type { GeodeticPosition } from "../geometry/geodesy";

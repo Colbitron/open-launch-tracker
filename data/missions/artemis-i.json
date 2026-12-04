@@ -4,7 +4,7 @@
     "title": "Artemis I",
     "id": "artemis-i",
     "source": "https://www.nasa.gov/wp-content/uploads/2026/01/artemis-i-press-kit.pdf",
-    "note": "NASA's name for the mission. It has no SpaceX link, so the record carries its own id, which is its file's name (data/README.md, 'A mission that is not SpaceX's')."
+    "note": "NASA's name for the mission. It has no SpaceX link, so the record carries its own id, which is its file's name (data/README.md, 'Conventions')."
   },
   "rocket": {
     "name": "SLS Block 1",
@@ -57,7 +57,7 @@
     "notConfirmed": "No source read gives Artemis I's parking orbit. The speeds on the kit's graphic at the maneuver, 14,640 and 14,740 mph at 1,125 miles, would put the perigee near 55 km before it and 214 km after if they are against the stars, which the graphic does not say; they are not used. Nothing measured covers it either: the upper stage's second burn is aimed at Orion's first measured state from wherever this orbit has the stage, so an error here is taken up by that burn's times and steering (events, second-engine-start-2)."
   },
   "earthOrientationAtTZero": {
-    "about": "Earth's orientation at T-zero, which fixes the flight model's inertial frame, whose axes are Earth's at T-zero, among the stars: the Moon's geometric position in the ICRF at T-zero, in kilometers, as NASA/JPL Horizons gives it from Earth's center and from three points of the WGS 84 ellipsoid. Each point's position is the Moon's from Earth's center less the Moon's from the point, and divided by Earth's equatorial or polar radius it is one of Earth's axes, with precession, nutation, Earth's rotation and polar motion as Horizons models them (packages/flight-model/README.md, 'From the ICRF to the inertial frame'). The reader works the axes out from these four positions; nothing derived from them is entered here. It is what turns a state NASA's file gives in a calendar-based frame (departureOrbit.passesThrough) into the flight model's frame, as Roman's record took its departure orbit from Horizons.",
+    "about": "Earth's orientation at T-zero, which fixes the flight model's inertial frame, whose axes are Earth's at T-zero, among the stars: the Moon's geometric position in the ICRF at T-zero, in kilometers, as NASA/JPL Horizons gives it from Earth's center and from three points of the WGS 84 ellipsoid. Each point's position is the Moon's from Earth's center less the Moon's from the point, and divided by Earth's equatorial or polar radius it is one of Earth's axes, with precession, nutation, Earth's rotation and polar motion as Horizons models them (packages/flight-model/src/horizons/icrf.ts). The reader works the axes out from these four positions; nothing derived from them is entered here. It is what turns a state NASA's file gives in a calendar-based frame (departureOrbit.passesThrough) into the flight model's frame, as Roman's record took its departure orbit from Horizons.",
     "moonPositionsKm": {
       "fromEarthCenter": [
         -309266.7622097615, 219200.0494419122, 134999.4343477833
@@ -76,7 +76,7 @@
     "ephemeris": "DE441, with Horizons' Earth orientation file eop.261117.p270213, as each text says."
   },
   "departureOrbit": {
-    "basis": "The orbit to the Moon that the upper stage's trans-lunar injection leaves it and Orion on, as flown: the orbit of Orion's first measured state, at its deployment (passesThrough), which the builder aims the burn to arrive at, so that the stage, carrying Orion, is where NASA's measured data first has Orion, when it first has it. It is a departure orbit, given by its energy, perigee and inclination and not its apogee (data/README.md, 'Departure orbits').",
+    "basis": "The orbit to the Moon that the upper stage's trans-lunar injection leaves it and Orion on, as flown: the orbit of Orion's first measured state, at its deployment (passesThrough), which the builder aims the burn to arrive at, so that the stage, carrying Orion, is where NASA's measured data first has Orion, when it first has it. It is a departure orbit, given by its energy, perigee and inclination and not its apogee.",
     "c3WithOblatenessM2PerS2": -2043772,
     "perigeeAltitudeM": 515940,
     "inclinationDeg": 30.4927,
@@ -91,7 +91,7 @@
       "quote": "2022-11-16T08:44:51.150 -2706.474978000000 8923.779246000000 5462.225803000000 -7.81672756400000 2.38440084000000 2.22235915900000",
       "sourceFields": "CENTER_NAME = EARTH, REF_FRAME = EME2000, TIME_SYSTEM = UTC, START_TIME = 2022-11-16T08:44:51.150; the header's 'COMMENT Orion/ICPS Separation to EI Filtered 60s', in the ZIP's one member, Post_TLI_Orion_AsFlown_20221213_EPH_OEM.asc.",
       "read": "2026-11-18, from the file fetched on 2026-11-16 by a research pass kept outside this repository (526,940 bytes zipped; the sources report of 2026-11-18, kept outside this repository, section 1).",
-      "frameNote": "The file names its frame EME2000, Earth's mean equator and equinox of J2000; the flight model's conversion is from the ICRF. The two differ by a fixed turn of about 0.02 arcseconds (NASA/JPL Horizons' own text, in each of the reads of earthOrientationAtTZero: 'The ICRF was aligned with the prior FK5/J2000 dynamical system at the ~0.02 arcsecond level but is not identical'), which is 1.0 m and 0.8 mm/s at this state, against the acceptance bar's 10 m and 1 m/s where phases meet; the file states no accuracy for the state. It is not applied: the state is taken as the ICRF's, as NAIF's own conversion of this kind of file takes it (packages/flight-model/README.md, 'SLS and Artemis I and II', 'The frame').",
+      "frameNote": "The file names its frame EME2000, Earth's mean equator and equinox of J2000; the flight model's conversion is from the ICRF. The two differ by a fixed turn of about 0.02 arcseconds (NASA/JPL Horizons' own text, in each of the reads of earthOrientationAtTZero: 'The ICRF was aligned with the prior FK5/J2000 dynamical system at the ~0.02 arcsecond level but is not identical'), which is 1.0 m and 0.8 mm/s at this state, against the acceptance bar's 10 m and 1 m/s where phases meet; the file states no accuracy for the state. It is not applied: the state is taken as the ICRF's, as NAIF's own conversion of this kind of file takes it.",
       "where": "4,434.5 km above the ellipsoid over 30.42° N, 79.39° W, 10,807 km from Earth's center, at 8,469.1 m/s, climbing at 36.6° above the horizontal."
     },
     "source": "https://www.nasa.gov/wp-content/uploads/2022/08/post-tli-orion-asflown-20221213-eph-oem.zip",
@@ -111,7 +111,7 @@
       "plannedEndPoint": {
         "kind": "separation",
         "event": "side-booster-separation",
-        "reasoning": "No source follows the boosters after their separation, so each trajectory ends there, a planned end of the kind 'separation', as Falcon Heavy's expended center core has (packages/flight-model/README.md, 'A Falcon Heavy')."
+        "reasoning": "No source follows the boosters after their separation, so each trajectory ends there, a planned end of the kind 'separation', as Falcon Heavy's expended center core has."
       }
     },
     {
@@ -122,7 +122,7 @@
       "plannedEndPoint": {
         "kind": "separation",
         "event": "side-booster-separation",
-        "reasoning": "No source follows the boosters after their separation, so each trajectory ends there, a planned end of the kind 'separation', as Falcon Heavy's expended center core has (packages/flight-model/README.md, 'A Falcon Heavy')."
+        "reasoning": "No source follows the boosters after their separation, so each trajectory ends there, a planned end of the kind 'separation', as Falcon Heavy's expended center core has."
       }
     },
     {
@@ -152,7 +152,7 @@
       },
       "approximateAfter": {
         "event": "second-engine-start-1",
-        "reasoning": "Every point after the perigee raise maneuver starts is marked approximate, by the project's decision of 2026-11-18 (packages/flight-model/README.md, 'SLS and Artemis I and II', 'Marked approximate'). From there to the second burn the stage flies to and on the parking orbit, which is an estimate (targetOrbit), and its positions move with it by tens to hundreds of kilometers, and with the second burn's derived times; from the burn's end the aim holds it on the measured orbit, and the mark runs on to the deployment because that the stage was with Orion then is the model's; from the deployment to the disposal burn no source gives the stage's path. The climb before it, from the kit's planned figures, is not marked, as no other planned mission's is."
+        "reasoning": "Every point after the perigee raise maneuver starts is marked approximate, by the project's decision of 2026-11-18. From there to the second burn the stage flies to and on the parking orbit, which is an estimate (targetOrbit), and its positions move with it by tens to hundreds of kilometers, and with the second burn's derived times; from the burn's end the aim holds it on the measured orbit, and the mark runs on to the deployment because that the stage was with Orion then is the model's; from the deployment to the disposal burn no source gives the stage's path. The climb before it, from the kit's planned figures, is not marked, as no other planned mission's is."
       }
     },
     {
@@ -164,10 +164,10 @@
         "quote": "the uncrewed Orion spacecraft",
         "note": "NASA's liftoff post; the vehicle is entered under the spacecraft's name, as the glossary has it ('Vehicle')."
       },
-      "beforeDeployment": "Orion has no trajectory before its deployment; the upper stage carries the stack until then (packages/flight-model/README.md, 'SLS and Artemis I and II', 'The vehicles and their ends').",
-      "afterDeployment": "Orion is the mission's capsule, flown without a crew, and its single primary spacecraft, so it is Followed by default (docs/spec/product.md, 'What is followed'). From its deployment its positions come from NASA's as-flown trajectory (https://www.nasa.gov/wp-content/uploads/2022/08/post-tli-orion-asflown-20221213-eph-oem.zip), measured, so Tracked, from the file's first state at 2022-11-16T08:44:51.150 UTC, which is the deployment (events), to its last at 2022-12-11T17:19:52.617 UTC, 20.5 s before entry interface; so Orion has no Predicted position before its measured ones, and nothing to join. The states the published trajectory holds are in data/tracked-positions/artemis-i.json, which a command writes from NASA's file (data/README.md, 'Tracked positions'). From its last measured state to its splashdown at 17:40:30 UTC on December 11 its positions are Predicted (splashdown).",
+      "beforeDeployment": "Orion has no trajectory before its deployment; the upper stage carries the stack until then.",
+      "afterDeployment": "Orion is the mission's capsule, flown without a crew, and its single primary spacecraft, so it is Followed by default (docs/spec/product.md, 'What is followed'). From its deployment its positions come from NASA's as-flown trajectory (https://www.nasa.gov/wp-content/uploads/2022/08/post-tli-orion-asflown-20221213-eph-oem.zip), measured, so Tracked, from the file's first state at 2022-11-16T08:44:51.150 UTC, which is the deployment (events), to its last at 2022-12-11T17:19:52.617 UTC, 20.5 s before entry interface; so Orion has no Predicted position before its measured ones, and nothing to join. The states the published trajectory holds are in data/tracked-positions/artemis-i.json, which a command writes from NASA's file (data/README.md, 'Tracked positions and the Moon'). From its last measured state to its splashdown at 17:40:30 UTC on December 11 its positions are Predicted (splashdown).",
       "splashdown": {
-        "about": "Where and when Orion's crew module came down, and the event at which it met the air: its trajectory ends here, Predicted from its last measured state, its entry flown with the vehicle profile's figures for the capsule (capsuleEntry) so that it is at this point at the splashdown's time. The point is approximate (docs/spec/product.md, 'A position we can only place roughly ... is also marked approximate'), and so is every point after entry interface, since the entry is steered to it. It is kept apart from plannedEndPoint, which is where a trajectory built from the vehicle profile ends (packages/flight-model/README.md, 'Orion's entry').",
+        "about": "Where and when Orion's crew module came down, and the event at which it met the air: its trajectory ends here, Predicted from its last measured state, its entry flown with the vehicle profile's figures for the capsule (capsuleEntry) so that it is at this point at the splashdown's time. The point is approximate (docs/spec/product.md, 'A position we can only place roughly ... is also marked approximate'), and so is every point after entry interface, since the entry is steered to it. It is kept apart from plannedEndPoint, which is where a trajectory built from the vehicle profile ends.",
         "event": "splashdown",
         "entryEvent": "entry",
         "position": {
@@ -365,7 +365,7 @@
       "wording": "Crew Module Entry Interface",
       "source": "https://www.nasa.gov/wp-content/uploads/2022/08/post-tli-orion-asflown-20221213-eph-oem.zip",
       "quote": "2022-12-11T17:19:52.617 -4435.311747016040 -3703.666570785010 -3020.593792018140 -2.40811877254831 -3.20483568370402 10.21223625018350",
-      "time": "Derived, the project's choice: the whole second nearest the moment Orion's last measured state, flown on under gravity with Earth's oblateness and no air, passes 400,000 feet, 121.92 km, above the WGS 84 ellipsoid, NASA's entry interface (packages/flight-model/README.md, 'Orion's entry'). From the file's last state, 17:19:52.617 UTC, 146.73 km up, that moment is 17:20:13.098 UTC; 17:20:13, entered, is 122.03 km up. NASA's list of the day's milestones, the plan, has 17:20:14 UTC (planned), one second later: the file's 'Orion/ICPS Separation to EI' ends 21 s before it.",
+      "time": "Derived, the project's choice: the whole second nearest the moment Orion's last measured state, flown on under gravity with Earth's oblateness and no air, passes 400,000 feet, 121.92 km, above the WGS 84 ellipsoid, NASA's entry interface. From the file's last state, 17:19:52.617 UTC, 146.73 km up, that moment is 17:20:13.098 UTC; 17:20:13, entered, is 122.03 km up. NASA's list of the day's milestones, the plan, has 17:20:14 UTC (planned), one second later: the file's 'Orion/ICPS Separation to EI' ends 21 s before it.",
       "planned": {
         "missionClockSeconds": 2197950,
         "source": "https://www.nasa.gov/blogs/missions/2022/12/11/artemis-i-flight-day-26-orion-crew-module-separation-from-service-module-complete/",

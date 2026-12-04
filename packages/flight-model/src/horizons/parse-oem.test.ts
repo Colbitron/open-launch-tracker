@@ -1,7 +1,6 @@
-// Permanent tests of the reader for CCSDS Orbit Ephemeris Messages
-// (packages/flight-model/README.md, "Orion's Tracked positions"): what it
-// reads of the two layouts NASA's files have, and what it refuses; and how
-// `trackedPositionsFromOem` splits a message's states into phases.
+// Permanent tests of the reader for CCSDS Orbit Ephemeris Messages: what
+// it reads of the two layouts NASA's files have, and what it refuses; and
+// how `trackedPositionsFromOem` splits a message's states into phases.
 
 import { describe, expect, test } from "vitest";
 import { OemError, oemStates, parseOem } from "./parse-oem";

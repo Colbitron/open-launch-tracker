@@ -1,5 +1,5 @@
 {
-  "about": "The usual launch direction of each pad, as half of the compass, for rule 3 of 'Launch direction and target orbit' in docs/spec/flight-model.md ('Otherwise show the ascent only as far as staging'): an Upcoming mission no source gives a heading for is drawn as far as staging on an estimated heading, from Launch Library 2's orbit type where it implies one for the pad, and otherwise the middle of the pad's half here, marked approximate (the flight model's approximateLaunchDirection). A pad with no entry gets no heading, and a mission from it no trajectory. See data/README.md, 'Usual launch directions'.",
+  "about": "The usual launch direction of each pad, as half of the compass, for rule 3 of 'Launch direction and target orbit' in docs/spec/flight-model.md ('Otherwise show the ascent only as far as staging'): an Upcoming mission no source gives a heading for is drawn as far as staging on an estimated heading, from Launch Library 2's orbit type where it implies one for the pad, and otherwise the middle of the pad's half here, marked approximate (the flight model's approximateLaunchDirection). A pad with no entry gets no heading, and a mission from it no trajectory. See data/README.md.",
   "schema": "The schema, the halves of the compass and the entries are the project's choices, made on 2026-11-18.",
   "pads": [
     {

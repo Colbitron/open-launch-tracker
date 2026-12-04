@@ -151,7 +151,7 @@ export function romanTrackedPositionsFile(
   const vector = (v: readonly number[]) => [...v];
 
   const file = {
-    about: `The Tracked positions of the Roman Space Telescope after its deployment, from NASA/JPL Horizons' ephemeris of target -211: the states the published trajectory holds, as Horizons gave them, with the date of the last measurement behind them and Earth's orientation at T-zero, which turns them into the flight model's inertial frame. The site's build and Convex's publisher both read this file and publish Roman, Followed, with a Tracked trajectory from it (packages/flight-model/README.md, "Roman's Tracked positions"). Written by a command, not by hand: pnpm --filter @open-launch-tracker/site tracked-positions -- <tables>, from Horizons' tables saved outside this repository, which are not kept here. See data/README.md, "Tracked positions".`,
+    about: `The Tracked positions of the Roman Space Telescope after its deployment, from NASA/JPL Horizons' ephemeris of target -211: the states the published trajectory holds, as Horizons gave them, with the date of the last measurement behind them and Earth's orientation at T-zero, which turns them into the flight model's inertial frame. The site's build and Convex's publisher both read this file and publish Roman, Followed, with a Tracked trajectory from it. Written by a command, not by hand: pnpm --filter @open-launch-tracker/site tracked-positions -- <tables>, from Horizons' tables saved outside this repository, which are not kept here. See data/README.md, "Tracked positions and the Moon".`,
     missionId: tracked.missionId,
     vehicleId: tracked.vehicleId,
     credit:
@@ -176,7 +176,7 @@ export function romanTrackedPositionsFile(
         String(header.trajectoryStatement),
       ],
       derivation:
-        "The header gives the month and day of the last tracking data, with no year and no time of day. The year is the revision's, the latest such day not after the revision (Nov 10, 2026); the instant is 00:00 UTC of that day, since no time of day is given. The project's reading, not Horizons' (packages/flight-model/README.md, 'Roman's Tracked positions'). Every state is labeled Tracked with it, the measured part and the projection after it alike, as the glossary's Tracked allows ('including one projected forward from the last measurement'); the site shows the day alone.",
+        "The header gives the month and day of the last tracking data, with no year and no time of day. The year is the revision's, the latest such day not after the revision (Nov 10, 2026); the instant is 00:00 UTC of that day, since no time of day is given. The project's reading, not Horizons'. Every state is labeled Tracked with it, the measured part and the projection after it alike, as the glossary's Tracked allows ('including one projected forward from the last measurement'); the site shows the day alone.",
       notConfirmed:
         "The time of day of the last measurement, and which time zone the header's date is in: neither is stated.",
     },
@@ -218,7 +218,7 @@ export function romanTrackedPositionsFile(
         ...state.velocityMPerS,
       ]),
     },
-    note: "Known limits: the ephemeris jumps where Horizons joins one orbit solution to the next, by 28.2 km on 2026-08-31 between 04:33 and 04:34 UTC, 16.3 km on 2026-09-04 and 0.2 to 3.4 km about weekly, and the published path crosses each jump between the states either side of it, in one phase. Nothing here is fetched again by itself: a later job will write fresher states through the same reader (packages/flight-model/README.md, 'Roman's Tracked positions').",
+    note: "Known limits: the ephemeris jumps where Horizons joins one orbit solution to the next, by 28.2 km on 2026-08-31 between 04:33 and 04:34 UTC, 16.3 km on 2026-09-04 and 0.2 to 3.4 km about weekly, and the published path crosses each jump between the states either side of it, in one phase. Nothing here is fetched again by itself: a later job will write fresher states through the same reader.",
   };
 
   // One state to a line, so that the file is short to read and to diff;
@@ -572,7 +572,7 @@ export function orionTrackedPositionsFile(
   );
 
   const file = {
-    about: `The Tracked positions of Orion on ${mission.title}, from its deployment to its last measured state, from NASA's as-flown trajectory of it: the states the published trajectory holds, as NASA's file gave them, with the phases they fall in and Earth's orientation at T-zero, which turns them into the flight model's inertial frame. The site's build and Convex's publisher both read this file and publish Orion, Followed, with a Tracked trajectory from it and a Predicted entry after it (packages/flight-model/README.md, "Orion's Tracked positions"). Written by a command, not by hand: pnpm --filter @open-launch-tracker/site tracked-positions -- ${missionId} <NASA's file>, from the file saved outside this repository, which is not kept here. See data/README.md, "Tracked positions".`,
+    about: `The Tracked positions of Orion on ${mission.title}, from its deployment to its last measured state, from NASA's as-flown trajectory of it: the states the published trajectory holds, as NASA's file gave them, with the phases they fall in and Earth's orientation at T-zero, which turns them into the flight model's inertial frame. The site's build and Convex's publisher both read this file and publish Orion, Followed, with a Tracked trajectory from it and a Predicted entry after it. Written by a command, not by hand: pnpm --filter @open-launch-tracker/site tracked-positions -- ${missionId} <NASA's file>, from the file saved outside this repository, which is not kept here. See data/README.md, "Tracked positions and the Moon".`,
     missionId: tracked.missionId,
     vehicleId: tracked.vehicleId,
     credit: mission.credit,
@@ -610,7 +610,7 @@ export function orionTrackedPositionsFile(
         note: "The file's header and each of its segments, as the reader found them (parseOem in packages/flight-model/src/horizons/parse-oem.ts); its covariance records are counted and not read.",
       },
       frame:
-        "Geocentric states in EME2000, Earth's mean equator and equinox of J2000, in UTC, as the file's metadata names them, in meters and meters per second: the file's kilometers and kilometers per second times 1000. They are taken as the ICRF's, from which EME2000 differs by a fixed turn of about 0.02 arcseconds, at most 3 m here, which is not applied (packages/flight-model/README.md, 'SLS and Artemis I and II', 'The frame'); the flight model turns them into its inertial frame with earthOrientationAtTZero.",
+        "Geocentric states in EME2000, Earth's mean equator and equinox of J2000, in UTC, as the file's metadata names them, in meters and meters per second: the file's kilometers and kilometers per second times 1000. They are taken as the ICRF's, from which EME2000 differs by a fixed turn of about 0.02 arcseconds, at most 3 m here, which is not applied; the flight model turns them into its inertial frame with earthOrientationAtTZero.",
       selection: {
         toleranceM: PUBLISHED_EPHEMERIS_TOLERANCE_M,
         statesRead: all.length,
@@ -751,7 +751,7 @@ export function moonPositionsFile(
   );
   const vector = (v: readonly number[]) => [...v];
   const file = {
-    about: `The Moon's positions over ${mission.title}, from NASA/JPL Horizons' ephemeris of the Moon (301) from Earth's center, for the view centered on the Moon: every state of the ${reads.length > 1 ? "tables" : "table"}, as Horizons gave it, with Earth's orientation at T-zero, which turns them into the flight model's inertial frame by the same axes as the mission's Orion. The site's build and Convex's publisher both read this file and publish the Moon in the mission's trajectory file, as a body (packages/flight-model/README.md, "The Moon's positions"). Written by a command, not by hand: pnpm --filter @open-launch-tracker/site tracked-positions -- moon ${missionId} <table.txt>${reads.length > 1 ? " <later table.txt>" : ""}, from ${reads.length > 1 ? "the tables" : "the table"} saved outside this repository, which ${reads.length > 1 ? "are" : "is"} not kept here. See data/README.md, "The Moon's positions".`,
+    about: `The Moon's positions over ${mission.title}, from NASA/JPL Horizons' ephemeris of the Moon (301) from Earth's center, for the view centered on the Moon: every state of the ${reads.length > 1 ? "tables" : "table"}, as Horizons gave it, with Earth's orientation at T-zero, which turns them into the flight model's inertial frame by the same axes as the mission's Orion. The site's build and Convex's publisher both read this file and publish the Moon in the mission's trajectory file, as a body. Written by a command, not by hand: pnpm --filter @open-launch-tracker/site tracked-positions -- moon ${missionId} <table.txt>${reads.length > 1 ? " <later table.txt>" : ""}, from ${reads.length > 1 ? "the tables" : "the table"} saved outside this repository, which ${reads.length > 1 ? "are" : "is"} not kept here. See data/README.md, "Tracked positions and the Moon".`,
     missionId,
     bodyId: "moon",
     credit:
@@ -795,7 +795,7 @@ export function moonPositionsFile(
           reads.length > 1
             ? `Every state of the ${reads.length === 2 ? "two" : String(reads.length)} tables, six hours apart, merged by instant: where two tables give a state at one instant they give the same state, digit for digit, and it is kept once. From before T-zero to past the mission's end.`
             : "Every state of the table, six hours apart, from before T-zero to past the mission's end."
-        } None is left out: through the file's rounding the site's interpolation passes within ${MOON_MISS[missionId]} (packages/flight-model/README.md, 'The Moon's positions').`,
+        } None is left out: through the file's rounding the site's interpolation passes within ${MOON_MISS[missionId]}.`,
       },
       stateColumns: [...TRACKED_STATE_COLUMNS],
       states: moon.states.map((state) => [

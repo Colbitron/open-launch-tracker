@@ -30,7 +30,7 @@
     "azimuthGroundRelativeDeg": 107.5,
     "source": "https://celestrak.org/NORAD/elements/supplemental/",
     "sourceData": "The orbit plane of SpaceX's figures for this mission's payload batch, republished by CelesTrak as supplemental data under the name STARLINK-G31-2 SINGLE, epoch 2026-11-13T23:50:55Z. The direction was read by hand from that data; the figures themselves are not recorded, as 'CelesTrak' in docs/spec/data-sources.md requires.",
-    "derivation": "Azimuths are measured clockwise from north at the pad, assuming a direct ascent into the orbit plane. For inclination i (targetOrbit) and pad latitude φ, sin Az = cos i / cos φ has two solutions, 73.5° (northeast) and 106.5° (southeast); the orbit plane picks southeast. 106.5° is the heading in the inertial frame at orbital speed (7.74 km/s, from the semi-major axis in targetOrbit). Removing Earth's eastward rotation (7.292115e-5 rad/s, WGS 84, https://en.wikipedia.org/wiki/World_Geodetic_System) at that radius gives the heading over the ground, 107.5°. Both rounded to 0.5°. φ is the pad's geodetic latitude, 25.99677° (data/sites.json). The flight model's ascending-node formula takes the geocentric latitude instead (packages/flight-model/README.md), 25.85° here; with it the azimuths come out about 0.25° larger, 106.8° and 107.8°, which round to 107.0° and 108.0°. The values here are kept as computed and reviewed, with the geodetic latitude.",
+    "derivation": "Azimuths are measured clockwise from north at the pad, assuming a direct ascent into the orbit plane. For inclination i (targetOrbit) and pad latitude φ, sin Az = cos i / cos φ has two solutions, 73.5° (northeast) and 106.5° (southeast); the orbit plane picks southeast. 106.5° is the heading in the inertial frame at orbital speed (7.74 km/s, from the semi-major axis in targetOrbit). Removing Earth's eastward rotation (7.292115e-5 rad/s, WGS 84, https://en.wikipedia.org/wiki/World_Geodetic_System) at that radius gives the heading over the ground, 107.5°. Both rounded to 0.5°. φ is the pad's geodetic latitude, 25.99677° (data/sites.json). The flight model's ascending-node formula takes the geocentric latitude instead, 25.85° here; with it the azimuths come out about 0.25° larger, 106.8° and 107.8°, which round to 107.0° and 108.0°. The values here are kept as computed and reviewed, with the geodetic latitude.",
     "corroboration": {
       "source": "https://www.cbsnews.com/news/spacex-launches-starship-flight-rocket/",
       "quote": "Arcing away to the southeast",
@@ -1147,7 +1147,7 @@
         {
           "concerns": "The line drawn for a vehicle in orbit.",
           "raised": "The orbital trace read as confusing: it seemed to cover only about half of Earth.",
-          "whatItIs": "Not a fault in the trajectories. By design the view draws a window around the vehicle, its last quarter turn about Earth and its next half turn (packages/site/README.md, 'The part drawn'), so the line covers only part of an orbit at a time. That reads as confusing.",
+          "whatItIs": "Not a fault in the trajectories. By design the view draws a window around the vehicle, its last quarter turn about Earth and its next half turn, so the line covers only part of an orbit at a time. That reads as confusing.",
           "status": "open"
         },
         {

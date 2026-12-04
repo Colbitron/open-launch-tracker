@@ -2,7 +2,7 @@
 data/snapshots/
 
 # Written by a command, one state to a line (data/README.md, "Tracked
-# positions" and "The Moon's positions").
+# positions and the Moon").
 data/tracked-positions/
 data/body-positions/
 

@@ -13,10 +13,8 @@ body:
     id: where
     attributes:
       label: Where
-      description: A link to the page, mission or moment. The mission page's address includes the moment on show.
+      description: A link to the page, mission or moment, if there is one. The mission page's address includes the moment on show.
       placeholder: https://www.openlaunchtracker.org/mission/?id=…
-    validations:
-      required: true
   - type: input
     id: browser
     attributes:

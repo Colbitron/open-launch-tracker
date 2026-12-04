@@ -1,5 +1,5 @@
 {
-  "about": "The Tracked positions of Orion on Artemis I, from its deployment to its last measured state, from NASA's as-flown trajectory of it: the states the published trajectory holds, as NASA's file gave them, with the phases they fall in and Earth's orientation at T-zero, which turns them into the flight model's inertial frame. The site's build and Convex's publisher both read this file and publish Orion, Followed, with a Tracked trajectory from it and a Predicted entry after it (packages/flight-model/README.md, \"Orion's Tracked positions\"). Written by a command, not by hand: pnpm --filter @open-launch-tracker/site tracked-positions -- artemis-i <NASA's file>, from the file saved outside this repository, which is not kept here. See data/README.md, \"Tracked positions\".",
+  "about": "The Tracked positions of Orion on Artemis I, from its deployment to its last measured state, from NASA's as-flown trajectory of it: the states the published trajectory holds, as NASA's file gave them, with the phases they fall in and Earth's orientation at T-zero, which turns them into the flight model's inertial frame. The site's build and Convex's publisher both read this file and publish Orion, Followed, with a Tracked trajectory from it and a Predicted entry after it. Written by a command, not by hand: pnpm --filter @open-launch-tracker/site tracked-positions -- artemis-i <NASA's file>, from the file saved outside this repository, which is not kept here. See data/README.md, \"Tracked positions and the Moon\".",
   "missionId": "artemis-i",
   "vehicleId": "orion",
   "credit": "NASA, Johnson Space Center, Flight Operations Directorate (the file's originator, NASA/JSC/FOD/FDO): 'Artemis I PostFlight As Flow (Orion/AsFlown)', published at https://www.nasa.gov/wp-content/uploads/2022/08/post-tli-orion-asflown-20221213-eph-oem.zip.",
@@ -53,7 +53,7 @@
       ],
       "note": "The file's header and each of its segments, as the reader found them (parseOem in packages/flight-model/src/horizons/parse-oem.ts); its covariance records are counted and not read."
     },
-    "frame": "Geocentric states in EME2000, Earth's mean equator and equinox of J2000, in UTC, as the file's metadata names them, in meters and meters per second: the file's kilometers and kilometers per second times 1000. They are taken as the ICRF's, from which EME2000 differs by a fixed turn of about 0.02 arcseconds, at most 3 m here, which is not applied (packages/flight-model/README.md, 'SLS and Artemis I and II', 'The frame'); the flight model turns them into its inertial frame with earthOrientationAtTZero.",
+    "frame": "Geocentric states in EME2000, Earth's mean equator and equinox of J2000, in UTC, as the file's metadata names them, in meters and meters per second: the file's kilometers and kilometers per second times 1000. They are taken as the ICRF's, from which EME2000 differs by a fixed turn of about 0.02 arcseconds, at most 3 m here, which is not applied; the flight model turns them into its inertial frame with earthOrientationAtTZero.",
     "selection": {
       "toleranceM": 10,
       "statesRead": 9211,

@@ -226,7 +226,7 @@
       },
       "landingZones": {
         "siteIds": ["lz-4"],
-        "about": "The landing zones in the pad's area: the one a booster of a mission from this pad returns to when SpaceX's mission list says only \"Landing Zone\". A generator takes it as the planned return only where this lists exactly one (the flight model's README, \"Assembling a mission record\").",
+        "about": "The landing zones in the pad's area: the one a booster of a mission from this pad returns to when SpaceX's mission list says only \"Landing Zone\". A generator takes it as the planned return only where this lists exactly one (packages/flight-model/src/generating/assemble-mission-record.ts).",
         "source": "https://ll.thespacedevs.com/2.3.0/launches/previous/?lsp__name=SpaceX&mode=detailed&net__gte=2025-07-17T00:00:00Z&limit=100&ordering=-net&offset=0&format=json",
         "credit": "Launch Library 2, by The Space Devs (https://thespacedevs.com).",
         "sourceFields": "In the landings of this response, read on 2026-11-15: landing location 7, \"Landing Zone 4\", whose location is 11, \"Vandenberg SFB, CA, USA\", the location of this pad, and that location's total_landing_count.",
@@ -238,7 +238,7 @@
           "\"attempted_landings\":37"
         ],
         "reasoning": "Launch Library 2 counts 37 landings at Vandenberg, and 37 attempted at Landing Zone 4: every landing it records at Vandenberg is at LZ-4, and no landing location of its other than LZ-4 there has a landing. The count is the sum over a location's landing locations: Cape Canaveral SFS (location 12) has a total_landing_count of 83 in the same response, the 55, 20 and 8 attempted landings of Landing Zones 1, 2 and 40.",
-        "notConfirmed": "The counts show where landings happened, not every landing zone that exists: a landing location at Vandenberg with no landing would not appear in them. So a planned return to a landing zone from SLC-4E is taken as LZ-4 (data/README.md, \"Outcomes from Launch Library 2\")."
+        "notConfirmed": "The counts show where landings happened, not every landing zone that exists: a landing location at Vandenberg with no landing would not appear in them. So a planned return to a landing zone from SLC-4E is taken as LZ-4 (data/README.md, \"Outcomes and events from Launch Library 2\")."
       },
       "position": {
         "latitudeDeg": 34.6320341,

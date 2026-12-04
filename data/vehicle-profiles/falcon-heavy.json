@@ -1,5 +1,5 @@
 {
-  "about": "The vehicle profile for a Falcon Heavy whose two side boosters return to landing zones, whose center core is expended, and whose second stage reaches a low orbit in two burns and stays there: for each vehicle, the state the trajectory builder needs at each event a trajectory carries, how the vehicle moves between events, and each event's typical time for missions with no published timeline (see 'Vehicle profiles' in docs/spec/flight-model.md). SpaceX publishes event times only; its Falcon User's Guide gives Falcon Heavy's thrust at liftoff and the Merlins' thrust and throttle, and Wikipedia its masses, thrusts, specific impulses and burn times. Every state of the climb is an estimate from a point-mass simulation with those figures, every state of a side booster's return follows from the flight but two aims, which are this profile's assumptions, and the second stage's thrust law is worked from the published figures. Each entry says which. See data/README.md for the conventions, and packages/flight-model/README.md, 'A Falcon Heavy', for how the builder flies it and what the trajectories built from it come to.",
+  "about": "The vehicle profile for a Falcon Heavy whose two side boosters return to landing zones, whose center core is expended, and whose second stage reaches a low orbit in two burns and stays there: for each vehicle, the state the trajectory builder needs at each event a trajectory carries, how the vehicle moves between events, and each event's typical time for missions with no published timeline (see 'Vehicle profiles' in docs/spec/flight-model.md). SpaceX publishes event times only; its Falcon User's Guide gives Falcon Heavy's thrust at liftoff and the Merlins' thrust and throttle, and Wikipedia its masses, thrusts, specific impulses and burn times. Every state of the climb is an estimate from a point-mass simulation with those figures, every state of a side booster's return follows from the flight but two aims, which are this profile's assumptions, and the second stage's thrust law is worked from the published figures. Each entry says which. See data/README.md for the conventions.",
   "id": "falcon-heavy",
   "rocket": "Falcon Heavy",
   "missionKind": "The two side boosters separate from the center core, flip, fly a boostback burn back towards the coast, coast over the top of their arc, light an entry burn, fall, and land on landing zones with a landing burn. The center core flies on with the second stage to stage separation and is expended; its trajectory ends there, since no source gives its fall. The second stage burns to a transfer orbit, with the fairing's separation in that burn, coasts to its highest point, burns briefly onto the target orbit, deploys its payload and stays in orbit. This is not how the second stage of any of the three swept Falcon Heavy missions flew after its first burn: Roman's second burn sent it away from Earth, ViaSat-3 F3's three burns put it on a transfer orbit, and NROL-97's timeline stops following it after its first start. A trajectory for those needs another variant of this profile's second stage, or its own events listed in notYetWritten.",
@@ -67,7 +67,7 @@
     }
   },
   "beforeSeparation": {
-    "about": "All four vehicles fly together from liftoff until the side boosters separate: both side boosters, the center core and the second stage on it, so all four trajectories share these states. The given states are laid in the launch plane; no vehicle ends on a droneship, so the climb is not yawed (packages/flight-model/README.md, 'The climb's yaw').",
+    "about": "All four vehicles fly together from liftoff until the side boosters separate: both side boosters, the center core and the second stage on it, so all four trajectories share these states. The given states are laid in the launch plane; no vehicle ends on a droneship, so the climb is not yawed.",
     "vehicleKinds": ["booster", "upper-stage"],
     "events": [
       {
@@ -214,7 +214,7 @@
             "motion": "unpowered",
             "ballisticCoefficientKgPerM2": 1700,
             "source": "estimate",
-            "reasoning": "The 5 s from separation to the flip, under gravity and drag alone, which the builder writes in the inertial frame at about 70 km, where drag is small. The coefficient is the Falcon 9 booster's own on its way down (data/vehicle-profiles/falcon-9-droneship.json, its fall before the landing burn), since a side booster is a Falcon 9 first stage with its grid fins, and it hardly matters this high. The flip is the end of this stretch rather than an event within it, since no event can fall within an unpowered stretch (packages/flight-model/README.md, 'Known limits')."
+            "reasoning": "The 5 s from separation to the flip, under gravity and drag alone, which the builder writes in the inertial frame at about 70 km, where drag is small. The coefficient is the Falcon 9 booster's own on its way down (data/vehicle-profiles/falcon-9-droneship.json, its fall before the landing burn), since a side booster is a Falcon 9 first stage with its grid fins, and it hardly matters this high. The flip is the end of this stretch rather than an event within it, since no event can fall within an unpowered stretch."
           },
           "state": {
             "kind": "follows-from-flight"
@@ -416,7 +416,7 @@
           "phaseBefore": {
             "name": "insertion burn",
             "motion": "powered-to-orbit",
-            "reasoning": "The second burn, at a constant acceleration solved, not given, to put the stage on the target orbit. With the test plan's circular target, which no burn from where this one ends can reach exactly, it is flown onto the least eccentric orbit of that size and inclination (packages/flight-model/README.md). There 1.95 g for 2 s, 38 m/s, all of it across the orbit's plane: see packages/flight-model/README.md, 'A Falcon Heavy', for why."
+            "reasoning": "The second burn, at a constant acceleration solved, not given, to put the stage on the target orbit. With the test plan's circular target, which no burn from where this one ends can reach exactly, it is flown onto the least eccentric orbit of that size and inclination. There 1.95 g for 2 s, 38 m/s, all of it across the orbit's plane, a known flaw of the builder: the ascent ends on the target's osculating inclination and this burn aims at its mean one, so it turns the plane by about 0.02°, far from the node."
           },
           "state": {
             "kind": "target-orbit",

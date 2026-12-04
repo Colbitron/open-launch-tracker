@@ -55,7 +55,7 @@ export type RecordPlannedReturn = (
 export const RETURN_SITE_VEHICLE = "booster";
 
 const ABOUT =
-  "The planned return of this vehicle, from SpaceX's mission list returnSite, read by the rules in data/README.md, 'Outcomes from Launch Library 2'. Only addLaunchLibrary2Outcomes reads it, to judge an outcome for a vehicle with no planned end point; it is not one, so no trajectory is built to it, a planned end point given by hand wins over it, and an outcome judged against it stays in the record for people and is not published.";
+  "The planned return of this vehicle, from SpaceX's mission list returnSite, read by the rules in data/README.md, 'Outcomes and events from Launch Library 2'. Only addLaunchLibrary2Outcomes reads it, to judge an outcome for a vehicle with no planned end point; it is not one, so no trajectory is built to it, a planned end point given by hand wins over it, and an outcome judged against it stays in the record for people and is not published.";
 
 /** What the planned return is made from: the list entry's and the detail's. */
 export interface ReturnSiteEvidence {

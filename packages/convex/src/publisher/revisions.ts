@@ -377,7 +377,7 @@ export function writeBegun(
     const path = stored?.path ?? "the path";
     return {
       ok: false,
-      reason: `${path} has ${String(before.length)} writes that may have landed and none R2 has confirmed since, so no other is begun. To recover, read the object at its key in the bucket, take its SHA-256, and run: pnpm exec convex run publisherRecords:clearPossiblyLanded '{"path": "${path}", "bucketHolds": "<the SHA-256, or nothing>", "by": "<who>", "reason": "<why>"}' (the package README, "A path with too many writes that may have landed")`,
+      reason: `${path} has ${String(before.length)} writes that may have landed and none R2 has confirmed since, so no other is begun. To recover, read the object at its key in the bucket, take its SHA-256, and run: pnpm exec convex run publisherRecords:clearPossiblyLanded '{"path": "${path}", "bucketHolds": "<the SHA-256, or nothing>", "by": "<who>", "reason": "<why>"}'`,
     };
   }
   return {

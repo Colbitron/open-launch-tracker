@@ -2,7 +2,7 @@
   "about": "SpaceX's names for its sites. Under names and notMapped: its names for its launch sites, exactly as its mission list writes them in an entry's launchSite, trailing white space and all, each with the id of the site in sites.json it names, or, under notMapped, with the reason it names none. A name is looked up exactly as written, never trimmed or matched by likeness, so a spelling not listed here is not read as any site: a generator refuses the mission and reports the name, and a person adds the spelling here. No name is in both lists. Under landingZoneWordings: the wordings of a booster's landing in SpaceX's mission details that name the landing zone it lands on, each exactly as the event-name mapping records it, with the id of that landing zone in sites.json; a generator reads one to say which landing zone a mission list's returnSite \"Landing Zone\" means, and a wording not listed names none. See data/README.md.",
   "source": "https://content.spacex.com/api/spacex-website/launches-page-tiles",
   "sourceField": "launchSite, in each entry",
-  "coverage": "Every distinct launchSite in SpaceX's mission list as read on 2026-11-14, for the event-wording sweep (data/README.md, \"Where the wordings came from\"); the list is not kept in this repository.",
+  "coverage": "Every distinct launchSite in SpaceX's mission list as read on 2026-11-14, for the event-wording sweep; the list is not kept in this repository.",
   "names": [
     { "spacexName": "SLC-40, Florida", "siteId": "slc-40" },
     { "spacexName": "LC-39A, Florida", "siteId": "lc-39a" },
@@ -25,7 +25,7 @@
   ],
   "landingZoneWordingsSource": {
     "source": "data/event-names.json",
-    "note": "Each wording is a booster's landing as the event-name mapping records it, from the sweep of 2026-11-14 (data/README.md, \"Where the wordings came from\"), and each is the quotation that sites.json gives as the kindsSource of the landing zone it names. Falcon Heavy's \"Side boosters land at LZ-1 and LZ-2\" names two zones for two boosters, and is not listed."
+    "note": "Each wording is a booster's landing as the event-name mapping records it, from the sweep of 2026-11-14, and each is the quotation that sites.json gives as the kindsSource of the landing zone it names. Falcon Heavy's \"Side boosters land at LZ-1 and LZ-2\" names two zones for two boosters, and is not listed."
   },
   "landingZoneWordings": [
     {

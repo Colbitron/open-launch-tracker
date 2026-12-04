@@ -34,7 +34,7 @@ Licenses are GPL-3.0-only for code and CC BY 4.0 for data we produce; see [ADR 0
 ## Checks
 
 - Every change passes type-checking, linting and automated tests before merging.
-- Checks run locally through one command, `pnpm check`. There is no cloud CI.
+- Checks run through one command, `pnpm check`, locally before every push. GitHub Actions also runs it on every pull request and push to main.
 - Keep tests few and purposeful. Tests written to steer early work are marked temporary and removed at each milestone. The permanent tests are the flight model's acceptance bar; see [flight-model.md](flight-model.md).
 - Work lands as small changes, each reviewed by a different model from the one that wrote it.
 

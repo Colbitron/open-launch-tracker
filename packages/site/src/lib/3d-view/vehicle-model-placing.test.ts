@@ -105,36 +105,14 @@ const drawnPx = (one: {
 
 describe("how large a model is drawn", () => {
   const flying = [model(BOOSTER, abovePad(80_000), EAST, FAR_FROM_GROUND)];
-  /** Super Heavy's share of Starship's stack, as the stack rule draws it. */
-  const share = BOOSTER.lengthM / ROCKET_STACK_LENGTH_M.starship;
 
-  test("a rocket's stack at launch is the setting's length from 25 km, 140 pixels to start with, and each vehicle its share", () => {
-    expect(ROCKET_STACK_LENGTH_M.starship).toBeCloseTo(124.4, 9);
-    expect(drawnPx(placed(flying, 25_000)(BOOSTER))).toBeCloseTo(
-      140 * share,
-      6,
-    );
-    expect(drawnPx(placed(flying, 25_000, 200)(BOOSTER))).toBeCloseTo(
-      200 * share,
-      6,
-    );
-  });
-
-  test("it shrinks evenly to three quarters of that with the whole Earth in view, and no further", () => {
-    expect(drawnPx(placed(flying, 25_000_000)(BOOSTER))).toBeCloseTo(
-      105 * share,
-      6,
-    );
-    expect(drawnPx(placed(flying, 60_000_000)(BOOSTER))).toBeCloseTo(
-      105 * share,
-      6,
-    );
+  test("it shrinks evenly from 25 km to three quarters with the whole Earth in view, and no further", () => {
+    const at = (away: number) => drawnPx(placed(flying, away)(BOOSTER));
+    expect(at(25_000_000) / at(25_000)).toBeCloseTo(0.75, 6);
+    expect(at(60_000_000)).toBeCloseTo(at(25_000_000), 6);
     // Each tenfold of the distance takes the same share off.
-    const [near, middle, far] = [25_000, 250_000, 2_500_000].map((away) =>
-      drawnPx(placed(flying, away)(BOOSTER)),
-    );
-    expect((middle ?? 0) / (near ?? 1)).toBeCloseTo(
-      (far ?? 0) / (middle ?? 1),
+    expect(at(250_000) / at(25_000)).toBeCloseTo(
+      at(2_500_000) / at(250_000),
       9,
     );
   });

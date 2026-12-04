@@ -395,80 +395,89 @@ describe("the timing interpreter, version 1", () => {
     expect(written(state)).toMatchObject({ timingSource: "none" });
   };
 
-  test("a hold that ends past T-zero with the planned T-zero still given is not liftoff", () => {
-    const reads = cadence(T0 - 10 * MINUTE, counting(T0));
-    for (let at = T0 - 9 * MINUTE; at <= T0 + 30 * MINUTE; at += MINUTE) {
-      reads.push(
-        read(at, entry({ tZeroMs: T0, tZeroPaused: true, tZeroValue: -540 })),
-      );
-    }
-    reads.push(read(T0 + 31 * MINUTE, counting(T0)));
-    unrecognized(
-      timing(T0 + 31 * MINUTE + 5 * SECOND, reads),
+  test.each<[string, () => TimingState, string]>([
+    [
+      "a hold that ends past T-zero with the planned T-zero still given",
+      () => {
+        const reads = cadence(T0 - 10 * MINUTE, counting(T0));
+        for (let at = T0 - 9 * MINUTE; at <= T0 + 30 * MINUTE; at += MINUTE) {
+          reads.push(
+            read(
+              at,
+              entry({ tZeroMs: T0, tZeroPaused: true, tZeroValue: -540 }),
+            ),
+          );
+        }
+        reads.push(read(T0 + 31 * MINUTE, counting(T0)));
+        return timing(T0 + 31 * MINUTE + 5 * SECOND, reads);
+      },
       "hold-ended-without-new-t-zero",
-    );
-  });
-
-  test("a scrubbed T-zero given again after it passed is not liftoff", () => {
-    const reads = [
-      ...cadence(T0 - 6 * MINUTE, counting(T0)),
-      read(T0 - 5 * MINUTE, entry({})),
-      read(T0 + 2 * MINUTE, counting(T0)),
-    ];
-    unrecognized(
-      timing(T0 + 2 * MINUTE + SECOND, reads),
+    ],
+    [
+      "a scrubbed T-zero given again after it passed",
+      () =>
+        timing(T0 + 2 * MINUTE + SECOND, [
+          ...cadence(T0 - 6 * MINUTE, counting(T0)),
+          read(T0 - 5 * MINUTE, entry({})),
+          read(T0 + 2 * MINUTE, counting(T0)),
+        ]),
       "scrubbed-t-zero-returned",
-    );
-  });
-
-  test("a T-zero cleared at or after T-zero is not a scrub, whatever Launch Library 2 says", () => {
-    const reads = [
-      ...cadence(T0 - MINUTE, counting(T0)),
-      read(T0 + 5 * SECOND, entry({})),
-    ];
-    unrecognized(
-      timing(T0 + 6 * SECOND, reads, {
-        launch: launch({
-          scheduledTZeroMs: T0,
-          status: { id: 3, name: "Launch Successful" },
-        }),
-      }),
+    ],
+    [
+      "a T-zero cleared at or after T-zero, whatever Launch Library 2 says",
+      () =>
+        timing(
+          T0 + 6 * SECOND,
+          [
+            ...cadence(T0 - MINUTE, counting(T0)),
+            read(T0 + 5 * SECOND, entry({})),
+          ],
+          {
+            launch: launch({
+              scheduledTZeroMs: T0,
+              status: { id: 3, name: "Launch Successful" },
+            }),
+          },
+        ),
       "t-zero-cleared-after-t-zero",
-    );
-  });
-
-  test("Launch Library 2's launched status with net still to come is not liftoff", () => {
-    unrecognized(
-      timing(T0 - 30 * MINUTE, [], {
-        launch: launch({
-          scheduledTZeroMs: T0 + 2 * DAY,
-          status: { id: 3, name: "Launch Successful" },
+    ],
+    [
+      "Launch Library 2's launched status with net still to come",
+      () =>
+        timing(T0 - 30 * MINUTE, [], {
+          launch: launch({
+            scheduledTZeroMs: T0 + 2 * DAY,
+            status: { id: 3, name: "Launch Successful" },
+          }),
         }),
-      }),
       "launched-with-net-ahead",
-    );
-  });
-
-  test("a T-zero first given when it is already past is not liftoff, whatever Launch Library 2 says", () => {
-    const past = T0 - 20 * MINUTE;
-    const reads = [
-      ...cadence(T0 - 6 * MINUTE, counting(T0)),
-      read(T0 - 5 * MINUTE, counting(past)),
-    ];
-    unrecognized(
-      timing(T0 - 4 * MINUTE, reads, { launch: launch({}) }),
+    ],
+    [
+      "a T-zero first given when it is already past, whatever Launch Library 2 says",
+      () =>
+        timing(
+          T0 - 4 * MINUTE,
+          [
+            ...cadence(T0 - 6 * MINUTE, counting(T0)),
+            read(T0 - 5 * MINUTE, counting(T0 - 20 * MINUTE)),
+          ],
+          { launch: launch({}) },
+        ),
       "t-zero-first-given-after-itself",
-    );
-  });
-
-  test("a T-zero the file moved away from, given again by one old copy, is not liftoff", () => {
-    const reads = [
-      ...cadence(T0 - 2 * MINUTE, counting(T0)),
-      read(T0 - MINUTE, counting(T0 + 20 * MINUTE)),
-      read(T0, counting(T0 + 20 * MINUTE)),
-      read(T0 + 90 * SECOND, counting(T0)),
-    ];
-    unrecognized(timing(T0 + 95 * SECOND, reads), "t-zero-given-again");
+    ],
+    [
+      "a T-zero the file moved away from, given again by one old copy",
+      () =>
+        timing(T0 + 95 * SECOND, [
+          ...cadence(T0 - 2 * MINUTE, counting(T0)),
+          read(T0 - MINUTE, counting(T0 + 20 * MINUTE)),
+          read(T0, counting(T0 + 20 * MINUTE)),
+          read(T0 + 90 * SECOND, counting(T0)),
+        ]),
+      "t-zero-given-again",
+    ],
+  ])("%s is not liftoff", (_what, state, reason) => {
+    unrecognized(state(), reason);
   });
 
   test("over generated timelines, liftoff is taken only at a T-zero first given before it, never held, scrubbed, cleared or replaced, and read unpaused a minute after it", () => {

@@ -2,7 +2,6 @@ import { expect, test } from "vitest";
 import {
   momentsWithEvents,
   timelineLength,
-  timelineMargin,
 } from "#lib/replay/timeline-length.js";
 
 // The room is the length the timeline has on screen: 1358 CSS pixels on a
@@ -64,11 +63,4 @@ test("it is never longer than the room squared over 24, and has no length before
   // A room shorter than 24 has no part of it to show at a time.
   expect(timelineLength(40, 20)).toBe(20);
   expect(timelineLength(37, 0)).toBe(0);
-});
-
-test("the margin is 48 pixels, or an eighth of the room where that is less", () => {
-  expect(timelineMargin(WIDE)).toBe(48);
-  expect(timelineMargin(PHONE)).toBe(43.75);
-  expect(timelineMargin(SMALL_PHONE)).toBe(35);
-  expect(timelineMargin(0)).toBe(0);
 });

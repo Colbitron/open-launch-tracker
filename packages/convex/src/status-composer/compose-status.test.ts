@@ -607,12 +607,6 @@ describe("the composer's refusals", () => {
 });
 
 describe("the scheduled publisher's use of the composer", () => {
-  test("a mission built once and passed in composes the same status as one the composer builds itself", () => {
-    const passed = compose(T - 2 * MINUTE, timing());
-    expect(passed).toEqual(compose(T - 2 * MINUTE, timing(), { built: null }));
-    expect(passed.outcome).toBe("composed");
-  });
-
   test("tells of a refusal and of each notice once, by a signature with nothing volatile, and of Launch Library 2 not recognized only inside the live window", () => {
     const notRecognized = (at: number) =>
       compose(

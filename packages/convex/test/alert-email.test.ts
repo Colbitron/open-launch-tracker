@@ -429,6 +429,17 @@ describe("The publisher's emails", () => {
     expect(both).toContain(
       `  pnpm exec convex run publisher:publishNow '{"missionId": "roman"}'`,
     );
+
+    // A status composer notice is no failed publish: nothing to publish again.
+    const notice = {
+      ...publisher,
+      kind: "statusNotice" as const,
+      link: "nrol132",
+      message: "nrol132: its timing is not recognized.",
+    };
+    const noticed = digestEmailContent([notice], 0, "staging").text;
+    expect(noticed).toContain("the publisher went on publishing");
+    expect(noticed).not.toContain("publisher:publishNow");
   });
 
   test("name the scheduled publisher's own alert, about its links, with its own commands and no mission's", () => {

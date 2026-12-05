@@ -23,6 +23,7 @@ import type {
   MissionOverlay,
   MissionPlan,
   MissionToDrawToStaging,
+  NoTZero,
   OutcomeKind,
   SpaceXTimelineEntry,
   SpaceXTimelines,
@@ -963,9 +964,14 @@ function generateOne(
     return refused("runner", fields.title);
   }
 
-  let tZero: SuppliedTZero | undefined;
+  // T-zero comes from the matched launch's net alone; where there is none,
+  // the assembly's refusal says why.
+  let tZero: SuppliedTZero | NoTZero;
   let tZeroRefused = false;
   if (match === undefined) {
+    tZero = {
+      why: "the runner takes T-zero only from the Launch Library 2 launch matched to the mission, and the matches name none",
+    };
     reports.push(
       runnerReport(
         "no-launch-library-2-match",
@@ -974,6 +980,9 @@ function generateOne(
     );
   } else if (!TO_THE_SECOND.test(match.net)) {
     tZeroRefused = true;
+    tZero = {
+      why: `the runner takes T-zero only from the matched Launch Library 2 launch's net, which the match gives as ${JSON.stringify(match.net)}, not written to the second`,
+    };
     reports.push(
       runnerReport(
         "t-zero-not-to-the-second",
@@ -1000,7 +1009,7 @@ function generateOne(
     {
       rocket: fields.vehicle,
       timelines,
-      hasTZero: tZero !== undefined,
+      hasTZero: !("why" in tZero),
       ...(launch === undefined ? {} : { launchLibrary2Launch: launch }),
     },
     {

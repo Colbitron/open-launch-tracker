@@ -76,6 +76,15 @@ export interface SuppliedTZero {
   readonly note?: string;
 }
 
+/**
+ * What the caller gives where no source gives a T-zero: why not, in its
+ * own words, for the `no-t-zero` refusal's message. Only the caller knows
+ * which sources it tried.
+ */
+export interface NoTZero {
+  readonly why: string;
+}
+
 /** Everything one mission's record is assembled from, besides the data folder. */
 export interface MissionToAssemble {
   /** SpaceX's link for the mission, exactly as given: the mission's identity. */
@@ -83,8 +92,8 @@ export interface MissionToAssemble {
   readonly listEntry: SpaceXListEntryFields;
   /** What `generateEvents` gave for the mission's timelines. */
   readonly events: GeneratedEvents;
-  /** `undefined` where no source gives one; the mission is then refused. */
-  readonly tZero: SuppliedTZero | undefined;
+  /** `NoTZero` where no source gives one; the mission is then refused. */
+  readonly tZero: SuppliedTZero | NoTZero;
   /**
    * `repeatedSpaceXTitles` of every mission the generator has, such as
    * SpaceX's whole mission list, the same for each mission: a title it
@@ -558,7 +567,7 @@ export function assembleMissionRecord(
     link,
     listEntry,
     events: generated,
-    tZero,
+    tZero: given,
     repeatedTitles,
   }: MissionToAssemble,
   { eventCatalog, sites, siteNames }: AssemblyReferences,
@@ -577,11 +586,12 @@ export function assembleMissionRecord(
   if ("problem" in site) {
     reports.push(report("unknown-launch-site", site.problem));
   }
-  if (tZero === undefined) {
+  const tZero = "why" in given ? undefined : given;
+  if ("why" in given) {
     reports.push(
       report(
         "no-t-zero",
-        "no T-zero was supplied, and none is guessed: SpaceX's mission list gives a time with no zone",
+        `no T-zero was supplied, and none is guessed: ${given.why}`,
       ),
     );
   }

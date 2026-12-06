@@ -116,7 +116,7 @@ function mission(
         : events,
     tZero:
       change.noTZero === true
-        ? undefined
+        ? { why: "the caller's own reason" }
         : {
             utc:
               change.tZeroUtc ??
@@ -247,10 +247,10 @@ describe("refuses, or notes, with reports in generateEvents's form", () => {
       message: /no vehicles are known for the rocket "Falcon 1"/,
     },
     {
-      what: "a mission with no T-zero",
+      what: "a mission with no T-zero, with the caller's reason",
       change: { noTZero: true },
       code: "no-t-zero",
-      message: /none is guessed/,
+      message: /none is guessed: the caller's own reason$/,
     },
     {
       what: "a record a reader refuses",

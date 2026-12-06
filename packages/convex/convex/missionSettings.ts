@@ -14,8 +14,9 @@
  * record the settings file kept in git, of who decided what, when and in
  * what words, is kept here. A mission's latest change is its entry, which
  * the publisher reads at each publish (`settingsEntry` in publisher.ts):
- * a change reaches the published files at the mission's next
- * `publisher:publishNow`, which is run by hand.
+ * a change reaches the published files at the mission's next publish,
+ * the scheduled publisher's while `PUBLISHER_SCHEDULED` is on, or a
+ * `publisher:publishNow` run by hand.
  */
 import {
   MISSION_LIST_PATH,
@@ -104,11 +105,12 @@ async function publishNeeded(
   entry: LifecycleOverride | undefined,
 ): Promise<{ needed: boolean; reason: string }> {
   const run = `run ${publishCommand(missionId)}`;
-  // An end still to come is said whatever the answer: nothing publishes
-  // by itself, so it reaches the files only at a publish run after it.
+  // An end still to come is said whatever the answer: it reaches the files
+  // only at a publish at or after it, which `change` schedules while the
+  // scheduled publisher is on.
   const toCome =
     entry?.kind === "end" && entry.endsAtMs > Date.now()
-      ? ` The end is still to come: it takes effect at the first publish at or after ${iso(entry.endsAtMs)}, not by itself, and until publishing runs on a schedule someone must run ${publishCommand(missionId)} then.`
+      ? ` The end is still to come: it takes effect at the first publish at or after ${iso(entry.endsAtMs)}. While PUBLISHER_SCHEDULED is on, the scheduled publisher publishes the mission then; otherwise someone must run ${publishCommand(missionId)} then.`
       : "";
   const needed = (reason: string) => ({
     needed: true,

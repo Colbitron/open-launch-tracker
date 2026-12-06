@@ -12,7 +12,10 @@ import {
   type LaunchLibrary2Query,
 } from "./launch-library-2/requests";
 import { UNCAPPED_ALERT_KINDS, type AlertRowKind } from "./source-state";
-import { SCHEDULED_PUBLISHER_LINK } from "./publisher/schedule";
+import {
+  SCHEDULED_PUBLISHER_LINK,
+  UPCOMING_PAST_T_ZERO_KEPT_MS,
+} from "./publisher/schedule";
 import { SOURCES_FILE_PATH } from "./sources-file/rules";
 import { spaceXFileNames, type SpaceXFile } from "./spacex/spacex-file";
 
@@ -431,13 +434,22 @@ function generatedOf(link: string | null): string {
   return `pnpm exec convex run generationRecords:generated '{"link": "${link === null ? "<link>" : printable(link, 40)}"}'`;
 }
 
+/** How long past its T-zero the scheduled publisher refreshes a generated mission still Upcoming, in words. */
+const UPCOMING_KEPT = `${String(UPCOMING_PAST_T_ZERO_KEPT_MS / 86_400_000)} days`;
+
+/**
+ * Who publishes a mission refused or no longer listed from here on: true
+ * whether or not the scheduled publisher is on. The status composer
+ * refuses a mission no longer listed (compose-status.ts, "not-listed").
+ */
+const MISSION_PUBLISHED = `While PUBLISHER_SCHEDULED is on, the scheduled publisher goes on publishing a refused mission from its last record, if it has one, until the mission is Ended or still Upcoming ${UPCOMING_KEPT} past its T-zero; otherwise nothing publishes it by itself. A mission no longer listed is not published again, as the status composer refuses it; what was published of it stays as it was.`;
+
 /** What the generation job did about missions refused or no longer listed, and what to do. */
 const MISSION_STEPS = {
   /** For a digest, which may name several. */
-  did: "it kept each mission's last record, if it had one, and went on with the others. Nothing is published from generated records yet, so nothing needs doing at once. A mission is not raised again while nothing changes: only if it is refused for other reasons, refused again after any other result, or listed again and then dropped.",
+  did: `it kept each mission's last record, if it had one, and went on with the others. ${MISSION_PUBLISHED} A mission is not raised again while nothing changes: only if it is refused for other reasons, refused again after any other result, or listed again and then dropped.`,
   /** For one alert's own email, which nothing sends today: these kinds go in the digest. */
-  didForOne:
-    "The generation job kept the mission's last record, if it had one, and went on with every other mission. Nothing is published from generated records yet, so nothing needs doing at once.",
+  didForOne: `The generation job kept the mission's last record, if it had one, and went on with every other mission. ${MISSION_PUBLISHED}`,
   /** Added for a mission past its daily cap. */
   capped:
     "Past a mission's 10 alerts in a UTC day, its later changes that day are dropped, not raised later; what the job keeps of it shows its latest result.",
@@ -493,6 +505,29 @@ const SCHEDULED_PUBLISHER_STEPS = {
     "To stop the scheduled publisher, unset PUBLISHER_SCHEDULED in the deployment's settings.",
   ],
 } as const;
+
+/**
+ * The missions the scheduled publisher checks again by itself: not a
+ * history mission, which it never publishes, nor a generated one it no
+ * longer refreshes (convex/publisherSchedule.ts, `missionSet`, and
+ * src/publisher/schedule.ts, `checkDue`).
+ */
+const SCHEDULED_MISSIONS = `every hand-written mission, and each the generation job keeps a record of until it is Ended or still Upcoming ${UPCOMING_KEPT} past its T-zero, but no history mission`;
+
+/**
+ * Who publishes a mission again after a publish of it failed, for the
+ * publisher's emails: true whether or not the scheduled publisher is on.
+ */
+const PUBLISHED_AGAIN = {
+  did: `While PUBLISHER_SCHEDULED is on, the scheduled publisher tries again at its next check if the mission is one it publishes: ${SCHEDULED_MISSIONS}. Otherwise nothing publishes it again by itself.`,
+  /** Followed by the command that publishes it. */
+  next: "while PUBLISHER_SCHEDULED is on, the scheduled publisher publishes it again by itself if the mission is one it publishes. Otherwise, or to publish it at once:",
+  /** For a digest, which may name several. */
+  didForEach: `what was published before of each of these missions stays as it was. While PUBLISHER_SCHEDULED is on, the scheduled publisher tries again at its next check each one it publishes: ${SCHEDULED_MISSIONS}. Otherwise nothing publishes a mission again by itself.`,
+  /** For a digest, followed by the commands that publish each. */
+  nextForEach:
+    "What to do next, once the cause is dealt with: while PUBLISHER_SCHEDULED is on, the scheduled publisher publishes again by itself each mission it publishes. Otherwise, or to publish one at once:",
+};
 
 /** The command that publishes a mission again, for the publisher's emails. */
 function publishAgain(missionId: string | null): string {
@@ -634,9 +669,9 @@ function nextSteps(
     return kind === "recovered"
       ? { did: "The mission's files are all published.", next: [] }
       : {
-          did: "Nothing more of this mission was written in this publish; what was published before stays as it was. The scheduled publisher, while PUBLISHER_SCHEDULED is on, tries again at its next check; otherwise nothing publishes it again by itself.",
+          did: `Nothing more of this mission was written in this publish; what was published before stays as it was. ${PUBLISHED_AGAIN.did}`,
           next: [
-            "Once the cause is dealt with, publish it again:",
+            `Once the cause is dealt with: ${PUBLISHED_AGAIN.next}`,
             `  ${publishAgain(link)}`,
           ],
         };
@@ -657,7 +692,7 @@ function nextSteps(
   }
   if (source === "generation") {
     return {
-      did: "The generation job went on with every other mission, and with this one as far as it could; nothing is published, and the alert is not raised again for the same condition.",
+      did: "The generation job went on with every other mission, and with this one as far as it could; the job itself publishes nothing, and the alert is not raised again for the same condition.",
       next: [
         "Once data/event-names.json, or Launch Library 2's addresses, are put right, and the functions pushed, run the job again:",
         `  ${GENERATE_AGAIN}`,
@@ -855,12 +890,23 @@ function digestSteps(
       !isSourcesFileAlert(alert) &&
       !isScheduledPublisherAlert(alert),
   );
+  // A status composer notice is not a failed publish: the publisher went
+  // on publishing, so it names no mission to publish again.
   const missions = [
     ...new Set(
       missionsPublished
-        .filter(({ kind }) => kind !== "recovered")
+        .filter(({ kind }) => kind !== "recovered" && kind !== "statusNotice")
         .map(({ link }) => link),
     ),
+  ];
+  const noticed = missionsPublished.some(({ kind }) => kind === "statusNotice");
+  const publisherDid = [
+    ...(missions.length > 0 ? [PUBLISHED_AGAIN.didForEach] : []),
+    ...(noticed
+      ? [
+          `${missions.length > 0 ? "Where" : "where"} the status composer gave a notice, the publisher went on publishing what it gives; each notice is told once while it lasts.`,
+        ]
+      : []),
   ];
   const missionAlerts = alerts.filter(isMissionAlert);
   const generatedMissions = [...new Set(missionAlerts.map(({ link }) => link))];
@@ -902,14 +948,14 @@ function digestSteps(
           ...SCHEDULED_PUBLISHER_STEPS.next,
         ]
       : []),
-    ...(missionsPublished.length > 0
+    ...(publisherDid.length > 0
       ? [
           "",
-          "What the publisher did: what was published before stays as it was, and nothing publishes a mission again by itself.",
+          `What the publisher did: ${publisherDid.join(" ")}`,
           ...(missions.length > 0
             ? [
                 "",
-                "What to do next, once the cause is dealt with: publish each again.",
+                PUBLISHED_AGAIN.nextForEach,
                 ...missions.map((missionId) => `  ${publishAgain(missionId)}`),
               ]
             : []),

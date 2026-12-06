@@ -483,6 +483,7 @@ export type {
   AssemblyReferences,
   GeneratedMissionRecord,
   MissionToAssemble,
+  NoTZero,
   RecordEvent,
   RecordLaunchLibrary2Event,
   RecordLiftoffAtTZero,

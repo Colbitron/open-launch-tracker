@@ -784,7 +784,7 @@ function generateOne({
         missionStatus: entry.missionStatus,
       },
       events,
-      tZero: timing.tZero,
+      tZero: timing.tZero ?? { why: timing.why.join("; ") },
       repeatedTitles,
     },
     {

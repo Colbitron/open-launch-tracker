@@ -413,12 +413,13 @@
       taken.mission.tZeroMs,
     );
     onGlobe.losses = taken.mission.losses;
+    onGlobe.tZeroMs = taken.mission.tZeroMs;
     onGlobe.missionKey = missionKey(taken.mission);
   });
   // The Sun-Earth L2 point or the Moon, where the mission file offers it:
   // a further view center, with the paths of the mission's followed
-  // payloads drawn about it in the Sun-Earth or the Earth-Moon rotating
-  // frame (frame-center.ts). Its button is in each such payload's row. Not
+  // payloads drawn about it in the Sun-Earth rotating frame or, with the
+  // Moon, relative to Earth in a frame that does not turn (frame-center.ts). Its button is in each such payload's row. Not
   // offered with no mission clock, nor with no followed payload that has a
   // trajectory; the Moon not where the trajectories do not place it.
   const frameKind = $derived(

@@ -205,6 +205,12 @@ export interface MissionLayer {
    * Undefined draws every line and marker.
    */
   setAboutFrameCenter: (about: AboutFrameCenter | undefined) => void;
+  /**
+   * The vehicles whose lines another layer draws, far from Earth, in the
+   * frame that does not turn with Earth (viewer.ts): this layer leaves
+   * their lines out, and keeps their markers and models.
+   */
+  setLinesDrawnElsewhere: (vehicleIds: readonly string[]) => void;
   /** Takes the drawing off the globe for good. */
   destroy: () => void;
 }
@@ -500,6 +506,7 @@ export function createMissionLayer(
 
   let shown: Shown | undefined;
   let aboutFrameCenter: AboutFrameCenter | undefined;
+  let linesElsewhere: readonly string[] = [];
   let seconds: number | undefined;
   let liveSeconds: number | undefined;
   // Set while the live moment has moved on by less than would show since
@@ -824,12 +831,16 @@ export function createMissionLayer(
       // A line none of which is drawn is not handed to the graphics card,
       // nor one of a vehicle whose path is drawn about a frame center.
       const leftOut =
-        aboutFrameCenter !== undefined &&
-        (aboutFrameCenter.linesHidden === true ||
+        (aboutFrameCenter !== undefined &&
+          (aboutFrameCenter.linesHidden === true ||
+            line.vehicles.every((vehicle) =>
+              aboutFrameCenter?.vehicleIds.includes(
+                mission.drawing.vehicleIds[vehicle] ?? "",
+              ),
+            ))) ||
+        (linesElsewhere.length > 0 &&
           line.vehicles.every((vehicle) =>
-            aboutFrameCenter?.vehicleIds.includes(
-              mission.drawing.vehicleIds[vehicle] ?? "",
-            ),
+            linesElsewhere.includes(mission.drawing.vehicleIds[vehicle] ?? ""),
           ));
       const drawn = !leftOut && (to > from || liveTo > liveFrom);
       if (primitive.show !== drawn) {
@@ -1349,6 +1360,12 @@ export function createMissionLayer(
     setVehicleDisplay(display) {
       vehicleDisplay = display;
       models.setDisplay(display);
+    },
+    setLinesDrawnElsewhere(vehicleIds) {
+      if (vehicleIds.join("\n") === linesElsewhere.join("\n")) return;
+      linesElsewhere = vehicleIds;
+      update();
+      scene.requestRender();
     },
     setAboutFrameCenter(about) {
       const key = (each: AboutFrameCenter | undefined) =>

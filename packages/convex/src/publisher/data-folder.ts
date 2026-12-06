@@ -36,6 +36,7 @@ import {
   readUsualLaunchDirections,
   readVehicleProfile,
   vehicleProfileFor,
+  type BodyPositions,
   type EventCatalog,
   type DroneshipPositionTable,
   type EventWordings,
@@ -59,6 +60,10 @@ import sl1042 from "../../../../data/missions/sl-10-42.json";
 import starshipFlight15 from "../../../../data/missions/starship-flight-15.json";
 import bodyArtemisI from "../../../../data/body-positions/artemis-i.json";
 import bodyArtemisIi from "../../../../data/body-positions/artemis-ii.json";
+import bodyNrol97 from "../../../../data/body-positions/nrol97.json";
+import bodyRoman from "../../../../data/body-positions/roman.json";
+import bodySl1042 from "../../../../data/body-positions/sl-10-42.json";
+import bodyStarshipFlight15 from "../../../../data/body-positions/starship-flight-15.json";
 import trackedArtemisI from "../../../../data/tracked-positions/artemis-i.json";
 import trackedArtemisIi from "../../../../data/tracked-positions/artemis-ii.json";
 import trackedRoman from "../../../../data/tracked-positions/roman.json";
@@ -125,11 +130,15 @@ const TRACKED_POSITIONS: ReadonlyMap<string, unknown> = new Map<
 /**
  * Each file of data/body-positions/, by the name of its file, which is its
  * mission id: the Moon's positions over the mission, written by a command
- * from NASA/JPL Horizons' table of the Moon.
+ * from NASA/JPL Horizons' table of the Moon, one for every mission record.
  */
 const BODY_POSITIONS: ReadonlyMap<string, unknown> = new Map<string, unknown>([
   ["artemis-i", bodyArtemisI],
   ["artemis-ii", bodyArtemisIi],
+  ["nrol97", bodyNrol97],
+  ["roman", bodyRoman],
+  ["sl-10-42", bodySl1042],
+  ["starship-flight-15", bodyStarshipFlight15],
 ]);
 
 /**
@@ -196,6 +205,7 @@ export interface FromDataFolder {
 export function fromDataFolder(
   missionId: string,
   trackedInstead?: TrackedInstead,
+  bodyInstead?: BodyInstead,
 ): FromDataFolder | null {
   const record = MISSION_RECORDS.get(missionId);
   if (record === undefined) return null;
@@ -203,13 +213,17 @@ export function fromDataFolder(
   // where there is one, so that the data of a mission without one is as it
   // was; the file of the Moon's positions after it, in the same way. Where
   // the Horizons job's positions are used instead, their text takes the
-  // file's place.
+  // file's place, for the payload's and the Moon's alike.
   const fileJson = TRACKED_POSITIONS.get(missionId);
   const trackedJson =
     trackedInstead === undefined || fileJson === undefined
       ? fileJson
       : trackedInstead.text;
-  const bodyJson = BODY_POSITIONS.get(missionId);
+  const bodyFileJson = BODY_POSITIONS.get(missionId);
+  const bodyJson =
+    bodyInstead === undefined || bodyFileJson === undefined
+      ? bodyFileJson
+      : bodyInstead.text;
   const read = fromRecord(
     missionId,
     record,
@@ -234,8 +248,12 @@ export function fromDataFolder(
       `data/tracked-positions/${missionId}.json holds the Tracked positions of mission "${trackedPositions.missionId}"; it is named after its mission`,
     );
   }
+  const bodyFromFile =
+    bodyFileJson === undefined ? undefined : readBodyPositions(bodyFileJson);
   const bodyPositions =
-    bodyJson === undefined ? undefined : readBodyPositions(bodyJson);
+    bodyInstead === undefined || bodyFromFile === undefined
+      ? bodyFromFile
+      : bodyInstead.positions(bodyFromFile);
   if (bodyPositions !== undefined && bodyPositions.missionId !== missionId) {
     throw new Error(
       `data/body-positions/${missionId}.json holds the positions of the ${bodyPositions.bodyId} over mission "${bodyPositions.missionId}"; it is named after its mission`,
@@ -260,6 +278,44 @@ export function fromDataFolder(
 export interface TrackedInstead {
   text: string;
   positions: (fromFile: TrackedPositions) => TrackedPositions;
+}
+
+/**
+ * The Horizons job's positions of the Moon over a mission, used in place of
+ * its file in data/body-positions/ (convex/publisher.ts): their text, which
+ * the data hashed holds in the file's place, and the positions, made from
+ * the file's, whose mission, body and Earth orientation they keep.
+ */
+export interface BodyInstead {
+  text: string;
+  positions: (fromFile: BodyPositions) => BodyPositions;
+}
+
+/**
+ * What the data folder's file of the Moon's positions over a mission says
+ * of its table, as the Horizons job compares it (src/horizons/refresh.ts,
+ * `moonWanted`): its last state, and when it was fetched; with the
+ * positions, read. `null` for a mission with no such file.
+ */
+export function moonOfDataFolder(missionId: string): {
+  endMs: number;
+  fetchedAtMs: number;
+  positions: BodyPositions;
+} | null {
+  const json = BODY_POSITIONS.get(missionId);
+  if (json === undefined) return null;
+  const positions = readBodyPositions(json);
+  const fetched = (json as { ephemeris?: { fetched?: unknown } }).ephemeris
+    ?.fetched;
+  const last = positions.states.at(-1);
+  const fetchedAtMs =
+    typeof fetched === "string" ? Date.parse(fetched) : Number.NaN;
+  if (Number.isNaN(fetchedAtMs) || last === undefined) {
+    throw new Error(
+      `data/body-positions/${missionId}.json does not say when its table was fetched (ephemeris.fetched)`,
+    );
+  }
+  return { endMs: last.instantMs, fetchedAtMs, positions };
 }
 
 /**

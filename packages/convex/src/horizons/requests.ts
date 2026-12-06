@@ -12,6 +12,12 @@
  * with the target's header (`OBJ_DATA='YES'`), which states the revision
  * and where measurement ends. No identity field is ever sent: no
  * `EMAIL_ADDR`, nothing that names a person.
+ *
+ * The same run also keeps the Moon's positions over the mission ahead of
+ * what it publishes (`moonTablePath`): one more request, only when the
+ * Moon's table in use ends less than `MOON_PAST_PATH_MS` after the
+ * mission's published path, as data/body-positions/<mission id>.json is
+ * written (docs/spec/data-sources.md, "JPL Horizons").
  */
 
 const SECOND = 1000;
@@ -46,8 +52,8 @@ export interface RefreshedMission {
 }
 
 export type TableName = "minute" | "tenMinute" | "hourly";
-/** What one request was for: the small first request, or a table. */
-export type RequestName = "probe" | TableName;
+/** What one request was for: the small first request, a table, or the Moon's table. */
+export type RequestName = "probe" | TableName | "moon";
 
 export const ROMAN: RefreshedMission = {
   missionId: "roman",
@@ -161,12 +167,83 @@ export function tablePaths(
   ];
 }
 
+/**
+ * How far past the mission's published path the Moon's positions must run:
+ * 14 days, half a sidereal month and a little more, so that the 3D view
+ * can draw the Moon's orbit about any moment of the path, as the data
+ * folder's file is made (packages/site/body-positions-file.ts).
+ */
+export const MOON_PAST_PATH_MS = 14 * DAY;
+/**
+ * How much further than that the Moon's table is asked for, so that it is
+ * asked again about once a month, as the path's hourly table is, and not
+ * each day the path grows.
+ */
+export const MOON_AHEAD_MARGIN_MS = 30 * DAY;
+/** The Moon's table starts this long before T-zero, as the data folder's does. */
+export const MOON_BEFORE_T_ZERO_MS = 14 * DAY;
+/** Its step: six hours, from T-zero, as the data folder's. */
+export const MOON_STEP_MS = 6 * HOUR;
+
+/** A UT instant as Horizons' START_TIME and STOP_TIME take it, to the second. */
+function horizonsSecond(ms: number): string {
+  return new Date(ms).toISOString().slice(0, 19).replace("T", " ");
+}
+
+/**
+ * The span of the Moon's table that covers a mission's path to `untilMs`:
+ * from 14 days before T-zero, on six-hour steps from T-zero, to the first
+ * step at or after `untilMs` and `MOON_AHEAD_MARGIN_MS` more.
+ */
+export function moonSpan(
+  tZeroMs: number,
+  untilMs: number,
+): { startMs: number; stopMs: number } {
+  const startMs = tZeroMs - MOON_BEFORE_T_ZERO_MS;
+  const steps = Math.ceil(
+    (untilMs + MOON_AHEAD_MARGIN_MS - startMs) / MOON_STEP_MS,
+  );
+  return { startMs, stopMs: startMs + steps * MOON_STEP_MS };
+}
+
+/**
+ * The Moon's table, of the form data/body-positions/<mission id>.json's
+ * `ephemeris.source` gives: the Moon (301) from Earth's center, geometric
+ * states in the ICRF, six hours apart, in UT, as CSV, without its header's
+ * body data.
+ */
+export function moonTablePath(span: {
+  startMs: number;
+  stopMs: number;
+}): string {
+  const parameters: [string, string][] = [
+    ["format", "text"],
+    ["COMMAND", "'301'"],
+    ["EPHEM_TYPE", "'VECTORS'"],
+    ["CENTER", "'500@399'"],
+    ["START_TIME", `'${horizonsSecond(span.startMs)}'`],
+    ["STOP_TIME", `'${horizonsSecond(span.stopMs)}'`],
+    ["STEP_SIZE", "'6 h'"],
+    ["REF_SYSTEM", "'ICRF'"],
+    ["REF_PLANE", "'FRAME'"],
+    ["OUT_UNITS", "'KM-S'"],
+    ["VEC_TABLE", "'2'"],
+    ["VEC_CORR", "'NONE'"],
+    ["CSV_FORMAT", "'YES'"],
+    ["OBJ_DATA", "'NO'"],
+    ["TIME_TYPE", "'UT'"],
+  ];
+  const encode = (value: string) =>
+    encodeURIComponent(value).replace(/'/g, "%27");
+  return `${HORIZONS_API_PATH}?${parameters.map(([key, value]) => `${key}=${encode(value)}`).join("&")}`;
+}
+
 /** The headers sent besides the User-Agent: Horizons' text, compressed where it can. */
 export const ACCEPT = "text/plain";
 export const ACCEPT_ENCODING = "gzip";
 
-/** At most this many requests in one run: the first and the three tables. */
-export const MAX_REQUESTS_PER_RUN = 4;
+/** At most this many requests in one run: the first, the three tables and the Moon's. */
+export const MAX_REQUESTS_PER_RUN = 5;
 /** At most this many from the deployment in any hour, so that runs started over and over cannot become many requests. */
 export const MAX_REQUESTS_PER_HOUR = 6;
 export const REQUEST_COUNT_WINDOW_MS = HOUR;
@@ -175,7 +252,7 @@ export const MIN_REQUEST_INTERVAL_MS = 10 * SECOND;
 /**
  * A run holds the job for at most this long, so that two runs started
  * together never interleave their requests; a run that died is taken over
- * when it runs out. Longer than four requests at their time limit and the
+ * when it runs out. Longer than five requests at their time limit and the
  * waits between them.
  */
 export const RUN_LEASE_MS = 9 * MINUTE;
@@ -192,6 +269,9 @@ export function requestName(
   mission: RefreshedMission,
   name: RequestName,
 ): string {
+  if (name === "moon") {
+    return `Horizons' table of the Moon (301) over ${mission.missionId}`;
+  }
   const what =
     name === "probe"
       ? "first request"

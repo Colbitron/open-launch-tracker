@@ -27,20 +27,8 @@ import { runnerImport } from "vite";
 // time>" says when. The mission's record, the event-name mapping and the
 // sites are read from the data folder.
 //
-// The Moon's positions over Artemis I or II, data/body-positions/artemis-i.json
-// or artemis-ii.json, from Horizons' tables of the Moon (301) from Earth's
-// center saved by hand, merged by instant:
-//
-//   pnpm --filter @open-launch-tracker/site tracked-positions -- \
-//     moon artemis-ii <table.txt> [<later table.txt> …]
-//
-// with `.url` and `.meta` beside each, as for Roman's tables; the `.meta`
-// also has a line "note <words>", saying who fetched the table and how its
-// address and time are known, and a line "address reconstructed" where the
-// address was not recorded when it was asked for. The mission's record
-// gives Earth's orientation at T-zero, as for Orion.
-//
-// Nothing is fetched.
+// Nothing is fetched. The Moon's positions over a mission,
+// data/body-positions/, are written by make-body-positions.ts.
 //
 // Node runs this file as it is, with its types stripped. What makes the
 // file, tracked-positions-file.ts, imports the flight-model library, which
@@ -55,20 +43,16 @@ const dataFile = (path: string) =>
 const ORION_MISSIONS = ["artemis-i", "artemis-ii"] as const;
 
 const args = process.argv.slice(2);
-const given0 = args[0] === "--" ? args.slice(1) : args;
-// "moon <mission>" writes the mission's file of the Moon's positions.
-const moonFile = given0[0] === "moon";
-const given = moonFile ? given0.slice(1) : given0;
+const given = args[0] === "--" ? args.slice(1) : args;
 const orion = ORION_MISSIONS.find((id) => id === given[0]);
 const paths = orion === undefined ? given : given.slice(1);
 if (
-  (moonFile && (orion === undefined || paths.length === 0)) ||
   paths.length === 0 ||
   (orion === undefined && paths.some((path) => !path.endsWith(".txt"))) ||
-  (!moonFile && orion !== undefined && paths.length !== 1)
+  (orion !== undefined && paths.length !== 1)
 ) {
   console.error(
-    "usage: pnpm --filter @open-launch-tracker/site tracked-positions -- <table.txt> [<table.txt> …]\n   or: pnpm --filter @open-launch-tracker/site tracked-positions -- artemis-i|artemis-ii <NASA's file>\n   or: pnpm --filter @open-launch-tracker/site tracked-positions -- moon artemis-i|artemis-ii <table.txt> [<later table.txt> …]",
+    "usage: pnpm --filter @open-launch-tracker/site tracked-positions -- <table.txt> [<table.txt> …]\n   or: pnpm --filter @open-launch-tracker/site tracked-positions -- artemis-i|artemis-ii <NASA's file>",
   );
   process.exit(1);
 }
@@ -82,15 +66,6 @@ function fetchedOf(metaPath: string): string {
   return fetched;
 }
 
-/** A Moon table's note, the `.meta` file's line "note <words>". */
-function noteOf(metaPath: string): string {
-  const note = /^note (.+)$/m.exec(readFileSync(metaPath, "utf8"))?.[1];
-  if (note === undefined) {
-    throw new Error(`${metaPath} has no line "note <words>"`);
-  }
-  return note;
-}
-
 const { module } = await runnerImport<TrackedPositionsFile>(
   "./tracked-positions-file.ts",
   { configFile: false, root: siteFolder, logLevel: "error" },
@@ -100,27 +75,7 @@ let output: string;
 let text: string;
 const json = (name: string): unknown =>
   JSON.parse(readFileSync(dataFile(name), "utf8"));
-if (moonFile && orion !== undefined) {
-  const tables = paths.map((path) => {
-    const stem = path.slice(0, -".txt".length);
-    const meta = readFileSync(`${stem}.meta`, "utf8");
-    return {
-      url: readFileSync(`${stem}.url`, "utf8").trim(),
-      fetched: fetchedOf(`${stem}.meta`),
-      reconstructed: /^address reconstructed$/m.test(meta),
-      note: noteOf(`${stem}.meta`),
-      text: readFileSync(path, "utf8"),
-    };
-  });
-  const [first, ...more] = tables;
-  if (first === undefined) throw new Error("no table was given");
-  output = dataFile(module.moonPositionsPath(orion));
-  text = module.moonPositionsFile(orion, [first, ...more], {
-    record: json(`missions/${orion}.json`),
-    eventNames: json("event-names.json"),
-    sites: json("sites.json"),
-  });
-} else if (orion === undefined) {
+if (orion === undefined) {
   output = dataFile("tracked-positions/roman.json");
   text = module.romanTrackedPositionsFile(
     paths.map((path) => {

@@ -163,7 +163,7 @@ export type LaunchDirectionHalf = (typeof LAUNCH_DIRECTION_HALVES)[number];
  * L2 point, with the paths of the mission's followed payloads drawn in the
  * Sun-Earth rotating frame about it, as for Roman. `moon` is the Moon, a
  * body the mission's trajectory file places (`bodies`), with the paths of
- * its followed payloads drawn in the Earth-Moon rotating frame about it,
+ * its followed payloads drawn relative to Earth about it,
  * as for Artemis I and II. The set is open: a reader leaves out a name it
  * does not know, and offers one center fewer, which misleads nobody, so
  * adding one, as the Moon's was, keeps the version.

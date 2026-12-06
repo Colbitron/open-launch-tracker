@@ -14,10 +14,12 @@ import type {
 import { expect, test } from "vitest";
 import {
   distancesAt,
+  drawingFrameAt,
   earthFixedFrameAt,
   FRAME_LINE_TOLERANCE_M,
   fromFrame,
   inFrame,
+  moonCenter,
   moonReadingsAt,
   planFramePath,
   sunEarthL2Center,
@@ -238,3 +240,117 @@ test("read a vehicle's distance from the Moon's center, its height above the sur
   // Nothing outside the Moon's path.
   expect(moonReadingsAt(trajectory, moon, 2.5 * DAY)).toBeUndefined();
 });
+
+test.each([
+  ["before the flyby", 1],
+  ["at the flyby", 2],
+  ["after the flyby", 3],
+] as const)(
+  "in the Moon view, %s, a path is drawn relative to Earth and the vehicle's marker is within 5 m of its line",
+  (_, momentDays) => {
+    // The Moon going round Earth over four days, and a vehicle on a curved
+    // path past it, a point every 2.4 hours.
+    const orbitRate = (2 * Math.PI) / (27.32 * DAY);
+    const moonAt = (seconds: number): Vector3 => [
+      3.84e8 * Math.cos(orbitRate * seconds),
+      3.84e8 * Math.sin(orbitRate * seconds),
+      0,
+    ];
+    const moon: BodyPath = {
+      bodyId: "moon",
+      points: Array.from({ length: 17 }, (_, index) => {
+        const seconds = (index / 4) * DAY;
+        return {
+          missionClockSeconds: seconds,
+          positionM: moonAt(seconds),
+          velocityMPerS: [
+            -3.84e8 * orbitRate * Math.sin(orbitRate * seconds),
+            3.84e8 * orbitRate * Math.cos(orbitRate * seconds),
+            0,
+          ],
+        };
+      }),
+    };
+    const turnRate = (2 * Math.PI) / (12 * DAY);
+    const vehicleAt = (seconds: number): Vector3 => [
+      3.5e8 * Math.cos(turnRate * seconds),
+      3.5e8 * Math.sin(turnRate * seconds),
+      2e7 * Math.sin(turnRate * seconds),
+    ];
+    const trajectory: Trajectory = {
+      vehicleId: "orion",
+      phases: [
+        {
+          name: "coast",
+          frame: "earth-centered-inertial",
+          points: Array.from({ length: 41 }, (_, index) => {
+            const seconds = (index / 10) * DAY;
+            return {
+              missionClockSeconds: seconds,
+              positionM: vehicleAt(seconds),
+              velocityMPerS: [
+                -3.5e8 * turnRate * Math.sin(turnRate * seconds),
+                3.5e8 * turnRate * Math.cos(turnRate * seconds),
+                2e7 * turnRate * Math.cos(turnRate * seconds),
+              ],
+              label: TRACKED,
+            };
+          }),
+        },
+      ],
+    };
+    const center = moonCenter(moon, T_ZERO_MS);
+    const moment = momentDays * DAY;
+    // Every point is drawn where the vehicle was relative to Earth,
+    // whatever the moment on show.
+    const drawn = fromFrame(
+      drawingFrameAt(center, moment),
+      inFrame(drawingFrameAt(center, 0.5 * DAY), vehicleAt(0.5 * DAY)),
+    );
+    expect(
+      Math.hypot(
+        ...vehicleAt(0.5 * DAY).map(
+          (value, axis) => value - (drawn[axis] ?? 0),
+        ),
+      ),
+    ).toBeLessThan(1e-3);
+    // The marker, at the vehicle's place, is within 5 m of the planned line.
+    const local = inFrame(drawingFrameAt(center, moment), vehicleAt(moment));
+    const lines = planFramePath(trajectory, center, 0);
+    const line = lines.find(
+      ({ vertexSeconds }) =>
+        (vertexSeconds[0] ?? 0) <= moment &&
+        moment <= (vertexSeconds.at(-1) ?? 0),
+    );
+    if (line === undefined) throw new Error("no line spans the moment");
+    const index = Math.min(
+      Math.floor(verticesAt(line, moment)),
+      line.vertexSeconds.length - 2,
+    );
+    const vertex = (at: number): Vector3 => [
+      line.vertexPositionsM[3 * at] ?? 0,
+      line.vertexPositionsM[3 * at + 1] ?? 0,
+      line.vertexPositionsM[3 * at + 2] ?? 0,
+    ];
+    const [from, to] = [vertex(index), vertex(index + 1)];
+    const along = to.map((value, axis) => value - (from[axis] ?? 0));
+    const share = Math.min(
+      Math.max(
+        local.reduce(
+          (sum, value, axis) =>
+            sum + (value - (from[axis] ?? 0)) * (along[axis] ?? 0),
+          0,
+        ) / along.reduce((sum, value) => sum + value ** 2, 0),
+        0,
+      ),
+      1,
+    );
+    const offLineM = Math.hypot(
+      ...local.map(
+        (value, axis) => value - (from[axis] ?? 0) - share * (along[axis] ?? 0),
+      ),
+    );
+    expect(center.toleranceM).toBe(5);
+    expect(offLineM).toBeLessThan(5);
+  },
+);

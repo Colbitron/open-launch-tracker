@@ -318,6 +318,7 @@
       losses={onGlobe.losses}
       viewCenter={onGlobe.viewCenter}
       frameCenter={onGlobe.frameCenter}
+      tZeroMs={onGlobe.tZeroMs}
       missionKey={onGlobe.missionKey}
       onUnavailable={(unavailable: boolean) => {
         onGlobe.viewUnavailable = unavailable;

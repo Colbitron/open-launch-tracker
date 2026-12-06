@@ -91,7 +91,9 @@ describe("the Horizons job", () => {
     const received = horizons.received;
     expect(received).toHaveLength(4);
     for (const request of received) {
-      expect(request.headers["user-agent"]).toBe("OpenLaunchTracker/0.1");
+      expect(request.headers["user-agent"]).toBe(
+        "OpenLaunchTracker/0.1 (+https://github.com/Colbitron/open-launch-tracker)",
+      );
       expect(request.headers["accept-encoding"]).toContain("gzip");
       expect(request.path).not.toContain("EMAIL_ADDR");
     }

@@ -1,8 +1,9 @@
 // Draws the Moon for a mission whose files place it (the trajectory file's
-// `bodies`): a sphere of the Moon's mean radius at its published position,
-// turned as the Moon turns, with NASA's map of it, lit by the Sun. CesiumJS's
-// own Moon stays hidden (globe.ts): it is placed by a series that is up to
-// 1,210 km off during Artemis I, and its map is too coarse to keep
+// `bodies`), as every mission's do: a sphere of the Moon's mean radius at
+// its published position, turned as the Moon turns, with NASA's map of it,
+// lit by the Sun, and the Moon's orbit, a faint line it moves along.
+// CesiumJS's own Moon stays hidden (globe.ts): it is placed by a series that
+// is up to 1,210 km off during Artemis I, and its map is too coarse to keep
 // (docs/spec/3d-view.md, "View centers").
 //
 // Where it is. The Moon's position is the flight-model library's sample of
@@ -56,11 +57,21 @@
 //
 // The map. The 4K map would sparkle on a disc under about 1,300 pixels
 // across, so it is a texture of our own, with its mipmaps built and sampled
-// through them. The image is fetched and decoded as soon as a mission that
-// places the Moon is drawn, before its center can be chosen, so that
-// switching to the Moon does not wait on an 8-megapixel decode. Until it is
-// ready the Moon is drawn a plain gray. On a device whose WebGL takes no
-// texture 4,096 pixels wide, the map is drawn from a copy half the size.
+// through them. For a mission that offers the Moon as a view center the
+// image is fetched and decoded as soon as the mission is drawn, before its
+// center can be chosen, so that switching to the Moon does not wait on an
+// 8-megapixel decode. Every other mission sees the Moon from Earth's side
+// of its orbit, a disc some 7 to 15 CSS pixels across, and is drawn with a
+// map 256 pixels wide cut from the same one (static/imagery/
+// moon-svs-4720-256/), never the 4K. Until the map is ready the Moon is
+// drawn a plain gray. On a device whose WebGL takes no texture 4,096
+// pixels wide, the 4K map is drawn from a copy half the size.
+//
+// The orbit. The Moon's path over a sidereal month about the moment on
+// show (frame-center.ts, `moonOrbitLine`), in the inertial frame, drawn
+// as one faint line given Earth's turn since T-zero as its model matrix,
+// so that it lies still among the stars and the Moon moves along it in
+// every view, the Earth-fixed ones among them.
 //
 // The light. The globe is lit by a lamp opposite the Sun (day-night.ts), so
 // the Moon takes CesiumJS's Sun direction itself, `czm_sunDirectionEC`,
@@ -74,6 +85,7 @@
 // drawn, beside the Earth's (docs/spec/site.md, "Credits").
 import {
   Appearance,
+  ArcType,
   BoundingSphere,
   Cartesian3,
   Cartesian4,
@@ -89,7 +101,9 @@ import {
   JulianDate,
   Matrix3,
   Matrix4,
+  Material,
   PerspectiveFrustum,
+  PolylineCollection,
   Primitive,
   PrimitiveCollection,
   PrimitiveType,
@@ -105,6 +119,7 @@ import {
   sampleBody,
 } from "@open-launch-tracker/flight-model";
 import type { BodyPath, Vector3 } from "@open-launch-tracker/flight-model";
+import { earthFixedFrameAt, moonOrbitLine } from "#lib/3d-view/frame-center.js";
 import { createMoonTilePictures } from "#lib/3d-view/moon-tile-pictures.js";
 import type { Holder } from "#lib/3d-view/moon-tile-pictures.js";
 import {
@@ -125,6 +140,11 @@ export interface MoonOnShow {
   readonly inertialAxesInIcrf: readonly [Vector3, Vector3, Vector3];
   /** The mission's T-zero, in milliseconds since the Unix epoch. */
   readonly tZeroMs: number;
+  /**
+   * Which map it is drawn with: the 4K map for a mission that offers the
+   * Moon as a view center, a small one for every other.
+   */
+  readonly map: "4k" | "small";
 }
 
 export interface MoonLayer {
@@ -346,11 +366,20 @@ function patchGeometry(patch: MoonPatch): Geometry {
   });
 }
 
-/** Draws a mission's Moon in a viewer's scene. */
+/** How wide the Moon's orbit line is drawn, in CSS pixels. */
+const ORBIT_LINE_WIDTH_PX = 1.5;
+/** How opaque the Moon's orbit line is: faint beside a trajectory's. */
+const ORBIT_LINE_ALPHA = 0.45;
+
+/**
+ * Draws a mission's Moon in a viewer's scene, its orbit line in a color,
+ * as a CSS color value.
+ */
 export function createMoonLayer(
   viewer: Viewer,
   siteRoot: string,
   credit: string,
+  orbitColor: string,
 ): MoonLayer {
   const { scene } = viewer;
   const { context } = scene as unknown as {
@@ -369,6 +398,20 @@ export function createMoonLayer(
     true,
   );
   let creditShown = false;
+  // After the patches, so that the Moon hides the part of its orbit
+  // behind it, as Earth does.
+  const orbit = scene.primitives.add(new PolylineCollection({ show: false }));
+  const orbitLine = orbit.add({
+    positions: [new Cartesian3(), new Cartesian3(1, 0, 0)],
+    width: ORBIT_LINE_WIDTH_PX,
+    arcType: ArcType.NONE,
+    material: Material.fromType(Material.ColorType, {
+      color: Color.fromCssColorString(orbitColor).withAlpha(ORBIT_LINE_ALPHA),
+    }),
+  });
+  /** The hours the orbit line as drawn runs between, and the path it is of. */
+  let orbitDrawn:
+    { path: BodyPath; firstHour: number; lastHour: number } | undefined;
 
   let shown: MoonOnShow | undefined;
   let seconds: number | undefined;
@@ -524,9 +567,14 @@ export function createMoonLayer(
   };
   const stopChoosing = scene.preRender.addEventListener(choose);
 
-  const mapUrl = `${siteRoot}imagery/moon-svs-4720/lroc-color-4k.jpg`;
-  const fetchMap = () => {
-    if (fetching !== undefined) return;
+  const mapUrls = {
+    "4k": `${siteRoot}imagery/moon-svs-4720/lroc-color-4k.jpg`,
+    small: `${siteRoot}imagery/moon-svs-4720-256/lroc-color-256.jpg`,
+  } as const;
+  /** The map asked for last: the one drawn, once it is ready. */
+  const fetchMap = (which: MoonOnShow["map"]) => {
+    const mapUrl = mapUrls[which];
+    if (fetching === mapUrl) return;
     fetching = mapUrl;
     const image = new Image();
     image.decoding = "async";
@@ -534,11 +582,13 @@ export function createMoonLayer(
     image
       .decode()
       .then(() => {
-        if (destroyed || scene.isDestroyed()) return;
+        if (destroyed || scene.isDestroyed() || fetching !== mapUrl) return;
         const source =
           largestTexturePx(scene) >= image.naturalWidth ? image : halved(image);
+        const was = map;
         map = mapTexture(scene, source);
         for (const entry of made.values()) dress(entry);
+        was?.destroy();
         scene.requestRender();
       })
       .catch((cause: unknown) => {
@@ -561,13 +611,50 @@ export function createMoonLayer(
         ? undefined
         : sampleBody(shown.path, seconds);
     if (shown === undefined || seconds === undefined || state === undefined) {
-      if (patches.show) {
+      if (patches.show || orbit.show) {
         patches.show = false;
+        orbit.show = false;
         scene.requestRender();
       }
       setCredit(false);
       return;
     }
+    // The orbit line: its points again only when either end moves to
+    // another hour, which the two do at different moments.
+    const line = moonOrbitLine(shown.path, seconds);
+    if (
+      orbitDrawn?.path !== shown.path ||
+      orbitDrawn.firstHour !== line.firstHour ||
+      orbitDrawn.lastHour !== line.lastHour
+    ) {
+      orbitDrawn = {
+        path: shown.path,
+        firstHour: line.firstHour,
+        lastHour: line.lastHour,
+      };
+      orbitLine.positions = line.positionsM.map(
+        ([x, y, z]) => new Cartesian3(x, y, z),
+      );
+    }
+    const turned = earthFixedFrameAt(
+      {
+        originM: [0, 0, 0],
+        axes: [
+          [1, 0, 0],
+          [0, 1, 0],
+          [0, 0, 1],
+        ],
+      },
+      seconds,
+    );
+    const [ox, oy, oz] = turned.axes;
+    orbit.modelMatrix = new Matrix4(
+      ...[ox[0], oy[0], oz[0], 0],
+      ...[ox[1], oy[1], oz[1], 0],
+      ...[ox[2], oy[2], oz[2], 0],
+      ...[0, 0, 0, 1],
+    );
+    orbit.show = line.positionsM.length >= 2;
     const centerM = earthFixedFromInertial(state, seconds).positionM;
     moonAxes.evaluate(
       JulianDate.fromDate(new Date(shown.tZeroMs + seconds * 1000), date),
@@ -603,7 +690,7 @@ export function createMoonLayer(
     show(moon) {
       if (moon === shown) return;
       shown = moon;
-      if (moon !== undefined) fetchMap();
+      if (moon !== undefined) fetchMap(moon.map);
       update();
     },
     setMissionClockSeconds(missionClockSeconds) {
@@ -620,6 +707,7 @@ export function createMoonLayer(
       if (!viewer.isDestroyed()) {
         setCredit(false);
         scene.primitives.remove(patches);
+        scene.primitives.remove(orbit);
         pictures.clear();
         map?.destroy();
       }

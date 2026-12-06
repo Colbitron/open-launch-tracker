@@ -97,8 +97,9 @@ export class MissionOnGlobe {
    * its mission file names it: the Sun-Earth L2 point, placed by the
    * mission's T-zero, or the Moon, placed by its published path in the
    * mission's trajectories and turned by the moment on show, with the
-   * vehicles whose paths are drawn about it in the Sun-Earth or the
-   * Earth-Moon rotating frame, its followed payloads. Undefined for a
+   * vehicles whose paths are drawn about it, its followed payloads, in the
+   * Sun-Earth rotating frame or, with the Moon, relative to Earth in a
+   * frame that does not turn. Undefined for a
    * mission that offers none; a view center of that kind then shows Earth.
    */
   frameCenter = $state.raw<{
@@ -106,6 +107,11 @@ export class MissionOnGlobe {
     readonly tZeroMs: number;
     readonly vehicleIds: readonly string[];
   }>();
+  /**
+   * The mission's T-zero, as milliseconds since 1970 UTC, by which the
+   * Moon its trajectories place is turned. Undefined draws no Moon.
+   */
+  tZeroMs = $state<number>();
   /**
    * What tells this mission from another, such as its id. When it changes
    * a mission has arrived, and the whole Earth is shown, turned to the
@@ -193,6 +199,7 @@ export class MissionOnGlobe {
     this.losses = undefined;
     this.viewCenter = undefined;
     this.frameCenter = undefined;
+    this.tZeroMs = undefined;
     this.missionKey = undefined;
     this.onVehiclesPicked = undefined;
     this.cameraToRestore = undefined;

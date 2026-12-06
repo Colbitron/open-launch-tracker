@@ -35,6 +35,8 @@
     "make-vehicle-models.ts",
     "tracked-positions-file.ts",
     "make-tracked-positions.ts",
+    "body-positions-file.ts",
+    "make-body-positions.ts",
     "vehicle-models-flight-15.test.ts",
     "vehicle-models-starlink-10-42.test.ts",
     "vehicle-models-falcon-heavy.test.ts",

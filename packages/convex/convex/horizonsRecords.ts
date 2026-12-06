@@ -8,8 +8,8 @@
  *    source's stop, the hourly limit and the spacing. It records the
  *    request before it is made, and the status of the one before.
  * 3. `finishRun` records what the run gave: the requests' statuses, any
- *    stop and alert, the solution it stored, if any, and the run itself;
- *    and gives the lease back.
+ *    stop and alert, the solution it stored, if any, the Moon's positions
+ *    it stored, if any, and the run itself; and gives the lease back.
  *
  * For the maintainer, by hand:
  *
@@ -17,7 +17,8 @@
  *
  * And for the publisher (publisher.ts), at each build of a mission the job
  * refreshes: `storedSolution`, the stored solution without its states, and
- * `storedStates`, only when that solution is the one in use.
+ * `storedStates`, only when that solution is the one in use; and the same
+ * for the Moon, `storedMoonInUse`, in one query.
  */
 import { v } from "convex/values";
 import { readHorizonsFetchSettings } from "../src/horizons/fetch-settings";
@@ -39,7 +40,7 @@ import {
   type QueryCtx,
 } from "./_generated/server";
 import { applyAlerts } from "./alerts";
-import { horizonsStoredValidator } from "./schema";
+import { horizonsMoonValidator, horizonsStoredValidator } from "./schema";
 import { currentStop } from "./sourceStops";
 import { noteSource } from "./sourcesNotes";
 import { HORIZONS_RUNS_READ } from "../src/sources-file/rules";
@@ -53,6 +54,7 @@ const requestValidator = v.union(
   v.literal("minute"),
   v.literal("tenMinute"),
   v.literal("hourly"),
+  v.literal("moon"),
 );
 const answeredValidator = v.object({
   requestedAt: v.number(),
@@ -140,6 +142,7 @@ export const beforeRun = internalMutation({
       go: true as const,
       runId: nowMs,
       stored: existing?.stored ?? null,
+      moon: existing?.moon ?? null,
     };
   },
 });
@@ -259,9 +262,10 @@ async function stopSource(
  * Records what a run gave and gives the lease back: the statuses of its
  * requests, the stop of the source and its urgent alert, or an alert for
  * the hourly digest, and the solution to store, which replaces the one
- * stored, with its states. When a solution is stored while the scheduled
- * publisher is on, the mission is checked now (`publisherSchedule:checkNow`),
- * rather than at its next 12-hour check.
+ * stored, with its states, and the same for the Moon's positions. When
+ * either is stored while the scheduled publisher is on, the mission is
+ * checked now (`publisherSchedule:checkNow`), rather than at its next
+ * 12-hour check.
  */
 export const finishRun = internalMutation({
   args: {
@@ -287,6 +291,15 @@ export const finishRun = internalMutation({
       v.object({
         stored: v.object({
           ...horizonsStoredValidator.fields,
+          statesId: v.null(),
+        }),
+        states: v.bytes(),
+      }),
+    ),
+    moon: v.optional(
+      v.object({
+        stored: v.object({
+          ...horizonsMoonValidator.fields,
           statesId: v.null(),
         }),
         states: v.bytes(),
@@ -318,7 +331,18 @@ export const finishRun = internalMutation({
       throw new Error(`No run of ${args.missionId} is recorded.`);
     }
     let { stored } = doc;
+    let moon = doc.moon ?? null;
     let publishAsked = false;
+    if (args.moon !== undefined) {
+      const statesId = await ctx.db.insert("horizonsMoonStates", {
+        missionId: args.missionId,
+        digest: args.moon.stored.digest,
+        states: args.moon.states,
+        storedAt: nowMs,
+      });
+      if (moon !== null) await ctx.db.delete(moon.statesId);
+      moon = { ...args.moon.stored, statesId };
+    }
     if (args.store !== undefined) {
       const statesId = await ctx.db.insert("horizonsTrackedStates", {
         missionId: args.missionId,
@@ -331,12 +355,15 @@ export const finishRun = internalMutation({
       // as a read of the document, about 19 KB a change).
       if (doc.stored !== null) await ctx.db.delete(doc.stored.statesId);
       stored = { ...args.store.stored, statesId };
-      if (scheduleSwitch(process.env).on) {
-        await ctx.scheduler.runAfter(0, internal.publisherSchedule.checkNow, {
-          missionId: args.missionId,
-        });
-        publishAsked = true;
-      }
+    }
+    if (
+      (args.store !== undefined || args.moon !== undefined) &&
+      scheduleSwitch(process.env).on
+    ) {
+      await ctx.scheduler.runAfter(0, internal.publisherSchedule.checkNow, {
+        missionId: args.missionId,
+      });
+      publishAsked = true;
     }
     await ctx.db.patch(doc._id, {
       // A run whose lease was taken over leaves the newer run's alone.
@@ -349,6 +376,7 @@ export const finishRun = internalMutation({
         summary: args.summary,
       },
       stored,
+      moon,
     });
     if (HORIZONS_RUNS_READ.has(args.result)) {
       const read = args.answered
@@ -359,7 +387,12 @@ export const finishRun = internalMutation({
         answeredMs: read.length === 0 ? nowMs : Math.max(...read),
       });
     }
-    return { stopped, stored: args.store !== undefined, publishAsked };
+    return {
+      stopped,
+      stored: args.store !== undefined,
+      moonStored: args.moon !== undefined,
+      publishAsked,
+    };
   },
 });
 
@@ -450,6 +483,27 @@ export const storedStates = internalQuery({
 });
 
 /**
+ * For the publisher: the Moon's stored positions over the mission, where
+ * they were fetched after the data folder's file of them, with their
+ * states; `null` where they were not, or none are stored. One query, so
+ * that the record and its states are of one moment: a run that stores new
+ * ones and deletes these cannot come between the two reads. `states` is
+ * `null` where the record's states are missing.
+ */
+export const storedMoonInUse = internalQuery({
+  args: { missionId: v.string(), fileFetchedAtMs: v.number() },
+  handler: async (ctx, { missionId, fileFetchedAtMs }) => {
+    const moon = (await missionDoc(ctx, missionId))?.moon ?? null;
+    if (moon === null || moon.fetchedAtMs <= fileFetchedAtMs) return null;
+    const row = await ctx.db.get(moon.statesId);
+    return {
+      digest: moon.digest,
+      states: row?.digest === moon.digest ? row.states : null,
+    };
+  },
+});
+
+/**
  * For the maintainer: whether fetching is on and the source stopped, and for
  * each mission the job refreshes, its last run and the solution stored,
  * without its states. It makes no request and changes nothing.
@@ -467,6 +521,7 @@ export const status = internalQuery({
         lease: doc?.lease ?? null,
         lastRun: doc?.lastRun ?? null,
         stored: doc?.stored ?? null,
+        moon: doc?.moon ?? null,
       });
     }
     return {

@@ -17,6 +17,14 @@ export const PROJECT_VERSION = "0.1";
 export const PRODUCT = `${PROJECT_NAME}/${PROJECT_VERSION}`;
 
 /**
+ * The project's public repository, where its issues are: the contact a
+ * source that asks for one is sent where `PROJECT_URL` gives none
+ * (src/horizons/fetch-settings.ts).
+ */
+export const PUBLIC_REPOSITORY_URL =
+  "https://github.com/Colbitron/open-launch-tracker";
+
+/**
  * Optional: the project's address, such as its website. When set, it is added to the User-Agent as " (+<address>)".
  */
 export const PROJECT_URL = "PROJECT_URL";

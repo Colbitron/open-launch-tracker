@@ -211,6 +211,7 @@ describe("the view center a page opens on", () => {
         ],
       }),
       placedAt: () => true,
+      toleranceM: 1000,
     });
     const near = (kind: FrameCenter["kind"]) => ({
       center: centerAt(kind, shipFromEarthCenter),

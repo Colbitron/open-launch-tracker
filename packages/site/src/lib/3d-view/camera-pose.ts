@@ -112,7 +112,7 @@ function alongArc(from: Vector3, to: Vector3, share: number): Vector3 {
  * The frame a view center gives the camera: where its origin is, and which
  * way its three axes point, in the Earth-fixed frame. The camera's target
  * is the origin, and its up is the frame's third axis. A further kind of
- * center, such as the Moon in the Earth-Moon rotating frame, is another
+ * center, such as the Moon in its frame that does not rotate, is another
  * such frame.
  */
 export interface CenterFrame {
@@ -238,12 +238,15 @@ export const VEHICLE_LIMITS: CenterLimits = {
 };
 
 /**
- * Beyond this distance from Earth's center a vehicle is far from Earth: as
- * Roman is from a day after its deployment. Nearer, a vehicle center's
- * limits are `VEHICLE_LIMITS`; beyond, `vehicleLimits` lets the camera go
- * out far enough to see Earth beside it, and the far plane reaches Earth.
+ * Beyond this distance from Earth's center a vehicle is far from Earth:
+ * 100,000 km, past every orbit a launch near Earth puts a vehicle in,
+ * geostationary ones among them; Roman is past it six hours after its
+ * deployment. Nearer, a vehicle center's limits are `VEHICLE_LIMITS`;
+ * beyond, `vehicleLimits` lets the camera go out far enough to see Earth
+ * beside it, and the far plane reaches Earth. Its path is then drawn in a
+ * frame that does not turn with Earth (frame-center.ts, `planFarPaths`).
  */
-const FAR_FROM_EARTH_M = 1e8;
+export const FAR_FROM_EARTH_M = 1e8;
 
 /**
  * The limits with a vehicle as the center, for where it is: `VEHICLE_LIMITS`

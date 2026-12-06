@@ -35,7 +35,7 @@ The vehicles of one launch that are not payloads, its boosters, upper stages and
 _Avoid_: Vehicle (that is one of its parts), launcher, stack
 
 **Body**:
-A natural object the view can be centered on, such as the Moon; not a vehicle. A body's positions come from an ephemeris of it, not from measurements of a vehicle, so they carry no label: neither Predicted nor Tracked describes them.
+A natural object the 3D view draws where its ephemeris places it, such as the Moon, and that a mission may offer as a view center; not a vehicle. A body's positions come from an ephemeris of it, not from measurements of a vehicle, so they carry no label: neither Predicted nor Tracked describes them.
 _Avoid_: Vehicle, object, celestial (as a noun), planet (the Moon is not one)
 
 **Role**:

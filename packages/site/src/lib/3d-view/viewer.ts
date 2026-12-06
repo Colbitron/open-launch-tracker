@@ -15,14 +15,17 @@
 // - mission-layer.ts       a mission's trajectories and markers, and with
 //                          vehicle-models.ts its vehicles' 3D models;
 // - frame-center-layer.ts  the L2 and Moon views: the paths about the L2
-//                          point or the Moon, in the Sun-Earth or the
-//                          Earth-Moon rotating frame, and their marks;
-// - moon-layer.ts          the Moon, where a mission's files place it.
+//                          point, in the Sun-Earth rotating frame, or with
+//                          the Moon, relative to Earth in a frame that does
+//                          not turn, and their marks; and, a second one, the
+//                          paths far from Earth in the Earth-centered frame
+//                          that does not turn with Earth;
+// - moon-layer.ts          the Moon and its orbit, on every mission.
 //
 // It also passes on planMissionDrawing, from mission-drawing.ts, and
-// planFramePath with sunEarthL2Center and moonCenter, from frame-center.ts, so that the
-// flight-model library's sampling arrives with the viewer and is not in
-// the JavaScript every page starts with.
+// planFramePath, planFarPaths, sunEarthL2Center and moonCenter, from
+// frame-center.ts, so that the flight-model library's sampling arrives
+// with the viewer and is not in the JavaScript every page starts with.
 import { followMotionPreference } from "#lib/3d-view/camera-inertia.js";
 import { lightByTheSun } from "#lib/3d-view/day-night.js";
 import type { DayNightOptions } from "#lib/3d-view/day-night.js";
@@ -34,6 +37,8 @@ import { moveCameraByKeyboard } from "#lib/3d-view/keyboard-camera.js";
 import type { GlobeOptions } from "#lib/3d-view/globe.js";
 import { createFrameCenterLayer } from "#lib/3d-view/frame-center-layer.js";
 import type { FrameCenterOnShow } from "#lib/3d-view/frame-center-layer.js";
+import { FAR_FROM_EARTH_M } from "#lib/3d-view/camera-pose.js";
+import type { PathFrame } from "#lib/3d-view/frame-center.js";
 import { createMissionLayer } from "#lib/3d-view/mission-layer.js";
 import { createMoonLayer } from "#lib/3d-view/moon-layer.js";
 import type { MoonOnShow } from "#lib/3d-view/moon-layer.js";
@@ -55,17 +60,12 @@ export type {
   MoonOnShow,
 };
 
-/**
- * Beyond this distance from Earth's center a followed payload that is the
- * view center has its path drawn about the frame center, in place of its
- * line over the turning Earth: as Roman
- * from about six hours after its deployment.
- */
-const PATH_ABOUT_FRAME_FROM_M = 1e8;
 export { planMissionDrawing } from "#lib/3d-view/mission-drawing.js";
 export {
+  EARTH_INERTIAL,
   moonCenter,
   moonPathOf,
+  planFarPaths,
   planFramePath,
   sunEarthL2Center,
 } from "#lib/3d-view/frame-center.js";
@@ -146,6 +146,13 @@ export interface ViewerHandle {
     frameCenter?: FrameCenterOnShow,
     /** The Moon, where the mission's files place it. */
     moon?: MoonOnShow,
+    /**
+     * The paths of the vehicles that go far from Earth, in the frame that
+     * does not turn with Earth (frame-center.ts, `planFarPaths`), each
+     * drawn in place of its line over the turning Earth while its vehicle
+     * is far from Earth.
+     */
+    farPaths?: FrameCenterOnShow<PathFrame>,
   ) => void;
   /**
    * Moves the mission on show to a mission-clock time: its markers, and
@@ -311,6 +318,7 @@ export function createViewer(options: ViewerOptions): ViewerHandle {
       viewer,
       options.siteRoot,
       options.moonImageryCredit,
+      readMissionLook(options.container).ahead,
     );
     undo.push(moonLayer.destroy);
     const frames = createFrameCenterLayer(
@@ -320,6 +328,14 @@ export function createViewer(options: ViewerOptions): ViewerHandle {
       moonLayer.sphere,
     );
     undo.push(frames.destroy);
+    const farFromEarth = createFrameCenterLayer(
+      scene,
+      readMissionLook(options.container),
+      freeArea,
+      moonLayer.sphere,
+      false,
+    );
+    undo.push(farFromEarth.destroy);
     const mission = createMissionLayer(
       scene,
       readMissionLook(options.container),
@@ -330,7 +346,9 @@ export function createViewer(options: ViewerOptions): ViewerHandle {
       {
         surfacesTaken: frames.surfaces,
         moving: camera.moving,
-        placeLive: frames.placeLive,
+        placeLive: (vehicleIds, positionM) =>
+          frames.placeLive(vehicleIds, positionM) ??
+          farFromEarth.placeLive(vehicleIds, positionM),
         moon: moonLayer.sphere,
       },
     );
@@ -339,41 +357,59 @@ export function createViewer(options: ViewerOptions): ViewerHandle {
     // The vehicles whose paths the frame center draws, and what of it is
     // drawn: with the frame center as the view center, its paths and marks,
     // and of the mission layer those vehicles' markers alone; with one of
-    // those vehicles as the center far from Earth, its path about the
-    // frame center in place of its line over the turning Earth.
+    // those vehicles as the center far from Earth, for L2, its path about
+    // L2 in place of its line over the turning Earth. Otherwise, with Earth
+    // or a vehicle as the center, each vehicle far from Earth has its whole
+    // path drawn in the frame that does not turn with Earth, in place of
+    // its line over the turning Earth; near Earth, as on every launch, the
+    // lines are drawn over the turning Earth as they always were.
     let framePaths: readonly string[] = [];
     /** Which frame center the mission offers: L2 or the Moon. */
     let frameKind: string | undefined;
+    /** The vehicles whose paths go far from Earth (`planFarPaths`). */
+    let farPathIds: readonly string[] = [];
     let center: ViewCenter = { kind: "earth" };
     let seconds: number | undefined;
     let vehicles: MissionOnShow["drawing"]["vehicles"] = [];
+    /** Whether a vehicle is far from Earth at the moment on show. */
+    const farFromEarthNow = (vehicleId: string) => {
+      if (seconds === undefined) return false;
+      const positions = vehicles.find(
+        ({ trajectory }) => trajectory.vehicleId === vehicleId,
+      );
+      const at =
+        positions === undefined
+          ? undefined
+          : vehiclePositionAt(positions, seconds);
+      return (
+        at !== undefined &&
+        (at.state === "flying" || at.state === "at-rest") &&
+        Math.hypot(...at.sample.earthFixed.positionM) > FAR_FROM_EARTH_M
+      );
+    };
     const showFrameCenter = () => {
       let shown: "off" | "path" | "all" = "off";
       if (framePaths.length > 0 && center.kind === frameKind) {
         shown = "all";
       } else if (
-        framePaths.length > 0 &&
+        frameKind === "l2" &&
         center.kind === "vehicle" &&
         framePaths.includes(center.vehicleId) &&
-        seconds !== undefined
+        farFromEarthNow(center.vehicleId)
       ) {
-        const { vehicleId } = center;
-        const positions = vehicles.find(
-          ({ trajectory }) => trajectory.vehicleId === vehicleId,
-        );
-        const at =
-          positions === undefined
-            ? undefined
-            : vehiclePositionAt(positions, seconds);
-        if (
-          at !== undefined &&
-          (at.state === "flying" || at.state === "at-rest") &&
-          Math.hypot(...at.sample.earthFixed.positionM) >
-            PATH_ABOUT_FRAME_FROM_M
-        ) {
-          shown = "path";
-        }
+        shown = "path";
       }
+      const far =
+        shown === "all"
+          ? []
+          : farPathIds.filter(
+              (vehicleId) =>
+                !(shown === "path" && framePaths.includes(vehicleId)) &&
+                farFromEarthNow(vehicleId),
+            );
+      farFromEarth.setVehiclesShown(far);
+      farFromEarth.setShown(far.length > 0 ? "path" : "off");
+      mission.setLinesDrawnElsewhere(far);
       frames.setShown(shown);
       mission.setAboutFrameCenter(
         shown === "off"
@@ -398,11 +434,14 @@ export function createViewer(options: ViewerOptions): ViewerHandle {
       setCanvasLabel(label) {
         describeCanvas(canvas, label);
       },
-      drawMission(shown, missionKey, frameCenter, moon) {
+      drawMission(shown, missionKey, frameCenter, moon, farPaths) {
         const about = shown === undefined ? undefined : frameCenter;
+        const far = shown === undefined ? undefined : farPaths;
         mission.show(shown);
         frames.show(about);
+        farFromEarth.show(far);
         moonLayer.show(shown === undefined ? undefined : moon);
+        farPathIds = far?.vehicleIds ?? [];
         framePaths = about?.vehicleIds ?? [];
         frameKind = about?.center.kind;
         vehicles = shown?.drawing.vehicles ?? [];
@@ -418,6 +457,7 @@ export function createViewer(options: ViewerOptions): ViewerHandle {
       // marker goes in the frame drawn (`placeLive`).
       setMissionClockSeconds(missionClockSeconds) {
         frames.setMissionClockSeconds(missionClockSeconds);
+        farFromEarth.setMissionClockSeconds(missionClockSeconds);
         moonLayer.setMissionClockSeconds(missionClockSeconds);
         seconds = missionClockSeconds;
         showFrameCenter();
@@ -426,6 +466,7 @@ export function createViewer(options: ViewerOptions): ViewerHandle {
       },
       setLiveClockSeconds(liveClockSeconds) {
         frames.setLiveClockSeconds(liveClockSeconds);
+        farFromEarth.setLiveClockSeconds(liveClockSeconds);
         mission.setLiveClockSeconds(liveClockSeconds);
       },
       setMomentOnShow: dayNight.setMomentOnShow,

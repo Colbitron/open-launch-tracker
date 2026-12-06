@@ -13,7 +13,6 @@
 // this module's: where each number came from, and what is not known.
 
 import {
-  bodyPositionsFromTable,
   earthOrientationFromMoonVectors,
   lastMeasurementMsOf,
   mergedHorizonsStates,
@@ -22,7 +21,6 @@ import {
   parseOem,
   PUBLISHED_EPHEMERIS_TOLERANCE_M,
   readEventCatalog,
-  readBodyPositions,
   readMissionPlan,
   readSites,
   readTrackedPositions,
@@ -665,155 +663,6 @@ export function orionTrackedPositionsFile(
     back.states.length !== kept.length ||
     back.phases?.length !== tracked.phases?.length
   ) {
-    throw new Error("the file does not read back as written");
-  }
-  return `${text}\n`;
-}
-
-// The Moon's positions, from Horizons' table of it, for the view centered
-// on the Moon.
-
-/** The Moon's file's place in the data folder, by mission. */
-export function moonPositionsPath(missionId: OrionMissionId): string {
-  return `body-positions/${missionId}.json`;
-}
-
-/**
- * How near the published Moon passes to Horizons' finer tables of it.
- */
-const MOON_MISS: Readonly<Record<OrionMissionId, string>> = {
-  "artemis-i":
-    "18.7 m of every state of Horizons' hourly table of the Moon over Artemis I",
-  "artemis-ii":
-    "10.3 m of every state of Horizons' 10-minute table of the Moon over Artemis II",
-};
-
-/**
- * A table of the Moon as fetched, and whether its address was reconstructed
- * rather than recorded when it was asked for.
- */
-export interface MoonTable extends FetchedTable {
-  readonly reconstructed: boolean;
-  /** Who fetched it and how, and how its address and time are known. */
-  readonly note: string;
-}
-
-/**
- * The text of a mission's file of the Moon's positions,
- * data/body-positions/<mission id>.json, from NASA/JPL Horizons' tables of
- * the Moon (301) from Earth's center: every state, as Horizons gave it,
- * with Earth's orientation at T-zero as the mission record gives it, the
- * very axes Orion's Tracked positions are turned by, so that the Moon and
- * Orion agree. Read back by the library's reader before it is returned.
- */
-export function moonPositionsFile(
-  missionId: OrionMissionId,
-  tables: readonly [MoonTable, ...MoonTable[]],
-  data: OrionData,
-): string {
-  const mission = ORION[missionId];
-  const plan = readMissionPlan(data.record, {
-    eventCatalog: readEventCatalog(data.eventNames),
-    sites: readSites(data.sites),
-  });
-  const orientationAtTZero = plan.earthOrientationAtTZero;
-  if (orientationAtTZero === undefined) {
-    throw new Error(
-      `the record of ${mission.title} gives no Earth orientation at T-zero`,
-    );
-  }
-  const reads = tables.map((fetched) => {
-    const vectors = parseHorizonsVectors(fetched.text);
-    const positions = bodyPositionsFromTable(vectors, {
-      missionId,
-      bodyId: "moon",
-      orientationAtTZero,
-      tZeroMs: plan.tZeroMs,
-    });
-    return { table: fetched, vectors, states: positions.states };
-  });
-  const [table] = tables;
-  const read = parseHorizonsVectors(table.text);
-  // Every state of every table, merged by instant: where two tables give a
-  // state at one instant, they must give the same state, digit for digit,
-  // and it is kept once.
-  const moon = {
-    states: mergedHorizonsStates(reads.map(({ vectors }) => vectors)),
-  };
-  const first = moon.states[0];
-  const last = moon.states.at(-1);
-  if (first === undefined || last === undefined) {
-    throw new Error("the table holds no state");
-  }
-  const statesFetched = reads.reduce(
-    (total, { states }) => total + states.length,
-    0,
-  );
-  const vector = (v: readonly number[]) => [...v];
-  const file = {
-    about: `The Moon's positions over ${mission.title}, from NASA/JPL Horizons' ephemeris of the Moon (301) from Earth's center, for the view centered on the Moon: every state of the ${reads.length > 1 ? "tables" : "table"}, as Horizons gave it, with Earth's orientation at T-zero, which turns them into the flight model's inertial frame by the same axes as the mission's Orion. The site's build and Convex's publisher both read this file and publish the Moon in the mission's trajectory file, as a body. Written by a command, not by hand: pnpm --filter @open-launch-tracker/site tracked-positions -- moon ${missionId} <table.txt>${reads.length > 1 ? " <later table.txt>" : ""}, from ${reads.length > 1 ? "the tables" : "the table"} saved outside this repository, which ${reads.length > 1 ? "are" : "is"} not kept here. See data/README.md, "Tracked positions and the Moon".`,
-    missionId,
-    bodyId: "moon",
-    credit:
-      "NASA/JPL Horizons (https://ssd.jpl.nasa.gov/horizons/): Solar System Dynamics Group, Horizons On-Line Ephemeris System, Jet Propulsion Laboratory; the Moon's ephemeris DE441, as the table's header names it.",
-    terms:
-      "NASA/JPL data, which keeps its own terms; the project's license does not cover it.",
-    earthOrientationAtTZero: {
-      utc: utcInstantText(orientationAtTZero.instantMs),
-      xAxis: vector(orientationAtTZero.xAxis),
-      yAxis: vector(orientationAtTZero.yAxis),
-      zAxis: vector(orientationAtTZero.zAxis),
-      derivation: `Earth's x, y and z axes at ${mission.title}'s T-zero, as unit vectors in the ICRF, worked out from the four positions of the Moon the mission record holds (data/missions/${missionId}.json, earthOrientationAtTZero) by the arithmetic the record's reader uses: the very axes of data/tracked-positions/${missionId}.json, which Orion's states are turned by. The publisher refuses this file if they differ from the record's, or Orion's, by a digit.`,
-    },
-    ephemeris: {
-      source: readable(table.url),
-      reconstructed: table.reconstructed,
-      fetched: table.fetched,
-      sourceNote: table.note,
-      ...(reads.length > 1
-        ? {
-            alsoTables: reads.slice(1).map(({ table: more, states }) => ({
-              source: readable(more.url),
-              reconstructed: more.reconstructed,
-              fetched: more.fetched,
-              firstState: utcInstantText(states[0]?.instantMs ?? Number.NaN),
-              lastState: utcInstantText(states.at(-1)?.instantMs ?? Number.NaN),
-              states: states.length,
-              note: more.note,
-            })),
-          }
-        : {}),
-      target: { id: read.targetId, name: read.targetName },
-      frame:
-        "Geocentric (500@399) geometric states in the ICRF, as Horizons gives them with REF_PLANE='FRAME', in UTC (TIME_TYPE='UT'), in meters and meters per second: Horizons' kilometers and kilometers per second times 1000. The flight model turns them into its inertial frame with earthOrientationAtTZero.",
-      selection: {
-        statesFetched,
-        statesKept: moon.states.length,
-        firstState: utcInstantText(first.instantMs),
-        lastState: utcInstantText(last.instantMs),
-        derivation: `${
-          reads.length > 1
-            ? `Every state of the ${reads.length === 2 ? "two" : String(reads.length)} tables, six hours apart, merged by instant: where two tables give a state at one instant they give the same state, digit for digit, and it is kept once. From before T-zero to past the mission's end.`
-            : "Every state of the table, six hours apart, from before T-zero to past the mission's end."
-        } None is left out: through the file's rounding the site's interpolation passes within ${MOON_MISS[missionId]}.`,
-      },
-      stateColumns: [...TRACKED_STATE_COLUMNS],
-      states: moon.states.map((state) => [
-        utcInstantText(state.instantMs),
-        ...state.positionM,
-        ...state.velocityMPerS,
-      ]),
-    },
-    note: "Known limits: the Moon's orientation is not in the table: the 3D view takes it from the IAU's model of the Moon's rotation.",
-  };
-  const { states, ...ephemerisRest } = file.ephemeris;
-  const rest = { ...file, ephemeris: { ...ephemerisRest, states: [] } };
-  const text = JSON.stringify(rest, null, 2).replace(
-    '"states": []',
-    `"states": [\n${states.map((state) => `      ${JSON.stringify(state)}`).join(",\n")}\n    ]`,
-  );
-  const back = readBodyPositions(JSON.parse(text));
-  if (back.states.length !== moon.states.length) {
     throw new Error("the file does not read back as written");
   }
   return `${text}\n`;

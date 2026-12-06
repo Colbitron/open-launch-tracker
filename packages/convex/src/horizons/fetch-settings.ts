@@ -6,7 +6,11 @@
  */
 import type { FetchSettings } from "../source-state";
 import { isAllowedOrigin } from "../spacex/fetch-settings";
-import { projectUserAgent } from "../user-agent";
+import {
+  PRODUCT,
+  projectUserAgent,
+  PUBLIC_REPOSITORY_URL,
+} from "../user-agent";
 import {
   HORIZONS_ORIGIN,
   MAX_REQUESTS_PER_HOUR,
@@ -54,7 +58,16 @@ export function readHorizonsFetchSettings(
       reason: `Horizons fetching is on but ${userAgent.reason} Nothing is fetched.`,
     };
   }
-  return { enabled: true, baseUrl, userAgent: userAgent.userAgent };
+  // JPL's API asks automated clients for a contact (https://ssd-api.jpl.nasa.gov/),
+  // so with no address configured the public repository is sent.
+  return {
+    enabled: true,
+    baseUrl,
+    userAgent:
+      userAgent.userAgent === PRODUCT
+        ? `${PRODUCT} (+${PUBLIC_REPOSITORY_URL})`
+        : userAgent.userAgent,
+  };
 }
 
 /** One line on Horizons fetching for the maintainer, shown by `alerts:undelivered`. */

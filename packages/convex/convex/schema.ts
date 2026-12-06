@@ -75,6 +75,7 @@ const horizonsRequestValidator = v.union(
   v.literal("minute"),
   v.literal("tenMinute"),
   v.literal("hourly"),
+  v.literal("moon"),
 );
 
 /** The Horizons job's stored solution of a mission, without its states (`horizonsTrackedStates`). */
@@ -100,6 +101,23 @@ export const horizonsStoredValidator = v.object({
   requestCount: v.number(),
   storedAt: v.number(),
   statesId: v.id("horizonsTrackedStates"),
+});
+
+/**
+ * The Moon's positions over a mission that the Horizons job stored, without
+ * their states (`horizonsMoonStates`): one table of the Moon, asked for
+ * when the one in use no longer runs far enough past the mission's path.
+ */
+export const horizonsMoonValidator = v.object({
+  /** The SHA-256 of the positions' text (`moonText` in src/horizons/refresh.ts). */
+  digest: v.string(),
+  firstStateMs: v.number(),
+  endMs: v.number(),
+  stateCount: v.number(),
+  /** When the table was answered, compared with the data folder's file's. */
+  fetchedAtMs: v.number(),
+  storedAt: v.number(),
+  statesId: v.id("horizonsMoonStates"),
 });
 
 /**
@@ -1029,6 +1047,8 @@ export default defineSchema({
       v.null(),
     ),
     stored: v.union(horizonsStoredValidator, v.null()),
+    /** The Moon's positions it stored, if any; missing before it stored any. */
+    moon: v.optional(v.union(horizonsMoonValidator, v.null())),
   }).index("by_mission_id", ["missionId"]),
 
   /**
@@ -1038,6 +1058,18 @@ export default defineSchema({
    * kept.
    */
   horizonsTrackedStates: defineTable({
+    missionId: v.string(),
+    digest: v.string(),
+    states: v.bytes(),
+    storedAt: v.number(),
+  }).index("by_mission_id", ["missionId"]),
+
+  /**
+   * The states of the Moon's stored positions over a mission, as 64-bit
+   * floats, seven to a state (`encodeStates`), about 82 KB for a year of
+   * six-hour states. Only the latest is kept.
+   */
+  horizonsMoonStates: defineTable({
     missionId: v.string(),
     digest: v.string(),
     states: v.bytes(),

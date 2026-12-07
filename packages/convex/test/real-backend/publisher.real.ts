@@ -594,7 +594,7 @@ describe("the publisher", () => {
         .update(cloudflare.objects.get(statusKey) ?? "")
         .digest("hex")
         .slice(0, 16);
-    expect(digest()).toBe("222d6c781fa27496");
+    expect(digest()).toBe("045dd528268176f1");
 
     const ended = await deployment.mutation(internal.missionSettings.change, {
       missionId: "roman",
@@ -776,27 +776,27 @@ describe("the publisher", () => {
     // and exports nothing, and the site is not a dependency of this package.
     const pinned: Record<string, string> = {
       "missions/artemis-i/mission.json": "0b27c9a0a8f22fcc",
-      "missions/artemis-i/status.json": "d466c0cc9bd39234",
-      "missions/artemis-i/trajectories-1-18ee08ef644478.json":
-        "bac08d1ada3b7fb5",
+      "missions/artemis-i/status.json": "f6ed82ac8f889a59",
+      "missions/artemis-i/trajectories-1-002a235bb6c738.json":
+        "b964c57afdd4f044",
       "missions/artemis-ii/mission.json": "eac313400582bc7f",
-      "missions/artemis-ii/status.json": "7027518e0bae2539",
-      "missions/artemis-ii/trajectories-1-0c85d914bd47b3.json":
-        "e4f641b66e8c1949",
+      "missions/artemis-ii/status.json": "81b5ed05bac2e5e9",
+      "missions/artemis-ii/trajectories-1-081f591179c7d6.json":
+        "0a6abf2207c9f0f6",
       "missions/nrol97/mission.json": "533945222da2def2",
-      "missions/nrol97/status.json": "78737bde4c473dda",
-      "missions/nrol97/trajectories-1-16b581ccebf2a2.json": "d69b23e871b246bf",
+      "missions/nrol97/status.json": "6e0b381ef4708ace",
+      "missions/nrol97/trajectories-1-000eb21f14610f.json": "e949fbbe5415359d",
       "missions/roman/mission.json": "a5ca4d2dfb4f0dc9",
-      "missions/roman/status.json": "222d6c781fa27496",
-      "missions/roman/trajectories-1-09fe60cac95ffa.json": "91a60395d3011dcb",
+      "missions/roman/status.json": "045dd528268176f1",
+      "missions/roman/trajectories-1-0729ac4cc3ad1a.json": "773d8847f0f9e4ca",
       "missions/sl-10-42/mission.json": "2606507d955df81a",
-      "missions/sl-10-42/status.json": "47647eed61f2925c",
-      "missions/sl-10-42/trajectories-1-04f7bfd40feda8.json":
-        "38aba26368656f7e",
+      "missions/sl-10-42/status.json": "b1c0021db76f9f22",
+      "missions/sl-10-42/trajectories-1-093968d44fba16.json":
+        "b33571676f4c480c",
       "missions/starship-flight-15/mission.json": "87d74baf1f733ec3",
-      "missions/starship-flight-15/status.json": "1208282582e06028",
-      "missions/starship-flight-15/trajectories-1-0f47e55a729069.json":
-        "a747a31d75fb22af",
+      "missions/starship-flight-15/status.json": "4207d737cce587c8",
+      "missions/starship-flight-15/trajectories-1-1ebdb39c704bd1.json":
+        "b27e947152d350a3",
     };
     const made: Record<string, string> = {};
     for (const missionId of [

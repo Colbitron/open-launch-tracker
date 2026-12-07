@@ -23,9 +23,9 @@ import type { VehiclePositions } from "#lib/mission/vehicle-position.js";
  * whose mission file names it (`viewCenters`), with the paths of its
  * followed payloads drawn in the Sun-Earth rotating frame about it
  * (src/lib/3d-view/frame-center.ts). "moon" is the Moon, a body, offered
- * the same way, for a mission whose files place it, with those paths drawn
- * in the Earth-Moon rotating frame about it, by the same camera and
- * drawing.
+ * the same way, for a mission whose files place it, the camera following
+ * the Moon and those paths drawn relative to Earth in a frame that does not
+ * rotate, by the same camera and drawing.
  */
 export type ViewCenter =
   | { readonly kind: "earth" }
@@ -63,10 +63,11 @@ export const MOON_CENTER: ViewCenter = { kind: "moon" };
  *   the L2 point (camera-pose.ts, `ViewOffset`): the bearing is from the
  *   frame's y axis, the way Earth goes round the Sun, toward its x axis,
  *   away from the Sun, and the elevation is above the ecliptic.
- * - "moon": the same, in the Earth-Moon rotating frame about the Moon's
- *   center: the bearing is from the way the Moon goes round Earth toward
- *   the direction away from Earth, and the elevation is above the plane of
- *   the Moon's orbit.
+ * - "moon": the same, about the Moon, in axes that do not rotate,
+ *   the Earth-Moon line and the Moon's orbit at the middle
+ *   of its published span: the bearing is from the way the Moon went round
+ *   Earth then toward the direction away from Earth, and the elevation is
+ *   above the plane of the Moon's orbit.
  * - "earth": where the camera is over Earth, by longitude, latitude and
  *   height above the ellipsoid, and which way it looks there, by heading,
  *   pitch and roll, as CesiumJS names them. Earth does not move in its own

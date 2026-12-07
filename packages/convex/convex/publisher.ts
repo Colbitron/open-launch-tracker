@@ -96,8 +96,10 @@ import { composerConditions } from "../src/publisher/composer-alerts";
 import {
   fromGeneratedRecord,
   handWrittenRecord,
+  moonOfDataFolder,
   trackedSolutionOfDataFolder,
   withOwnMeasuredOrbit,
+  type BodyInstead,
   type OrbitCorrectionOutcome,
   type TrackedInstead,
 } from "../src/publisher/data-folder";
@@ -105,6 +107,7 @@ import { FIRST_ASK_AFTER_T_ZERO_MS } from "../src/celestrak/requests";
 import {
   decodeStates,
   headerKey,
+  moonText,
   solutionInUse,
   trackedText,
 } from "../src/horizons/refresh";
@@ -246,6 +249,50 @@ async function horizonsPositions(
       vehicleId,
       orientationAtTZero,
       lastMeasurementMs,
+      states,
+    }),
+  };
+}
+
+/**
+ * The Horizons job's positions of the Moon over a mission it refreshes,
+ * where they were fetched after the data folder's file of them, read in
+ * one query (`horizonsRecords:storedMoonInUse`) with their states, which
+ * it reads only then. `undefined`
+ * means the data folder's file. Throws for stored states that are missing
+ * or do not have their digest.
+ */
+async function horizonsMoon(
+  ctx: ActionCtx,
+  missionId: string,
+): Promise<BodyInstead | undefined> {
+  if (refreshedMission(missionId) === undefined) return undefined;
+  const file = moonOfDataFolder(missionId);
+  if (file === null) return undefined;
+  const stored = await ctx.runQuery(internal.horizonsRecords.storedMoonInUse, {
+    missionId,
+    fileFetchedAtMs: file.fetchedAtMs,
+  });
+  if (stored === null) return undefined;
+  const bytes = stored.states;
+  if (bytes === null) {
+    throw new Error(
+      `the Horizons job's stored states of the Moon over ${missionId}, digest ${stored.digest}, are missing`,
+    );
+  }
+  const states = decodeStates(bytes);
+  const text = moonText(states);
+  if ((await sha256OfText(text)) !== stored.digest) {
+    throw new Error(
+      `the Horizons job's stored states of the Moon over ${missionId} do not have their digest, ${stored.digest}`,
+    );
+  }
+  return {
+    text,
+    positions: ({ missionId: id, bodyId, orientationAtTZero }) => ({
+      missionId: id,
+      bodyId,
+      orientationAtTZero,
       states,
     }),
   };
@@ -1038,9 +1085,17 @@ async function buildHandWritten(
       `The Tracked positions of ${missionId} the Horizons job stored cannot be read: ${messageOf(error)}`,
     );
   }
+  let bodyInstead: BodyInstead | undefined;
+  try {
+    bodyInstead = await horizonsMoon(ctx, missionId);
+  } catch (error) {
+    throw run.refusal(
+      `The Moon's positions over ${missionId} the Horizons job stored cannot be read: ${messageOf(error)}`,
+    );
+  }
   let fromRecord: FromDataFolder | null;
   try {
-    fromRecord = fromDataFolder(missionId, trackedInstead);
+    fromRecord = fromDataFolder(missionId, trackedInstead, bodyInstead);
   } catch (error) {
     throw run.refusal(
       `The data folder's record of ${missionId} cannot be read: ${messageOf(error)}`,

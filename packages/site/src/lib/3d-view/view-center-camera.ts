@@ -189,6 +189,15 @@ export interface ViewCenterCamera {
  */
 const NEAR_EARTH_FAR_TO_NEAR_RATIO = 1e9;
 
+/**
+ * How far past Earth's center the far plane always reaches, beyond the
+ * camera's own distance from it: 450,000 km, past the Moon at its farthest
+ * from Earth, 406,700 km, with its radius and a margin, so that the Moon
+ * and its orbit line, drawn on every mission (moon-layer.ts), are never
+ * cut off, wherever the camera is about Earth.
+ */
+const PAST_THE_MOON_M = 4.5e8;
+
 /** How far one step of the keyboard turns the camera. */
 const TURN_STEP_RAD = (10 * Math.PI) / 180;
 
@@ -442,17 +451,23 @@ export function keepCameraWithCenter(
   /**
    * The far plane, for where the camera is: the center's own, or farther
    * while the camera is on its way in from far out, so that Earth is not
-   * cut off in the middle of a move from L2.
+   * cut off in the middle of a move from L2; and always past the Moon's
+   * orbit (`PAST_THE_MOON_M`).
    */
   const keepFarPlane = () => {
     if (!(camera.frustum instanceof PerspectiveFrustum)) return;
     // A mission that offers no frame center keeps its center's own far
-    // plane and CesiumJS's own ratio, as before frame centers came.
+    // plane and CesiumJS's own ratio, as before frame centers came, but for
+    // reaching past the Moon: from 1 m, the near plane's least, to the
+    // farthest a camera about Earth reaches is still one frustum.
     const limits = limitsInUse ?? EARTH_LIMITS;
-    const far =
+    const cameraM = vector(camera.positionWC);
+    const far = Math.max(
       frameCenter === undefined
         ? limits.farPlaneM
-        : farPlaneFor(limits, vector(camera.positionWC));
+        : farPlaneFor(limits, cameraM),
+      Math.hypot(...cameraM) + PAST_THE_MOON_M,
+    );
     if (camera.frustum.far !== far) camera.frustum.far = far;
     // One frustum from the near plane to the far one. CesiumJS splits a
     // view deeper than its ratio into several frustums and draws the

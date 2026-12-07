@@ -19,6 +19,7 @@
     "models": "node make-vehicle-models.ts",
     "earth-pictures": "node make-earth-pictures.ts",
     "tracked-positions": "node make-tracked-positions.ts",
+    "body-positions": "node make-body-positions.ts",
     "prepare": "svelte-kit sync",
     "generate": "svelte-kit sync",
     "typecheck": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings && tsc --project tsconfig.node.json",

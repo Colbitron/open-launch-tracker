@@ -735,7 +735,7 @@
     "centerMoon": "Moon",
     "centerViewOnMoon": "Center view on the Moon",
     "centerOnMoon": "Center on the Moon",
-    "centerMoonSays": "The Moon, with {{vehicle}}'s path drawn in the frame that turns with the Moon about Earth.",
+    "centerMoonSays": "The Moon, with {{vehicle}}'s path drawn relative to Earth, in a frame that does not turn.",
     "phase": "Phase",
     "position": "Position",
     "altitude": "Altitude",

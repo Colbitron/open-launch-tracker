@@ -13,7 +13,7 @@ Each job does nothing until its switch, an environment variable on the deploymen
 | SpaceX fetch jobs | `SPACEX_FETCHING` | A planner every minute schedules reads of SpaceX's countdown file, mission list, mission details and vehicle tracker, faster in a live window; a watchdog every 5 minutes raises a stall |
 | Launch Library 2 job | `LAUNCH_LIBRARY_2_FETCHING` | Reads upcoming and previous launches within the free tier's hourly limit, with its own stall watch |
 | CelesTrak job | `CELESTRAK_FETCHING` | Twice a day, asks once for a past launch's element sets by its designator, skipping launches whose payloads are unlikely to be public |
-| Horizons job | `HORIZONS_FETCHING` | Once a day, refreshes Roman's Tracked positions from NASA/JPL Horizons while its mission is Active |
+| Horizons job | `HORIZONS_FETCHING` | Once a day, refreshes Roman's Tracked positions from NASA/JPL Horizons while its mission is Active, and the Moon's positions over it when they no longer run 14 days past its path |
 | Generation job | `GENERATION_SCHEDULED` | Every 5 minutes, when its inputs changed, makes records for Upcoming SpaceX missions from what the fetch jobs stored |
 | Scheduled publisher | `PUBLISHER_SCHEDULED` | Publishes every mission's files on live mode's cadence, composing each generated mission's status file from the stores |
 | Sources file | `SOURCES_FILE_PUBLISHING` | Writes `sources.json` for the site's status page when a source's state changes |

@@ -172,7 +172,9 @@ describe("the Horizons job", () => {
     expect(address.searchParams.get("STOP_TIME")).toBe("'2026-11-19 07:24'");
     // No identity field, and the project's User-Agent.
     expect([...address.searchParams.keys()]).not.toContain("EMAIL_ADDR");
-    expect(probe?.headers.get("User-Agent")).toBe("OpenLaunchTracker/0.1");
+    expect(probe?.headers.get("User-Agent")).toBe(
+      "OpenLaunchTracker/0.1 (+https://github.com/Colbitron/open-launch-tracker)",
+    );
     expect(convex.db.all("horizonsTrackedStates")).toHaveLength(0);
     expect(romanDoc()).toMatchObject({
       lastRun: { result: "unchanged" },

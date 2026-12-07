@@ -1,7 +1,9 @@
-// A view center that is a point with a turning frame of its own: the
-// Sun-Earth L2 point, in the Sun-Earth rotating frame, for Roman
-// (docs/spec/3d-view.md, "View centers"); and the Moon, in the Earth-Moon
-// rotating frame, for Artemis I and II, which is one more `FrameCenter`.
+// A view center that is a point with a frame of its own: the Sun-Earth L2
+// point, in the Sun-Earth rotating frame, for Roman (docs/spec/3d-view.md,
+// "View centers"); and the Moon, which the camera follows with the paths
+// drawn relative to Earth, for Artemis I and II, one more `FrameCenter`. And the
+// frame a path far from Earth is drawn in with Earth or a vehicle as the
+// center: Earth-centered, and not turning with Earth (`EARTH_INERTIAL`).
 //
 // Everything here is decided without the 3D engine (docs/adr/0005). A
 // trajectory drawn about such a center is turned into the center's own
@@ -14,12 +16,16 @@
 // experimental, and of an entity tracked with its INERTIAL setting: no
 // entity, clock or date of CesiumJS's takes part.
 //
-// The frames come from the flight-model library: `sunEarthL2Frame` and
-// `earthMoonFrame`, in the inertial frame of the mission's T-zero, which the
-// Earth-fixed frame the globe is drawn in turns away from by Earth's
-// rotation since T-zero. The Moon's comes from its published path
-// (`sampleBody`), which covers the mission's span or most of it: outside
-// it the Moon is placed nowhere.
+// About the Moon the camera follows the Moon, and a path is drawn as in the
+// far Earth and vehicle views: relative to Earth, in a frame that does not
+// turn (`moonCenter`), so that Orion's free return is the figure eight it
+// flew, with the Moon moving along its orbit into its tight end.
+//
+// The frames come from the flight-model library, in the inertial frame of
+// the mission's T-zero, which the Earth-fixed frame the globe is drawn in
+// turns away from by Earth's rotation since T-zero: `sunEarthL2Frame`, and
+// for the Moon its published path (`sampleBody`), which covers the
+// mission's span: outside it the Moon is placed nowhere.
 import {
   bodySpan,
   earthMoonFrame,
@@ -37,6 +43,7 @@ import type {
   Trajectory,
   Vector3,
 } from "@open-launch-tracker/flight-model";
+import { FAR_FROM_EARTH_M } from "#lib/3d-view/camera-pose.js";
 import type { CenterFrame } from "#lib/3d-view/camera-pose.js";
 import type { DrawnLine, LineLabel } from "#lib/3d-view/mission-drawing.js";
 
@@ -52,14 +59,8 @@ export interface InertialFrame {
 /** The kinds of frame center, as `ViewCenter` names them. */
 export type FrameCenterKind = "l2" | "moon";
 
-/**
- * A view center that is a point in a turning frame. Its frame's third axis
- * is the camera's up, and the paths drawn about it lie in that frame.
- */
-export interface FrameCenter {
-  readonly kind: FrameCenterKind;
-  /** The mission's T-zero, as milliseconds since 1970 UTC. */
-  readonly tZeroMs: number;
+/** A frame a trajectory's path is drawn in (`planFramePath`). */
+export interface PathFrame {
   /**
    * The frame at a mission-clock time, in the inertial frame of T-zero. A
    * center placed only over a span, as the Moon is by its published path,
@@ -68,9 +69,73 @@ export interface FrameCenter {
    * rests where its trajectory ends.
    */
   readonly inertialFrameAt: (missionClockSeconds: number) => InertialFrame;
-  /** Whether the center is placed at a mission-clock time: L2 always. */
+  /** Whether the frame is placed at a mission-clock time: L2 always. */
   readonly placedAt: (missionClockSeconds: number) => boolean;
+  /**
+   * How far a drawn line may stray from the library's curve between two
+   * of its vertices, in meters.
+   */
+  readonly toleranceM: number;
+  /**
+   * Whether the paths are drawn about Earth's center rather than the
+   * frame's origin, in the frame's axes, as about the Moon (`moonCenter`).
+   */
+  readonly drawnAboutEarth?: boolean;
 }
+
+/**
+ * The frame a path is drawn in at a mission-clock time: the frame then,
+ * with its origin at Earth's center where the paths are drawn about it
+ * (`drawnAboutEarth`).
+ */
+export function drawingFrameAt(
+  frame: PathFrame,
+  missionClockSeconds: number,
+): InertialFrame {
+  const at = frame.inertialFrameAt(missionClockSeconds);
+  return frame.drawnAboutEarth === true
+    ? { originM: [0, 0, 0], axes: at.axes }
+    : at;
+}
+
+/**
+ * A view center that is a point with a frame of its own. Its frame's third
+ * axis is the camera's up, and the paths drawn about it lie in that frame.
+ */
+export interface FrameCenter extends PathFrame {
+  readonly kind: FrameCenterKind;
+  /** The mission's T-zero, as milliseconds since 1970 UTC. */
+  readonly tZeroMs: number;
+}
+
+/** The inertial frame's own axes. */
+const INERTIAL_AXES: InertialFrame["axes"] = [
+  [1, 0, 0],
+  [0, 1, 0],
+  [0, 0, 1],
+];
+
+/**
+ * How far a drawn line far from Earth may stray from the library's curve
+ * between two of its vertices: 5 m, as near Earth (mission-drawing.ts,
+ * `LINE_TOLERANCE_M`). With a vehicle far out as the center the camera
+ * comes as near as 500 m to it, so its marker is never seen off its line.
+ */
+export const FAR_LINE_TOLERANCE_M = 5;
+
+/**
+ * Earth-centered, and not turning with Earth: the inertial frame of
+ * T-zero itself. A path far from Earth is drawn in it with Earth or a
+ * vehicle as the view center (docs/spec/3d-view.md, "View centers"), so
+ * that Orion's path to the Moon is the loop it flew among the stars, not
+ * a coil wound round the turning Earth, and the Moon, drawn at its own
+ * place, travels along its orbit to meet it.
+ */
+export const EARTH_INERTIAL: PathFrame = {
+  inertialFrameAt: () => ({ originM: [0, 0, 0], axes: INERTIAL_AXES }),
+  placedAt: () => true,
+  toleranceM: FAR_LINE_TOLERANCE_M,
+};
 
 /**
  * The Sun-Earth L2 point, in the Sun-Earth rotating frame: x from Earth
@@ -94,6 +159,7 @@ export function sunEarthL2Center(tZeroMs: number): FrameCenter {
       };
     },
     placedAt: () => true,
+    toleranceM: FRAME_LINE_TOLERANCE_M,
   };
 }
 
@@ -117,14 +183,31 @@ function withinSpan(moon: BodyPath, missionClockSeconds: number): number {
 }
 
 /**
- * The Moon, in the Earth-Moon rotating frame: its origin the Moon's center,
- * x from Earth directly away through the Moon, z toward the pole of the
- * Moon's orbit, y the way the Moon goes round Earth (the library's
- * `earthMoonFrame`), from the Moon's published path. It is placed over
- * that path's span, which for Artemis I and II runs past Orion's end; past
- * it the frame stays as it stood at the path's end.
+ * The Moon, as the camera follows it: its origin the Moon's center, from
+ * the Moon's published path; its axes fixed among the stars, those of the
+ * Earth-Moon line and the Moon's orbit at the middle of the path's span
+ * (the library's `earthMoonFrame` then): z toward the pole of the Moon's
+ * orbit, which is the camera's up, x from Earth through the Moon then. It
+ * is placed over the path's span, which runs a little more than half a
+ * lunar month either side of the mission; past it the frame stays as it
+ * stood at the span's end.
+ *
+ * Paths are drawn about Earth's center in its axes (`drawnAboutEarth`),
+ * as in the far Earth and vehicle views: a free return is the figure eight
+ * it flew among the stars, and the Moon moves along its orbit into its
+ * tight end.
  */
 export function moonCenter(moon: BodyPath, tZeroMs: number): FrameCenter {
+  const { startMissionClockSeconds, endMissionClockSeconds } = bodySpan(moon);
+  const middle = sampleBody(
+    moon,
+    (startMissionClockSeconds + endMissionClockSeconds) / 2,
+  );
+  if (middle === undefined) {
+    throw new RangeError("The Moon's path holds no point.");
+  }
+  const fixed = earthMoonFrame(middle);
+  const axes: InertialFrame["axes"] = [fixed.xAxis, fixed.yAxis, fixed.zAxis];
   return {
     kind: "moon",
     tZeroMs,
@@ -133,15 +216,56 @@ export function moonCenter(moon: BodyPath, tZeroMs: number): FrameCenter {
       if (state === undefined) {
         throw new RangeError("The Moon's path holds no point.");
       }
-      const frame = earthMoonFrame(state);
-      return {
-        originM: frame.originM,
-        axes: [frame.xAxis, frame.yAxis, frame.zAxis],
-      };
+      return { originM: state.positionM, axes };
     },
     placedAt: (missionClockSeconds) =>
       sampleBody(moon, missionClockSeconds) !== undefined,
+    toleranceM: FAR_LINE_TOLERANCE_M,
+    drawnAboutEarth: true,
   };
+}
+
+/** A sidereal month, the Moon's time round Earth among the stars, in seconds. */
+export const SIDEREAL_MONTH_SECONDS = 27.321661 * 86_400;
+/** The time between two points of the Moon's orbit line: an hour. */
+const ORBIT_LINE_STEP_SECONDS = 3600;
+
+/**
+ * The Moon's orbit line about a moment: the Moon's path over one sidereal
+ * month centered on it, in the inertial frame, as the mission-clock hours
+ * it passes through and its positions then. Kept within the path's span,
+ * which runs half a month and a little more either side of the mission, by
+ * sliding the month along it, or shorter where the span is. Over a month
+ * the path all but closes, so it reads as the orbit the Moon moves along.
+ * Between two points an hour apart the line lies within 5 km of the path.
+ * Empty where the path is placed nowhere at the moment.
+ */
+export function moonOrbitLine(
+  moon: BodyPath,
+  missionClockSeconds: number,
+): { firstHour: number; lastHour: number; positionsM: Vector3[] } {
+  const { startMissionClockSeconds: start, endMissionClockSeconds: end } =
+    bodySpan(moon);
+  if (missionClockSeconds < start || missionClockSeconds > end) {
+    return { firstHour: Number.NaN, lastHour: Number.NaN, positionsM: [] };
+  }
+  let from = missionClockSeconds - SIDEREAL_MONTH_SECONDS / 2;
+  let to = missionClockSeconds + SIDEREAL_MONTH_SECONDS / 2;
+  if (from < start) {
+    from = start;
+    to = Math.min(end, start + SIDEREAL_MONTH_SECONDS);
+  } else if (to > end) {
+    to = end;
+    from = Math.max(start, end - SIDEREAL_MONTH_SECONDS);
+  }
+  const firstHour = Math.ceil(from / ORBIT_LINE_STEP_SECONDS);
+  const lastHour = Math.floor(to / ORBIT_LINE_STEP_SECONDS);
+  const positionsM: Vector3[] = [];
+  for (let hour = firstHour; hour <= lastHour; hour += 1) {
+    const state = sampleBody(moon, hour * ORBIT_LINE_STEP_SECONDS);
+    if (state !== undefined) positionsM.push(state.positionM);
+  }
+  return { firstHour, lastHour, positionsM };
 }
 
 /** A vector turned about the z axis, counterclockwise seen from +z. */
@@ -198,36 +322,26 @@ export function fromFrame(
 }
 
 /**
- * How far a drawn line about a frame center may stray from the library's
- * curve between two of its vertices: 1 km. With L2 as the center the
+ * How far a drawn line about L2 may stray from the library's curve
+ * between two of its vertices: 1 km. With L2 as the center the
  * camera comes no nearer than 20,000 km (camera-pose.ts, `L2_LIMITS`),
- * from where a CSS pixel spans about 15 km. With the Moon as the center
- * it comes as near as 5,000 km from the Moon's center (`MOON_LIMITS`),
- * where a CSS pixel on the Moon's near side spans about 2.6 km, so the
- * Moon's paths take a finer tolerance (`MOON_LINE_TOLERANCE_M`).
+ * from where a CSS pixel spans about 15 km.
  */
 export const FRAME_LINE_TOLERANCE_M = 1000;
 
-/**
- * How far a drawn line about the Moon may stray from the library's curve:
- * 100 m, under a CSS pixel from the nearest the camera comes to the Moon,
- * so that Orion's path at its closest approach, 130 km up on Artemis I,
- * lies where its marker does.
- */
-export const MOON_LINE_TOLERANCE_M = 100;
 /** How many times a span between two points may be halved: into 1024 parts. */
 const MOST_HALVINGS = 10;
 /** The most vertices in one line, as for the lines about Earth. */
 const MOST_VERTICES = 1024;
 
-/** Where a trajectory is at a mission-clock time, in a center's frame then. */
+/** Where a trajectory is drawn at a mission-clock time, in a frame. */
 function inCenterFrame(
   trajectory: Trajectory,
-  center: FrameCenter,
+  frame: PathFrame,
   missionClockSeconds: number,
 ): { positionM: Vector3; label: PositionLabel } | undefined {
   // Nothing is drawn about a center where it is placed nowhere.
-  if (!center.placedAt(missionClockSeconds)) return undefined;
+  if (!frame.placedAt(missionClockSeconds)) return undefined;
   const sample = sampleTrajectory(trajectory, missionClockSeconds);
   if (sample === undefined) return undefined;
   const { positionM } = inertialFromEarthFixed(
@@ -235,7 +349,7 @@ function inCenterFrame(
     missionClockSeconds,
   );
   return {
-    positionM: inFrame(center.inertialFrameAt(missionClockSeconds), positionM),
+    positionM: inFrame(drawingFrameAt(frame, missionClockSeconds), positionM),
     label: sample.label,
   };
 }
@@ -249,25 +363,24 @@ function sameLineLabel(a: LineLabel, b: LineLabel): boolean {
 }
 
 /**
- * A trajectory's path about a frame center: lines whose vertices are its
- * positions in the center's frame, each at its own mission-clock time, in
- * meters, so that drawn under the frame's transform at any moment they lie
- * where the vehicle was relative to the center when it was there.
+ * A trajectory's path in a frame: lines whose vertices are its positions
+ * in the frame, each at its own mission-clock time, in meters, so that
+ * drawn under the frame's transform at any moment they lie where the
+ * vehicle was relative to where they are drawn about (`drawingFrameAt`)
+ * when it was there.
  *
  * Vertices are every point of every phase and, between two, as many times
- * in between as keep the straight line from vertex to vertex within
- * `FRAME_LINE_TOLERANCE_M` of the curve, measured at each part's middle and
+ * in between as keep the straight line from vertex to vertex within the
+ * frame's tolerance of the curve, measured at each part's middle and
  * quarters, as the lines about Earth are (mission-drawing.ts). A new line
  * starts where the label changes and at `MOST_VERTICES`. `vehicleIndex` is
- * the vehicle's place among the drawing's vehicles.
+ * the vehicle's place among the vehicles drawn in the frame.
  */
 export function planFramePath(
   trajectory: Trajectory,
-  center: FrameCenter,
+  center: PathFrame,
   vehicleIndex: number,
-  toleranceM = center.kind === "moon"
-    ? MOON_LINE_TOLERANCE_M
-    : FRAME_LINE_TOLERANCE_M,
+  toleranceM = center.toleranceM,
 ): DrawnLine[] {
   const times = [
     ...new Set(
@@ -384,6 +497,39 @@ function drawnLine(
     lengthM,
     startAlongM,
     vehicles: [vehicleIndex],
+  };
+}
+
+/**
+ * The paths of a mission's vehicles that go far from Earth
+ * (`FAR_FROM_EARTH_M`) at any point, drawn whole in the frame that does
+ * not turn with Earth (`EARTH_INERTIAL`): each line names its vehicle by
+ * its index in the `vehicleIds` returned, which keep the order given.
+ */
+export function planFarPaths(
+  trajectories: readonly Trajectory[],
+  vehicleIds: readonly string[],
+): { vehicleIds: string[]; lines: DrawnLine[] } {
+  const far = vehicleIds.filter((vehicleId) =>
+    trajectories.some(
+      (trajectory) =>
+        trajectory.vehicleId === vehicleId &&
+        trajectory.phases.some(({ points }) =>
+          points.some(
+            ({ positionM }) => Math.hypot(...positionM) > FAR_FROM_EARTH_M,
+          ),
+        ),
+    ),
+  );
+  return {
+    vehicleIds: far,
+    lines: far.flatMap((vehicleId, index) =>
+      trajectories
+        .filter((trajectory) => trajectory.vehicleId === vehicleId)
+        .flatMap((trajectory) =>
+          planFramePath(trajectory, EARTH_INERTIAL, index),
+        ),
+    ),
   };
 }
 

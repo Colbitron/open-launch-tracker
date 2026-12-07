@@ -20,17 +20,25 @@
  *    published states with the code that writes the data folder's file
  *    (`trackedPositionsFromTables`), checked by building the mission's
  *    files with them (`publishMission`), and stored with their digest.
+ * 5. Then the Moon: only if its table in use, the data folder's or the
+ *    one the job stored, whichever was fetched later, ends less than 14
+ *    days after the path in use (`moonWanted`), one more request for the
+ *    Moon's table to 30 days past that, made into the Moon's positions as
+ *    the data folder's file is, checked the same way, and stored with
+ *    their digest.
  *
  * Any answer but a table that reads stops the source, with an urgent
  * alert, and keeps the last good positions; a request that gets no answer
  * at all raises an alert for the digest and is tried again at the next run.
  */
 import {
+  bodyPositionsFromTable,
   FIRST_REVISIONS,
   lifecycleStateAt,
   PUBLISHED_EPHEMERIS_TOLERANCE_M,
   publishMission,
   trackedPositionsFromTables,
+  type BodyPositions,
   type HorizonsVectorTable,
   type LifecycleOverride,
   type TrackedPositions,
@@ -39,9 +47,13 @@ import { v } from "convex/values";
 import { readHorizonsFetchSettings } from "../src/horizons/fetch-settings";
 import {
   afterProbe,
+  decodeStates,
   encodeStates,
   headerKey,
+  moonText,
+  moonWanted,
   readAnswer,
+  readMoonAnswer,
   solutionInUse,
   trackedText,
   type AnswerRead,
@@ -55,6 +67,9 @@ import {
   MAX_ANSWER_BYTES,
   MAX_REQUESTS_PER_RUN,
   MIN_REQUEST_INTERVAL_MS,
+  MOON_STEP_MS,
+  moonSpan,
+  moonTablePath,
   probePath,
   REQUEST_TIMEOUT_MS,
   ROMAN,
@@ -64,6 +79,7 @@ import {
 } from "../src/horizons/requests";
 import {
   fromDataFolder,
+  moonOfDataFolder,
   trackedSolutionOfDataFolder,
 } from "../src/publisher/data-folder";
 import { internal } from "./_generated/api";
@@ -83,6 +99,7 @@ type JobResult =
       requests: number;
       stopped: boolean;
       stored: boolean;
+      moonStored: boolean;
       publishAsked: boolean;
       summary: string;
     };
@@ -182,10 +199,11 @@ async function runJob(ctx: ActionCtx): Promise<JobResult> {
   /** The run, once it holds the lease. */
   const held = async (): Promise<JobResult> => {
     /** One request, through the gate, read; or why it was not made. */
-    const ask = async (
+    const askWith = async <Read extends { kind: string }>(
       name: RequestName,
       path: string,
-    ): Promise<AnswerRead | { kind: "gate"; reason: string }> => {
+      readWith: (received: Received, answeredAt: number) => Read,
+    ): Promise<Read | { kind: "gate"; reason: string }> => {
       if (answered.length >= MAX_REQUESTS_PER_RUN) {
         throw new Error(
           `A run makes at most ${String(MAX_REQUESTS_PER_RUN)} requests.`,
@@ -235,12 +253,17 @@ async function runJob(ctx: ActionCtx): Promise<JobResult> {
         error: false,
       };
       answered.push(entry);
-      const read = readAnswer(mission, name, received, lastAnsweredAt);
+      const read = readWith(received, lastAnsweredAt);
       entry.error = read.kind === "stop";
       if (read.kind === "read")
         fetched.push({ request: name, at: lastAnsweredAt });
       return read;
     };
+    /** One request about the payload, read as `readAnswer` reads it. */
+    const ask = (name: RequestName, path: string) =>
+      askWith(name, path, (received, answeredAt) =>
+        readAnswer(mission, name, received, answeredAt),
+      );
 
     const finish = async (
       result: RunResult,
@@ -248,12 +271,14 @@ async function runJob(ctx: ActionCtx): Promise<JobResult> {
       extra: {
         stop?: Stop;
         digest?: { kind: "failing" | "unusable"; message: string };
-        store?: Awaited<ReturnType<typeof storeOf>>;
+        store?: Awaited<ReturnType<typeof storeOf>> | undefined;
+        moon?: Awaited<ReturnType<typeof moonStoreOf>> | undefined;
       } = {},
     ): Promise<JobResult> => {
       let recorded: {
         stopped: boolean;
         stored: boolean;
+        moonStored: boolean;
         publishAsked: boolean;
       };
       finishing.started = true;
@@ -264,7 +289,19 @@ async function runJob(ctx: ActionCtx): Promise<JobResult> {
           result,
           summary,
           answered,
-          ...extra,
+          // Only what the record takes: the payload's positions made in
+          // the run are for the Moon's check, not for storing.
+          ...(extra.stop === undefined ? {} : { stop: extra.stop }),
+          ...(extra.digest === undefined ? {} : { digest: extra.digest }),
+          ...(extra.store === undefined
+            ? {}
+            : {
+                store: {
+                  stored: extra.store.stored,
+                  states: extra.store.states,
+                },
+              }),
+          ...(extra.moon === undefined ? {} : { moon: extra.moon }),
         });
       } catch (error) {
         await ctx.runMutation(internal.horizonsRecords.recordFailure, {
@@ -282,24 +319,32 @@ async function runJob(ctx: ActionCtx): Promise<JobResult> {
       };
     };
 
-    /** A request that did not give a table: the run ends, as `readAnswer` says. */
+    /**
+     * A request that did not give a table: the run ends, as `readAnswer`
+     * says, keeping what it made before: the payload's positions, where
+     * only the Moon's table failed.
+     */
     const notRead = (
       read:
         | Exclude<AnswerRead, { kind: "read" }>
         | { kind: "gate"; reason: string },
+      store: Awaited<ReturnType<typeof storeOf>> | undefined,
     ) =>
       read.kind === "stop"
-        ? finish("stopped", read.stop.message, { stop: read.stop })
+        ? finish("stopped", read.stop.message, { stop: read.stop, store })
         : read.kind === "noAnswer"
           ? finish("noAnswer", read.message, {
               digest: { kind: "failing", message: read.message },
+              store,
             })
-          : finish("notStored", `Nothing more was asked: ${read.reason}`);
+          : finish("notStored", `Nothing more was asked: ${read.reason}`, {
+              store,
+            });
 
     // The first request, for its header.
     const nowMs = Date.now();
     const probe = await ask("probe", probePath(mission, nowMs));
-    if (probe.kind !== "read") return await notRead(probe);
+    if (probe.kind !== "read") return await notRead(probe, undefined);
     const inUse = solutionInUse(
       {
         headerKey: headerKey(dataFile.header),
@@ -311,45 +356,135 @@ async function runJob(ctx: ActionCtx): Promise<JobResult> {
         : { ...gate.stored, headerKey: headerKey(gate.stored) },
     );
     const decision = afterProbe(inUse.solution, probe.header, nowMs);
-    if (!decision.fetch) return await finish("unchanged", decision.why);
 
-    // The tables, each with the first request's header.
-    const tables: HorizonsVectorTable[] = [];
-    for (const { name, path } of tablePaths(mission, nowMs)) {
-      const read = await ask(name, path);
-      if (read.kind !== "read") return await notRead(read);
-      if (headerKey(read.header) !== headerKey(probe.header)) {
-        const message = `Horizons' ${name} table has another header than the first request's, so the solution changed during the run; nothing was stored, and the next run asks again.`;
-        return await finish("notStored", message, {
-          digest: { kind: "unusable", message },
-        });
+    /** The path in use after the payload's part of the run, and what it stored. */
+    let made: Awaited<ReturnType<typeof storeOf>> | undefined;
+    let result: RunResult = "unchanged";
+    let summary = decision.why;
+    if (decision.fetch) {
+      // The tables, each with the first request's header.
+      const tables: HorizonsVectorTable[] = [];
+      for (const { name, path } of tablePaths(mission, nowMs)) {
+        const read = await ask(name, path);
+        if (read.kind !== "read") return await notRead(read, undefined);
+        if (headerKey(read.header) !== headerKey(probe.header)) {
+          const message = `Horizons' ${name} table has another header than the first request's, so the solution changed during the run; nothing was stored, and the next run asks again.`;
+          return await finish("notStored", message, {
+            digest: { kind: "unusable", message },
+          });
+        }
+        tables.push(read.table);
       }
-      tables.push(read.table);
+
+      // The published states, and the mission's files built with them.
+      try {
+        made = await storeOf({
+          mission,
+          tables,
+          header: probe.header,
+          fromFile: dataFile.positions,
+          lifecycleOverride: active.lifecycleOverride,
+          fetched,
+          requestCount: answered.length,
+        });
+      } catch (error) {
+        const stop: Stop = {
+          kind: "stoppedOnAnswer",
+          message: `Horizons' tables of target ${mission.targetId} (${missionId}) read, but do not make positions the publisher can publish: ${messageOf(error).slice(0, 400)} The last good positions are kept, and fetching from Horizons has stopped until the maintainer clears the stop.`,
+        };
+        return await finish("stopped", stop.message, { stop });
+      }
+      result = "changed";
+      summary = `${decision.why} Stored ${String(made.stored.stateCount)} states to ${new Date(made.stored.endMs).toISOString()}, last measured ${new Date(made.stored.lastMeasurementMs).toISOString().slice(0, 10)}.`;
     }
 
-    // The published states, and the mission's files built with them.
-    let made: Awaited<ReturnType<typeof storeOf>>;
+    // The Moon, to 14 days past the path in use now.
+    const pathEndMs = made?.stored.endMs ?? inUse.solution.endMs;
+    const moonFile = moonOfDataFolder(missionId);
+    if (moonFile === null) {
+      return await finish(result, summary, { store: made });
+    }
+    const moonInUse =
+      gate.moon !== null && gate.moon.fetchedAtMs > moonFile.fetchedAtMs
+        ? gate.moon
+        : moonFile;
+    const wanted = moonWanted(pathEndMs, moonInUse.endMs);
+    if (!wanted.wanted) {
+      return await finish(
+        result,
+        `${summary} The Moon's positions in use run to ${new Date(moonInUse.endMs).toISOString()}, far enough.`,
+        { store: made },
+      );
+    }
+    // What a failure of the Moon's part leaves of the payload's: its new
+    // positions, where this run stored them, are kept, since the Moon in
+    // use still covers the path for some days and the failure is told.
+    const payloadKept =
+      made === undefined
+        ? ""
+        : ` ${missionId}'s new positions, fetched earlier in this run, were stored.`;
+    const moonFailed = (
+      read:
+        | Exclude<AnswerRead, { kind: "read" }>
+        | { kind: "gate"; reason: string },
+    ) => {
+      if (read.kind === "stop") {
+        const stop = {
+          ...read.stop,
+          message: `${read.stop.message}${payloadKept}`,
+        };
+        return finish("stopped", stop.message, { stop, store: made });
+      }
+      if (read.kind === "noAnswer") {
+        const message = `${read.message}${payloadKept}`;
+        return finish("noAnswer", message, {
+          digest: { kind: "failing", message },
+          store: made,
+        });
+      }
+      return finish(
+        result,
+        `${summary} The Moon's table was not asked for: ${read.reason} The next run asks again.`,
+        { store: made },
+      );
+    };
+    const tZeroMs = moonFile.positions.orientationAtTZero.instantMs;
+    const span = moonSpan(tZeroMs, wanted.untilMs);
+    const moonRead = await askWith(
+      "moon",
+      moonTablePath(span),
+      (received, at) =>
+        readMoonAnswer(mission, received, at, {
+          ...span,
+          stepMs: MOON_STEP_MS,
+        }),
+    );
+    if (moonRead.kind !== "read") return await moonFailed(moonRead);
+    let moon: Awaited<ReturnType<typeof moonStoreOf>>;
     try {
-      made = await storeOf({
+      moon = await moonStoreOf({
         mission,
-        tables,
-        header: probe.header,
-        fromFile: dataFile.positions,
+        table: moonRead.table,
+        fromFile: moonFile.positions,
+        // The payload's positions the publisher will build with: those
+        // stored in this run, else the solution in use.
+        tracked:
+          made?.positions ??
+          (await trackedInUse(ctx, inUse, dataFile.positions)),
         lifecycleOverride: active.lifecycleOverride,
-        fetched,
-        requestCount: answered.length,
+        fetchedAtMs: lastAnsweredAt,
       });
     } catch (error) {
       const stop: Stop = {
         kind: "stoppedOnAnswer",
-        message: `Horizons' tables of target ${mission.targetId} (${missionId}) read, but do not make positions the publisher can publish: ${messageOf(error).slice(0, 400)} The last good positions are kept, and fetching from Horizons has stopped until the maintainer clears the stop.`,
+        message: `Horizons' table of the Moon over ${missionId} read, but does not make positions the publisher can publish: ${messageOf(error).slice(0, 400)} The Moon's last good positions are kept, and fetching from Horizons has stopped until the maintainer clears the stop.${payloadKept}`,
       };
-      return await finish("stopped", stop.message, { stop });
+      return await finish("stopped", stop.message, { stop, store: made });
     }
     return await finish(
-      "changed",
-      `${decision.why} Stored ${String(made.stored.stateCount)} states to ${new Date(made.stored.endMs).toISOString()}, last measured ${new Date(made.stored.lastMeasurementMs).toISOString().slice(0, 10)}.`,
-      { store: made },
+      result,
+      `${summary} Stored the Moon's positions, ${String(moon.stored.stateCount)} states to ${new Date(moon.stored.endMs).toISOString()}.`,
+      { store: made, moon },
     );
   };
 
@@ -438,6 +573,7 @@ async function storeOf({
     { publishedAtMs: nowMs, revisions: FIRST_REVISIONS },
   );
   return {
+    positions: tracked,
     stored: {
       digest: await sha256Hex(encoder.encode(text)),
       ...header,
@@ -455,6 +591,105 @@ async function storeOf({
   };
 }
 
+/**
+ * The payload's positions in use where the run stored none: the job's
+ * stored solution where it is the one in use, with the file's mission,
+ * payload and Earth orientation, as the publisher builds it; otherwise
+ * the data folder's file's.
+ */
+async function trackedInUse(
+  ctx: ActionCtx,
+  inUse:
+    | { from: "dataFile" }
+    | {
+        from: "stored";
+        solution: { digest: string; lastMeasurementMs: number };
+      },
+  fromFile: TrackedPositions,
+): Promise<TrackedPositions> {
+  if (inUse.from === "dataFile") return fromFile;
+  const { digest, lastMeasurementMs } = inUse.solution;
+  const bytes = await ctx.runQuery(internal.horizonsRecords.storedStates, {
+    missionId: fromFile.missionId,
+    digest,
+  });
+  if (bytes === null) {
+    throw new Error(
+      `the stored states of ${fromFile.missionId}, digest ${digest}, are missing`,
+    );
+  }
+  return {
+    missionId: fromFile.missionId,
+    vehicleId: fromFile.vehicleId,
+    orientationAtTZero: fromFile.orientationAtTZero,
+    lastMeasurementMs,
+    states: decodeStates(bytes),
+  };
+}
+
+/**
+ * The Moon's positions to store: every state of the table, as the data
+ * folder's file holds them, with the file's mission and Earth orientation
+ * at T-zero; checked by building the mission's files with them, and with
+ * the payload's positions the publisher will use with them, as it would,
+ * which throws what the library refuses.
+ */
+async function moonStoreOf({
+  mission,
+  table,
+  fromFile,
+  tracked,
+  lifecycleOverride,
+  fetchedAtMs,
+}: {
+  mission: RefreshedMission;
+  table: HorizonsVectorTable;
+  fromFile: BodyPositions;
+  tracked: TrackedPositions;
+  lifecycleOverride: LifecycleOverride | undefined;
+  fetchedAtMs: number;
+}) {
+  const nowMs = Date.now();
+  const positions = bodyPositionsFromTable(table, {
+    missionId: fromFile.missionId,
+    bodyId: fromFile.bodyId,
+    orientationAtTZero: fromFile.orientationAtTZero,
+    tZeroMs: fromFile.orientationAtTZero.instantMs,
+  });
+  const text = moonText(positions.states);
+  const read = fromDataFolder(
+    mission.missionId,
+    { text: "", positions: () => tracked },
+    { text, positions: () => positions },
+  );
+  if (read === null)
+    throw new Error(`data/missions/ has no record of ${mission.missionId}.`);
+  publishMission(
+    {
+      ...read.input,
+      ...(lifecycleOverride === undefined ? {} : { lifecycleOverride }),
+    },
+    { publishedAtMs: nowMs, revisions: FIRST_REVISIONS },
+  );
+  const first = positions.states[0];
+  const last = positions.states.at(-1);
+  if (first === undefined || last === undefined) {
+    throw new Error("The Moon's table gives no state.");
+  }
+  return {
+    stored: {
+      digest: await sha256Hex(encoder.encode(text)),
+      firstStateMs: first.instantMs,
+      endMs: last.instantMs,
+      stateCount: positions.states.length,
+      fetchedAtMs,
+      storedAt: nowMs,
+      statesId: null,
+    },
+    states: encodeStates(positions.states),
+  };
+}
+
 export const refreshTrackedPositions = internalAction({
   args: {},
   returns: v.union(
@@ -465,6 +700,7 @@ export const refreshTrackedPositions = internalAction({
       requests: v.number(),
       stopped: v.boolean(),
       stored: v.boolean(),
+      moonStored: v.boolean(),
       publishAsked: v.boolean(),
       summary: v.string(),
     }),

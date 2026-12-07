@@ -15,6 +15,7 @@
 import {
   bodyPositionsFromTable,
   earthOrientationFromMoonVectors,
+  horizonsApiVersionProblem,
   HORIZONS_BODY_IDS,
   parseHorizonsVectors,
   readBodyPositions,
@@ -276,7 +277,8 @@ const vector = (v: readonly number[]) => [...v];
 
 /**
  * What is wrong with an answer to one of a request's addresses, or
- * `undefined` where it is what was asked: a table of the Moon (301), from
+ * `undefined` where it is what was asked: of an API version the project
+ * reads (`horizonsApiVersionProblem`), and a table of the Moon (301), from
  * Earth's center with a state at every six-hour step of the span and no
  * other, or, for a read at T-zero, from the point asked with one state, at
  * T-zero. A state missing from the grid would be filled by interpolating
@@ -289,6 +291,10 @@ export function answerProblem(
   address: string,
   text: string,
 ): string | undefined {
+  const versionProblem = horizonsApiVersionProblem(text);
+  if (versionProblem !== undefined) {
+    return `${versionProblem}, for ${address}`;
+  }
   let read: ReturnType<typeof parseHorizonsVectors>;
   try {
     read = parseHorizonsVectors(text);

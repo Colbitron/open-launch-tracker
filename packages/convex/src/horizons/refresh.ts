@@ -19,6 +19,7 @@
  */
 import {
   HorizonsResponseError,
+  horizonsApiVersionProblem,
   lastMeasurementMsOf,
   parseHorizonsVectors,
   type HorizonsState,
@@ -114,7 +115,8 @@ type TableRead =
  * (`parseHorizonsVectors` refuses it, with the text's first lines), so a
  * refused 200 stops the source as any other answer but a table does: a
  * status that is not 200, a redirect, a rate limit, a 503, a body too
- * large or not UTF-8. Nothing is asked again in the run.
+ * large or not UTF-8, or of an API version the project does not read
+ * (`horizonsApiVersionProblem`). Nothing is asked again in the run.
  */
 function readTable(
   what: string,
@@ -163,6 +165,11 @@ function readTable(
   if (received.text === null) {
     return stop("the answer is not UTF-8 text.");
   }
+  // JPL asks every client to check the API's version (the flight-model
+  // library's horizons/api-version.ts): another, or none, is refused
+  // before the text is read.
+  const versionProblem = horizonsApiVersionProblem(received.text);
+  if (versionProblem !== undefined) return stop(`${versionProblem}.`);
   let table: HorizonsVectorTable;
   try {
     table = parseHorizonsVectors(received.text);

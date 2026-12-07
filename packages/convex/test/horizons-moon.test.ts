@@ -220,6 +220,30 @@ test.each([
     says: "every 6 hours",
   },
   {
+    case: "another API version",
+    answer: text(
+      recordedMoonTable(MOON_START_MS, MOON_STOP_MS).replace(
+        "API VERSION: 1.2",
+        "API VERSION: 1.3",
+      ),
+    ),
+    result: "stopped",
+    stops: 1,
+    says: "API version 1.3",
+  },
+  {
+    case: "no API version",
+    answer: text(
+      recordedMoonTable(MOON_START_MS, MOON_STOP_MS).replace(
+        "API VERSION: 1.2\n",
+        "",
+      ),
+    ),
+    result: "stopped",
+    stops: 1,
+    says: "no API version",
+  },
+  {
     case: "HTTP 503",
     answer: () => new Response("Service Unavailable", { status: 503 }),
     result: "stopped",

@@ -41,6 +41,11 @@ export type {
   HorizonsVectorTable,
 } from "./horizons/parse-vectors";
 export {
+  HORIZONS_API_VERSIONS,
+  horizonsApiVersion,
+  horizonsApiVersionProblem,
+} from "./horizons/api-version";
+export {
   HorizonsResponseError,
   parseHorizonsVectors,
 } from "./horizons/parse-vectors";

@@ -6,7 +6,8 @@
  * A try is recorded before anything it gave is stored, in two steps:
  *
  * 1. `recordAttempt` applies the outcome: alerts, back-off, and a stop for
- *    a block or a rate-limit answer. A refusal counts in whatever order
+ *    a block or a rate-limit answer (unless the source counts its
+ *    rate-limit answers in a row, `countRateLimits`). A refusal counts in whatever order
  *    answers arrive. Any other outcome counts only if no newer try has
  *    been recorded. For an answer with content to store, it leaves the
  *    store pending: the content is not yet the stored content.
@@ -92,6 +93,11 @@ export interface Attempt {
   recordFailure: string | null;
   subject: string;
   sourceStopped: boolean;
+  /**
+   * Whether the source counts its rate-limit answers in a row instead of
+   * stopping on the first (`afterSourceTry`), as Launch Library 2 does.
+   */
+  countRateLimits?: boolean;
 }
 
 export interface AttemptEffects {
@@ -126,6 +132,7 @@ export function recordAttempt(
       answeredAt,
       attempt.subject,
       attempt.sourceStopped,
+      attempt.countRateLimits,
     );
     state.alertState = after.state;
     alerts.push(...after.alerts);

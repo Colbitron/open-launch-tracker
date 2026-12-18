@@ -3,7 +3,9 @@
  * and after it, in the manner of the SpaceX jobs' spacexRecords.ts, with
  * the same rules for recording a try and storing what it gave
  * (src/attempts.ts) and the same alerts, stops and soft-block count
- * (src/source-state.ts), for Launch Library 2 as a source of its own:
+ * (src/source-state.ts), for Launch Library 2 as a source of its own,
+ * except that a rate-limit answer stops it only as the third in a row
+ * across its queries (`COUNT_RATE_LIMITS`):
  *
  * 1. `beforeFetch` is the gate: the source's stop, the query's not-before
  *    time, and the hourly limit. It records the request before it is made,
@@ -62,6 +64,13 @@ import { noteSourceAfterTry } from "./sourcesNotes";
 import { shapeOfTry } from "../src/sources-file/rules";
 
 const SOURCE = "launchLibrary2";
+/**
+ * A rate-limit answer stops the source only as the third in a row across
+ * its queries, with no successful read between them; until then the
+ * planner asks the query again at its next run, once the answer's
+ * Retry-After has passed (src/launch-library-2/cadence.ts).
+ */
+const COUNT_RATE_LIMITS = true;
 const nullableString = v.union(v.string(), v.null());
 
 /** How each query is named in alerts. */
@@ -250,9 +259,9 @@ const softBlockSubject = (query: LaunchLibrary2Query) => ({
 
 /**
  * The fallback when a try could not be recorded at all, as for SpaceX
- * (`spacexRecords:recordRefusal`): a block or a rate-limit answer stops the
- * source and alerts, a soft block counts towards the source's soft blocks
- * in a row, and a successful read is noted, all from the outcome alone.
+ * (`spacexRecords:recordRefusal`): a block stops the source and alerts, a
+ * soft block or a rate-limit answer counts towards the source's in a row,
+ * and a successful read is noted, all from the outcome alone.
  */
 export const recordRefusal = internalMutation({
   args: {
@@ -269,7 +278,7 @@ export const recordRefusal = internalMutation({
       });
       return { stopped: false };
     }
-    const softBlocked = await countSoftBlock(
+    const countStopped = await countSoftBlock(
       ctx,
       SOURCE,
       softBlockSubject(query),
@@ -277,6 +286,7 @@ export const recordRefusal = internalMutation({
       triedAt,
       at,
       () => newestReadAt(ctx),
+      COUNT_RATE_LIMITS,
     );
     if (!isRefusal(outcome) && !isSoftBlock(outcome)) {
       return { stopped: false };
@@ -288,7 +298,7 @@ export const recordRefusal = internalMutation({
       consecutiveBadTries: backoff.badTries,
       notBefore: laterNotBefore(state.notBefore, backoff.notBefore, outcome),
     });
-    if (!isRefusal(outcome)) return { stopped: softBlocked };
+    if (outcome.kind !== "blocked") return { stopped: countStopped };
     if (isStopped(await currentStop(ctx, SOURCE))) return { stopped: false };
     const message = `${subjectOf(query)}: ${describeOutcome(outcome)}. Fetching from this source has stopped until the maintainer clears the stop. The try itself could not be recorded.`;
     await ctx.db.insert("sourceStops", {
@@ -304,7 +314,7 @@ export const recordRefusal = internalMutation({
         {
           op: "raise",
           key: `refusal:${outcome.kind}`,
-          kind: outcome.kind === "blocked" ? "blocked" : "rateLimited",
+          kind: "blocked",
           message,
         },
       ],
@@ -331,6 +341,7 @@ export const recordAttempt = internalMutation({
       recordFailure: attempt.recordFailure,
       subject: subjectOf(query),
       sourceStopped: isStopped(await currentStop(ctx, SOURCE)),
+      countRateLimits: COUNT_RATE_LIMITS,
     });
     // Only the latest answer is kept, so one requested before a try
     // already recorded does not replace it.
@@ -363,6 +374,7 @@ export const recordAttempt = internalMutation({
       triedAt,
       answeredAt,
       () => newestReadAt(ctx),
+      COUNT_RATE_LIMITS,
     );
     await noteSourceAfterTry(ctx, "launch-library-2", state, effects.state, {
       shapeChanged: effects.stale ? undefined : shapeOfTry(answer.outcome.kind),

@@ -8,11 +8,13 @@
  * missions and twice an hour inside a live window. After a launch (below,
  * `HOURLY_AFTER_T_ZERO_MS`): twice an hour until the launch's status is
  * final, hourly from 3 hours after T-zero, and no longer after 24 hours.
+ * A query whose last answer was a rate limit is asked again at the
+ * planner's next run, once its Retry-After has passed, whatever the cadence.
  *
  * Pure: the planner (convex/launchLibrary2Schedule.ts) and the job's gate
  * (convex/launchLibrary2Records.ts) store and apply what these return.
  */
-import { effectiveNotBefore } from "../source-state";
+import { effectiveNotBefore, type TryOutcomeKind } from "../source-state";
 import { LIVE_WINDOW_BEFORE_T_ZERO_MS } from "../spacex/cadence";
 import { LAUNCH_LIBRARY_2_QUERIES, type LaunchLibrary2Query } from "./requests";
 
@@ -257,6 +259,8 @@ export interface QueryCadence {
   lastScheduledAt: number | null;
   /** No request before this, as a `Retry-After` asked; `null` if none. */
   notBefore: number | null;
+  /** What its newest recorded try gave, or `null` if none. */
+  lastOutcome?: { kind: TryOutcomeKind } | null;
 }
 
 /**
@@ -267,7 +271,10 @@ export interface QueryCadence {
  * not-before time, and only as many as the hourly limit leaves, upcoming
  * launches first. They are `REQUEST_SPACING_MS` apart. A query never
  * scheduled, or last scheduled in the future, which only a clock that
- * jumped back leaves, is due at once.
+ * jumped back leaves, is due at once; so is one whose last answer was a
+ * rate limit, as waiting for its next slot, up to 12 hours, can let the
+ * last good read age out. The third rate-limit answer in a row stops the
+ * source (launchLibrary2Records.ts), so these retries are few.
  */
 export function planLaunchLibrary2Fetches(input: {
   nowMs: number;
@@ -284,10 +291,11 @@ export function planLaunchLibrary2Fetches(input: {
     MAX_REQUESTS_PER_HOUR - requestsInLastHour(input.requestTimes, nowMs),
   );
   const due = LAUNCH_LIBRARY_2_QUERIES.filter((query) => {
-    const { lastScheduledAt, notBefore } = input.queries[query];
+    const { lastScheduledAt, notBefore, lastOutcome } = input.queries[query];
     const until = effectiveNotBefore(notBefore, nowMs);
     if (until !== null && nowMs < until) return false;
     if (lastScheduledAt === null || lastScheduledAt > nowMs) return true;
+    if (lastOutcome?.kind === "rateLimited") return true;
     return anchor !== null
       ? dueAtLiveSlot(anchor, lastScheduledAt, nowMs)
       : nowMs - lastScheduledAt >= intervalMs - SLACK_MS;

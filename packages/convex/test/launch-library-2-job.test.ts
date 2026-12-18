@@ -244,7 +244,7 @@ describe("the Launch Library 2 job", () => {
     }
   });
 
-  test("three soft blocks across its queries, or a 429, stop Launch Library 2 alone, as they stop SpaceX, until the maintainer clears the stop", async () => {
+  test("three soft blocks across its queries stop Launch Library 2 alone, as they stop SpaceX, until the maintainer clears the stop", async () => {
     const html = "<!doctype html><html><body>One moment, please</body></html>";
     answers.push({ status: 200, body: html });
     expect(await fetchQuery("upcoming")).toMatchObject({ outcome: "unusable" });
@@ -275,35 +275,93 @@ describe("the Launch Library 2 job", () => {
     expect(await plan()).toMatchObject({ planned: false });
     expect(requests).toHaveLength(made);
 
-    // Cleared by the maintainer, then a 429: stopped again, with one alert
-    // whose email names the source and the commands for it.
+    // Cleared by the maintainer: it fetches again.
     advance(SECOND);
     await convex.mutation(internal.sourceStops.clear, {
       source: "launchLibrary2",
     });
-    advance(HOUR);
-    answers.push({ status: 429, body: "", headers: { "Retry-After": "120" } });
-    expect(await fetchQuery("previous")).toMatchObject({
-      outcome: "rateLimited",
-    });
-    expect(stops().map((stop) => stop.source)).toEqual(["launchLibrary2"]);
-    const rateLimited = convex.db
-      .all("alerts")
-      .filter((alert) => alert.kind === "rateLimited");
-    expect(rateLimited).toMatchObject([
-      { source: "launchLibrary2", file: "previous" },
-    ]);
-    const email = alertEmailContent(
-      rateLimited[0] as unknown as Parameters<typeof alertEmailContent>[0],
-      null,
-    );
-    expect(email.subject).toBe(
-      "[Open Launch Tracker] Launch Library 2 previous SpaceX launches: rate-limited by Launch Library 2",
-    );
-    expect(email.text).toContain(
-      `pnpm exec convex run sourceStops:clear '{"source": "launchLibrary2"}'`,
-    );
+    answers.push(ok(flight15Page));
+    expect(await fetchQuery("previous")).toMatchObject({ fetched: true });
   });
+
+  // A single 429 stopped production's Launch Library 2 twice, and the
+  // T-zero it alone gives aged out before the stop was cleared by hand.
+  test.each([
+    { name: "one 429", tries: [["upcoming", 429]], stops: false },
+    {
+      name: "two 429s across its queries",
+      tries: [
+        ["upcoming", 429],
+        ["previous", 429],
+      ],
+      stops: false,
+    },
+    {
+      name: "a third 429 in a row",
+      tries: [
+        ["upcoming", 429],
+        ["previous", 429],
+        ["upcoming", 429],
+      ],
+      stops: true,
+    },
+    {
+      name: "429s with a successful read between them",
+      tries: [
+        ["upcoming", 429],
+        ["upcoming", 429],
+        ["previous", 200],
+        ["upcoming", 429],
+        ["upcoming", 429],
+      ],
+      stops: false,
+    },
+  ] as const)(
+    "$name: stops Launch Library 2 only at the third in a row; until then the planner asks again at its next run",
+    async ({ tries, stops }) => {
+      // Both queries were scheduled just now, so neither is due on its own.
+      await plan();
+      const lastStatus: Partial<Record<"upcoming" | "previous", number>> = {};
+      for (const [query, status] of tries) {
+        answers.push(
+          status === 200
+            ? ok(flight15Page)
+            : { status, body: "", headers: { "Retry-After": "2" } },
+        );
+        expect(await fetchQuery(query)).toMatchObject({ fetched: true });
+        lastStatus[query] = status;
+        advance(5 * 60 * SECOND);
+        const planned = await plan();
+        if (planned.planned) {
+          expect(planned.scheduled?.map((fetch) => fetch.query)).toEqual(
+            (["upcoming", "previous"] as const).filter(
+              (asked) => lastStatus[asked] === 429,
+            ),
+          );
+        }
+      }
+      const stopped = convex.db
+        .all("sourceStops")
+        .filter((stop) => stop.clearedAt === null);
+      expect(stopped.length).toBe(stops ? 1 : 0);
+      expect(await plan()).toMatchObject({ planned: !stops });
+      const alerts = convex.db.all("alerts");
+      expect(alerts.map((alert) => alert.kind)).toEqual(
+        stops ? ["rateLimited"] : [],
+      );
+      if (!stops) return;
+      const email = alertEmailContent(
+        alerts[0] as unknown as Parameters<typeof alertEmailContent>[0],
+        null,
+      );
+      expect(email.subject).toBe(
+        "[Open Launch Tracker] Launch Library 2 upcoming SpaceX launches: rate-limited by Launch Library 2",
+      );
+      expect(email.text).toContain(
+        `pnpm exec convex run sourceStops:clear '{"source": "launchLibrary2"}'`,
+      );
+    },
+  );
 });
 
 describe("alert keys", () => {

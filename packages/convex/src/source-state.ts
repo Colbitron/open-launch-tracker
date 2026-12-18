@@ -6,14 +6,17 @@
  * - Whether a job may make its request (`jobGate`).
  * - Stop on a block, a rate-limit response or a request to stop, and alert
  *   the maintainer: a block or a rate-limit answer stops the whole source until
- *   the maintainer clears it (`afterTry` returns the stop).
+ *   the maintainer clears it (`afterTry` returns the stop). For a source that
+ *   counts its rate-limit answers, Launch Library 2, only the third in a row
+ *   across its files does (`afterSourceTry`).
  * - Alerts: once per condition, with conditions of different classes kept
  *   apart, a condition that returns soon after recovering counted on its
  *   earlier alert, and a daily cap per file (`afterTry`, `afterStore`).
  * - Back-off after repeated bad tries, and `Retry-After` (`backoff`,
  *   `afterTryBackoff`).
  * - Soft blocks: three in a row across a source's files stop the source
- *   like a block (`afterSourceTry`).
+ *   like a block (`afterSourceTry`), and so do three rate-limit answers in a
+ *   row for a source that counts them.
  *
  * Pure: the Convex functions store what these return.
  */
@@ -338,7 +341,11 @@ export function laterNotBefore(
   return asked === null ? stored : Math.max(stored, asked);
 }
 
-/** Whether an outcome is the source refusing us: it stops the source in whatever order it arrives. */
+/**
+ * Whether an outcome is the source refusing us: it stops the source, or for
+ * a rate-limit answer counted across the source (`afterSourceTry`) counts
+ * towards a stop, in whatever order it arrives.
+ */
 export function isRefusal(outcome: TryOutcome): boolean {
   return outcome.kind === "rateLimited" || outcome.kind === "blocked";
 }
@@ -347,6 +354,8 @@ export function isRefusal(outcome: TryOutcome): boolean {
 
 /** Soft blocks in a row, across a source's files, that stop the source. */
 export const SOFT_BLOCKS_BEFORE_STOP = 3;
+/** Rate-limit answers in a row, across a source's files, that stop a source that counts them. */
+export const RATE_LIMITS_BEFORE_STOP = 3;
 
 /**
  * A soft block: a redirect, or an HTML page sent as a success, either of
@@ -360,15 +369,15 @@ export function isSoftBlock(outcome: TryOutcome): boolean {
 }
 
 /**
- * What a source keeps to count its soft blocks in a row, by when each
- * request was started, so that the count is the same in whatever order
- * answers are recorded.
+ * What a source keeps to count its soft blocks in a row, and its rate-limit
+ * answers in a row if it counts them, by when each request was started, so
+ * that the count is the same in whatever order answers are recorded.
  */
 export interface SoftBlockCount {
   /**
-   * Soft blocks requested at or before this do not count: the maintainer's
+   * Answers requested at or before this do not count: the maintainer's
    * latest clear of a stop, or the start of the newest request that read
-   * (`read` or `partlyRead`) as last seen when a soft block was counted.
+   * (`read` or `partlyRead`) as last seen when an answer was counted.
    */
   countFrom: number | null;
   /**
@@ -376,6 +385,11 @@ export interface SoftBlockCount {
    * started, oldest first; at most `SOFT_BLOCKS_BEFORE_STOP`.
    */
   softBlocks: number[];
+  /**
+   * Likewise for rate-limit answers, at most `RATE_LIMITS_BEFORE_STOP`;
+   * absent until one is counted.
+   */
+  rateLimits?: number[];
 }
 
 export const NO_SOFT_BLOCKS: SoftBlockCount = {
@@ -390,25 +404,31 @@ export function softBlocksFrom(
 ): SoftBlockCount {
   const countFrom =
     previous.countFrom === null ? from : Math.max(previous.countFrom, from);
+  const after = (at: number) => at > countFrom;
   return {
     countFrom,
-    softBlocks: previous.softBlocks.filter((at) => at > countFrom),
+    softBlocks: previous.softBlocks.filter(after),
+    ...(previous.rateLimits && {
+      rateLimits: previous.rateLimits.filter(after),
+    }),
   };
 }
 
 /**
- * Applies one try of any of a source's files to its soft-block count.
- * `newestReadAt` is the start of the newest request of any of its files
- * that read (`read` or `partlyRead`): soft blocks requested at or before
- * it do not count, so a successful read resets the count without writing
- * it. A soft block counts; anything else, a network failure or a 5xx
- * included, neither counts nor resets, and leaves the count unchanged (the
- * same object). The third soft block requested after the newest successful
+ * Applies one try of any of a source's files to its soft-block count and,
+ * with `countRateLimits`, its rate-limit count. `newestReadAt` is the start
+ * of the newest request of any of its files that read (`read` or
+ * `partlyRead`): answers requested at or before it do not count, so a
+ * successful read resets both counts without writing them. A soft block
+ * counts, and a rate-limit answer when the source counts them; anything
+ * else, a network failure or a 5xx included, neither counts nor resets,
+ * and leaves the count unchanged (the same object). The third soft block,
+ * or the third rate-limit answer, requested after the newest successful
  * read stops the source, as a block does, with one alert, unless it is
  * already stopped. Because the count is by request time, an answer recorded
  * late counts as if it had arrived in order: an old read does not reset a
- * count of newer soft blocks, and an old soft block does not count after a
- * newer read.
+ * count of newer answers, and an old answer does not count after a newer
+ * read.
  */
 export function afterSourceTry(
   previous: SoftBlockCount,
@@ -417,37 +437,52 @@ export function afterSourceTry(
   triedAt: number,
   subject: string,
   sourceStopped: boolean,
+  countRateLimits = false,
 ): {
   count: SoftBlockCount;
   stop: NewStop | null;
   alert: AlertInstruction | null;
 } {
   const unchanged = { count: previous, stop: null, alert: null };
-  if (!isSoftBlock(outcome)) return unchanged;
+  const counted = isSoftBlock(outcome)
+    ? "softBlocks"
+    : countRateLimits && outcome.kind === "rateLimited"
+      ? "rateLimits"
+      : null;
+  if (counted === null) return unchanged;
   const from =
     newestReadAt === null ? previous : softBlocksFrom(previous, newestReadAt);
   if (from.countFrom !== null && triedAt <= from.countFrom) {
     return unchanged;
   }
-  const count = {
+  const limit =
+    counted === "softBlocks"
+      ? SOFT_BLOCKS_BEFORE_STOP
+      : RATE_LIMITS_BEFORE_STOP;
+  const inARow = [...(from[counted] ?? []), triedAt]
+    .sort((a, b) => a - b)
+    .slice(-limit);
+  const rateLimits = counted === "rateLimits" ? inARow : from.rateLimits;
+  const count: SoftBlockCount = {
     countFrom: from.countFrom,
-    softBlocks: [...from.softBlocks, triedAt]
-      .sort((a, b) => a - b)
-      .slice(-SOFT_BLOCKS_BEFORE_STOP),
+    softBlocks: counted === "softBlocks" ? inARow : from.softBlocks,
+    ...(rateLimits && { rateLimits }),
   };
-  if (count.softBlocks.length < SOFT_BLOCKS_BEFORE_STOP || sourceStopped) {
+  if (inARow.length < limit || sourceStopped) {
     return { ...unchanged, count };
   }
-  const message = `${subject}: ${describeOutcome(outcome).replace(/\.$/, "")}. That is ${String(SOFT_BLOCKS_BEFORE_STOP)} soft blocks in a row (a redirect, or an HTML page sent as a success) across this source's files, with no successful read between them. Fetching from this source has stopped until the maintainer clears the stop.`;
+  const [kind, what] =
+    counted === "softBlocks"
+      ? ([
+          "softBlocked",
+          "soft blocks in a row (a redirect, or an HTML page sent as a success)",
+        ] as const)
+      : (["rateLimited", "rate-limit answers in a row"] as const);
+  const message = `${subject}: ${describeOutcome(outcome).replace(/\.$/, "")}. That is ${String(limit)} ${what} across this source's files, with no successful read between them. Fetching from this source has stopped until the maintainer clears the stop.`;
   return {
     count,
     stop: { reason: message },
-    alert: {
-      op: "raise",
-      key: `softBlocked:${String(triedAt)}`,
-      kind: "softBlocked",
-      message,
-    },
+    alert: { op: "raise", key: `${kind}:${String(triedAt)}`, kind, message },
   };
 }
 
@@ -638,7 +673,9 @@ class Alerting {
  * `subject` names the file for the maintainer, such as "SpaceX countdown file".
  * `sourceStopped` says whether the source was already stopped when this
  * outcome was recorded (a try that was under way when another file was
- * refused): a second refusal then neither stops nor alerts again.
+ * refused): a second refusal then neither stops nor alerts again. With
+ * `countRateLimits`, a rate-limit answer does neither here: the source's
+ * count of them in a row (`afterSourceTry`) decides.
  *
  * A `notStored` outcome is not handled here but by `afterStore`, which is
  * called after the attempt is recorded.
@@ -649,6 +686,7 @@ export function afterTry(
   at: number,
   subject: string,
   sourceStopped: boolean,
+  countRateLimits = false,
 ): { state: AlertState; alerts: AlertInstruction[]; stop: NewStop | null } {
   const alerting = new Alerting(previous, at, subject);
   let stop: NewStop | null = null;
@@ -662,6 +700,7 @@ export function afterTry(
     case "rateLimited":
     case "blocked": {
       if (sourceStopped) break;
+      if (outcome.kind === "rateLimited" && countRateLimits) break;
       const message = `${subject}: ${describeOutcome(outcome)}. Fetching from this source has stopped until the maintainer clears the stop.`;
       alerting.open(
         {

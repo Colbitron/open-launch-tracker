@@ -21,7 +21,7 @@ Each job does nothing until its switch, an environment variable on the deploymen
 
 Run by hand only: `publisher:publishNow` (one mission), `publisher:dryRun` (builds without writing), `historyRecords:publish` (past missions from the history runner), `missionSettings:change` (keep a mission Active or end it), and `cloudflareProbe:run` (one test write and purge).
 
-When a source answers in a shape the reader does not expect, the job keeps the last good data and alerts the maintainer ([data-sources.md](../../docs/spec/data-sources.md), "Rules for every source"). A block or rate limit stops the source until the maintainer clears it by hand.
+When a source answers in a shape the reader does not expect, the job keeps the last good data and alerts the maintainer ([data-sources.md](../../docs/spec/data-sources.md), "Rules for every source"). A block or rate limit stops the source until the maintainer clears it by hand; Launch Library 2 stops only at the third rate limit in a row, and asks again at the planner's next run before then.
 
 ## Run it locally without an account
 

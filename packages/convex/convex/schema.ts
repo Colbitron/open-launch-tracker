@@ -301,7 +301,8 @@ export default defineSchema({
     .index("by_tried_at", ["triedAt"]),
 
   /**
-   * Each time a source was stopped, by a block, a rate-limit answer or the
+   * Each time a source was stopped, by a block, a rate-limit answer (for
+   * Launch Library 2, three in a row), three soft blocks in a row or the
    * maintainer, and when the maintainer cleared it. A stop is in place while
    * `clearedAt` is `null`.
    */
@@ -313,19 +314,22 @@ export default defineSchema({
   }).index("by_source_and_cleared_at", ["source", "clearedAt"]),
 
   /**
-   * Each source's soft blocks in a row, counted across its files by when
-   * each request was started (`afterSourceTry` in src/source-state.ts): one
-   * document per source, written only when a soft block counts or the maintainer
-   * clears a stop. The third soft block requested after the newest
-   * successful read (`lastReadTriedAt` on the files' states), or the
-   * maintainer's latest clear, stops the source.
+   * Each source's soft blocks in a row, and Launch Library 2's rate-limit
+   * answers in a row, counted across its files by when each request was
+   * started (`afterSourceTry` in src/source-state.ts): one document per
+   * source, written only when an answer counts or the maintainer clears a
+   * stop. The third of either requested after the newest successful read
+   * (`lastReadTriedAt` on the files' states), or the maintainer's latest
+   * clear, stops the source.
    */
   sourceSoftBlocks: defineTable({
     source: sourceValidator,
-    /** Soft blocks requested at or before this do not count. */
+    /** Answers requested at or before this do not count. */
     countFrom: nullableNumber,
     /** When the newest soft blocks after `countFrom` were requested, oldest first; at most 3. */
     softBlocks: v.array(v.number()),
+    /** Likewise for Launch Library 2's rate-limit answers, which stop it at the third in a row. */
+    rateLimits: v.optional(v.array(v.number())),
   }).index("by_source", ["source"]),
 
   /**

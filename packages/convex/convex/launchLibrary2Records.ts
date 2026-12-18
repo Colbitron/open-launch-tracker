@@ -3,10 +3,13 @@
  * and after it, in the manner of the SpaceX jobs' spacexRecords.ts, with
  * the same rules for recording a try and storing what it gave
  * (src/attempts.ts) and the same alerts, stops and soft-block count
- * (src/source-state.ts), for Launch Library 2 as a source of its own:
+ * (src/source-state.ts), for Launch Library 2 as a source of its own,
+ * except that a rate-limit answer stops it only as the third in a row
+ * across its queries (`COUNT_RATE_LIMITS`):
  *
  * 1. `beforeFetch` is the gate: the source's stop, the query's not-before
- *    time, and the hourly limit. It records the request before it is made,
+ *    time, a request still unrecorded (`inFlightGate`), and the hourly
+ *    limit. It records the request before it is made,
  *    in the same transaction as the count, so two jobs at once cannot both
  *    pass the limit.
  * 2. `recordAttempt` records the try: its outcome, alerts, back-off and any
@@ -24,6 +27,9 @@ import {
 } from "../src/attempts";
 import {
   hourlyRequestGate,
+  IN_FLIGHT_MS,
+  inFlightGate,
+  LAUNCH_LIBRARY_2_MAX_RETRY_AFTER_SECONDS,
   MAX_REQUESTS_PER_HOUR,
   REQUEST_COUNT_WINDOW_MS,
 } from "../src/launch-library-2/cadence";
@@ -62,6 +68,13 @@ import { noteSourceAfterTry } from "./sourcesNotes";
 import { shapeOfTry } from "../src/sources-file/rules";
 
 const SOURCE = "launchLibrary2";
+/**
+ * A rate-limit answer stops the source only as the third in a row across
+ * its queries, with no successful read between them; until then the
+ * planner asks the query again at its next run, once the answer's
+ * Retry-After has passed (src/launch-library-2/cadence.ts).
+ */
+const COUNT_RATE_LIMITS = true;
 const nullableString = v.union(v.string(), v.null());
 
 /** How each query is named in alerts. */
@@ -145,15 +158,22 @@ export async function recentRequestTimes(ctx: QueryCtx): Promise<number[]> {
 
 /**
  * The gate, checked when the job runs: the source is not stopped, the
- * query's not-before time has come, and the deployment has made fewer than
+ * query's not-before time has come, no other request is still unrecorded
+ * (`inFlightGate`), and the deployment has made fewer than
  * `MAX_REQUESTS_PER_HOUR` requests in the last hour. If all hold, the
  * request is recorded here, before it is made, and counts whatever it
- * gives. The job reads the settings itself and calls this only when
- * fetching is on.
+ * gives. A request the planner scheduled and the gate refuses for any
+ * reason but a stop leaves its query due at the planner's next run, so it
+ * does not wait for its next turn: only the job of the query's latest
+ * schedule does, so an older job refused cannot release a newer one's. The job reads the settings itself and
+ * calls this only when fetching is on.
  */
 export const beforeFetch = internalMutation({
-  args: { query: launchLibrary2QueryValidator },
-  handler: async (ctx, { query }) => {
+  args: {
+    query: launchLibrary2QueryValidator,
+    scheduledAt: v.optional(v.number()),
+  },
+  handler: async (ctx, { query, scheduledAt }) => {
     const nowMs = Date.now();
     const permission = mayFetch(
       // The job has already found fetching on; this checks the stop.
@@ -164,15 +184,50 @@ export const beforeFetch = internalMutation({
       return { go: false as const, reason: permission.reason };
     }
     const state = await findState(ctx, query);
-    const until = effectiveNotBefore(state?.notBefore ?? null, nowMs);
-    if (until !== null && nowMs < until) {
+    // A job the planner has since scheduled again, as after taking it for
+    // dead, asks nothing: the later job asks.
+    if (
+      scheduledAt !== undefined &&
+      state?.lastScheduledAt !== undefined &&
+      state.lastScheduledAt !== scheduledAt
+    ) {
       return {
         go: false as const,
-        reason: `${subjectOf(query)} is not to be requested before ${new Date(until).toISOString()}, as its Retry-After asked.`,
+        reason: `This job for ${subjectOf(query)}, scheduled at ${new Date(scheduledAt).toISOString()}, has been superseded by a later schedule.`,
       };
     }
+    const refuse = async (reason: string) => {
+      // Only the job of the latest schedule releases it.
+      if (scheduledAt !== undefined && state?.lastScheduledAt === scheduledAt) {
+        await ctx.db.patch(state._id, { lastScheduledAt: null });
+      }
+      return { go: false as const, reason };
+    };
+    const until = effectiveNotBefore(
+      state?.notBefore ?? null,
+      nowMs,
+      LAUNCH_LIBRARY_2_MAX_RETRY_AFTER_SECONDS,
+    );
+    if (until !== null && nowMs < until) {
+      return await refuse(
+        `${subjectOf(query)} is not to be requested before ${new Date(until).toISOString()}, as its Retry-After asked.`,
+      );
+    }
+    const inFlight = inFlightGate(
+      await ctx.db
+        .query("launchLibrary2Requests")
+        .withIndex("by_requested_at", (q) =>
+          q.gt("requestedAt", nowMs - IN_FLIGHT_MS),
+        )
+        .take(MAX_REQUESTS_PER_HOUR + 1),
+      {
+        upcoming: (await findState(ctx, "upcoming"))?.lastTriedAt ?? null,
+        previous: (await findState(ctx, "previous"))?.lastTriedAt ?? null,
+      },
+    );
+    if (!inFlight.go) return await refuse(inFlight.reason);
     const hourly = hourlyRequestGate(await recentRequestTimes(ctx), nowMs);
-    if (!hourly.go) return { go: false as const, reason: hourly.reason };
+    if (!hourly.go) return await refuse(hourly.reason);
     await ctx.db.insert("launchLibrary2Requests", {
       requestedAt: nowMs,
       query,
@@ -250,9 +305,12 @@ const softBlockSubject = (query: LaunchLibrary2Query) => ({
 
 /**
  * The fallback when a try could not be recorded at all, as for SpaceX
- * (`spacexRecords:recordRefusal`): a block or a rate-limit answer stops the
- * source and alerts, a soft block counts towards the source's soft blocks
- * in a row, and a successful read is noted, all from the outcome alone.
+ * (`spacexRecords:recordRefusal`), kept small so that it commits: a block
+ * stops the source and alerts, a soft block or a rate-limit answer counts
+ * towards the source's in a row, and a successful read is noted, all from
+ * the outcome alone. For the newest try of the query it also keeps what
+ * the planner reads to ask again early, or not: the outcome, when the try
+ * was started, and a rate-limit answer's Retry-After.
  */
 export const recordRefusal = internalMutation({
   args: {
@@ -264,12 +322,21 @@ export const recordRefusal = internalMutation({
   handler: async (ctx, { query, triedAt, at, outcome }) => {
     if (outcome.kind === "read" || outcome.kind === "partlyRead") {
       const state = await stateFor(ctx, query);
+      const newest = state.lastTriedAt === null || triedAt >= state.lastTriedAt;
       await ctx.db.patch(state._id, {
         lastReadTriedAt: lastReadAfter(state, outcome, triedAt),
+        ...(newest && { lastTriedAt: triedAt }),
+        // Only a rate limit is replaced, so the planner stops asking early;
+        // any other last outcome stays, so the next try recorded in full
+        // still sees, for instance, the end of a changed shape.
+        ...(newest &&
+          state.lastOutcome?.kind === "rateLimited" && {
+            lastOutcome: outcome,
+          }),
       });
       return { stopped: false };
     }
-    const softBlocked = await countSoftBlock(
+    const countStopped = await countSoftBlock(
       ctx,
       SOURCE,
       softBlockSubject(query),
@@ -277,18 +344,27 @@ export const recordRefusal = internalMutation({
       triedAt,
       at,
       () => newestReadAt(ctx),
+      COUNT_RATE_LIMITS,
     );
     if (!isRefusal(outcome) && !isSoftBlock(outcome)) {
       return { stopped: false };
     }
     const state = await stateFor(ctx, query);
-    const backoff = afterTryBackoff(state.consecutiveBadTries, outcome, at);
+    const backoff = afterTryBackoff(
+      state.consecutiveBadTries,
+      outcome,
+      at,
+      LAUNCH_LIBRARY_2_MAX_RETRY_AFTER_SECONDS,
+    );
+    const newest = state.lastTriedAt === null || triedAt >= state.lastTriedAt;
     await ctx.db.patch(state._id, {
-      lastTriedAt: Math.max(state.lastTriedAt ?? at, at),
+      lastTriedAt: newest ? triedAt : state.lastTriedAt,
       consecutiveBadTries: backoff.badTries,
       notBefore: laterNotBefore(state.notBefore, backoff.notBefore, outcome),
+      ...(newest && outcome.kind === "rateLimited" && { lastOutcome: outcome }),
     });
-    if (!isRefusal(outcome)) return { stopped: softBlocked };
+    // A rate-limit answer stops the source only through the count.
+    if (outcome.kind !== "blocked") return { stopped: countStopped };
     if (isStopped(await currentStop(ctx, SOURCE))) return { stopped: false };
     const message = `${subjectOf(query)}: ${describeOutcome(outcome)}. Fetching from this source has stopped until the maintainer clears the stop. The try itself could not be recorded.`;
     await ctx.db.insert("sourceStops", {
@@ -304,7 +380,7 @@ export const recordRefusal = internalMutation({
         {
           op: "raise",
           key: `refusal:${outcome.kind}`,
-          kind: outcome.kind === "blocked" ? "blocked" : "rateLimited",
+          kind: "blocked",
           message,
         },
       ],
@@ -320,6 +396,18 @@ export const recordAttempt = internalMutation({
   handler: async (ctx, { attempt }) => {
     const { query, triedAt, answeredAt, answer } = attempt;
     const state = await stateFor(ctx, query);
+    // Counted first, so that the try which stops the source alerts only for
+    // the stop, not also as a failing query.
+    await countSoftBlock(
+      ctx,
+      SOURCE,
+      softBlockSubject(query),
+      answer.outcome,
+      triedAt,
+      answeredAt,
+      () => newestReadAt(ctx),
+      COUNT_RATE_LIMITS,
+    );
     const effects = recordAttemptState(attemptStateOf(state), {
       triedAt,
       answeredAt,
@@ -331,6 +419,8 @@ export const recordAttempt = internalMutation({
       recordFailure: attempt.recordFailure,
       subject: subjectOf(query),
       sourceStopped: isStopped(await currentStop(ctx, SOURCE)),
+      countRateLimits: COUNT_RATE_LIMITS,
+      maxRetryAfterSeconds: LAUNCH_LIBRARY_2_MAX_RETRY_AFTER_SECONDS,
     });
     // Only the latest answer is kept, so one requested before a try
     // already recorded does not replace it.
@@ -355,15 +445,6 @@ export const recordAttempt = internalMutation({
       ...effects.state,
       lastReadTriedAt: lastReadAfter(state, answer.outcome, triedAt),
     });
-    await countSoftBlock(
-      ctx,
-      SOURCE,
-      softBlockSubject(query),
-      answer.outcome,
-      triedAt,
-      answeredAt,
-      () => newestReadAt(ctx),
-    );
     await noteSourceAfterTry(ctx, "launch-library-2", state, effects.state, {
       shapeChanged: effects.stale ? undefined : shapeOfTry(answer.outcome.kind),
     });

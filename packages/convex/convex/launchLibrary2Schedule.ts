@@ -13,6 +13,7 @@
  */
 import { unfinishedStore } from "../src/attempts";
 import {
+  LAUNCH_LIBRARY_2_MAX_RETRY_AFTER_SECONDS,
   liveWindowTZeroRange,
   planLaunchLibrary2Fetches,
   type NearLaunch,
@@ -112,7 +113,11 @@ export const plan = internalMutation({
       // left only by a clock that jumped back.
       if (
         state.notBefore !== null &&
-        effectiveNotBefore(state.notBefore, nowMs) === null
+        effectiveNotBefore(
+          state.notBefore,
+          nowMs,
+          LAUNCH_LIBRARY_2_MAX_RETRY_AFTER_SECONDS,
+        ) === null
       ) {
         await ctx.db.patch(state._id, { notBefore: null });
       }
@@ -131,7 +136,7 @@ export const plan = internalMutation({
       await ctx.scheduler.runAt(
         fetch.atMs,
         internal.launchLibrary2.fetchLaunches,
-        { query: fetch.query },
+        { query: fetch.query, scheduledAt: nowMs },
       );
       await ctx.db.patch(states[fetch.query]._id, { lastScheduledAt: nowMs });
     }

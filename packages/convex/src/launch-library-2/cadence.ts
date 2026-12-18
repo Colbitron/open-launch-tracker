@@ -8,13 +8,20 @@
  * missions and twice an hour inside a live window. After a launch (below,
  * `HOURLY_AFTER_T_ZERO_MS`): twice an hour until the launch's status is
  * final, hourly from 3 hours after T-zero, and no longer after 24 hours.
+ * A query whose last answer was a rate limit is asked again at the next
+ * eligible planner run, once its Retry-After has passed, whatever the
+ * cadence.
  *
  * Pure: the planner (convex/launchLibrary2Schedule.ts) and the job's gate
  * (convex/launchLibrary2Records.ts) store and apply what these return.
  */
-import { effectiveNotBefore } from "../source-state";
+import { effectiveNotBefore, type TryOutcomeKind } from "../source-state";
 import { LIVE_WINDOW_BEFORE_T_ZERO_MS } from "../spacex/cadence";
-import { LAUNCH_LIBRARY_2_QUERIES, type LaunchLibrary2Query } from "./requests";
+import {
+  LAUNCH_LIBRARY_2_QUERIES,
+  REQUEST_TIMEOUT_MS,
+  type LaunchLibrary2Query,
+} from "./requests";
 
 const SECOND = 1000;
 const MINUTE = 60 * SECOND;
@@ -41,8 +48,55 @@ const SLACK_MS = 5 * SECOND;
 export const MAX_REQUESTS_PER_HOUR = 6;
 /** The window the count covers. */
 export const REQUEST_COUNT_WINDOW_MS = HOUR;
-/** Requests the planner schedules in one run are this far apart. */
-export const REQUEST_SPACING_MS = 30 * SECOND;
+/**
+ * A request not yet recorded this long after it started is no longer waited
+ * for (`inFlightGate`): its fetch is limited to `REQUEST_TIMEOUT_MS`, and
+ * recording it takes a few seconds.
+ */
+export const IN_FLIGHT_MS = REQUEST_TIMEOUT_MS + 15 * SECOND;
+/**
+ * Requests the planner schedules in one run are this far apart, so that the
+ * second is not refused while the first takes its full time.
+ */
+export const REQUEST_SPACING_MS = IN_FLIGHT_MS;
+/** The Launch Library 2 planner runs every five minutes (convex/crons.ts). */
+export const PLANNER_PERIOD_MS = 5 * MINUTE;
+/**
+ * A job the planner scheduled and that has not tried its request this long
+ * after is taken for dead, and no longer keeps its query from being
+ * scheduled again.
+ */
+export const SCHEDULED_JOB_LIMIT_MS = PLANNER_PERIOD_MS + IN_FLIGHT_MS;
+
+/**
+ * Whether one more request may start now, given the deployment's requests
+ * started in the last `IN_FLIGHT_MS` and, for each query, the start of its
+ * newest recorded try: none while one of them has no recorded try. So in
+ * normal operation requests do not overlap, whoever starts them, and an
+ * answer does not arrive after later ones were already counted as rate
+ * limits in a row. A request whose try is not recorded within
+ * `IN_FLIGHT_MS` no longer holds others back.
+ */
+export function inFlightGate(
+  requests: readonly { requestedAt: number; query: LaunchLibrary2Query }[],
+  lastTriedAt: Readonly<Record<LaunchLibrary2Query, number | null>>,
+): { go: true } | { go: false; reason: string } {
+  const unrecorded = requests.find(
+    ({ requestedAt, query }) => (lastTriedAt[query] ?? -Infinity) < requestedAt,
+  );
+  if (!unrecorded) return { go: true };
+  return {
+    go: false,
+    reason: `A request to Launch Library 2 started at ${new Date(unrecorded.requestedAt).toISOString()} has no recorded answer yet, so no request is made before ${new Date(unrecorded.requestedAt + IN_FLIGHT_MS).toISOString()}, so that requests do not overlap.`,
+  };
+}
+/**
+ * A `Retry-After` from Launch Library 2 is honored up to an hour, the
+ * window its hourly limit counts, rather than the 30 minutes other sources
+ * get (`MAX_RETRY_AFTER_SECONDS`): a query rate-limited is otherwise asked
+ * again at the planner's next run, before the library asked.
+ */
+export const LAUNCH_LIBRARY_2_MAX_RETRY_AFTER_SECONDS = 60 * 60;
 
 /**
  * How many of `requestTimes` (when each request was started) fall in the
@@ -253,10 +307,17 @@ function dueAtLiveSlot(
 
 /** What the planner knows of one query. */
 export interface QueryCadence {
-  /** When the planner last scheduled it, or `null` if never. */
+  /**
+   * When the planner last scheduled it, or `null` if never, or if the gate
+   * refused the job it scheduled then.
+   */
   lastScheduledAt: number | null;
+  /** When its newest recorded try was started, or `null` if none. */
+  lastTriedAt: number | null;
   /** No request before this, as a `Retry-After` asked; `null` if none. */
   notBefore: number | null;
+  /** What its newest recorded try gave, or `null` if none. */
+  lastOutcome?: { kind: TryOutcomeKind } | null;
 }
 
 /**
@@ -267,7 +328,12 @@ export interface QueryCadence {
  * not-before time, and only as many as the hourly limit leaves, upcoming
  * launches first. They are `REQUEST_SPACING_MS` apart. A query never
  * scheduled, or last scheduled in the future, which only a clock that
- * jumped back leaves, is due at once.
+ * jumped back leaves, is due at once; so is one whose last answer was a
+ * rate limit, unless the job scheduled for it has not tried its request yet
+ * and is not older than `SCHEDULED_JOB_LIMIT_MS`, which holds back any
+ * query, as waiting for its next slot, up to 12 hours, can let the
+ * last good read age out. The third rate-limit answer in a row stops the
+ * source (launchLibrary2Records.ts), so these retries are few.
  */
 export function planLaunchLibrary2Fetches(input: {
   nowMs: number;
@@ -284,10 +350,20 @@ export function planLaunchLibrary2Fetches(input: {
     MAX_REQUESTS_PER_HOUR - requestsInLastHour(input.requestTimes, nowMs),
   );
   const due = LAUNCH_LIBRARY_2_QUERIES.filter((query) => {
-    const { lastScheduledAt, notBefore } = input.queries[query];
-    const until = effectiveNotBefore(notBefore, nowMs);
+    const { lastScheduledAt, lastTriedAt, notBefore, lastOutcome } =
+      input.queries[query];
+    const until = effectiveNotBefore(
+      notBefore,
+      nowMs,
+      LAUNCH_LIBRARY_2_MAX_RETRY_AFTER_SECONDS,
+    );
     if (until !== null && nowMs < until) return false;
     if (lastScheduledAt === null || lastScheduledAt > nowMs) return true;
+    const jobPending =
+      (lastTriedAt ?? -Infinity) < lastScheduledAt &&
+      nowMs - lastScheduledAt < SCHEDULED_JOB_LIMIT_MS;
+    if (jobPending) return false;
+    if (lastOutcome?.kind === "rateLimited") return true;
     return anchor !== null
       ? dueAtLiveSlot(anchor, lastScheduledAt, nowMs)
       : nowMs - lastScheduledAt >= intervalMs - SLACK_MS;

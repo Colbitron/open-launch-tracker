@@ -81,7 +81,7 @@ test("each case of the rule: an orbit type that implies a heading from the pad, 
     from: "middle-of-half",
   });
   // A pad the table has no entry for gets no heading.
-  expect(headings("starbase-pad-2", "LEO")).toBeUndefined();
+  expect(headings("starbase-pad-1", "LEO")).toBeUndefined();
   // The sun-synchronous inclination at the altitude the headings use.
   expect(sunSynchronousInclinationRad(500_000) / DEG).toBeCloseTo(97.4, 2);
 });

@@ -77,6 +77,26 @@
         "note": "Counted per launch. 9 launches have no such sentence."
       },
       "notConfirmed": "Counted on 2026-11-18 from the answers as saved on 2026-11-15 outside this repository, which was written without network requests; not re-read from the service."
+    },
+    {
+      "padSiteId": "starbase-pad-2",
+      "half": "east",
+      "halfReasoning": "Every launch from the pad that the source gives a direction for went southeast, within the eastern half of the compass, 0° to 180°; only 3 launches give one, all Starship flights, so the entry rests on few. Starship Flight 15's record agrees: its heading, derived from its payloads' orbit plane, is 107.5° over the ground, southeast (data/missions/starship-flight-15.json, launchDirection). Southeast lies in the southern half too; the eastern half is taken, the project's choice, since Flight 15's derived heading, 107.5°, is nearer its middle, 90°, than the southern half's, 180°. The middle of the half, 90°, is the estimate, and the whole half its range.",
+      "source": "https://ll.thespacedevs.com/2.3.0/launches/previous/?lsp__name=SpaceX&mode=detailed&net__gte=2025-07-17T00:00:00Z&limit=100&ordering=-net&offset=0&format=json",
+      "credit": "Launch Library 2, by The Space Devs (https://thespacedevs.com). The words are NASASpaceflight's, in the descriptions of its webcasts' listings, which Launch Library 2 carries; no webcast was watched or read.",
+      "sourceFields": "vid_urls[].description of each launch from Orbital Launch Pad 2 (pad.name) in the answer, read for NASASpaceflight's line 'Rocket trajectory: …'. Spaceflight Now's sentences, which the other entries count, give no direction for these launches.",
+      "example": "Rocket trajectory: Southeast passing between Cuba and the Yucatan Peninsula",
+      "statements": {
+        "launches": 4,
+        "withADirection": 3,
+        "byWord": {
+          "southeast": 3
+        },
+        "netFrom": "2026-05-22T22:30:24Z",
+        "netTo": "2026-11-13T22:47:36Z",
+        "note": "Counted per launch: Starship Flights 12, 13, 14 and 15. Flights 13 and 15 carry 'Rocket trajectory: Southeast passing between Cuba and the Yucatan Peninsula' (Flight 13's with a closing period), and Flight 12 'Rocket trajectory: Southeast, passing in between Cuba and the Yucatan Peni...', cut short as Launch Library 2 holds it. Flight 14 has no such line. Other publishers' lines are not counted. Starbase Pad 1, from which Flights 10 and 11 launched, has no entry: no line in the answer at offset=100, which holds them, gives a direction for either."
+      },
+      "notConfirmed": "Counted on 2026-12-20 from the answer as saved on 2026-11-15 outside this repository, the one the other entries were counted from; not re-read from the service."
     }
   ]
 }

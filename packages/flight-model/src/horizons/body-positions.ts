@@ -10,6 +10,7 @@
 import type { Vector3 } from "../geometry/vector";
 import { BODY_IDS } from "../trajectory/trajectory";
 import type { BodyId, BodyPath } from "../trajectory/trajectory";
+import { hypot3 } from "../math/math";
 import { missionClockSeconds } from "../mission-clock";
 import { at } from "../plan/read-data";
 import {
@@ -90,6 +91,61 @@ export function bodyPositionsFromTable(
     throw new HorizonsResponseError("The table must hold at least two states.");
   }
   return { missionId, bodyId, orientationAtTZero, states: table.states };
+}
+
+/**
+ * How near a state fetched again must be to the one held for the same
+ * instant: a meter, and a millimeter per second. Horizons prints sixteen
+ * digits, so the same ephemeris gives the same numbers; one revised gives
+ * others, and the whole table is to be fetched again.
+ */
+const SAME_STATE_M = 1;
+const SAME_STATE_M_PER_S = 1e-3;
+
+/**
+ * A body's states held, carried on by a table fetched from shortly before
+ * their end, so that only what is missing is asked for again, as JPL asks
+ * of the clients of its API (docs/spec/data-sources.md, "JPL Horizons").
+ * The fetched states that overlap the held ones, at least one, must be at
+ * the same instants and the same within a meter, which says the ephemeris
+ * is the one the held states came from; the rest are added after them.
+ * Gives the states, or why they cannot be joined.
+ */
+export function extendBodyStates(
+  held: readonly HorizonsState[],
+  fetched: readonly HorizonsState[],
+): { states: HorizonsState[] } | { problem: string } {
+  const end = held.at(-1)?.instantMs;
+  const first = fetched[0]?.instantMs;
+  if (end === undefined || first === undefined || first > end) {
+    return {
+      problem:
+        "the table fetched does not overlap the states held, so it cannot be checked against them",
+    };
+  }
+  const byInstant = new Map(held.map((state) => [state.instantMs, state]));
+  const apart = (a: Vector3, b: Vector3) =>
+    hypot3(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  for (const state of fetched) {
+    if (state.instantMs > end) break;
+    const same = byInstant.get(state.instantMs);
+    if (same === undefined) {
+      return {
+        problem: `the table fetched has a state at ${new Date(state.instantMs).toISOString()}, where the states held have none`,
+      };
+    }
+    if (
+      apart(same.positionM, state.positionM) > SAME_STATE_M ||
+      apart(same.velocityMPerS, state.velocityMPerS) > SAME_STATE_M_PER_S
+    ) {
+      return {
+        problem: `the table fetched differs from the states held at ${new Date(state.instantMs).toISOString()} by ${apart(same.positionM, state.positionM).toFixed(3)} m, so the ephemeris has changed and the whole table is to be fetched again`,
+      };
+    }
+  }
+  return {
+    states: [...held, ...fetched.filter(({ instantMs }) => instantMs > end)],
+  };
 }
 
 /**

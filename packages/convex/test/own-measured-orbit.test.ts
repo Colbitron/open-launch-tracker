@@ -116,7 +116,7 @@ describe("a flown mission's own measured orbit", () => {
     // same trajectory file as packages/site/published-bytes.test.ts pins.
     expect((await publish("sl-10-42")).orbitCorrection).toBeNull();
     expect(trajectoryKeys("sl-10-42")).toEqual([
-      "v1/missions/sl-10-42/trajectories-1-04f7bfd40feda8.json",
+      "v1/missions/sl-10-42/trajectories-1-093968d44fba16.json",
     ]);
     expect(objects.get("v1/missions/sl-10-42/mission.json")).not.toContain(
       "orbitFromMeasurement",
@@ -216,7 +216,7 @@ describe("a flown mission's own measured orbit", () => {
       "celestrakRecords:ownMeasuredOrbit",
     );
     expect(trajectoryKeys("starship-flight-15")).toEqual([
-      "v1/missions/starship-flight-15/trajectories-1-0f47e55a729069.json",
+      "v1/missions/starship-flight-15/trajectories-1-1ebdb39c704bd1.json",
     ]);
   });
 });

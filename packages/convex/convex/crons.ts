@@ -58,8 +58,8 @@ crons.cron(
 );
 
 // Runs the Horizons job once a day at 07:23 UTC, a minute off the hour and
-// clear of 00:00 to 06:00 UTC. Each run makes at most 4 requests to
-// Horizons, 1 when nothing changed, asks nothing while Roman is not Active,
+// clear of 00:00 to 06:00 UTC. Each run makes at most 5 requests to
+// Horizons, the fifth for the Moon, 1 when nothing changed, asks nothing while Roman is not Active,
 // and does nothing, touching nothing, while fetching is off
 // (HORIZONS_FETCHING); run by hand it does the same.
 crons.cron(

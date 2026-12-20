@@ -14,11 +14,19 @@ import type {
 import { expect, test } from "vitest";
 import {
   distancesAt,
+  drawingFrameAt,
+  BLEND_FROM_M,
+  BLEND_TO_M,
+  blendedLineAt,
+  blendedPositionsAt,
   earthFixedFrameAt,
+  farPathDrawnAt,
   FRAME_LINE_TOLERANCE_M,
   fromFrame,
   inFrame,
+  moonCenter,
   moonReadingsAt,
+  planFarPath,
   planFramePath,
   sunEarthL2Center,
   tripShareAt,
@@ -238,3 +246,346 @@ test("read a vehicle's distance from the Moon's center, its height above the sur
   // Nothing outside the Moon's path.
   expect(moonReadingsAt(trajectory, moon, 2.5 * DAY)).toBeUndefined();
 });
+
+test.each([
+  ["before the flyby", 1],
+  ["at the flyby", 2],
+  ["after the flyby", 3],
+] as const)(
+  "in the Moon view, %s, a path is drawn relative to Earth and the vehicle's marker is within 5 m of its line",
+  (_, momentDays) => {
+    // The Moon going round Earth over four days, and a vehicle on a curved
+    // path past it, a point every 2.4 hours.
+    const orbitRate = (2 * Math.PI) / (27.32 * DAY);
+    const moonAt = (seconds: number): Vector3 => [
+      3.84e8 * Math.cos(orbitRate * seconds),
+      3.84e8 * Math.sin(orbitRate * seconds),
+      0,
+    ];
+    const moon: BodyPath = {
+      bodyId: "moon",
+      points: Array.from({ length: 17 }, (_, index) => {
+        const seconds = (index / 4) * DAY;
+        return {
+          missionClockSeconds: seconds,
+          positionM: moonAt(seconds),
+          velocityMPerS: [
+            -3.84e8 * orbitRate * Math.sin(orbitRate * seconds),
+            3.84e8 * orbitRate * Math.cos(orbitRate * seconds),
+            0,
+          ],
+        };
+      }),
+    };
+    const turnRate = (2 * Math.PI) / (12 * DAY);
+    const vehicleAt = (seconds: number): Vector3 => [
+      3.5e8 * Math.cos(turnRate * seconds),
+      3.5e8 * Math.sin(turnRate * seconds),
+      2e7 * Math.sin(turnRate * seconds),
+    ];
+    const trajectory: Trajectory = {
+      vehicleId: "orion",
+      phases: [
+        {
+          name: "coast",
+          frame: "earth-centered-inertial",
+          points: Array.from({ length: 41 }, (_, index) => {
+            const seconds = (index / 10) * DAY;
+            return {
+              missionClockSeconds: seconds,
+              positionM: vehicleAt(seconds),
+              velocityMPerS: [
+                -3.5e8 * turnRate * Math.sin(turnRate * seconds),
+                3.5e8 * turnRate * Math.cos(turnRate * seconds),
+                2e7 * turnRate * Math.cos(turnRate * seconds),
+              ],
+              label: TRACKED,
+            };
+          }),
+        },
+      ],
+    };
+    const center = moonCenter(moon, T_ZERO_MS);
+    const moment = momentDays * DAY;
+    // Every point is drawn where the vehicle was relative to Earth,
+    // whatever the moment on show.
+    const drawn = fromFrame(
+      drawingFrameAt(center, moment),
+      inFrame(drawingFrameAt(center, 0.5 * DAY), vehicleAt(0.5 * DAY)),
+    );
+    expect(
+      Math.hypot(
+        ...vehicleAt(0.5 * DAY).map(
+          (value, axis) => value - (drawn[axis] ?? 0),
+        ),
+      ),
+    ).toBeLessThan(1e-3);
+    // The marker, at the vehicle's place, is within 5 m of the planned line.
+    const local = inFrame(drawingFrameAt(center, moment), vehicleAt(moment));
+    const lines = planFramePath(trajectory, center, 0);
+    const line = lines.find(
+      ({ vertexSeconds }) =>
+        (vertexSeconds[0] ?? 0) <= moment &&
+        moment <= (vertexSeconds.at(-1) ?? 0),
+    );
+    if (line === undefined) throw new Error("no line spans the moment");
+    const index = Math.min(
+      Math.floor(verticesAt(line, moment)),
+      line.vertexSeconds.length - 2,
+    );
+    const vertex = (at: number): Vector3 => [
+      line.vertexPositionsM[3 * at] ?? 0,
+      line.vertexPositionsM[3 * at + 1] ?? 0,
+      line.vertexPositionsM[3 * at + 2] ?? 0,
+    ];
+    const [from, to] = [vertex(index), vertex(index + 1)];
+    const along = to.map((value, axis) => value - (from[axis] ?? 0));
+    const share = Math.min(
+      Math.max(
+        local.reduce(
+          (sum, value, axis) =>
+            sum + (value - (from[axis] ?? 0)) * (along[axis] ?? 0),
+          0,
+        ) / along.reduce((sum, value) => sum + value ** 2, 0),
+        0,
+      ),
+      1,
+    );
+    const offLineM = Math.hypot(
+      ...local.map(
+        (value, axis) => value - (from[axis] ?? 0) - share * (along[axis] ?? 0),
+      ),
+    );
+    expect(center.toleranceM).toBe(5);
+    expect(offLineM).toBeLessThan(5);
+  },
+);
+
+test.each([
+  { direction: "outbound", share: 0.25, laterDays: 0 },
+  { direction: "outbound", share: 0.25, laterDays: 0.5 },
+  { direction: "outbound", share: 0.25, laterDays: 3 },
+  { direction: "inbound", share: 0.75, laterDays: 0 },
+  { direction: "inbound", share: 0.75, laterDays: 0.5 },
+  { direction: "inbound", share: 0.75, laterDays: 3 },
+] as const)(
+  "with Earth as the center, crossing 100,000 km $direction moves no flown point, the line has no seam and the marker stays on it, and $laterDays days later the band is drawn at its own distance",
+  ({ share, laterDays }) => {
+    // A coast out to 400,000 km and back over eight days, a point an hour,
+    // turning slowly among the stars.
+    const span = 8 * DAY;
+    const placeAt = (seconds: number): Vector3 => {
+      const radius = 7e6 + 4e8 * Math.sin((Math.PI * seconds) / span);
+      const angle = (0.4 * seconds) / span;
+      return [radius * Math.cos(angle), radius * Math.sin(angle), 0.1 * radius];
+    };
+    const velocityAt = (seconds: number): Vector3 => {
+      const [a, b] = [placeAt(seconds - 1), placeAt(seconds + 1)];
+      return [0, 1, 2].map((axis) => ((b[axis] ?? 0) - (a[axis] ?? 0)) / 2) as [
+        number,
+        number,
+        number,
+      ];
+    };
+    const trajectory: Trajectory = {
+      vehicleId: "orion",
+      phases: [
+        {
+          name: "coast",
+          frame: "earth-centered-inertial",
+          points: Array.from({ length: 8 * 24 + 1 }, (_, index) => ({
+            missionClockSeconds: index * 3600,
+            positionM: placeAt(index * 3600),
+            velocityMPerS: velocityAt(index * 3600),
+            label: TRACKED,
+          })),
+        },
+      ],
+    };
+    // The crossing, outbound in the first half, back in the second.
+    let [low, high] = share < 0.5 ? [0, span / 2] : [span / 2, span];
+    const outward = share < 0.5;
+    for (let step = 0; step < 60; step += 1) {
+      const middle = (low + high) / 2;
+      const beyond = Math.hypot(...placeAt(middle)) > 1e8;
+      if (beyond === outward) high = middle;
+      else low = middle;
+    }
+    const crossing = (low + high) / 2;
+    const [before, after] = [crossing - 60, crossing + 60];
+    const path = planFarPath(trajectory);
+    const drawnBefore = farPathDrawnAt(path, before);
+    const drawnAfter = farPathDrawnAt(path, after);
+
+    // Every point flown before the crossing moves only as the stars do
+    // over Earth in those two minutes: not at all over the turning Earth,
+    // a few hundred meters at most among the stars.
+    let flown = 0;
+    drawnBefore.forEach(({ seconds, positionsM }, piece) => {
+      const later = drawnAfter[piece]?.positionsM ?? new Float64Array();
+      seconds.forEach((at, index) => {
+        if (at > before) return;
+        flown += 1;
+        const was: Vector3 = [0, 1, 2].map(
+          (axis) => positionsM[3 * index + axis] ?? 0,
+        ) as unknown as Vector3;
+        const is: Vector3 = [0, 1, 2].map(
+          (axis) => later[3 * index + axis] ?? 0,
+        ) as unknown as Vector3;
+        const movedM = Math.hypot(...was.map((v, axis) => v - (is[axis] ?? 0)));
+        const skyM = Math.hypot(...was) * 7.2921159e-5 * (after - before);
+        expect(movedM).toBeLessThan(skyM + 1e-3);
+      });
+    });
+    expect(flown).toBeGreaterThan(30);
+
+    // Later, half a turn of Earth on as on Artemis I at T+21:29:48, when
+    // the two frames face opposite ways, or days on: every point of the
+    // band is drawn at its own distance from Earth, vertices and the points
+    // put between them alike, so the line never passes through the globe
+    // nor winds round it, and a second on each has moved only a little.
+    const later = after + laterDays * DAY;
+    for (const blended of path.between) {
+      const drawn = blendedPositionsAt(blended, later);
+      const aSecondOn = blendedPositionsAt(blended, later + 1);
+      blended.weights.forEach((_weight, index) => {
+        const fixed = [0, 1, 2].map(
+          (axis) => blended.earthFixedPositionsM[3 * index + axis] ?? 0,
+        );
+        const at = [0, 1, 2].map((axis) => drawn[3 * index + axis] ?? 0);
+        const next = [0, 1, 2].map((axis) => aSecondOn[3 * index + axis] ?? 0);
+        expect(Math.abs(Math.hypot(...at) - Math.hypot(...fixed))).toBeLessThan(
+          1e-3,
+        );
+        expect(
+          Math.hypot(...at.map((value, axis) => value - (next[axis] ?? 0))),
+        ).toBeLessThan(1e-3 * Math.hypot(...fixed));
+      });
+      const line = blendedLineAt(blended, later);
+      let sweptRad = 0;
+      for (let index = 1; index < line.vertexSeconds.length; index += 1) {
+        const azimuth = (at: number) =>
+          Math.atan2(
+            line.vertexPositionsM[3 * at + 1] ?? 0,
+            line.vertexPositionsM[3 * at] ?? 0,
+          );
+        const step = azimuth(index) - azimuth(index - 1);
+        sweptRad += Math.abs(Math.atan2(Math.sin(step), Math.cos(step)));
+      }
+      expect(sweptRad).toBeLessThan(2 * Math.PI);
+      for (let index = 0; index < line.vertexSeconds.length; index += 1) {
+        const radiusM = Math.hypot(
+          ...[0, 1, 2].map(
+            (axis) => line.vertexPositionsM[3 * index + axis] ?? 0,
+          ),
+        );
+        expect(radiusM).toBeGreaterThan(0.999 * BLEND_FROM_M);
+        expect(radiusM).toBeLessThan(1.001 * BLEND_TO_M);
+      }
+    }
+
+    // Drawn as a whole, the band turns gently at every point, where the
+    // two frames face opposite ways as much as elsewhere: no tight hook
+    // near its edges, where the blend levels off.
+    const band = path.between
+      .map((blended) => blendedLineAt(blended, later))
+      .sort((a, b) => (a.vertexSeconds[0] ?? 0) - (b.vertexSeconds[0] ?? 0));
+    // Each crossing's pieces, end to end: a piece goes on where the one
+    // before it ended.
+    const crossings: number[][][] = [];
+    let endsAt = Number.NaN;
+    for (const line of band) {
+      const run =
+        line.vertexSeconds[0] === endsAt ? crossings.at(-1) : undefined;
+      const points = run ?? [];
+      if (run === undefined) crossings.push(points);
+      const first = run === undefined ? 0 : 1;
+      for (let index = first; index < line.vertexSeconds.length; index += 1) {
+        points.push(
+          [0, 1, 2].map((axis) => line.vertexPositionsM[3 * index + axis] ?? 0),
+        );
+      }
+      endsAt = line.vertexSeconds.at(-1) ?? Number.NaN;
+    }
+    expect(crossings).toHaveLength(2);
+    let sharpestRad = 0;
+    for (const drawn of crossings)
+      for (let index = 1; index + 1 < drawn.length; index += 1) {
+        const [a, b, c] = [drawn[index - 1], drawn[index], drawn[index + 1]];
+        if (a === undefined || b === undefined || c === undefined) continue;
+        const into = b.map((value, axis) => value - (a[axis] ?? 0));
+        const out = c.map((value, axis) => value - (b[axis] ?? 0));
+        const cos =
+          into.reduce((sum, value, axis) => sum + value * (out[axis] ?? 0), 0) /
+          (Math.hypot(...into) * Math.hypot(...out));
+        if (Number.isFinite(cos)) {
+          sharpestRad = Math.max(
+            sharpestRad,
+            Math.acos(Math.min(1, Math.max(-1, cos))),
+          );
+        }
+      }
+    expect(sharpestRad).toBeLessThan((2 * Math.PI) / 180);
+
+    // The pieces meet end to end, as drawn now and days later, when the
+    // stars have turned far from the ground: the line has no seam.
+    for (const moment of [after, later]) {
+      const pieces = farPathDrawnAt(path, moment)
+        .map(({ seconds, positionsM }) => ({ seconds, positionsM }))
+        .sort((a, b) => (a.seconds[0] ?? 0) - (b.seconds[0] ?? 0));
+      pieces.slice(1).forEach((piece, index) => {
+        const last = pieces[index];
+        if (last === undefined) throw new Error("no piece");
+        const end = last.seconds.length - 1;
+        expect(piece.seconds[0]).toBe(last.seconds[end]);
+        const gapM = Math.hypot(
+          ...[0, 1, 2].map(
+            (axis) =>
+              (piece.positionsM[axis] ?? 0) -
+              (last.positionsM[3 * end + axis] ?? 0),
+          ),
+        );
+        expect(gapM).toBeLessThan(1e-3);
+      });
+    }
+
+    // The marker, at the vehicle's place over the turning Earth, is on
+    // the line drawn, on either side of the crossing.
+    for (const moment of [before, after]) {
+      const marker = earthFixedFromInertial(
+        { positionM: placeAt(moment), velocityMPerS: velocityAt(moment) },
+        moment,
+      ).positionM;
+      const piece = farPathDrawnAt(path, moment).find(
+        ({ seconds }) =>
+          (seconds[0] ?? 0) <= moment && moment <= (seconds.at(-1) ?? 0),
+      );
+      if (piece === undefined) throw new Error("no piece spans the moment");
+      const index = Math.min(
+        Math.floor(verticesAt({ vertexSeconds: piece.seconds }, moment)),
+        piece.seconds.length - 2,
+      );
+      const vertex = (at: number) =>
+        [0, 1, 2].map((axis) => piece.positionsM[3 * at + axis] ?? 0);
+      const [from, to] = [vertex(index), vertex(index + 1)];
+      const along = to.map((value, axis) => value - (from[axis] ?? 0));
+      const t = Math.min(
+        Math.max(
+          marker.reduce(
+            (sum, value, axis) =>
+              sum + (value - (from[axis] ?? 0)) * (along[axis] ?? 0),
+            0,
+          ) / along.reduce((sum, value) => sum + value ** 2, 0),
+          0,
+        ),
+        1,
+      );
+      const offLineM = Math.hypot(
+        ...marker.map(
+          (value, axis) => value - (from[axis] ?? 0) - t * (along[axis] ?? 0),
+        ),
+      );
+      expect(offLineM).toBeLessThan(5);
+    }
+  },
+);

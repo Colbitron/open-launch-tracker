@@ -66,7 +66,7 @@ export const IMAGERY_CACHE_CONTROL = `public, max-age=${String(ONE_YEAR_S)}, imm
  * placeholder (`:name`) matches one part of a path, and a splat (`*`) at the
  * end matches the rest. The Earth sets' tiles are `<set>/<level>/<x>/<y>.jpg`;
  * the home page's pictures of Earth are `<set>/<size>/<name>.avif`, so the
- * same pattern holds them; the Moon's map is one file. The notes
+ * same pattern holds them; each of the Moon's two maps is one file. The notes
  * (`README.md`) beside them match neither pattern, as a note may be edited
  * in place.
  * staging-marker.test.ts holds every file in static/imagery/ to this.
@@ -78,6 +78,9 @@ const IMAGERY_RULES = [
   `  Cache-Control: ${IMAGERY_CACHE_CONTROL}`,
   "",
   "/imagery/moon-svs-4720/lroc-color-4k.jpg",
+  `  Cache-Control: ${IMAGERY_CACHE_CONTROL}`,
+  "",
+  "/imagery/moon-svs-4720-256/lroc-color-256.jpg",
   `  Cache-Control: ${IMAGERY_CACHE_CONTROL}`,
   "",
 ].join("\n");

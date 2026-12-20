@@ -17,6 +17,7 @@ pnpm --filter @open-launch-tracker/site test        # Vitest
 pnpm --filter @open-launch-tracker/site history -- … # past SpaceX missions to generated records
 pnpm --filter @open-launch-tracker/site models      # the vehicles' 3D models, into static/models
 pnpm --filter @open-launch-tracker/site tracked-positions -- … # a mission's file of Tracked positions
+pnpm --filter @open-launch-tracker/site body-positions -- …    # the Moon's positions over each mission, from Horizons
 ```
 
 `pnpm check` runs `typecheck`, `test` and `build`. Code that runs in Node (the build plugins, the history runner, the model and position scripts) has its own `tsconfig.node.json`; the browser code sees none of Node's types. Each script prints its usage, or has it at the top of its file.

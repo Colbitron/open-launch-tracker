@@ -14,10 +14,13 @@
   a view center it keeps the camera with it: Earth, which is where it
   starts, a vehicle of the mission, or, for a mission given a frame center,
   the Sun-Earth L2 point or the Moon, with the paths of the vehicles named
-  for it drawn in the Sun-Earth or the Earth-Moon rotating frame about it.
-  Where the mission's trajectories place the Moon and the mission offers
-  it as a center, the Moon is drawn, with its map fetched as the mission
-  arrives. A click or a tap on a vehicle's
+  for it drawn about it in the Sun-Earth rotating frame, or, with the Moon,
+  relative to Earth in a frame that does not turn. With Earth or a vehicle as the
+  center, a vehicle far from Earth has its path drawn in the frame that
+  does not turn with Earth. Where the mission's trajectories place the
+  Moon, as every mission's do, the Moon is drawn with its orbit, with its
+  4K map fetched as the mission arrives where the mission offers the Moon
+  as a center, and a small map otherwise. A click or a tap on a vehicle's
   marker is told to whoever mounted it, who may make that vehicle the
   center. Given a camera to restore it puts the camera there about the
   center, once, and it tells whoever mounted it when the viewer's own move
@@ -58,7 +61,7 @@
     Marker,
     MissionDrawing,
   } from "#lib/3d-view/mission-drawing.js";
-  import type { FrameCenter } from "#lib/3d-view/frame-center.js";
+  import type { FarPaths, FrameCenter } from "#lib/3d-view/frame-center.js";
   import type { ReportedLoss } from "#lib/mission/mission-to-show.js";
   import type { VehicleModelChoice } from "#lib/3d-view/vehicle-model-catalog.js";
   import { DEFAULT_VEHICLE_DISPLAY } from "#lib/vehicle-display.js";
@@ -155,6 +158,11 @@
         }
       | undefined;
     /**
+     * The mission's T-zero, as milliseconds since 1970 UTC, by which the
+     * Moon is turned; without it the Moon is not drawn.
+     */
+    tZeroMs?: number | undefined;
+    /**
      * What tells the mission on show from another. When it changes, a
      * mission has arrived: the whole Earth is shown, turned to the side its
      * vehicles are on, unless the camera has been moved by hand.
@@ -212,6 +220,7 @@
     losses,
     viewCenter,
     frameCenter,
+    tZeroMs,
     missionKey,
     onUnavailable,
     onPick,
@@ -343,6 +352,11 @@
     moonPathOf: (
       trajectories: MissionTrajectories | undefined,
     ) => BodyPath | undefined;
+    farPathsOf: (
+      trajectories: MissionTrajectories["trajectories"],
+      vehicleIds: readonly string[],
+    ) => FarPaths;
+    forVehicle: (line: DrawnLine, vehicleIndex: number) => DrawnLine;
   }>();
 
   // Sampling every trajectory is the costly part of drawing a mission, so
@@ -360,27 +374,51 @@
     }
   });
 
-  // The Moon, where the trajectories place it and the mission offers it as
-  // a center: drawn at its published place, turned by the moment on show.
+  // The Moon, where the trajectories place it, as every mission's do: drawn
+  // at its published place, turned by the moment on show, with the 4K map
+  // where the mission offers it as a center and a small one otherwise.
   const moon = $derived.by((): MoonOnShow | undefined => {
     const bodies = trajectories?.bodies;
     const path = framePlanning?.moonPathOf(trajectories);
-    if (
-      bodies === undefined ||
-      path === undefined ||
-      frameCenter?.kind !== "moon"
-    ) {
+    const at = frameCenter?.tZeroMs ?? tZeroMs;
+    if (bodies === undefined || path === undefined || at === undefined) {
       return undefined;
     }
     return {
       path,
       inertialAxesInIcrf: bodies.inertialAxesInIcrf,
-      tZeroMs: frameCenter.tZeroMs,
+      tZeroMs: at,
+      map: frameCenter?.kind === "moon" ? "4k" : "small",
     };
   });
 
-  // The paths about the frame center, sampled once for each mission and
-  // T-zero, like the mission's own lines.
+  // The paths of the vehicles that go far from Earth, each planned only
+  // when a view first draws it, once for each mission: Earth and vehicle
+  // views draw them point by point, and the Moon view the same lines in
+  // the frame that does not turn with Earth.
+  const farPaths = $derived.by((): FarPaths | undefined => {
+    if (
+      framePlanning === undefined ||
+      drawing === undefined ||
+      trajectories === undefined
+    ) {
+      return undefined;
+    }
+    try {
+      const paths = framePlanning.farPathsOf(
+        trajectories.trajectories,
+        drawing.vehicleIds,
+      );
+      return paths.vehicleIds.length === 0 ? undefined : paths;
+    } catch (cause) {
+      // For whoever looks into it; the paths stay over the turning Earth.
+      console.warn("The paths far from Earth could not be drawn.", cause);
+      return undefined;
+    }
+  });
+
+  // The paths about the frame center, planned once for each mission and
+  // T-zero, when the center is first drawn, like the mission's own lines.
   const frameLines = $derived.by(() => {
     if (
       frameCenter === undefined ||
@@ -391,30 +429,51 @@
       return undefined;
     }
     const { kind, tZeroMs, vehicleIds } = frameCenter;
+    const planning = framePlanning;
+    const { trajectories: all } = trajectories;
     try {
       // The Moon is placed by its path in the trajectories, where they
       // have one; with none it is not offered.
       const moonPath = moon?.path;
       if (kind === "moon" && moonPath === undefined) return undefined;
-      const center =
-        kind === "moon" && moonPath !== undefined
-          ? framePlanning.moonCenter(moonPath, tZeroMs)
-          : framePlanning.sunEarthL2Center(tZeroMs);
       const shownIds = vehicleIds.filter((vehicleId) =>
         drawing.vehicleIds.includes(vehicleId),
       );
-      const lines = shownIds.flatMap((vehicleId) => {
-        const trajectory = trajectories.trajectories.find(
-          (each) => each.vehicleId === vehicleId,
-        );
-        return trajectory === undefined
-          ? []
-          : (framePlanning?.planFramePath(
-              trajectory,
-              center,
-              drawing.vehicleIds.indexOf(vehicleId),
-            ) ?? []);
-      });
+      const center =
+        kind === "moon" && moonPath !== undefined
+          ? planning.moonCenter(moonPath, tZeroMs)
+          : planning.sunEarthL2Center(tZeroMs);
+      // About the Moon, the lines far from Earth in the inertial frame,
+      // planned once for this view and the others.
+      const paths =
+        kind === "moon"
+          ? (farPaths ?? planning.farPathsOf(all, drawing.vehicleIds))
+          : undefined;
+      let planned: readonly DrawnLine[] | undefined;
+      const lines = () => {
+        try {
+          planned ??= shownIds.flatMap((vehicleId, index) => {
+            if (paths !== undefined) {
+              return (paths.pathOf(vehicleId)?.inertial ?? []).map((line) =>
+                planning.forVehicle(line, index),
+              );
+            }
+            const trajectory = all.find((each) => each.vehicleId === vehicleId);
+            return trajectory === undefined
+              ? []
+              : planning.planFramePath(trajectory, center, index);
+          });
+        } catch (cause) {
+          // For whoever looks into it; the center is offered without its
+          // paths.
+          console.warn(
+            "The paths about the frame center could not be drawn.",
+            cause,
+          );
+          planned = [];
+        }
+        return planned;
+      };
       return { kind, center, lines, vehicleIds: shownIds };
     } catch (cause) {
       // For whoever looks into it; the center is offered without its paths.
@@ -604,7 +663,7 @@
   });
   $effect(() => {
     try {
-      viewer?.drawMission(mission, missionKey, frameDrawing, moon);
+      viewer?.drawMission(mission, missionKey, frameDrawing, moon, farPaths);
     } catch (cause) {
       fail(cause);
     }
@@ -697,6 +756,8 @@
             sunEarthL2Center,
             moonCenter,
             moonPathOf,
+            farPathsOf,
+            forVehicle,
           },
         ] = await Promise.all([
           import("#lib/3d-view/viewer.js"),
@@ -711,6 +772,8 @@
           sunEarthL2Center,
           moonCenter,
           moonPathOf,
+          farPathsOf,
+          forVehicle,
         };
         const elements = { container, creditContainer: credits, freeArea };
         const start = (onContextLost: () => void, camera?: CameraState) =>

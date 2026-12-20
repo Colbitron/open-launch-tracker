@@ -65,15 +65,22 @@ This is the likeliest outside contribution. Open an issue first if the rocket or
 
 ## Tracked positions and the Moon
 
-Written by the site's `tracked-positions` command from files saved by hand outside the repository, each with `<name>.url` (the address fetched) and `<name>.meta` (`fetched <instant>`) beside it:
+Tracked positions are written by the site's `tracked-positions` command from files saved by hand outside the repository, each with `<name>.url` (the address fetched) and `<name>.meta` (`fetched <instant>`) beside it:
 
 ```sh
 pnpm --filter @open-launch-tracker/site tracked-positions -- <table.txt> [<table.txt> …]          # Roman, from Horizons' tables
 pnpm --filter @open-launch-tracker/site tracked-positions -- artemis-ii <NASA's file>              # Orion, from NASA's as-flown file
-pnpm --filter @open-launch-tracker/site tracked-positions -- moon artemis-ii <table.txt> [<…>]    # the Moon over a mission
 ```
 
 Each file keeps only the states its published trajectory holds, with Earth's orientation at T-zero, the source's address, fetch time and SHA-256, its credit and terms.
+
+The Moon's positions over every mission written by hand, `body-positions/<mission id>.json`, are written by the site's `body-positions` command, which asks NASA/JPL Horizons for them itself:
+
+```sh
+pnpm --filter @open-launch-tracker/site body-positions -- [<mission id> …] [--force] [--dry-run] [--horizons-job-off]
+```
+
+With no mission id it writes a file for every record of `missions/`. Each holds the Moon from Earth's center every six hours, from 14 days before T-zero to 14 days past the mission's end, with Earth's orientation at T-zero: the record's, the Tracked positions', or, where neither gives it, worked out from the Moon's positions at T-zero as Roman's was. A file already of the record's T-zero, span and Earth orientation is left alone, so after a launch slips only that mission is asked for again; `--force` asks for the whole table again and writes it anyway, and `--dry-run` prints the addresses and asks nothing. The command keeps Horizons' terms of use: one request at a time, 5 s apart, under its own User-Agent, stopping at the first error, and every answer kept in a cache folder (`--cache <folder>`) so that no address is asked twice but the table with `--force`. A file that only falls short of its span, as Roman's does while its path grows, is carried on: only the rest is asked for, from two steps before its end, and the states fetched again must match the file's. For Roman the Horizons job in production keeps the Moon's table 14 days past the path it publishes ([data-sources.md](../docs/spec/data-sources.md), "JPL Horizons"), and this file is the fallback. The command asks Horizons for nothing, for any mission, without `--horizons-job-off`, so that it and the job never send requests at the same time: without it, it says what it would ask and stops. To use it, switch the job's `HORIZONS_FETCHING` off, wait for any run it started to finish (a run holds the job for at most 9 minutes), run the command with `--horizons-job-off`, and switch `HORIZONS_FETCHING` back on after.
 
 ## Overlays
 

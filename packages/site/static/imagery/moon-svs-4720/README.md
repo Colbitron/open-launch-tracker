@@ -20,6 +20,6 @@ Image.open('lroc-color-4k.bmp').convert('RGB').save('lroc-color-4k.jpg', 'JPEG',
     quality=86, optimize=True, progressive=True, subsampling='4:2:0')"
 ```
 
-The map is equirectangular, longitude 0 at the center, north at the top, as CesiumJS expects of a Moon texture. The 3D view draws it as a mipmapped texture on one sphere at the Moon's Horizons position (`src/lib/3d-view/moon-layer.ts`), fetched only for a mission that offers the Moon as a view center.
+The map is equirectangular, longitude 0 at the center, north at the top, as CesiumJS expects of a Moon texture. The 3D view draws it as a mipmapped texture on one sphere at the Moon's Horizons position (`src/lib/3d-view/moon-layer.ts`), fetched only for a mission that offers the Moon as a view center; every other mission draws the Moon with the 256-pixel copy in `../moon-svs-4720-256/`.
 
 A different image, cut or size goes in a new folder with its own note, so browsers and caches never mix files of two sets.

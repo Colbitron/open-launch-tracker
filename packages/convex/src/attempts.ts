@@ -6,7 +6,8 @@
  * A try is recorded before anything it gave is stored, in two steps:
  *
  * 1. `recordAttempt` applies the outcome: alerts, back-off, and a stop for
- *    a block or a rate-limit answer. A refusal counts in whatever order
+ *    a block or a rate-limit answer (unless the source counts its
+ *    rate-limit answers in a row, `countRateLimits`). A refusal counts in whatever order
  *    answers arrive. Any other outcome counts only if no newer try has
  *    been recorded. For an answer with content to store, it leaves the
  *    store pending: the content is not yet the stored content.
@@ -92,6 +93,13 @@ export interface Attempt {
   recordFailure: string | null;
   subject: string;
   sourceStopped: boolean;
+  /**
+   * Whether the source counts its rate-limit answers in a row instead of
+   * stopping on the first (`afterSourceTry`), as Launch Library 2 does.
+   */
+  countRateLimits?: boolean;
+  /** The longest `Retry-After` honored, if not `MAX_RETRY_AFTER_SECONDS`. */
+  maxRetryAfterSeconds?: number;
 }
 
 export interface AttemptEffects {
@@ -118,14 +126,19 @@ export function recordAttempt(
   const alerts: AlertInstruction[] = [];
   let stop: NewStop | null = null;
 
-  // A refusal always counts; anything else only if it is the newest.
-  if (!stale || isRefusal(outcome)) {
+  // A refusal that stops the source always counts; anything else only if
+  // it is the newest.
+  const stops =
+    isRefusal(outcome) &&
+    !(outcome.kind === "rateLimited" && attempt.countRateLimits === true);
+  if (!stale || stops) {
     const after = afterTry(
       previous.alertState,
       outcome,
       answeredAt,
       attempt.subject,
       attempt.sourceStopped,
+      attempt.countRateLimits,
     );
     state.alertState = after.state;
     alerts.push(...after.alerts);
@@ -135,7 +148,12 @@ export function recordAttempt(
     state.lastStaleAt = answeredAt;
     // A server's request to wait counts in whatever order it arrives: the
     // later of the two not-before times is kept.
-    const asked = afterTryBackoff(0, outcome, answeredAt).notBefore;
+    const asked = afterTryBackoff(
+      0,
+      outcome,
+      answeredAt,
+      attempt.maxRetryAfterSeconds,
+    ).notBefore;
     if (asked !== null) {
       state.notBefore = laterNotBefore(previous.notBefore, asked, outcome);
     }
@@ -144,6 +162,7 @@ export function recordAttempt(
       previous.consecutiveBadTries,
       outcome,
       answeredAt,
+      attempt.maxRetryAfterSeconds,
     );
     state.lastTriedAt = triedAt;
     state.consecutiveBadTries = backoff.badTries;

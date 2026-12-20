@@ -103,13 +103,14 @@ function bounded(message: string): string {
 async function runJob(
   ctx: ActionCtx,
   query: LaunchLibrary2Query,
+  scheduledAt: number | undefined,
 ): Promise<JobResult> {
   // Fetching off means no request and no database access at all.
   const settings = readLaunchLibrary2FetchSettings(process.env);
   if (!settings.enabled) return { fetched: false, reason: settings.reason };
   const gate = await ctx.runMutation(
     internal.launchLibrary2Records.beforeFetch,
-    { query },
+    scheduledAt === undefined ? { query } : { query, scheduledAt },
   );
   if (!gate.go) return { fetched: false, reason: gate.reason };
   const { triedAt } = gate;
@@ -333,7 +334,11 @@ async function record(
 }
 
 export const fetchLaunches = internalAction({
-  args: { query: launchLibrary2QueryValidator },
+  args: {
+    query: launchLibrary2QueryValidator,
+    /** When the planner scheduled it; absent for a run by hand. */
+    scheduledAt: v.optional(v.number()),
+  },
   returns: v.union(
     v.object({ fetched: v.literal(false), reason: v.string() }),
     v.object({
@@ -342,5 +347,6 @@ export const fetchLaunches = internalAction({
       summary: v.string(),
     }),
   ),
-  handler: (ctx, { query }): Promise<JobResult> => runJob(ctx, query),
+  handler: (ctx, { query, scheduledAt }): Promise<JobResult> =>
+    runJob(ctx, query, scheduledAt),
 });

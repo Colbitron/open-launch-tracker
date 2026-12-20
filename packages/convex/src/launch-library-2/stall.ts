@@ -16,9 +16,12 @@
 import { effectiveNotBefore } from "../source-state";
 import { LIVE_WINDOW_BEFORE_T_ZERO_MS } from "../spacex/cadence";
 import {
+  LAUNCH_LIBRARY_2_MAX_RETRY_AFTER_SECONDS,
   launchCadence,
   LIVE_QUERY_INTERVAL_MS,
+  PLANNER_PERIOD_MS,
   QUERY_INTERVAL_MS,
+  REQUEST_SPACING_MS,
   type NearLaunch,
 } from "./cadence";
 import {
@@ -30,16 +33,19 @@ import {
 const SECOND = 1000;
 const MINUTE = 60 * SECOND;
 const HOUR = 60 * MINUTE;
-/** The Launch Library 2 planner runs every five minutes (convex/crons.ts). */
-const PLANNER_PERIOD_MS = 5 * MINUTE;
+/**
+ * A query whose `Retry-After` has just ended is not stalled until the
+ * planner has had a run to ask it, and the spacing for a second request.
+ */
+const AFTER_RETRY_AFTER_MS = PLANNER_PERIOD_MS + REQUEST_SPACING_MS;
 
 /**
  * The project's choice, a starting value: between missions, a query not
  * tried for 13 hours has stalled, one turn missed. Each query is asked
  * every 12 hours (`QUERY_INTERVAL_MS`). A `Retry-After` holds a query back
- * at most 30 minutes from its try (`MAX_RETRY_AFTER_SECONDS`), which ends
+ * at most an hour from its try (`LAUNCH_LIBRARY_2_MAX_RETRY_AFTER_SECONDS`), which ends
  * long before its next turn; the planner runs every 5 minutes and spaces
- * the two requests 30 seconds apart; and the hourly limit, filled by runs
+ * the two requests 45 seconds apart; and the hourly limit, filled by runs
  * by hand, can hold a due query back for up to an hour. The hour covers
  * all of these but the last: with runs by hand filling the hourly limit,
  * the planner's period and the spacing come on top of its hour, a worst
@@ -59,12 +65,14 @@ export const STALL_MS = QUERY_INTERVAL_MS + HOUR;
  * (`WatchTime.liveWindowSeenSince`), has stalled, one turn missed, as
  * between missions.
  * Each query is asked every 30 minutes (`LIVE_QUERY_INTERVAL_MS`). A
- * `Retry-After` of the most honored, 30 minutes, written when the answer
- * came in, up to 30 seconds after the try, ends the wait at most 31
- * minutes after the try; meanwhile the query waits and is not stalled,
- * and the planner's next run, up to 5 minutes on, asks it, with the
- * second request 30 seconds later: about 36 minutes in all. 45 leaves room
- * for one planner run late or skipped as well. The countdown interpreter
+ * `Retry-After` of 30 minutes, written when the answer came in, up to 30
+ * seconds after the try, ends the wait at most 31 minutes after the try;
+ * meanwhile the query waits and is not stalled, and the planner's next
+ * run, up to 5 minutes on, asks it, with the second request 45 seconds
+ * later: about 37 minutes in all. 45 leaves room for one planner run late
+ * or skipped as well. A longer `Retry-After`, up to the hour honored, can
+ * raise a stall once its wait ends, when the read is near its age limit
+ * too. The countdown interpreter
  * takes the read as too old at 65 minutes inside a live window
  * (`LAUNCH_LIBRARY_2_LIVE_READ_AGE_LIMIT_MS`), so a stall is raised before
  * a page treats the read as too old, when the last try read. The window
@@ -86,7 +94,7 @@ export const LIVE_STALL_MS = LIVE_QUERY_INTERVAL_MS + 15 * MINUTE;
  * stopped, before it calls anything a stall: two of the planner's periods.
  * Once fetching is switched on or a stop is cleared, the planner's next
  * run, within 5 minutes, asks every query that is due, and the job tries
- * it within 30 seconds; until then the queries' last tries can be any age.
+ * it within 45 seconds; until then the queries' last tries can be any age.
  */
 export const SETTLE_MS = 2 * PLANNER_PERIOD_MS;
 
@@ -234,8 +242,12 @@ export function findStall(input: {
   const heldBack: LaunchLibrary2Query[] = [];
   for (const query of LAUNCH_LIBRARY_2_QUERIES) {
     const { lastTriedAt, notBefore } = input.queries[query];
-    const until = effectiveNotBefore(notBefore, nowMs);
-    if (until !== null && nowMs < until) continue;
+    const until = effectiveNotBefore(
+      notBefore,
+      nowMs,
+      LAUNCH_LIBRARY_2_MAX_RETRY_AFTER_SECONDS,
+    );
+    if (until !== null && nowMs < until + AFTER_RETRY_AFTER_MS) continue;
     const last = lastTriedAt ?? -Infinity;
     if (nowMs - last > STALL_MS) {
       late.push({ query, limitMs: STALL_MS });

@@ -104,8 +104,8 @@ describe("the Launch Library 2 cadence", () => {
     const planned = planLaunchLibrary2Fetches({
       nowMs,
       queries: {
-        upcoming: { lastScheduledAt, notBefore: null },
-        previous: { lastScheduledAt, notBefore: null },
+        upcoming: { lastScheduledAt, lastTriedAt: null, notBefore: null },
+        previous: { lastScheduledAt, lastTriedAt: null, notBefore: null },
       },
       requestTimes: [],
       launches: read,
@@ -118,9 +118,9 @@ describe("the Launch Library 2 cadence", () => {
     // window opens during the first one's hourly turns: the most the new
     // cadence asks. Each request is counted as made when planned.
     const second = T_ZERO + 6 * HOUR;
-    const queries = {
-      upcoming: { lastScheduledAt: null as number | null, notBefore: null },
-      previous: { lastScheduledAt: null as number | null, notBefore: null },
+    const queries: Record<LaunchLibrary2Query, QueryCadence> = {
+      upcoming: { lastScheduledAt: null, lastTriedAt: null, notBefore: null },
+      previous: { lastScheduledAt: null, lastTriedAt: null, notBefore: null },
     };
     const requestTimes: number[] = [];
     let most = 0;
@@ -145,6 +145,7 @@ describe("the Launch Library 2 cadence", () => {
       });
       for (const { query, atMs } of planned) {
         queries[query].lastScheduledAt = nowMs;
+        queries[query].lastTriedAt = atMs;
         requestTimes.push(atMs);
       }
       most = Math.max(most, requestsInLastHour(requestTimes, nowMs));
@@ -178,8 +179,8 @@ function simulate(
   untilMs: number,
 ): { requestTimes: number[]; most: number } {
   const queries: Record<LaunchLibrary2Query, QueryCadence> = {
-    upcoming: { lastScheduledAt: null, notBefore: null },
-    previous: { lastScheduledAt: null, notBefore: null },
+    upcoming: { lastScheduledAt: null, lastTriedAt: null, notBefore: null },
+    previous: { lastScheduledAt: null, lastTriedAt: null, notBefore: null },
   };
   const requestTimes: number[] = [];
   let most = 0;
@@ -201,6 +202,7 @@ function simulate(
       launches,
     })) {
       queries[query].lastScheduledAt = nowMs;
+      queries[query].lastTriedAt = atMs;
       requestTimes.push(atMs);
     }
     most = Math.max(most, requestsInLastHour(requestTimes, nowMs));
@@ -247,7 +249,7 @@ describe("live reads anchored to T-zero", () => {
             at <= Date.parse("2026-11-22T12:23:00Z"),
         )
         .map((at) => new Date(at).toISOString()),
-    ).toEqual(["2026-11-22T12:20:00.000Z", "2026-11-22T12:20:30.000Z"]);
+    ).toEqual(["2026-11-22T12:20:00.000Z", "2026-11-22T12:20:45.000Z"]);
   });
 
   test("at every phase, no more requests a launch than 30 minutes after the last schedule made, never more than 6 an hour, and a read 2 to 7 minutes after T-zero", () => {

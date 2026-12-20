@@ -1,7 +1,8 @@
 /**
  * Stopping a source and clearing the stop. A block or a rate-limit answer
  * stops the source when its answer is recorded (spacexRecords.ts and
- * launchLibrary2Records.ts), and for CelesTrak any answer but a 200 does
+ * launchLibrary2Records.ts; for Launch Library 2, the third rate-limit
+ * answer in a row), and for CelesTrak any answer but a 200 does
  * (celestrakRecords.ts); the
  * maintainer can also stop it, such as on a request to stop that arrives by
  * email, and only the maintainer clears a stop:
@@ -45,10 +46,11 @@ export async function currentStop(
 
 /**
  * Applies one try of a source's file to the source's soft-block count, and
- * stops the source, with one alert, at the third soft block in a row.
+ * with `countRateLimits` to its rate-limit count, and stops the source,
+ * with one alert, at the third of either in a row (`afterSourceTry`).
  * `newestReadAt` gives the start of the newest request of the source's
- * files that read; it is asked only for a soft block. Only a counted soft block writes the count. Returns whether
- * it stopped the source.
+ * files that read; it is asked only for an answer that may count. Only a
+ * counted answer writes the count. Returns whether it stopped the source.
  */
 export async function countSoftBlock(
   ctx: MutationCtx,
@@ -58,8 +60,14 @@ export async function countSoftBlock(
   triedAt: number,
   at: number,
   newestReadAt: () => Promise<number | null>,
+  countRateLimits = false,
 ): Promise<boolean> {
-  if (!isSoftBlock(outcome)) return false;
+  if (
+    !isSoftBlock(outcome) &&
+    !(countRateLimits && outcome.kind === "rateLimited")
+  ) {
+    return false;
+  }
   const existing = await ctx.db
     .query("sourceSoftBlocks")
     .withIndex("by_source", (q) => q.eq("source", source))
@@ -71,6 +79,7 @@ export async function countSoftBlock(
     triedAt,
     subject.name,
     (await currentStop(ctx, source)) !== null,
+    countRateLimits,
   );
   if (after.count !== (existing ?? NO_SOFT_BLOCKS)) {
     if (existing) await ctx.db.patch(existing._id, after.count);
@@ -172,13 +181,20 @@ export const clear = internalMutation({
     if (!existing) return { cleared: false, reason: "No stop is in place." };
     const now = Date.now();
     await ctx.db.patch(existing._id, { clearedAt: now });
-    // Soft blocks requested before the clear no longer count.
+    // Soft blocks and rate-limit answers requested before the clear no
+    // longer count.
     const softBlocks = await ctx.db
       .query("sourceSoftBlocks")
       .withIndex("by_source", (q) => q.eq("source", source))
       .first();
     if (softBlocks) {
       await ctx.db.patch(softBlocks._id, softBlocksFrom(softBlocks, now));
+    } else if (source === "launchLibrary2") {
+      // Launch Library 2's rate-limit answers count from the clear too.
+      await ctx.db.insert("sourceSoftBlocks", {
+        source,
+        ...softBlocksFrom(NO_SOFT_BLOCKS, now),
+      });
     }
     await applyAlerts(
       ctx,

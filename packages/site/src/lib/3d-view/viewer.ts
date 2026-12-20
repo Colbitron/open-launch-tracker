@@ -390,14 +390,19 @@ export function createViewer(options: ViewerOptions): ViewerHandle {
       const at = placedNow(vehicleId);
       return at !== undefined && Math.hypot(...at) > FAR_FROM_EARTH_M;
     };
-    /** Whether a vehicle's path is drawn point by point now. */
+    /**
+     * Whether a vehicle's path is drawn point by point now: from its point
+     * before the band, once it is prepared; until then its line over the
+     * turning Earth stays.
+     */
     const pointByPointNow = (vehicleId: string) => {
       const from = farPaths?.drawnFromSeconds.get(vehicleId);
       return (
         from !== undefined &&
         seconds !== undefined &&
         seconds >= from &&
-        placedNow(vehicleId) !== undefined
+        placedNow(vehicleId) !== undefined &&
+        farFromEarth.ready(vehicleId)
       );
     };
     const showFrameCenter = () => {
@@ -433,6 +438,8 @@ export function createViewer(options: ViewerOptions): ViewerHandle {
             },
       );
     };
+    farFromEarth.setOnReady(showFrameCenter);
+
     undo.push(
       pickByPointer(
         canvas,

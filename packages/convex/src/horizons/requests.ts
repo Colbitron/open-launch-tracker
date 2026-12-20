@@ -218,26 +218,27 @@ export const MOON_OVERLAP_STEPS = 2;
 
 /**
  * What to ask for of the Moon's table that covers `span` (`moonSpan`),
- * given the one in use: only its missing part, from `MOON_OVERLAP_STEPS`
- * before the end of the one in use, where that one starts where `span`
- * does and ends on its grid; otherwise, as after a change of T-zero, the
- * whole span. `extends` says which.
+ * given the instants of the states in use: only the missing part, from
+ * `MOON_OVERLAP_STEPS` before their end, where they are every step from the
+ * span's start with none missing and end short of it; otherwise, as after
+ * a change of T-zero or with a state missing, the whole span. `extends`
+ * says which.
  */
 export function moonRequestSpan(
   span: { startMs: number; stopMs: number },
-  inUse: { firstStateMs: number; endMs: number },
+  inUseMs: readonly number[],
 ): { startMs: number; stopMs: number; extends: boolean } {
+  const endMs = inUseMs.at(-1);
   const onGrid =
-    inUse.firstStateMs === span.startMs &&
-    (inUse.endMs - span.startMs) % MOON_STEP_MS === 0 &&
-    inUse.endMs > span.startMs &&
-    inUse.endMs < span.stopMs;
+    endMs !== undefined &&
+    endMs > span.startMs &&
+    endMs < span.stopMs &&
+    inUseMs.every(
+      (instantMs, index) => instantMs === span.startMs + index * MOON_STEP_MS,
+    );
   if (!onGrid) return { ...span, extends: false };
   return {
-    startMs: Math.max(
-      span.startMs,
-      inUse.endMs - MOON_OVERLAP_STEPS * MOON_STEP_MS,
-    ),
+    startMs: Math.max(span.startMs, endMs - MOON_OVERLAP_STEPS * MOON_STEP_MS),
     stopMs: span.stopMs,
     extends: true,
   };

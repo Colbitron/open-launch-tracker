@@ -529,29 +529,68 @@ export function blendWeight(fromEarthM: number): number {
  * frame the globe is drawn in: from its Earth-fixed position at its own
  * mission-clock time, as the moment on show places it. Near Earth it is
  * that position, over the turning Earth, as every launch's lines; beyond
- * the band it is its place in the inertial frame, turned by Earth's
- * rotation to the moment on show, so it lies still among the stars; in the
- * band, between the two by `blendWeight`. Its place depends only on its own
- * distance, never on where the vehicle is now, so no point moves as the
- * vehicle crosses the band; and at the moment on show itself the two
- * places are one, so the vehicle's marker is always on its line.
+ * the band it is its place in the inertial frame, its Earth-fixed position
+ * turned back by Earth's turn since, so it lies still among the stars; in
+ * the band, turned its `blendWeight`'s share of the way from the one to
+ * the other along the great circle between them (`turnedPartWay`), so it
+ * stays at its own distance from Earth however far the two frames have
+ * turned apart, and moves on smoothly as they turn on. Its place depends
+ * only on its own distance, never on where the vehicle is now, so no point
+ * moves as the vehicle crosses the band; and at the moment on show itself
+ * the two places are one, so the vehicle's marker is always on its line.
  */
 export function drawnPlaceAt(
   earthFixedPositionM: Vector3,
   pointSeconds: number,
   missionClockSeconds: number,
 ): Vector3 {
-  const weight = blendWeight(Math.hypot(...earthFixedPositionM));
-  if (weight === 0) return earthFixedPositionM;
-  const turned = turnedAboutZ(
+  return turnedPartWay(
     earthFixedPositionM,
+    blendWeight(Math.hypot(...earthFixedPositionM)),
     earthRotationAngleRad(pointSeconds) -
       earthRotationAngleRad(missionClockSeconds),
   );
+}
+
+/**
+ * A point's Earth-fixed position turned a share of the way to its place
+ * among the stars, which is it turned about Earth's axis by `turnRad`:
+ * along the great circle between the two directions, at its own distance.
+ * Along the great circle, not about Earth's axis, so the line never winds
+ * round Earth however many turns the two frames are apart, and passes over
+ * a pole where they face opposite ways. Only a point on the equator at an
+ * exact half turn has no one great circle, and is turned about the axis.
+ */
+function turnedPartWay(
+  earthFixedM: Vector3,
+  share: number,
+  turnRad: number,
+): Vector3 {
+  if (share <= 0) return earthFixedM;
+  const far = turnedAboutZ(earthFixedM, turnRad);
+  if (share >= 1) return far;
+  const radiusM = Math.hypot(...earthFixedM);
+  if (!(radiusM > 0)) return earthFixedM;
+  const cos = Math.min(
+    1,
+    Math.max(
+      -1,
+      (earthFixedM[0] * far[0] +
+        earthFixedM[1] * far[1] +
+        earthFixedM[2] * far[2]) /
+        (radiusM * radiusM),
+    ),
+  );
+  const apartRad = Math.acos(cos);
+  const sin = Math.sin(apartRad);
+  if (apartRad < 1e-12) return earthFixedM;
+  if (sin < 1e-9) return turnedAboutZ(earthFixedM, share * turnRad);
+  const from = Math.sin((1 - share) * apartRad) / sin;
+  const to = Math.sin(share * apartRad) / sin;
   return [
-    earthFixedPositionM[0] + weight * (turned[0] - earthFixedPositionM[0]),
-    earthFixedPositionM[1] + weight * (turned[1] - earthFixedPositionM[1]),
-    earthFixedPositionM[2] + weight * (turned[2] - earthFixedPositionM[2]),
+    from * earthFixedM[0] + to * far[0],
+    from * earthFixedM[1] + to * far[1],
+    from * earthFixedM[2] + to * far[2],
   ];
 }
 
@@ -653,9 +692,13 @@ function runsOf(
  * the curve: in the Earth-fixed frame near Earth, in the inertial frame
  * far out, and in the band of the curve as drawn while the vehicle passes;
  * and across the band as many as keep each step of the blend weight within
- * `MOST_WEIGHT_STEP`.
+ * `MOST_WEIGHT_STEP`. Planned a step at a time, each a span between two
+ * points or one line, so that it can be done a slice at a time while the
+ * page is idle (far-path-layer.ts).
  */
-export function planFarPath(trajectory: Trajectory): FarPath {
+export function* farPathSteps(
+  trajectory: Trajectory,
+): Generator<undefined, FarPath, undefined> {
   const times = [
     ...new Set(
       trajectory.phases.flatMap(({ points }) =>
@@ -734,6 +777,7 @@ export function planFarPath(trajectory: Trajectory): FarPath {
     if (last === undefined) vertices.push(vertex);
     else refine(last, vertex, 0);
     last = vertex;
+    yield;
   }
 
   const lineOf = (
@@ -756,6 +800,7 @@ export function planFarPath(trajectory: Trajectory): FarPath {
     const line = lineOf(run, (vertex) => vertex.inertialM, alongM);
     inertial.push(line);
     alongM += line.lengthM;
+    yield;
   }
   const near: DrawnLine[] = [];
   const far: DrawnLine[] = [];
@@ -786,51 +831,156 @@ export function planFarPath(trajectory: Trajectory): FarPath {
         weights: Float64Array.from(run.map(({ weight }) => weight)),
       });
     }
+    yield;
   }
   return { inertial, near, far, between };
 }
 
+/** `farPathSteps` run to its end at once. */
+export function planFarPath(trajectory: Trajectory): FarPath {
+  const steps = farPathSteps(trajectory);
+  for (;;) {
+    const step = steps.next();
+    if (step.done) return step.value;
+  }
+}
+
 /**
- * A line in the band as drawn at a mission-clock time, in the Earth-fixed
- * frame (`drawnPlaceAt`): each vertex between its place over the turning
- * Earth and its place among the stars by its weight.
+ * The vertices of a line in the band as drawn at a mission-clock time, in
+ * the Earth-fixed frame (`drawnPlaceAt`).
  */
 export function blendedPositionsAt(
   { line, earthFixedPositionsM, weights }: BlendedLine,
   missionClockSeconds: number,
 ): Float64Array {
-  const turn = -earthRotationAngleRad(missionClockSeconds);
-  const cos = Math.cos(turn);
-  const sin = Math.sin(turn);
-  const inertial = line.vertexPositionsM;
   const drawn = new Float64Array(earthFixedPositionsM.length);
+  const nowRad = earthRotationAngleRad(missionClockSeconds);
   for (let index = 0; index < weights.length; index += 1) {
-    const weight = weights[index] ?? 0;
-    const [x, y, z] = [3 * index, 3 * index + 1, 3 * index + 2].map(
-      (at) => inertial[at] ?? 0,
-    ) as [number, number, number];
-    const turned = [cos * x - sin * y, sin * x + cos * y, z];
-    for (let axis = 0; axis < 3; axis += 1) {
-      const fixed = earthFixedPositionsM[3 * index + axis] ?? 0;
-      drawn[3 * index + axis] = fixed + weight * ((turned[axis] ?? 0) - fixed);
-    }
+    drawn.set(
+      turnedPartWay(
+        [
+          earthFixedPositionsM[3 * index] ?? 0,
+          earthFixedPositionsM[3 * index + 1] ?? 0,
+          earthFixedPositionsM[3 * index + 2] ?? 0,
+        ],
+        weights[index] ?? 0,
+        earthRotationAngleRad(line.vertexSeconds[index] ?? 0) - nowRad,
+      ),
+      3 * index,
+    );
   }
   return drawn;
 }
 
 /**
- * A line in the band as drawn at a mission-clock time (`blendedPositionsAt`),
- * its length measured as drawn: the material places the flown part and
- * the dashes, and tells a corner from the line, by the meters along it.
+ * How far a line in the band has moved as drawn between two mission-clock
+ * times, in meters: the most any of nine of its vertices, evenly spread,
+ * has moved, which near a pole, where the great circles swing, can be
+ * more than its distance from Earth times Earth's turn.
+ */
+export function bandMovedM(
+  { line, earthFixedPositionsM, weights }: BlendedLine,
+  fromSeconds: number,
+  toSeconds: number,
+): number {
+  const count = weights.length;
+  let mostM = 0;
+  for (let sample = 0; sample < 9; sample += 1) {
+    const index = Math.round((sample * (count - 1)) / 8);
+    const fixed: Vector3 = [
+      earthFixedPositionsM[3 * index] ?? 0,
+      earthFixedPositionsM[3 * index + 1] ?? 0,
+      earthFixedPositionsM[3 * index + 2] ?? 0,
+    ];
+    const pointRad = earthRotationAngleRad(line.vertexSeconds[index] ?? 0);
+    const at = (seconds: number) =>
+      turnedPartWay(
+        fixed,
+        weights[index] ?? 0,
+        pointRad - earthRotationAngleRad(seconds),
+      );
+    const [a, b] = [at(fromSeconds), at(toSeconds)];
+    mostM = Math.max(mostM, Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]));
+  }
+  return mostM;
+}
+
+/**
+ * How far apart round Earth two neighboring points of a line in the band
+ * may be drawn: 2°, so the line between them stays within 0.02% of their
+ * distance from Earth.
+ */
+const MOST_TURN_STEP_RAD = (2 * Math.PI) / 180;
+/** The most points put between two vertices: half a turn's worth. */
+const MOST_PARTS_BETWEEN = 90;
+
+/**
+ * A line in the band as drawn at a mission-clock time (`drawnPlaceAt`),
+ * with points between vertices turned far apart, and its length measured
+ * as drawn: the material places the flown part and the dashes, and tells
+ * a corner from the line, by the meters along it.
  */
 export function blendedLineAt(
-  blended: BlendedLine,
+  { line, earthFixedPositionsM, weights }: BlendedLine,
   missionClockSeconds: number,
 ): DrawnLine {
-  const positionsM = blendedPositionsAt(blended, missionClockSeconds);
-  const count = blended.weights.length;
-  const lengths = new Float64Array(count);
-  for (let index = 1; index < count; index += 1) {
+  const nowRad = earthRotationAngleRad(missionClockSeconds);
+  const count = weights.length;
+  const at = (index: number, share: number) => {
+    const next = Math.min(index + 1, count - 1);
+    const mix = (a: number, b: number) => a + (b - a) * share;
+    const from = line.vertexSeconds[index] ?? 0;
+    const seconds = mix(from, line.vertexSeconds[next] ?? from);
+    const fixed: Vector3 = [0, 1, 2].map((axis) =>
+      mix(
+        earthFixedPositionsM[3 * index + axis] ?? 0,
+        earthFixedPositionsM[3 * next + axis] ?? 0,
+      ),
+    ) as unknown as Vector3;
+    return {
+      seconds,
+      positionM: turnedPartWay(
+        fixed,
+        mix(weights[index] ?? 0, weights[next] ?? 0),
+        earthRotationAngleRad(seconds) - nowRad,
+      ),
+    };
+  };
+  const seconds: number[] = [];
+  const positionsM: number[] = [];
+  for (let index = 0; index < count; index += 1) {
+    const vertex = at(index, 0);
+    seconds.push(vertex.seconds);
+    positionsM.push(...vertex.positionM);
+    if (index + 1 >= count) break;
+    // Where two neighbors are drawn far apart round Earth, points between
+    // keep the line at their distance.
+    const next = at(index + 1, 0).positionM;
+    const apartRad = Math.acos(
+      Math.min(
+        1,
+        Math.max(
+          -1,
+          (vertex.positionM[0] * next[0] +
+            vertex.positionM[1] * next[1] +
+            vertex.positionM[2] * next[2]) /
+            (Math.hypot(...vertex.positionM) * Math.hypot(...next)),
+        ),
+      ),
+    );
+    const parts = Math.min(
+      Math.ceil(apartRad / MOST_TURN_STEP_RAD),
+      MOST_PARTS_BETWEEN,
+    );
+    for (let part = 1; part < parts; part += 1) {
+      const between = at(index, part / parts);
+      seconds.push(between.seconds);
+      positionsM.push(...between.positionM);
+    }
+  }
+  const vertices = seconds.length;
+  const lengths = new Float64Array(vertices);
+  for (let index = 1; index < vertices; index += 1) {
     lengths[index] =
       (lengths[index - 1] ?? 0) +
       Math.hypot(
@@ -839,10 +989,11 @@ export function blendedLineAt(
         (positionsM[3 * index + 2] ?? 0) - (positionsM[3 * index - 1] ?? 0),
       );
   }
-  const lengthM = lengths[count - 1] ?? 0;
+  const lengthM = lengths[vertices - 1] ?? 0;
   return {
-    ...blended.line,
-    vertexPositionsM: positionsM,
+    ...line,
+    vertexSeconds: Float64Array.from(seconds),
+    vertexPositionsM: Float64Array.from(positionsM),
     vertexLengthShares: lengths.map((length) =>
       lengthM > 0 ? length / lengthM : 0,
     ),
@@ -889,11 +1040,11 @@ export function farPathDrawnAt(
 }
 
 /**
- * The paths of a mission's vehicles that go far from Earth, planned only
- * when first asked for, once (`planFarPath`): for Earth and vehicle views,
- * and the Moon view's paths, which are the same lines in the inertial
- * frame, so the costly sampling is done once for both and never while a
- * launch is all there is to see.
+ * The paths of a mission's vehicles that go far from Earth, each planned
+ * once (`farPathSteps`), a step at a time while the page is idle or the
+ * rest at once when asked for: for Earth and vehicle views, and the Moon
+ * view's paths, which are the same lines in the inertial frame, so the
+ * costly sampling is done once for both and never holds up a frame.
  */
 export interface FarPaths {
   /**
@@ -907,7 +1058,15 @@ export interface FarPaths {
    * other, drawn over the turning Earth.
    */
   readonly drawnFromSeconds: ReadonlyMap<string, number>;
-  /** A vehicle's path, planned on first asking; undefined with none. */
+  /**
+   * Plans a step more of a vehicle's path (`farPathSteps`); says whether
+   * it is planned.
+   */
+  readonly step: (vehicleId: string) => boolean;
+  /**
+   * A vehicle's path, the rest of it planned now if it is not yet;
+   * undefined with none.
+   */
   readonly pathOf: (vehicleId: string) => FarPath | undefined;
 }
 
@@ -935,30 +1094,57 @@ export function farPathsOf(
       drawnFromSeconds.set(vehicleId, from.missionClockSeconds);
     }
   }
-  const planned = new Map<string, FarPath | undefined>();
+  /** Each vehicle's planning, as far as it has gone. */
+  const planning = new Map<
+    string,
+    {
+      steps: Generator<undefined, FarPath | undefined, undefined>;
+      done: boolean;
+      path: FarPath | undefined;
+    }
+  >();
+  function* vehicleSteps(
+    vehicleId: string,
+  ): Generator<undefined, FarPath | undefined, undefined> {
+    const paths: FarPath[] = [];
+    for (const trajectory of trajectories) {
+      if (trajectory.vehicleId === vehicleId) {
+        paths.push(yield* farPathSteps(trajectory));
+      }
+    }
+    return paths.length === 0
+      ? undefined
+      : {
+          inertial: paths.flatMap(({ inertial }) => inertial),
+          near: paths.flatMap(({ near }) => near),
+          far: paths.flatMap(({ far }) => far),
+          between: paths.flatMap(({ between }) => between),
+        };
+  }
+  const step = (vehicleId: string) => {
+    let state = planning.get(vehicleId);
+    if (state === undefined) {
+      state = { steps: vehicleSteps(vehicleId), done: false, path: undefined };
+      planning.set(vehicleId, state);
+    }
+    if (!state.done) {
+      const next = state.steps.next();
+      if (next.done) {
+        state.done = true;
+        state.path = next.value;
+      }
+    }
+    return state.done;
+  };
   return {
     vehicleIds: vehicleIds.filter((vehicleId) =>
       drawnFromSeconds.has(vehicleId),
     ),
     drawnFromSeconds,
+    step,
     pathOf(vehicleId) {
-      if (!planned.has(vehicleId)) {
-        const paths = trajectories
-          .filter((trajectory) => trajectory.vehicleId === vehicleId)
-          .map(planFarPath);
-        planned.set(
-          vehicleId,
-          paths.length === 0
-            ? undefined
-            : {
-                inertial: paths.flatMap(({ inertial }) => inertial),
-                near: paths.flatMap(({ near }) => near),
-                far: paths.flatMap(({ far }) => far),
-                between: paths.flatMap(({ between }) => between),
-              },
-        );
-      }
-      return planned.get(vehicleId);
+      while (!step(vehicleId));
+      return planning.get(vehicleId)?.path;
     },
   };
 }

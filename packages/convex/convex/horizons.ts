@@ -462,15 +462,10 @@ async function runJob(ctx: ActionCtx): Promise<JobResult> {
       moonInUse === moonFile
         ? moonFile.positions.states
         : await storedMoonStates(ctx, missionId, moonFile.fetchedAtMs);
-    const first = held?.[0];
-    const last = held?.at(-1);
-    const asked =
-      first === undefined || last === undefined
-        ? { ...span, extends: false }
-        : moonRequestSpan(span, {
-            firstStateMs: first.instantMs,
-            endMs: last.instantMs,
-          });
+    const asked = moonRequestSpan(
+      span,
+      (held ?? []).map(({ instantMs }) => instantMs),
+    );
     const moonRead = await askWith(
       "moon",
       moonTablePath(asked),

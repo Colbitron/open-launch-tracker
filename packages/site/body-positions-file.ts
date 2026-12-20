@@ -50,6 +50,14 @@ export interface MissionData {
 const HORIZONS_API = "https://ssd.jpl.nasa.gov/api/horizons.api";
 const HOUR_MS = 3_600_000;
 const DAY_MS = 24 * HOUR_MS;
+/**
+ * The missions whose Moon table the Convex Horizons job keeps current
+ * (packages/convex/src/horizons/requests.ts, `REFRESHED_MISSIONS`): the
+ * command asks for theirs only when told the job's fetching is off, so the
+ * two never send Horizons requests at the same time.
+ */
+export const KEPT_BY_HORIZONS_JOB: readonly string[] = ["roman"];
+
 /** The table's step, as Horizons is asked for it and in milliseconds. */
 const STEP = { asked: "6 h", ms: 6 * HOUR_MS } as const;
 /**
@@ -219,6 +227,16 @@ export function bodyPositionsRequest(
   };
 }
 
+/** Whether instants are every step from `startMs`, with none missing. */
+function onGrid(instantsMs: readonly number[], startMs: number): boolean {
+  return (
+    instantsMs.length > 0 &&
+    instantsMs.every(
+      (instantMs, index) => instantMs === startMs + index * STEP.ms,
+    )
+  );
+}
+
 /** Where Earth's orientation at T-zero comes from, for a mission. */
 function orientationSource(
   plan: ReturnType<typeof readMissionPlan>,
@@ -256,8 +274,9 @@ function orientationSource(
 
 /**
  * The last state of the file held, where it is of a T-zero and an Earth
- * orientation, digit for digit, and starts at `startMs`; otherwise
- * undefined, and the whole table is asked for.
+ * orientation, digit for digit, and has a state every six hours from
+ * `startMs`, with none missing; otherwise undefined, and the whole table is
+ * asked for.
  */
 function endOfHeld(
   held: string,
@@ -276,7 +295,10 @@ function endOfHeld(
     !same("xAxis") ||
     !same("yAxis") ||
     !same("zAxis") ||
-    positions.states[0]?.instantMs !== startMs
+    !onGrid(
+      positions.states.map(({ instantMs }) => instantMs),
+      startMs,
+    )
   ) {
     return undefined;
   }
@@ -285,7 +307,8 @@ function endOfHeld(
 
 /**
  * Whether a mission's file, as the data folder holds it, is of the record's
- * current T-zero, of the span `bodyPositionsRequest` asks for, and of the
+ * current T-zero, has a state every six hours over the whole span
+ * `bodyPositionsRequest` wants, with none missing, and is of the
  * Earth orientation it would be written with: the record's or the Tracked
  * positions' axes, digit for digit, or, where they are worked out, from
  * the same reads. Only then need nothing be asked again; otherwise, as
@@ -312,11 +335,13 @@ export function isCurrent(
     ? (file.ephemeris.states as unknown[])
     : [];
   const utcOf = (state: unknown) =>
-    Array.isArray(state) ? (state[0] as unknown) : undefined;
+    Array.isArray(state) && typeof state[0] === "string"
+      ? Date.parse(state[0])
+      : Number.NaN;
   if (
     held?.utc !== utcInstantText(request.tZeroMs) ||
-    utcOf(states[0]) !== utcInstantText(request.startMs) ||
-    utcOf(states.at(-1)) !== utcInstantText(request.stopMs)
+    !onGrid(states.map(utcOf), request.startMs) ||
+    utcOf(states.at(-1)) !== request.stopMs
   ) {
     return false;
   }

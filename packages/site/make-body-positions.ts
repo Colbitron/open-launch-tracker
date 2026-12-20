@@ -18,6 +18,7 @@ import { runnerImport } from "vite";
 //
 //   pnpm --filter @open-launch-tracker/site body-positions -- \
 //     [<mission id> …] [--force] [--dry-run] [--cache <folder>]
+//     [--horizons-job-off]
 //
 // With no mission id, every record of data/missions/. For each mission it
 // asks for one table, from 14 days before T-zero to 14 days past the
@@ -30,8 +31,14 @@ import { runnerImport } from "vite";
 // for again. A file that only falls short of the span, as Roman's does
 // while its path grows, is carried on: only the rest is asked for, from
 // two steps before its end, and the states fetched again must match it.
-// --force asks for the whole table. --dry-run prints the addresses it
-// would ask for, and asks nothing.
+// --force asks for the whole table, and asks Horizons for it again even
+// where an answer is kept. --dry-run prints the addresses it would ask
+// for, and asks nothing.
+//
+// The Moon's table over a mission the Convex Horizons job keeps current,
+// Roman's (`KEPT_BY_HORIZONS_JOB`), is not asked for unless
+// --horizons-job-off says the job's fetching is off (HORIZONS_FETCHING), so
+// that the two never send Horizons requests at the same time.
 //
 // Horizons' terms of use (https://ssd-api.jpl.nasa.gov/) are kept: one
 // request at a time, 5 s apart, with this command's own User-Agent; no
@@ -40,7 +47,8 @@ import { runnerImport } from "vite";
 // docs/spec/data-sources.md asks of every source. Every answer that is a
 // table is kept in the cache folder, by its address, with `.url` and
 // `.meta` (`fetched <instant>`) beside it, and is read from there ever
-// after, even with --force: no address is asked twice. A kept answer that
+// after: no address is asked twice, but for the table with --force, whose
+// kept answer is replaced. A kept answer that
 // is not a table is deleted, and said so. The cache is
 // packages/site/node_modules/.cache/horizons/ unless --cache names another.
 //
@@ -64,17 +72,19 @@ const dataFile = (path: string) =>
   fileURLToPath(new URL(`../../data/${path}`, import.meta.url));
 
 const usage =
-  "usage: pnpm --filter @open-launch-tracker/site body-positions -- [<mission id> …] [--force] [--dry-run] [--cache <folder>]";
+  "usage: pnpm --filter @open-launch-tracker/site body-positions -- [<mission id> …] [--force] [--dry-run] [--cache <folder>] [--horizons-job-off]";
 const args = process.argv.slice(2);
 const given = args[0] === "--" ? args.slice(1) : args;
 let force = false;
 let dryRun = false;
+let jobOff = false;
 let cacheFolder = join(siteFolder, "node_modules/.cache/horizons");
 const named: string[] = [];
 for (let index = 0; index < given.length; index += 1) {
   const arg = given[index] ?? "";
   if (arg === "--force") force = true;
   else if (arg === "--dry-run") dryRun = true;
+  else if (arg === "--horizons-job-off") jobOff = true;
   else if (arg === "--cache" && given[index + 1] !== undefined) {
     cacheFolder = resolve(process.env.INIT_CWD ?? ".", given[index + 1] ?? "");
     index += 1;
@@ -215,19 +225,41 @@ const requests = missionIds.map((missionId) => {
     force ? undefined : held,
   );
   const current = held !== undefined && module.isCurrent(request, held);
-  return { request, output, held, skip: current && !force };
+  const keptByJob = module.KEPT_BY_HORIZONS_JOB.includes(missionId) && !jobOff;
+  return {
+    request,
+    output,
+    held,
+    keptByJob: keptByJob && !(current && !force),
+    skip: (current && !force) || keptByJob,
+  };
 });
 
-for (const { request, skip } of requests) {
+/**
+ * The answer to use for an address: the one kept, but never for the table
+ * with --force, which is asked for again and its kept answer replaced.
+ */
+const reused = (request: Request, address: string) =>
+  force && address === request.tableAddress
+    ? undefined
+    : cached(request, address);
+
+for (const { request, skip, keptByJob } of requests) {
   const span = `${new Date(request.startMs).toISOString()} to ${new Date(request.stopMs).toISOString()}${request.carriesOn ? `, carrying on the file held from ${new Date(request.tableStartMs).toISOString()}` : ""}, the mission's end ${new Date(request.endMs).toISOString()} (${request.endIs}); Earth's orientation from ${request.orientation.kind}`;
   console.log(`${request.missionId}: ${span}`);
+  if (keptByJob) {
+    console.log(
+      "  kept current by the Convex Horizons job: skipped, nothing asked; run again with --horizons-job-off once HORIZONS_FETCHING is off to ask here",
+    );
+    continue;
+  }
   if (skip) {
     console.log("  current: skipped, nothing asked");
     continue;
   }
   for (const address of request.addresses) {
     console.log(
-      `  ${cached(request, address) === undefined ? "ask" : "cached"} ${address}`,
+      `  ${reused(request, address) === undefined ? "ask" : "cached"} ${address}`,
     );
   }
 }
@@ -238,7 +270,7 @@ for (const { request, output, held, skip } of requests) {
   console.log(request.missionId);
   const answers: FetchedTable[] = [];
   for (const address of request.addresses) {
-    answers.push(cached(request, address) ?? (await ask(request, address)));
+    answers.push(reused(request, address) ?? (await ask(request, address)));
   }
   const text = module.bodyPositionsFile(request, answers, held);
   writeFileSync(output, text);

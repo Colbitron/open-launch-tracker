@@ -15,6 +15,10 @@ import { expect, test } from "vitest";
 import {
   distancesAt,
   drawingFrameAt,
+  BLEND_FROM_M,
+  BLEND_TO_M,
+  blendedLineAt,
+  blendedPositionsAt,
   earthFixedFrameAt,
   farPathDrawnAt,
   FRAME_LINE_TOLERANCE_M,
@@ -358,11 +362,15 @@ test.each([
 );
 
 test.each([
-  ["outbound", 0.25],
-  ["inbound", 0.75],
+  { direction: "outbound", share: 0.25, laterDays: 0 },
+  { direction: "outbound", share: 0.25, laterDays: 0.5 },
+  { direction: "outbound", share: 0.25, laterDays: 3 },
+  { direction: "inbound", share: 0.75, laterDays: 0 },
+  { direction: "inbound", share: 0.75, laterDays: 0.5 },
+  { direction: "inbound", share: 0.75, laterDays: 3 },
 ] as const)(
-  "with Earth as the center, crossing 100,000 km %s moves no flown point, the line has no seam and the marker stays on it",
-  (_, share) => {
+  "with Earth as the center, crossing 100,000 km $direction moves no flown point, the line has no seam and the marker stays on it, and $laterDays days later the band is drawn at its own distance",
+  ({ share, laterDays }) => {
     // A coast out to 400,000 km and back over eight days, a point an hour,
     // turning slowly among the stars.
     const span = 8 * DAY;
@@ -431,9 +439,54 @@ test.each([
     });
     expect(flown).toBeGreaterThan(30);
 
+    // Later, half a turn of Earth on as on Artemis I at T+21:29:48, when
+    // the two frames face opposite ways, or days on: every point of the
+    // band is drawn at its own distance from Earth, vertices and the points
+    // put between them alike, so the line never passes through the globe
+    // nor winds round it, and a second on each has moved only a little.
+    const later = after + laterDays * DAY;
+    for (const blended of path.between) {
+      const drawn = blendedPositionsAt(blended, later);
+      const aSecondOn = blendedPositionsAt(blended, later + 1);
+      blended.weights.forEach((_weight, index) => {
+        const fixed = [0, 1, 2].map(
+          (axis) => blended.earthFixedPositionsM[3 * index + axis] ?? 0,
+        );
+        const at = [0, 1, 2].map((axis) => drawn[3 * index + axis] ?? 0);
+        const next = [0, 1, 2].map((axis) => aSecondOn[3 * index + axis] ?? 0);
+        expect(Math.abs(Math.hypot(...at) - Math.hypot(...fixed))).toBeLessThan(
+          1e-3,
+        );
+        expect(
+          Math.hypot(...at.map((value, axis) => value - (next[axis] ?? 0))),
+        ).toBeLessThan(1e-3 * Math.hypot(...fixed));
+      });
+      const line = blendedLineAt(blended, later);
+      let sweptRad = 0;
+      for (let index = 1; index < line.vertexSeconds.length; index += 1) {
+        const azimuth = (at: number) =>
+          Math.atan2(
+            line.vertexPositionsM[3 * at + 1] ?? 0,
+            line.vertexPositionsM[3 * at] ?? 0,
+          );
+        const step = azimuth(index) - azimuth(index - 1);
+        sweptRad += Math.abs(Math.atan2(Math.sin(step), Math.cos(step)));
+      }
+      expect(sweptRad).toBeLessThan(2 * Math.PI);
+      for (let index = 0; index < line.vertexSeconds.length; index += 1) {
+        const radiusM = Math.hypot(
+          ...[0, 1, 2].map(
+            (axis) => line.vertexPositionsM[3 * index + axis] ?? 0,
+          ),
+        );
+        expect(radiusM).toBeGreaterThan(0.999 * BLEND_FROM_M);
+        expect(radiusM).toBeLessThan(1.001 * BLEND_TO_M);
+      }
+    }
+
     // The pieces meet end to end, as drawn now and days later, when the
     // stars have turned far from the ground: the line has no seam.
-    for (const moment of [after, after + 3 * DAY]) {
+    for (const moment of [after, later]) {
       const pieces = farPathDrawnAt(path, moment)
         .map(({ seconds, positionsM }) => ({ seconds, positionsM }))
         .sort((a, b) => (a.seconds[0] ?? 0) - (b.seconds[0] ?? 0));

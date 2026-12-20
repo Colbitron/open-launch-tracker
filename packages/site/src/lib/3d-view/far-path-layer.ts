@@ -10,7 +10,11 @@
 // A vehicle's path is drawn here, whole, in place of its line over the
 // turning Earth (mission-layer.ts, `setLinesDrawnElsewhere`), from its
 // last point before it first goes into the band (`FarPaths`); until then
-// it is drawn as any launch is, and nothing of it is planned or built.
+// it is drawn as any launch is. It is prepared from when the mission is
+// drawn, a slice of a few milliseconds at a time while the page is idle:
+// planned a step at a time, its lines made a few at a time and drawn once,
+// hidden, so that CesiumJS builds them. Until it is ready its line over the
+// turning Earth stays, so no frame of a replay waits on it.
 //
 // CesiumJS only draws. The pieces near Earth are plain lines in the
 // Earth-fixed frame; those far out are given Earth's turn since T-zero as
@@ -18,8 +22,9 @@
 // (frame-center-layer.ts), so nothing of them is built again as the
 // mission clock runs. A piece in the band is made again from its vertices
 // (`blendedLineAt`), but only once it would have moved by a quarter
-// of a CSS pixel where the camera sees it, so a paused view builds nothing
-// and a replay builds a few hundred vertices at most each frame. The lines
+// of a CSS pixel where the camera sees it, and at most four a frame, the
+// furthest behind first, so a paused view builds nothing and a fast replay
+// little each frame. The lines
 // have the trajectory's own material, flown wide and ahead narrow, and in
 // a preview nothing after the live moment is drawn as flown.
 import {
@@ -33,7 +38,7 @@ import type { Scene } from "cesium";
 import { earthRotationAngleRad } from "@open-launch-tracker/flight-model";
 import type { Vector3 } from "@open-launch-tracker/flight-model";
 import {
-  BLEND_TO_M,
+  bandMovedM,
   blendedLineAt,
   drawnPlaceAt,
   forVehicle,
@@ -53,8 +58,12 @@ export interface FarPathLayer {
   setMissionClockSeconds: (missionClockSeconds: number | undefined) => void;
   /** The live moment, in a preview; undefined otherwise. */
   setLiveClockSeconds: (liveClockSeconds: number | undefined) => void;
-  /** The vehicles whose paths are drawn now, of those that go far. */
+  /** The vehicles whose paths are drawn now, of those ready. */
   setVehiclesShown: (vehicleIds: readonly string[]) => void;
+  /** Whether a vehicle's path is prepared and can be drawn at once. */
+  ready: (vehicleId: string) => boolean;
+  /** Called once more vehicles' paths are ready. */
+  setOnReady: (callback: () => void) => void;
   /**
    * Where a vehicle drawn here is shown at the live moment, in a preview:
    * its place then, drawn as the moment on show draws a point of its
@@ -72,8 +81,8 @@ export interface FarPathLayer {
 interface BetweenShown {
   readonly blended: BlendedLine;
   shown: ShownLine | undefined;
-  /** Earth's turn at the moment it was made for. */
-  madeForRad: number;
+  /** The moment it was made for. */
+  madeForSeconds: number;
   /** Where its vertices lie, to judge how far the camera is from it. */
   readonly middleM: Cartesian3;
   readonly radiusM: number;
@@ -81,8 +90,8 @@ interface BetweenShown {
 
 /** A vehicle's path as built: its pieces near and far, and in the band. */
 interface VehicleShown {
-  readonly fixed: readonly ShownLine[];
-  readonly turned: readonly ShownLine[];
+  readonly fixed: ShownLine[];
+  readonly turned: ShownLine[];
   readonly between: readonly BetweenShown[];
 }
 
@@ -93,6 +102,14 @@ interface VehicleShown {
 const MOST_LAG_PX = 0.25;
 /** The nearest the camera is taken to be to a piece, so a lag stays finite. */
 const NEAREST_M = 100;
+/** The most pieces in the band made again in one frame. */
+const MOST_REMAKES_PER_FRAME = 4;
+/** The longest slice of preparing, in milliseconds. */
+const SLICE_MS = 8;
+/** How long preparing waits for an idle moment before it takes a slice anyway. */
+const IDLE_WAIT_MS = 200;
+/** Where a line hidden by its material is drawn from and to: past its end. */
+const HIDDEN_SHARE = 2;
 
 /** Where a line's vertices lie: their middle and how far they reach from it. */
 function extentOf(positionsM: Float64Array): {
@@ -157,42 +174,173 @@ export function createFarPathLayer(
     uniforms.flownShare = lengthShareAt(line, verticesAt(line, flown));
   };
 
-  /** A line, added to the scene with the trajectory's material. */
-  const add = (line: DrawnLine, overEarth: boolean): ShownLine => {
+  /**
+   * A line, added to the scene with the trajectory's material: hidden by
+   * its material while it is prepared ahead of being shown (`prepare`),
+   * since CesiumJS builds a primitive only once it is drawn.
+   */
+  const add = (
+    line: DrawnLine,
+    overEarth: boolean,
+    hidden = false,
+  ): ShownLine => {
     const each = shownLine(line, colors);
     // A line far out is not to be told from the ground; one near Earth
     // keeps the rule the lines over the turning Earth keep.
     if (!overEarth) each.uniforms.skyRule = 0;
+    if (hidden) {
+      each.uniforms.drawnFromShare = HIDDEN_SHARE;
+      each.uniforms.drawnToShare = HIDDEN_SHARE;
+    }
     root.add(each.primitive);
     return each;
   };
 
-  /** A vehicle's path, planned and built on first showing. */
-  const builtFor = (vehicleId: string): VehicleShown | undefined => {
-    const existing = built.get(vehicleId);
-    if (existing !== undefined) return existing;
-    const path = paths?.pathOf(vehicleId);
-    if (path === undefined || paths === undefined) return undefined;
-    const index = paths.vehicleIds.indexOf(vehicleId);
-    const made: VehicleShown = {
-      fixed: path.near.map((line) => add(forVehicle(line, index), true)),
-      turned: path.far.map((line) => add(forVehicle(line, index), false)),
-      between: path.between.map((blended) => ({
-        blended: { ...blended, line: forVehicle(blended.line, index) },
-        shown: undefined,
-        madeForRad: Number.NaN,
-        ...extentOf(blended.earthFixedPositionsM),
-      })),
-    };
-    built.set(vehicleId, made);
-    return made;
+  /**
+   * Each vehicle's path as prepared so far: planned a step at a time, then
+   * its lines made a few at a time, then drawn once hidden so that CesiumJS
+   * builds them, all while the page is idle, so that no frame waits on it.
+   */
+  let prepared = new Map<
+    string,
+    {
+      made: VehicleShown | undefined;
+      toMake: (() => void)[];
+      /** Whether its last lines have been drawn once, hidden. */
+      ready: boolean;
+      awaitingFrame: boolean;
+    }
+  >();
+  let onReady: () => void = () => undefined;
+
+  /** Every line of a vehicle as prepared. */
+  const linesOf = (vehicle: VehicleShown) => [
+    ...vehicle.fixed,
+    ...vehicle.turned,
+    ...vehicle.between.flatMap(({ shown }) =>
+      shown === undefined ? [] : [shown],
+    ),
+  ];
+
+  /** Does what preparing is left for as long as `budgetMs` allows. */
+  const prepare = (budgetMs: number) => {
+    if (paths === undefined) return;
+    const endMs = performance.now() + budgetMs;
+    for (const vehicleId of paths.vehicleIds) {
+      let state = prepared.get(vehicleId);
+      if (state === undefined) {
+        state = {
+          made: undefined,
+          toMake: [],
+          ready: false,
+          awaitingFrame: false,
+        };
+        prepared.set(vehicleId, state);
+      }
+      if (state.ready || state.awaitingFrame) continue;
+      while (state.made === undefined && performance.now() < endMs) {
+        if (!paths.step(vehicleId)) continue;
+        const path = paths.pathOf(vehicleId);
+        const index = paths.vehicleIds.indexOf(vehicleId);
+        const made: VehicleShown = {
+          fixed: [],
+          turned: [],
+          between: (path?.between ?? []).map((blended) => ({
+            blended: { ...blended, line: forVehicle(blended.line, index) },
+            shown: undefined,
+            madeForSeconds: Number.NaN,
+            ...extentOf(blended.earthFixedPositionsM),
+          })),
+        };
+        state.made = made;
+        state.toMake = [
+          ...(path?.near ?? []).map((line) => () => {
+            made.fixed.push(add(forVehicle(line, index), true, true));
+          }),
+          ...(path?.far ?? []).map((line) => () => {
+            made.turned.push(add(forVehicle(line, index), false, true));
+          }),
+          ...made.between.map((piece) => () => {
+            remake(piece, seconds ?? 0, true);
+          }),
+        ];
+      }
+      while (state.toMake.length > 0 && performance.now() < endMs) {
+        state.toMake.shift()?.();
+      }
+      if (state.made !== undefined && state.toMake.length === 0) {
+        state.awaitingFrame = true;
+      }
+      scene.requestRender();
+      if (performance.now() >= endMs) break;
+    }
+    schedule();
   };
 
+  let scheduled = false;
+  /** Asks for the next slice of preparing, while there is any left. */
+  const schedule = () => {
+    if (
+      scheduled ||
+      paths === undefined ||
+      paths.vehicleIds.every(
+        (vehicleId) =>
+          prepared.get(vehicleId)?.ready === true ||
+          prepared.get(vehicleId)?.awaitingFrame === true,
+      )
+    ) {
+      return;
+    }
+    scheduled = true;
+    const run = (budgetMs: number) => {
+      scheduled = false;
+      prepare(budgetMs);
+    };
+    if (typeof requestIdleCallback === "function") {
+      requestIdleCallback(
+        (deadline) => {
+          run(
+            deadline.didTimeout
+              ? SLICE_MS
+              : Math.min(deadline.timeRemaining(), SLICE_MS),
+          );
+        },
+        { timeout: IDLE_WAIT_MS },
+      );
+    } else {
+      setTimeout(() => {
+        run(SLICE_MS);
+      }, 0);
+    }
+  };
+
+  // After a frame has drawn a vehicle's last lines once, hidden, so that
+  // CesiumJS has built them: it is ready, and its lines hide until shown.
+  const stopNoticingFrames = scene.postRender.addEventListener(() => {
+    let any = false;
+    for (const [vehicleId, state] of prepared) {
+      if (!state.awaitingFrame || state.made === undefined) continue;
+      state.awaitingFrame = false;
+      state.ready = true;
+      for (const { primitive, uniforms } of linesOf(state.made)) {
+        primitive.show = false;
+        uniforms.drawnFromShare = 0;
+        uniforms.drawnToShare = 1;
+      }
+      built.set(vehicleId, state.made);
+      any = true;
+    }
+    if (any) {
+      update();
+      onReady();
+    }
+  });
+
   /** Makes a piece in the band again, as drawn at the moment on show. */
-  const remake = (piece: BetweenShown, at: number) => {
+  const remake = (piece: BetweenShown, at: number, hidden = false) => {
     if (piece.shown !== undefined) root.remove(piece.shown.primitive);
-    piece.shown = add(blendedLineAt(piece.blended, at), false);
-    piece.madeForRad = earthRotationAngleRad(at);
+    piece.shown = add(blendedLineAt(piece.blended, at), false, hidden);
+    piece.madeForSeconds = at;
     setFlown(piece.shown);
   };
 
@@ -214,7 +362,6 @@ export function createFarPathLayer(
         turnedMatrix,
       );
     }
-    for (const vehicleId of showing) builtFor(vehicleId);
     for (const [vehicleId, vehicle] of built) {
       const on = showing.includes(vehicleId);
       for (const each of [...vehicle.fixed, ...vehicle.turned]) {
@@ -224,9 +371,6 @@ export function createFarPathLayer(
       for (const each of vehicle.turned)
         each.primitive.modelMatrix = turnedMatrix;
       for (const piece of vehicle.between) {
-        if (on && piece.shown === undefined && seconds !== undefined) {
-          remake(piece, seconds);
-        }
         if (piece.shown !== undefined) {
           piece.shown.primitive.show = on;
           if (on) setFlown(piece.shown);
@@ -240,7 +384,6 @@ export function createFarPathLayer(
   // has fallen behind the moment on show by more than MOST_LAG_PX.
   const stopPreparingFrames = scene.preRender.addEventListener(() => {
     if (seconds === undefined || built.size === 0) return;
-    const nowRad = earthRotationAngleRad(seconds);
     const frustum = scene.camera.frustum;
     const heightPx = scene.canvas.clientHeight;
     const fovyRad =
@@ -249,11 +392,11 @@ export function createFarPathLayer(
       fovyRad === undefined || !(heightPx > 0)
         ? undefined
         : heightPx / (2 * Math.tan(fovyRad / 2));
+    const lagging: { piece: BetweenShown; lagPx: number }[] = [];
     for (const vehicleId of shownIds) {
       for (const piece of built.get(vehicleId)?.between ?? []) {
-        // A point in the band moves at most its distance from Earth's
-        // center times Earth's turn since the piece was made.
-        const lagM = BLEND_TO_M * Math.abs(nowRad - piece.madeForRad);
+        if (piece.madeForSeconds === seconds) continue;
+        const lagM = bandMovedM(piece.blended, piece.madeForSeconds, seconds);
         if (!(lagM > 0)) continue;
         const fromCameraM = Math.max(
           Cartesian3.distance(scene.camera.positionWC, piece.middleM) -
@@ -264,9 +407,16 @@ export function createFarPathLayer(
           focalPx === undefined
             ? Number.POSITIVE_INFINITY
             : (lagM / fromCameraM) * focalPx;
-        if (lagPx > MOST_LAG_PX) remake(piece, seconds);
+        if (lagPx > MOST_LAG_PX) lagging.push({ piece, lagPx });
       }
     }
+    // The furthest behind first, a few a frame, so that a fast replay
+    // costs each frame little; the rest in the frames after.
+    lagging.sort((a, b) => b.lagPx - a.lagPx);
+    for (const { piece } of lagging.slice(0, MOST_REMAKES_PER_FRAME)) {
+      remake(piece, seconds);
+    }
+    if (lagging.length > MOST_REMAKES_PER_FRAME) scene.requestRender();
   });
 
   return {
@@ -274,8 +424,14 @@ export function createFarPathLayer(
       if (next === paths) return;
       root.removeAll();
       built = new Map();
+      prepared = new Map();
       paths = next;
       update();
+      schedule();
+    },
+    ready: (vehicleId) => built.has(vehicleId),
+    setOnReady(callback) {
+      onReady = callback;
     },
     setMissionClockSeconds(missionClockSeconds) {
       if (missionClockSeconds === seconds) return;
@@ -304,8 +460,10 @@ export function createFarPathLayer(
     },
     destroy() {
       stopPreparingFrames();
+      stopNoticingFrames();
       paths = undefined;
       built = new Map();
+      prepared = new Map();
       if (!scene.isDestroyed()) scene.primitives.remove(root);
     },
   };

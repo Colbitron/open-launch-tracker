@@ -22,9 +22,9 @@
 // (frame-center-layer.ts), so nothing of them is built again as the
 // mission clock runs. A piece in the band is made again from its vertices
 // (`blendedLineAt`), but only once it would have moved by a quarter
-// of a CSS pixel where the camera sees it, and at most four a frame, the
-// furthest behind first, so a paused view builds nothing and a fast replay
-// little each frame. The lines
+// of a CSS pixel where the camera sees it, and then the whole band, all for
+// the same moment, so that its pieces always meet; a paused view builds
+// nothing. The lines
 // have the trajectory's own material, flown wide and ahead narrow, and in
 // a preview nothing after the live moment is drawn as flown.
 import {
@@ -102,8 +102,6 @@ interface VehicleShown {
 const MOST_LAG_PX = 0.25;
 /** The nearest the camera is taken to be to a piece, so a lag stays finite. */
 const NEAREST_M = 100;
-/** The most pieces in the band made again in one frame. */
-const MOST_REMAKES_PER_FRAME = 4;
 /** The longest slice of preparing, in milliseconds. */
 const SLICE_MS = 8;
 /** How long preparing waits for an idle moment before it takes a slice anyway. */
@@ -380,10 +378,12 @@ export function createFarPathLayer(
     scene.requestRender();
   };
 
-  // Before each frame: each piece in the band shown is made again where it
-  // has fallen behind the moment on show by more than MOST_LAG_PX.
+  // Before each frame: where any piece of a vehicle's band has fallen
+  // behind the moment on show by more than MOST_LAG_PX, every piece of it is
+  // made again, all for the same moment, so that neighbors always meet.
   const stopPreparingFrames = scene.preRender.addEventListener(() => {
-    if (seconds === undefined || built.size === 0) return;
+    const now = seconds;
+    if (now === undefined || built.size === 0) return;
     const frustum = scene.camera.frustum;
     const heightPx = scene.canvas.clientHeight;
     const fovyRad =
@@ -392,12 +392,12 @@ export function createFarPathLayer(
       fovyRad === undefined || !(heightPx > 0)
         ? undefined
         : heightPx / (2 * Math.tan(fovyRad / 2));
-    const lagging: { piece: BetweenShown; lagPx: number }[] = [];
     for (const vehicleId of shownIds) {
-      for (const piece of built.get(vehicleId)?.between ?? []) {
-        if (piece.madeForSeconds === seconds) continue;
-        const lagM = bandMovedM(piece.blended, piece.madeForSeconds, seconds);
-        if (!(lagM > 0)) continue;
+      const band = built.get(vehicleId)?.between ?? [];
+      const behind = band.some((piece) => {
+        if (piece.madeForSeconds === now) return false;
+        const lagM = bandMovedM(piece.blended, piece.madeForSeconds, now);
+        if (!(lagM > 0)) return false;
         const fromCameraM = Math.max(
           Cartesian3.distance(scene.camera.positionWC, piece.middleM) -
             piece.radiusM,
@@ -407,16 +407,10 @@ export function createFarPathLayer(
           focalPx === undefined
             ? Number.POSITIVE_INFINITY
             : (lagM / fromCameraM) * focalPx;
-        if (lagPx > MOST_LAG_PX) lagging.push({ piece, lagPx });
-      }
+        return lagPx > MOST_LAG_PX;
+      });
+      if (behind) for (const piece of band) remake(piece, now);
     }
-    // The furthest behind first, a few a frame, so that a fast replay
-    // costs each frame little; the rest in the frames after.
-    lagging.sort((a, b) => b.lagPx - a.lagPx);
-    for (const { piece } of lagging.slice(0, MOST_REMAKES_PER_FRAME)) {
-      remake(piece, seconds);
-    }
-    if (lagging.length > MOST_REMAKES_PER_FRAME) scene.requestRender();
   });
 
   return {

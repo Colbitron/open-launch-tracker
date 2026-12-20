@@ -23,9 +23,11 @@
  * 5. Then the Moon: only if its table in use, the data folder's or the
  *    one the job stored, whichever was fetched later, ends less than 14
  *    days after the path in use (`moonWanted`), one more request for the
- *    Moon's table to 30 days past that, made into the Moon's positions as
- *    the data folder's file is, checked the same way, and stored with
- *    their digest.
+ *    part of the Moon's table it is missing, to 30 days past that, from
+ *    two steps before its end (`moonRequestSpan`); the states fetched
+ *    again must match those held (`extendBodyStates`), and the rest are
+ *    added to them, made into the Moon's positions as the data folder's
+ *    file is, checked the same way, and stored with their digest.
  *
  * Any answer but a table that reads stops the source, with an urgent
  * alert, and keeps the last good positions; a request that gets no answer
@@ -33,12 +35,14 @@
  */
 import {
   bodyPositionsFromTable,
+  extendBodyStates,
   FIRST_REVISIONS,
   lifecycleStateAt,
   PUBLISHED_EPHEMERIS_TOLERANCE_M,
   publishMission,
   trackedPositionsFromTables,
   type BodyPositions,
+  type HorizonsState,
   type HorizonsVectorTable,
   type LifecycleOverride,
   type TrackedPositions,
@@ -68,10 +72,12 @@ import {
   MAX_REQUESTS_PER_RUN,
   MIN_REQUEST_INTERVAL_MS,
   MOON_STEP_MS,
+  moonRequestSpan,
   moonSpan,
   moonTablePath,
   probePath,
   REQUEST_TIMEOUT_MS,
+  requestName,
   ROMAN,
   tablePaths,
   type RefreshedMission,
@@ -450,21 +456,49 @@ async function runJob(ctx: ActionCtx): Promise<JobResult> {
     };
     const tZeroMs = moonFile.positions.orientationAtTZero.instantMs;
     const span = moonSpan(tZeroMs, wanted.untilMs);
+    // Only what the table in use is missing, from shortly before its end,
+    // where it can be carried on; otherwise the whole span.
+    const held =
+      moonInUse === moonFile
+        ? moonFile.positions.states
+        : await storedMoonStates(ctx, missionId, moonFile.fetchedAtMs);
+    const first = held?.[0];
+    const last = held?.at(-1);
+    const asked =
+      first === undefined || last === undefined
+        ? { ...span, extends: false }
+        : moonRequestSpan(span, {
+            firstStateMs: first.instantMs,
+            endMs: last.instantMs,
+          });
     const moonRead = await askWith(
       "moon",
-      moonTablePath(span),
+      moonTablePath(asked),
       (received, at) =>
         readMoonAnswer(mission, received, at, {
-          ...span,
+          startMs: asked.startMs,
+          stopMs: asked.stopMs,
           stepMs: MOON_STEP_MS,
         }),
     );
     if (moonRead.kind !== "read") return await moonFailed(moonRead);
+    let table = moonRead.table;
+    if (asked.extends && held !== undefined) {
+      const joined = extendBodyStates(held, table.states);
+      if ("problem" in joined) {
+        const stop: Stop = {
+          kind: "stoppedOnAnswer",
+          message: `${requestName(mission, "moon")}: ${joined.problem}. The Moon's last good positions are kept, and fetching from Horizons has stopped until the maintainer clears the stop; the command that writes data/body-positions/ fetches the whole table again with --force (data/README.md).${payloadKept}`,
+        };
+        return await finish("stopped", stop.message, { stop, store: made });
+      }
+      table = { ...table, states: joined.states };
+    }
     let moon: Awaited<ReturnType<typeof moonStoreOf>>;
     try {
       moon = await moonStoreOf({
         mission,
-        table: moonRead.table,
+        table,
         fromFile: moonFile.positions,
         // The payload's positions the publisher will build with: those
         // stored in this run, else the solution in use.
@@ -625,6 +659,23 @@ async function trackedInUse(
     lastMeasurementMs,
     states: decodeStates(bytes),
   };
+}
+
+/**
+ * The Moon's states the job stored, where they are the ones in use, fetched
+ * after the data folder's file; undefined where their states are missing,
+ * and the whole table is then asked for again.
+ */
+async function storedMoonStates(
+  ctx: ActionCtx,
+  missionId: string,
+  fileFetchedAtMs: number,
+): Promise<HorizonsState[] | undefined> {
+  const stored = await ctx.runQuery(internal.horizonsRecords.storedMoonInUse, {
+    missionId,
+    fileFetchedAtMs,
+  });
+  return stored?.states == null ? undefined : decodeStates(stored.states);
 }
 
 /**

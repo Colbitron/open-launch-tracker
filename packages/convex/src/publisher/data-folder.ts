@@ -294,8 +294,9 @@ export interface BodyInstead {
 /**
  * What the data folder's file of the Moon's positions over a mission says
  * of its table, as the Horizons job compares it (src/horizons/refresh.ts,
- * `moonWanted`): its last state, and when it was fetched; with the
- * positions, read. `null` for a mission with no such file.
+ * `moonWanted`): its last state, and when its tables were fetched, the
+ * latest of them; with the positions, read. `null` for a mission with no
+ * such file.
  */
 export function moonOfDataFolder(missionId: string): {
   endMs: number;
@@ -305,11 +306,22 @@ export function moonOfDataFolder(missionId: string): {
   const json = BODY_POSITIONS.get(missionId);
   if (json === undefined) return null;
   const positions = readBodyPositions(json);
-  const fetched = (json as { ephemeris?: { fetched?: unknown } }).ephemeris
-    ?.fetched;
+  // The table and any that carried it on (ephemeris.extendedBy): the
+  // latest of their fetches.
+  const ephemeris = (
+    json as {
+      ephemeris?: { fetched?: unknown; extendedBy?: { fetched?: unknown }[] };
+    }
+  ).ephemeris;
   const last = positions.states.at(-1);
-  const fetchedAtMs =
-    typeof fetched === "string" ? Date.parse(fetched) : Number.NaN;
+  const fetchedAtMs = Math.max(
+    ...[
+      ephemeris?.fetched,
+      ...(ephemeris?.extendedBy ?? []).map((one) => one.fetched),
+    ].map((fetched) =>
+      typeof fetched === "string" ? Date.parse(fetched) : Number.NaN,
+    ),
+  );
   if (Number.isNaN(fetchedAtMs) || last === undefined) {
     throw new Error(
       `data/body-positions/${missionId}.json does not say when its table was fetched (ephemeris.fetched)`,

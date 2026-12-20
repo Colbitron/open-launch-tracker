@@ -27,8 +27,11 @@ import { runnerImport } from "vite";
 // the WGS 84 ellipsoid. A mission whose file is already of the record's
 // T-zero and that span is skipped, and nothing is asked for it, unless
 // --force is given; so after a launch slips only that mission is asked
-// for again. --dry-run prints the addresses it would ask for, and asks
-// nothing.
+// for again. A file that only falls short of the span, as Roman's does
+// while its path grows, is carried on: only the rest is asked for, from
+// two steps before its end, and the states fetched again must match it.
+// --force asks for the whole table. --dry-run prints the addresses it
+// would ask for, and asks nothing.
 //
 // Horizons' terms of use (https://ssd-api.jpl.nasa.gov/) are kept: one
 // request at a time, 5 s apart, with this command's own User-Agent; no
@@ -195,23 +198,28 @@ async function ask(request: Request, address: string): Promise<FetchedTable> {
 
 const requests = missionIds.map((missionId) => {
   const trackedPath = `tracked-positions/${missionId}.json`;
-  const request = module.bodyPositionsRequest(missionId, {
-    record: json(`missions/${missionId}.json`),
-    eventNames: json("event-names.json"),
-    sites: json("sites.json"),
-    ...(existsSync(dataFile(trackedPath))
-      ? { tracked: json(trackedPath) }
-      : {}),
-  });
   const output = dataFile(`body-positions/${missionId}.json`);
-  const current =
-    existsSync(output) &&
-    module.isCurrent(request, readFileSync(output, "utf8"));
-  return { request, output, skip: current && !force };
+  const held = existsSync(output) ? readFileSync(output, "utf8") : undefined;
+  // Only what the file held is missing is asked for, unless --force asks
+  // for the whole table.
+  const request = module.bodyPositionsRequest(
+    missionId,
+    {
+      record: json(`missions/${missionId}.json`),
+      eventNames: json("event-names.json"),
+      sites: json("sites.json"),
+      ...(existsSync(dataFile(trackedPath))
+        ? { tracked: json(trackedPath) }
+        : {}),
+    },
+    force ? undefined : held,
+  );
+  const current = held !== undefined && module.isCurrent(request, held);
+  return { request, output, held, skip: current && !force };
 });
 
 for (const { request, skip } of requests) {
-  const span = `${new Date(request.startMs).toISOString()} to ${new Date(request.stopMs).toISOString()}, the mission's end ${new Date(request.endMs).toISOString()} (${request.endIs}); Earth's orientation from ${request.orientation.kind}`;
+  const span = `${new Date(request.startMs).toISOString()} to ${new Date(request.stopMs).toISOString()}${request.carriesOn ? `, carrying on the file held from ${new Date(request.tableStartMs).toISOString()}` : ""}, the mission's end ${new Date(request.endMs).toISOString()} (${request.endIs}); Earth's orientation from ${request.orientation.kind}`;
   console.log(`${request.missionId}: ${span}`);
   if (skip) {
     console.log("  current: skipped, nothing asked");
@@ -225,14 +233,14 @@ for (const { request, skip } of requests) {
 }
 if (dryRun) process.exit(0);
 
-for (const { request, output, skip } of requests) {
+for (const { request, output, held, skip } of requests) {
   if (skip) continue;
   console.log(request.missionId);
   const answers: FetchedTable[] = [];
   for (const address of request.addresses) {
     answers.push(cached(request, address) ?? (await ask(request, address)));
   }
-  const text = module.bodyPositionsFile(request, answers);
+  const text = module.bodyPositionsFile(request, answers, held);
   writeFileSync(output, text);
   console.log(`  ${output}: ${String(Buffer.byteLength(text))} bytes`);
 }

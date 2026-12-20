@@ -1,9 +1,10 @@
 // A view center that is a point with a frame of its own: the Sun-Earth L2
 // point, in the Sun-Earth rotating frame, for Roman (docs/spec/3d-view.md,
 // "View centers"); and the Moon, which the camera follows with the paths
-// drawn relative to Earth, for Artemis I and II, one more `FrameCenter`. And the
-// frame a path far from Earth is drawn in with Earth or a vehicle as the
-// center: Earth-centered, and not turning with Earth (`EARTH_INERTIAL`).
+// drawn relative to Earth, for Artemis I and II, one more `FrameCenter`. And
+// how a path far from Earth is drawn with Earth or a vehicle as the center:
+// each point in the frame its own distance from Earth calls for, over the
+// turning Earth near it and among the stars far from it (`planFarPath`).
 //
 // Everything here is decided without the 3D engine (docs/adr/0005). A
 // trajectory drawn about such a center is turned into the center's own
@@ -56,6 +57,13 @@ export interface InertialFrame {
   readonly axes: readonly [x: Vector3, y: Vector3, z: Vector3];
 }
 
+/** The inertial frame's own axes. */
+const INERTIAL_AXES: InertialFrame["axes"] = [
+  [1, 0, 0],
+  [0, 1, 0],
+  [0, 0, 1],
+];
+
 /** The kinds of frame center, as `ViewCenter` names them. */
 export type FrameCenterKind = "l2" | "moon";
 
@@ -77,25 +85,26 @@ export interface PathFrame {
    */
   readonly toleranceM: number;
   /**
-   * Whether the paths are drawn about Earth's center rather than the
-   * frame's origin, in the frame's axes, as about the Moon (`moonCenter`).
+   * Whether the paths are drawn in the inertial frame itself, about
+   * Earth's center, rather than about the frame's origin in its axes, as
+   * about the Moon (`moonCenter`): the very lines of a path far from Earth
+   * (`FarPath`'s `inertial`).
    */
   readonly drawnAboutEarth?: boolean;
 }
 
 /**
- * The frame a path is drawn in at a mission-clock time: the frame then,
- * with its origin at Earth's center where the paths are drawn about it
+ * The frame a path is drawn in at a mission-clock time: the frame then, or
+ * the inertial frame where the paths are drawn about Earth
  * (`drawnAboutEarth`).
  */
 export function drawingFrameAt(
   frame: PathFrame,
   missionClockSeconds: number,
 ): InertialFrame {
-  const at = frame.inertialFrameAt(missionClockSeconds);
   return frame.drawnAboutEarth === true
-    ? { originM: [0, 0, 0], axes: at.axes }
-    : at;
+    ? { originM: [0, 0, 0], axes: INERTIAL_AXES }
+    : frame.inertialFrameAt(missionClockSeconds);
 }
 
 /**
@@ -108,13 +117,6 @@ export interface FrameCenter extends PathFrame {
   readonly tZeroMs: number;
 }
 
-/** The inertial frame's own axes. */
-const INERTIAL_AXES: InertialFrame["axes"] = [
-  [1, 0, 0],
-  [0, 1, 0],
-  [0, 0, 1],
-];
-
 /**
  * How far a drawn line far from Earth may stray from the library's curve
  * between two of its vertices: 5 m, as near Earth (mission-drawing.ts,
@@ -122,20 +124,6 @@ const INERTIAL_AXES: InertialFrame["axes"] = [
  * comes as near as 500 m to it, so its marker is never seen off its line.
  */
 export const FAR_LINE_TOLERANCE_M = 5;
-
-/**
- * Earth-centered, and not turning with Earth: the inertial frame of
- * T-zero itself. A path far from Earth is drawn in it with Earth or a
- * vehicle as the view center (docs/spec/3d-view.md, "View centers"), so
- * that Orion's path to the Moon is the loop it flew among the stars, not
- * a coil wound round the turning Earth, and the Moon, drawn at its own
- * place, travels along its orbit to meet it.
- */
-export const EARTH_INERTIAL: PathFrame = {
-  inertialFrameAt: () => ({ originM: [0, 0, 0], axes: INERTIAL_AXES }),
-  placedAt: () => true,
-  toleranceM: FAR_LINE_TOLERANCE_M,
-};
 
 /**
  * The Sun-Earth L2 point, in the Sun-Earth rotating frame: x from Earth
@@ -192,10 +180,10 @@ function withinSpan(moon: BodyPath, missionClockSeconds: number): number {
  * lunar month either side of the mission; past it the frame stays as it
  * stood at the span's end.
  *
- * Paths are drawn about Earth's center in its axes (`drawnAboutEarth`),
- * as in the far Earth and vehicle views: a free return is the figure eight
- * it flew among the stars, and the Moon moves along its orbit into its
- * tight end.
+ * Paths are drawn about Earth's center in the inertial frame
+ * (`drawnAboutEarth`), as far from Earth in the Earth and vehicle views: a
+ * free return is the figure eight it flew among the stars, and the Moon
+ * moves along its orbit into its tight end.
  */
 export function moonCenter(moon: BodyPath, tZeroMs: number): FrameCenter {
   const { startMissionClockSeconds, endMissionClockSeconds } = bodySpan(moon);
@@ -231,23 +219,21 @@ export const SIDEREAL_MONTH_SECONDS = 27.321661 * 86_400;
 const ORBIT_LINE_STEP_SECONDS = 3600;
 
 /**
- * The Moon's orbit line about a moment: the Moon's path over one sidereal
- * month centered on it, in the inertial frame, as the mission-clock hours
- * it passes through and its positions then. Kept within the path's span,
- * which runs half a month and a little more either side of the mission, by
- * sliding the month along it, or shorter where the span is. Over a month
- * the path all but closes, so it reads as the orbit the Moon moves along.
- * Between two points an hour apart the line lies within 5 km of the path.
- * Empty where the path is placed nowhere at the moment.
+ * The hours the Moon's orbit line about a moment runs between: one
+ * sidereal month centered on it, kept within the path's span, which runs
+ * half a month and a little more either side of the mission, by sliding
+ * the month along it, or shorter where the span is. Both NaN where the
+ * path is placed nowhere at the moment. Cheap: the line itself is sampled
+ * only when these change (`moonOrbitLine`).
  */
-export function moonOrbitLine(
+export function moonOrbitHours(
   moon: BodyPath,
   missionClockSeconds: number,
-): { firstHour: number; lastHour: number; positionsM: Vector3[] } {
+): { firstHour: number; lastHour: number } {
   const { startMissionClockSeconds: start, endMissionClockSeconds: end } =
     bodySpan(moon);
   if (missionClockSeconds < start || missionClockSeconds > end) {
-    return { firstHour: Number.NaN, lastHour: Number.NaN, positionsM: [] };
+    return { firstHour: Number.NaN, lastHour: Number.NaN };
   }
   let from = missionClockSeconds - SIDEREAL_MONTH_SECONDS / 2;
   let to = missionClockSeconds + SIDEREAL_MONTH_SECONDS / 2;
@@ -258,14 +244,28 @@ export function moonOrbitLine(
     to = end;
     from = Math.max(start, end - SIDEREAL_MONTH_SECONDS);
   }
-  const firstHour = Math.ceil(from / ORBIT_LINE_STEP_SECONDS);
-  const lastHour = Math.floor(to / ORBIT_LINE_STEP_SECONDS);
+  return {
+    firstHour: Math.ceil(from / ORBIT_LINE_STEP_SECONDS),
+    lastHour: Math.floor(to / ORBIT_LINE_STEP_SECONDS),
+  };
+}
+
+/**
+ * The Moon's orbit line over the hours `moonOrbitHours` gives: the Moon's
+ * positions in the inertial frame at each of them. Over a month the path
+ * all but closes, so it reads as the orbit the Moon moves along. Between
+ * two points an hour apart the line lies within 5 km of the path.
+ */
+export function moonOrbitLine(
+  moon: BodyPath,
+  { firstHour, lastHour }: { firstHour: number; lastHour: number },
+): Vector3[] {
   const positionsM: Vector3[] = [];
   for (let hour = firstHour; hour <= lastHour; hour += 1) {
     const state = sampleBody(moon, hour * ORBIT_LINE_STEP_SECONDS);
     if (state !== undefined) positionsM.push(state.positionM);
   }
-  return { firstHour, lastHour, positionsM };
+  return positionsM;
 }
 
 /** A vector turned about the z axis, counterclockwise seen from +z. */
@@ -501,36 +501,474 @@ function drawnLine(
 }
 
 /**
- * The paths of a mission's vehicles that go far from Earth
- * (`FAR_FROM_EARTH_M`) at any point, drawn whole in the frame that does
- * not turn with Earth (`EARTH_INERTIAL`): each line names its vehicle by
- * its index in the `vehicleIds` returned, which keep the order given.
+ * From this distance from Earth's center a point of a path far from Earth
+ * starts to be drawn in the frame that does not turn with Earth, and from
+ * `BLEND_TO_M` it is drawn in it alone: a band 20,000 km wide about
+ * `FAR_FROM_EARTH_M`, in which a point is drawn between its place over the
+ * turning Earth and its place in that frame by its own distance
+ * (`blendWeight`), so the line runs on through the band with no seam.
  */
-export function planFarPaths(
+export const BLEND_FROM_M = 9e7;
+export const BLEND_TO_M = 1.1e8;
+
+/**
+ * How much of a point's place in the frame that does not turn with Earth
+ * it is drawn at, by its distance from Earth's center: 0 nearer than
+ * `BLEND_FROM_M`, 1 beyond `BLEND_TO_M`, and between them a smoothstep, so
+ * the line meets the parts on either side without a bend.
+ */
+export function blendWeight(fromEarthM: number): number {
+  const share = (fromEarthM - BLEND_FROM_M) / (BLEND_TO_M - BLEND_FROM_M);
+  if (share <= 0) return 0;
+  if (share >= 1) return 1;
+  return share * share * (3 - 2 * share);
+}
+
+/**
+ * Where a point of a path far from Earth is drawn, in the Earth-fixed
+ * frame the globe is drawn in: from its Earth-fixed position at its own
+ * mission-clock time, as the moment on show places it. Near Earth it is
+ * that position, over the turning Earth, as every launch's lines; beyond
+ * the band it is its place in the inertial frame, turned by Earth's
+ * rotation to the moment on show, so it lies still among the stars; in the
+ * band, between the two by `blendWeight`. Its place depends only on its own
+ * distance, never on where the vehicle is now, so no point moves as the
+ * vehicle crosses the band; and at the moment on show itself the two
+ * places are one, so the vehicle's marker is always on its line.
+ */
+export function drawnPlaceAt(
+  earthFixedPositionM: Vector3,
+  pointSeconds: number,
+  missionClockSeconds: number,
+): Vector3 {
+  const weight = blendWeight(Math.hypot(...earthFixedPositionM));
+  if (weight === 0) return earthFixedPositionM;
+  const turned = turnedAboutZ(
+    earthFixedPositionM,
+    earthRotationAngleRad(pointSeconds) -
+      earthRotationAngleRad(missionClockSeconds),
+  );
+  return [
+    earthFixedPositionM[0] + weight * (turned[0] - earthFixedPositionM[0]),
+    earthFixedPositionM[1] + weight * (turned[1] - earthFixedPositionM[1]),
+    earthFixedPositionM[2] + weight * (turned[2] - earthFixedPositionM[2]),
+  ];
+}
+
+/**
+ * A line of a path far from Earth that lies in the band (`BLEND_FROM_M`),
+ * drawn anew as the moment on show changes (`blendedLineAt`). Its `line`
+ * has the vertices in the inertial frame; it is measured again as drawn.
+ */
+export interface BlendedLine {
+  readonly line: DrawnLine;
+  /** The x, y and z of each vertex in the Earth-fixed frame at its own time. */
+  readonly earthFixedPositionsM: Float64Array;
+  /** Each vertex's `blendWeight`. */
+  readonly weights: Float64Array;
+}
+
+/**
+ * A path far from Earth, planned once (`planFarPath`), each line naming
+ * its vehicle as 0: whole in the inertial frame, as the Moon view draws
+ * it; and in three kinds of piece, as Earth and vehicle views draw it,
+ * each point in the frame its own distance from Earth calls for
+ * (`drawnPlaceAt`), the pieces meeting at shared vertices.
+ */
+export interface FarPath {
+  /** The whole path, in the inertial frame. */
+  readonly inertial: readonly DrawnLine[];
+  /** The pieces nearer than the band, in the Earth-fixed frame. */
+  readonly near: readonly DrawnLine[];
+  /** The pieces beyond the band, in the inertial frame. */
+  readonly far: readonly DrawnLine[];
+  /** The pieces in the band. */
+  readonly between: readonly BlendedLine[];
+}
+
+/**
+ * The most a vertex's blend weight may differ from the next one's: across
+ * the band a line has 32 vertices at least, so the line between the two
+ * frames bends smoothly however far apart they have turned.
+ */
+const MOST_WEIGHT_STEP = 1 / 32;
+
+/** A vertex of a path far from Earth, in both frames. */
+interface FarVertex {
+  readonly seconds: number;
+  readonly inertialM: Vector3;
+  readonly earthFixedM: Vector3;
+  readonly weight: number;
+  readonly label: LineLabel;
+}
+
+/**
+ * The most vertices in one line in the band, which is made again as the
+ * moment on show changes: only the lines near the camera need be, so a
+ * crossing is cut into several.
+ */
+const MOST_VERTICES_BETWEEN = 128;
+
+/**
+ * Cuts vertices into runs, each a line: a new one where the label changes,
+ * at `MOST_VERTICES` (`MOST_VERTICES_BETWEEN` in the band), and where
+ * `kindOf` a span differs from the span before it. A label changes only at
+ * a point, so a vertex is labeled as the span that ends at it.
+ */
+function runsOf(
+  vertices: readonly FarVertex[],
+  kindOf: (from: FarVertex, to: FarVertex) => string = () => "",
+): { kind: string; run: FarVertex[] }[] {
+  const runs: { kind: string; run: FarVertex[] }[] = [];
+  let run: FarVertex[] = [];
+  let kind = "";
+  for (const vertex of vertices) {
+    const previous = run.at(-1);
+    if (previous === undefined) {
+      run.push(vertex);
+      continue;
+    }
+    const spanKind = kindOf(previous, vertex);
+    if (
+      run.length >= 2 &&
+      (!sameLineLabel(previous.label, vertex.label) ||
+        run.length ===
+          (kind === "between" ? MOST_VERTICES_BETWEEN : MOST_VERTICES) ||
+        spanKind !== kind)
+    ) {
+      runs.push({ kind, run });
+      run = [{ ...previous, label: vertex.label }];
+    }
+    kind = spanKind;
+    run.push(vertex);
+  }
+  if (run.length >= 2) runs.push({ kind, run });
+  return runs;
+}
+
+/**
+ * A trajectory's path far from Earth, for `FarPath`: its vertices every
+ * point of every phase and, between two, as many times in between as keep
+ * the straight line from vertex to vertex within `FAR_LINE_TOLERANCE_M` of
+ * the curve: in the Earth-fixed frame near Earth, in the inertial frame
+ * far out, and in the band of the curve as drawn while the vehicle passes;
+ * and across the band as many as keep each step of the blend weight within
+ * `MOST_WEIGHT_STEP`.
+ */
+export function planFarPath(trajectory: Trajectory): FarPath {
+  const times = [
+    ...new Set(
+      trajectory.phases.flatMap(({ points }) =>
+        points.map(({ missionClockSeconds }) => missionClockSeconds),
+      ),
+    ),
+  ].sort((a, b) => a - b);
+  const at = (seconds: number): FarVertex | undefined => {
+    const sample = sampleTrajectory(trajectory, seconds);
+    if (sample === undefined) return undefined;
+    const earthFixedM = sample.earthFixed.positionM;
+    return {
+      seconds,
+      inertialM: inertialFromEarthFixed(sample.earthFixed, seconds).positionM,
+      earthFixedM,
+      weight: blendWeight(Math.hypot(...earthFixedM)),
+      label: { kind: sample.label.kind, approximate: sample.label.approximate },
+    };
+  };
+  const vertices: FarVertex[] = [];
+  const chordOff = (
+    from: Vector3,
+    to: Vector3,
+    placed: Vector3,
+    share: number,
+  ) =>
+    distanceM(
+      [
+        from[0] + (to[0] - from[0]) * share,
+        from[1] + (to[1] - from[1]) * share,
+        from[2] + (to[2] - from[2]) * share,
+      ],
+      placed,
+    );
+  const refine = (from: FarVertex, to: FarVertex, halvings: number) => {
+    // Judged as the line is drawn as the vehicle passes: in the band a
+    // point is then turned from its place over Earth by its weight's share
+    // of Earth's turn, so the line bends as much as the frames' curves do
+    // in that proportion.
+    const strays =
+      Math.abs(to.weight - from.weight) > MOST_WEIGHT_STEP ||
+      [0.25, 0.5, 0.75].some((share) => {
+        const placed = at(from.seconds + (to.seconds - from.seconds) * share);
+        if (placed === undefined) return false;
+        const { weight } = placed;
+        const offM =
+          (weight > 0
+            ? weight *
+              chordOff(from.inertialM, to.inertialM, placed.inertialM, share)
+            : 0) +
+          (weight < 1
+            ? (1 - weight) *
+              chordOff(
+                from.earthFixedM,
+                to.earthFixedM,
+                placed.earthFixedM,
+                share,
+              )
+            : 0);
+        return offM > FAR_LINE_TOLERANCE_M;
+      });
+    if (strays && halvings < MOST_HALVINGS) {
+      const middle = at((from.seconds + to.seconds) / 2);
+      if (middle !== undefined) {
+        refine(from, middle, halvings + 1);
+        refine(middle, to, halvings + 1);
+        return;
+      }
+    }
+    vertices.push(to);
+  };
+  let last: FarVertex | undefined;
+  for (const seconds of times) {
+    const vertex = at(seconds);
+    if (vertex === undefined) continue;
+    if (last === undefined) vertices.push(vertex);
+    else refine(last, vertex, 0);
+    last = vertex;
+  }
+
+  const lineOf = (
+    run: readonly FarVertex[],
+    positionOf: (vertex: FarVertex) => Vector3,
+    startAlongM: number,
+  ) =>
+    drawnLine(
+      run.map((vertex) => ({
+        seconds: vertex.seconds,
+        positionM: positionOf(vertex),
+        label: vertex.label,
+      })),
+      startAlongM,
+      0,
+    );
+  const inertial: DrawnLine[] = [];
+  let alongM = 0;
+  for (const { run } of runsOf(vertices)) {
+    const line = lineOf(run, (vertex) => vertex.inertialM, alongM);
+    inertial.push(line);
+    alongM += line.lengthM;
+  }
+  const near: DrawnLine[] = [];
+  const far: DrawnLine[] = [];
+  const between: BlendedLine[] = [];
+  alongM = 0;
+  const pieces = runsOf(vertices, (from, to) =>
+    from.weight === 0 && to.weight === 0
+      ? "near"
+      : from.weight === 1 && to.weight === 1
+        ? "far"
+        : "between",
+  );
+  for (const { kind, run } of pieces) {
+    const line = lineOf(
+      run,
+      (vertex) => (kind === "near" ? vertex.earthFixedM : vertex.inertialM),
+      alongM,
+    );
+    alongM += line.lengthM;
+    if (kind === "near") near.push(line);
+    else if (kind === "far") far.push(line);
+    else {
+      between.push({
+        line,
+        earthFixedPositionsM: Float64Array.from(
+          run.flatMap(({ earthFixedM }) => earthFixedM),
+        ),
+        weights: Float64Array.from(run.map(({ weight }) => weight)),
+      });
+    }
+  }
+  return { inertial, near, far, between };
+}
+
+/**
+ * A line in the band as drawn at a mission-clock time, in the Earth-fixed
+ * frame (`drawnPlaceAt`): each vertex between its place over the turning
+ * Earth and its place among the stars by its weight.
+ */
+export function blendedPositionsAt(
+  { line, earthFixedPositionsM, weights }: BlendedLine,
+  missionClockSeconds: number,
+): Float64Array {
+  const turn = -earthRotationAngleRad(missionClockSeconds);
+  const cos = Math.cos(turn);
+  const sin = Math.sin(turn);
+  const inertial = line.vertexPositionsM;
+  const drawn = new Float64Array(earthFixedPositionsM.length);
+  for (let index = 0; index < weights.length; index += 1) {
+    const weight = weights[index] ?? 0;
+    const [x, y, z] = [3 * index, 3 * index + 1, 3 * index + 2].map(
+      (at) => inertial[at] ?? 0,
+    ) as [number, number, number];
+    const turned = [cos * x - sin * y, sin * x + cos * y, z];
+    for (let axis = 0; axis < 3; axis += 1) {
+      const fixed = earthFixedPositionsM[3 * index + axis] ?? 0;
+      drawn[3 * index + axis] = fixed + weight * ((turned[axis] ?? 0) - fixed);
+    }
+  }
+  return drawn;
+}
+
+/**
+ * A line in the band as drawn at a mission-clock time (`blendedPositionsAt`),
+ * its length measured as drawn: the material places the flown part and
+ * the dashes, and tells a corner from the line, by the meters along it.
+ */
+export function blendedLineAt(
+  blended: BlendedLine,
+  missionClockSeconds: number,
+): DrawnLine {
+  const positionsM = blendedPositionsAt(blended, missionClockSeconds);
+  const count = blended.weights.length;
+  const lengths = new Float64Array(count);
+  for (let index = 1; index < count; index += 1) {
+    lengths[index] =
+      (lengths[index - 1] ?? 0) +
+      Math.hypot(
+        (positionsM[3 * index] ?? 0) - (positionsM[3 * index - 3] ?? 0),
+        (positionsM[3 * index + 1] ?? 0) - (positionsM[3 * index - 2] ?? 0),
+        (positionsM[3 * index + 2] ?? 0) - (positionsM[3 * index - 1] ?? 0),
+      );
+  }
+  const lengthM = lengths[count - 1] ?? 0;
+  return {
+    ...blended.line,
+    vertexPositionsM: positionsM,
+    vertexLengthShares: lengths.map((length) =>
+      lengthM > 0 ? length / lengthM : 0,
+    ),
+    lengthM,
+  };
+}
+
+/**
+ * A path far from Earth as Earth and vehicle views draw it at a mission-
+ * clock time, piece by piece in the Earth-fixed frame, in the order
+ * `FarPath` holds them: near, far, then the band.
+ */
+export function farPathDrawnAt(
+  path: FarPath,
+  missionClockSeconds: number,
+): { seconds: Float64Array; positionsM: Float64Array }[] {
+  const turned = (line: DrawnLine) => {
+    const turn = -earthRotationAngleRad(missionClockSeconds);
+    const positionsM = new Float64Array(line.vertexPositionsM.length);
+    for (let index = 0; index < line.vertexSeconds.length; index += 1) {
+      const v: Vector3 = [
+        line.vertexPositionsM[3 * index] ?? 0,
+        line.vertexPositionsM[3 * index + 1] ?? 0,
+        line.vertexPositionsM[3 * index + 2] ?? 0,
+      ];
+      positionsM.set(turnedAboutZ(v, turn), 3 * index);
+    }
+    return positionsM;
+  };
+  return [
+    ...path.near.map((line) => ({
+      seconds: line.vertexSeconds,
+      positionsM: line.vertexPositionsM,
+    })),
+    ...path.far.map((line) => ({
+      seconds: line.vertexSeconds,
+      positionsM: turned(line),
+    })),
+    ...path.between.map((blended) => ({
+      seconds: blended.line.vertexSeconds,
+      positionsM: blendedPositionsAt(blended, missionClockSeconds),
+    })),
+  ];
+}
+
+/**
+ * The paths of a mission's vehicles that go far from Earth, planned only
+ * when first asked for, once (`planFarPath`): for Earth and vehicle views,
+ * and the Moon view's paths, which are the same lines in the inertial
+ * frame, so the costly sampling is done once for both and never while a
+ * launch is all there is to see.
+ */
+export interface FarPaths {
+  /**
+   * The vehicles that go far from Earth (`FAR_FROM_EARTH_M`) at any point,
+   * in the order given.
+   */
+  readonly vehicleIds: readonly string[];
+  /**
+   * From when a vehicle's path is drawn point by point: its last point
+   * before it first goes into the band. Until then it is a launch like any
+   * other, drawn over the turning Earth.
+   */
+  readonly drawnFromSeconds: ReadonlyMap<string, number>;
+  /** A vehicle's path, planned on first asking; undefined with none. */
+  readonly pathOf: (vehicleId: string) => FarPath | undefined;
+}
+
+/** The distance of a phase's point from Earth's center. */
+const fromEarthM = ({ positionM }: { readonly positionM: Vector3 }) =>
+  Math.hypot(...positionM);
+
+/** A mission's paths far from Earth, nothing of them planned yet. */
+export function farPathsOf(
   trajectories: readonly Trajectory[],
   vehicleIds: readonly string[],
-): { vehicleIds: string[]; lines: DrawnLine[] } {
-  const far = vehicleIds.filter((vehicleId) =>
-    trajectories.some(
-      (trajectory) =>
-        trajectory.vehicleId === vehicleId &&
-        trajectory.phases.some(({ points }) =>
-          points.some(
-            ({ positionM }) => Math.hypot(...positionM) > FAR_FROM_EARTH_M,
-          ),
-        ),
-    ),
-  );
+): FarPaths {
+  const drawnFromSeconds = new Map<string, number>();
+  for (const vehicleId of vehicleIds) {
+    const points = trajectories
+      .filter((trajectory) => trajectory.vehicleId === vehicleId)
+      .flatMap(({ phases }) => phases.flatMap(({ points }) => points))
+      .sort((a, b) => a.missionClockSeconds - b.missionClockSeconds);
+    if (!points.some((point) => fromEarthM(point) > FAR_FROM_EARTH_M)) {
+      continue;
+    }
+    const into = points.findIndex((point) => fromEarthM(point) > BLEND_FROM_M);
+    const from = points[Math.max(into - 1, 0)];
+    if (from !== undefined) {
+      drawnFromSeconds.set(vehicleId, from.missionClockSeconds);
+    }
+  }
+  const planned = new Map<string, FarPath | undefined>();
   return {
-    vehicleIds: far,
-    lines: far.flatMap((vehicleId, index) =>
-      trajectories
-        .filter((trajectory) => trajectory.vehicleId === vehicleId)
-        .flatMap((trajectory) =>
-          planFramePath(trajectory, EARTH_INERTIAL, index),
-        ),
+    vehicleIds: vehicleIds.filter((vehicleId) =>
+      drawnFromSeconds.has(vehicleId),
     ),
+    drawnFromSeconds,
+    pathOf(vehicleId) {
+      if (!planned.has(vehicleId)) {
+        const paths = trajectories
+          .filter((trajectory) => trajectory.vehicleId === vehicleId)
+          .map(planFarPath);
+        planned.set(
+          vehicleId,
+          paths.length === 0
+            ? undefined
+            : {
+                inertial: paths.flatMap(({ inertial }) => inertial),
+                near: paths.flatMap(({ near }) => near),
+                far: paths.flatMap(({ far }) => far),
+                between: paths.flatMap(({ between }) => between),
+              },
+        );
+      }
+      return planned.get(vehicleId);
+    },
   };
+}
+
+/** A line as drawn for the vehicle at a place among those drawn. */
+export function forVehicle<Line extends DrawnLine>(
+  line: Line,
+  vehicleIndex: number,
+): Line {
+  return { ...line, vehicles: [vehicleIndex] };
 }
 
 /**

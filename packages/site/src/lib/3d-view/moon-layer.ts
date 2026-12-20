@@ -71,7 +71,10 @@
 // show (frame-center.ts, `moonOrbitLine`), in the inertial frame, drawn
 // as one faint line given Earth's turn since T-zero as its model matrix,
 // so that it lies still among the stars and the Moon moves along it in
-// every view, the Earth-fixed ones among them.
+// every view, the Earth-fixed ones among them. It is a `Primitive`, which
+// takes a new model matrix as it is, where a `PolylineCollection` would
+// write its vertices again; its points are sampled and its geometry made
+// again only when an end of the month moves to another hour.
 //
 // The light. The globe is lit by a lamp opposite the Sun (day-night.ts), so
 // the Moon takes CesiumJS's Sun direction itself, `czm_sunDirectionEC`,
@@ -103,7 +106,8 @@ import {
   Matrix4,
   Material,
   PerspectiveFrustum,
-  PolylineCollection,
+  PolylineGeometry,
+  PolylineMaterialAppearance,
   Primitive,
   PrimitiveCollection,
   PrimitiveType,
@@ -119,7 +123,11 @@ import {
   sampleBody,
 } from "@open-launch-tracker/flight-model";
 import type { BodyPath, Vector3 } from "@open-launch-tracker/flight-model";
-import { earthFixedFrameAt, moonOrbitLine } from "#lib/3d-view/frame-center.js";
+import {
+  earthFixedFrameAt,
+  moonOrbitHours,
+  moonOrbitLine,
+} from "#lib/3d-view/frame-center.js";
 import { createMoonTilePictures } from "#lib/3d-view/moon-tile-pictures.js";
 import type { Holder } from "#lib/3d-view/moon-tile-pictures.js";
 import {
@@ -398,20 +406,40 @@ export function createMoonLayer(
     true,
   );
   let creditShown = false;
-  // After the patches, so that the Moon hides the part of its orbit
-  // behind it, as Earth does.
-  const orbit = scene.primitives.add(new PolylineCollection({ show: false }));
-  const orbitLine = orbit.add({
-    positions: [new Cartesian3(), new Cartesian3(1, 0, 0)],
-    width: ORBIT_LINE_WIDTH_PX,
-    arcType: ArcType.NONE,
+  // Translucent, so drawn after the patches and Earth, which hide the
+  // part of it behind them.
+  const orbit = scene.primitives.add(new PrimitiveCollection({ show: false }));
+  const orbitAppearance = new PolylineMaterialAppearance({
     material: Material.fromType(Material.ColorType, {
       color: Color.fromCssColorString(orbitColor).withAlpha(ORBIT_LINE_ALPHA),
     }),
+    translucent: true,
   });
+  const orbitMatrix = new Matrix4();
+  let orbitLine: Primitive | undefined;
   /** The hours the orbit line as drawn runs between, and the path it is of. */
   let orbitDrawn:
     { path: BodyPath; firstHour: number; lastHour: number } | undefined;
+  const makeOrbitLine = (positionsM: readonly Vector3[]) =>
+    new Primitive({
+      geometryInstances: new GeometryInstance({
+        geometry: new PolylineGeometry({
+          positions: positionsM.map(([x, y, z]) => new Cartesian3(x, y, z)),
+          // CesiumJS draws a polyline half a pixel wider than its
+          // geometry's width (trajectory-line-material.ts,
+          // `LINE_GEOMETRY_WIDTH_PX`).
+          width: ORBIT_LINE_WIDTH_PX - 0.5,
+          arcType: ArcType.NONE,
+          vertexFormat: PolylineMaterialAppearance.VERTEX_FORMAT,
+        }),
+      }),
+      appearance: orbitAppearance,
+      modelMatrix: orbitMatrix,
+      // Made in the frame that first draws it, so the line is never
+      // missing for a frame when it is made again.
+      asynchronous: false,
+      allowPicking: false,
+    });
 
   let shown: MoonOnShow | undefined;
   let seconds: number | undefined;
@@ -621,20 +649,19 @@ export function createMoonLayer(
     }
     // The orbit line: its points again only when either end moves to
     // another hour, which the two do at different moments.
-    const line = moonOrbitLine(shown.path, seconds);
+    const hours = moonOrbitHours(shown.path, seconds);
     if (
       orbitDrawn?.path !== shown.path ||
-      orbitDrawn.firstHour !== line.firstHour ||
-      orbitDrawn.lastHour !== line.lastHour
+      orbitDrawn.firstHour !== hours.firstHour ||
+      orbitDrawn.lastHour !== hours.lastHour
     ) {
-      orbitDrawn = {
-        path: shown.path,
-        firstHour: line.firstHour,
-        lastHour: line.lastHour,
-      };
-      orbitLine.positions = line.positionsM.map(
-        ([x, y, z]) => new Cartesian3(x, y, z),
-      );
+      orbitDrawn = { path: shown.path, ...hours };
+      orbit.removeAll();
+      const positionsM = moonOrbitLine(shown.path, hours);
+      orbitLine =
+        positionsM.length >= 2
+          ? orbit.add(makeOrbitLine(positionsM))
+          : undefined;
     }
     const turned = earthFixedFrameAt(
       {
@@ -648,13 +675,17 @@ export function createMoonLayer(
       seconds,
     );
     const [ox, oy, oz] = turned.axes;
-    orbit.modelMatrix = new Matrix4(
-      ...[ox[0], oy[0], oz[0], 0],
-      ...[ox[1], oy[1], oz[1], 0],
-      ...[ox[2], oy[2], oz[2], 0],
-      ...[0, 0, 0, 1],
+    Matrix4.clone(
+      new Matrix4(
+        ...[ox[0], oy[0], oz[0], 0],
+        ...[ox[1], oy[1], oz[1], 0],
+        ...[ox[2], oy[2], oz[2], 0],
+        ...[0, 0, 0, 1],
+      ),
+      orbitMatrix,
     );
-    orbit.show = line.positionsM.length >= 2;
+    if (orbitLine !== undefined) orbitLine.modelMatrix = orbitMatrix;
+    orbit.show = orbitLine !== undefined;
     const centerM = earthFixedFromInertial(state, seconds).positionM;
     moonAxes.evaluate(
       JulianDate.fromDate(new Date(shown.tZeroMs + seconds * 1000), date),

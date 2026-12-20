@@ -51,24 +51,38 @@ const e = (value: number) => {
   return `${value < 0 ? "" : " "}${mantissa}E${power < 0 ? "-" : "+"}${String(Math.abs(power)).padStart(2, "0")}`;
 };
 
-/** The Moon's table over a span, as Horizons' text: real header, made-up states. */
-export function recordedMoonTable(startMs: number, stopMs: number): string {
+/** The made-up state at an instant, in kilometers and kilometers per second. */
+export function madeUpMoonState(ms: number): number[] {
+  const angle = (ms / 1000 / SIDEREAL_MONTH_S) * 2 * Math.PI;
+  const speed = (2 * Math.PI * RADIUS_KM) / SIDEREAL_MONTH_S;
+  return [
+    RADIUS_KM * Math.cos(angle),
+    RADIUS_KM * Math.sin(angle),
+    0,
+    -speed * Math.sin(angle),
+    speed * Math.cos(angle),
+    0,
+  ];
+}
+
+/**
+ * The Moon's table over a span, as Horizons' text: real header, made-up
+ * states, each `offsetKm` further along x, as a revised ephemeris would
+ * move them.
+ */
+export function recordedMoonTable(
+  startMs: number,
+  stopMs: number,
+  offsetKm = 0,
+): string {
   const rows: string[] = [];
   for (let ms = startMs; ms <= stopMs; ms += STEP_MS) {
-    const angle = (ms / 1000 / SIDEREAL_MONTH_S) * 2 * Math.PI;
-    const speed = (2 * Math.PI * RADIUS_KM) / SIDEREAL_MONTH_S;
+    const [x = 0, ...rest] = madeUpMoonState(ms);
     const jd = ms / 86_400_000 + 2_440_587.5;
     rows.push(
-      [
-        jd.toFixed(9),
-        calendar(ms),
-        e(RADIUS_KM * Math.cos(angle)),
-        e(RADIUS_KM * Math.sin(angle)),
-        e(0),
-        e(-speed * Math.sin(angle)),
-        e(speed * Math.cos(angle)),
-        e(0),
-      ].join(", ") + ",",
+      [jd.toFixed(9), calendar(ms), ...[x + offsetKm, ...rest].map(e)].join(
+        ", ",
+      ) + ",",
     );
   }
   const header = HEADER.replace(

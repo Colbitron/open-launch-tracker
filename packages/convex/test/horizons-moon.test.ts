@@ -1,25 +1,32 @@
 // The Horizons job's Moon, on the in-memory deployment in fake-convex.ts:
 // the data folder's file of the Moon over Roman cut short, so that the
-// path in use runs past it, and fetch a stub answered from the excerpt of
-// the table of Roman (test/horizons-recorded-answers.ts) and a Moon table
-// with a real header and made-up states (test/horizons-recorded-moon.ts).
-// No network.
+// path in use runs past it, its states the made-up ones of the Moon table
+// fetch answers, and fetch a stub answered from the excerpt of the table
+// of Roman (test/horizons-recorded-answers.ts) and a Moon table with a
+// real header and made-up states (test/horizons-recorded-moon.ts). No
+// network.
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { internal } from "../convex/_generated/api";
 import type { PublishReport } from "../convex/publisher";
 import { recordedProbe } from "./horizons-recorded-answers";
-import { recordedMoonTable } from "./horizons-recorded-moon";
+import { madeUpMoonState, recordedMoonTable } from "./horizons-recorded-moon";
 import { FakeConvex } from "./fake-convex";
 
-/** The data folder's file of the Moon over Roman, ending 2026-12-31. */
+/**
+ * The data folder's file of the Moon over Roman, ending 2026-12-31, with
+ * the made-up states the Moon tables here give.
+ */
 vi.mock("../../../data/body-positions/roman.json", async (importOriginal) => {
   const real = await importOriginal<{
     default: { ephemeris: { states: [string, ...number[]][] } };
   }>();
   const file = structuredClone(real.default);
-  file.ephemeris.states = file.ephemeris.states.filter(
-    ([utc]) => utc < "2026-12-31",
-  );
+  file.ephemeris.states = file.ephemeris.states
+    .filter(([utc]) => utc < "2026-12-31")
+    .map(([utc]) => [
+      utc,
+      ...madeUpMoonState(Date.parse(utc)).map((km) => km * 1000),
+    ]);
   return { default: file };
 });
 
@@ -29,6 +36,11 @@ const BUCKET = "olt-test-published";
 // After the data folder's file of the Moon was fetched (2026-12-06), so
 // that the Moon the job stores is the one in use.
 const START = Date.parse("2026-12-10T07:23:00Z");
+
+const MOON_START_MS = Date.parse("2026-08-16T11:26:04Z");
+const MOON_STOP_MS = Date.parse("2027-03-02T05:26:04Z");
+/** Two steps before the last state of the data folder's file, as cut here. */
+const SUFFIX_START_MS = Date.parse("2026-12-30T11:26:04Z");
 
 let requests: { url: string; at: number; headers: Headers }[];
 let answers: (() => Response | Promise<Response>)[];
@@ -108,19 +120,14 @@ async function run(): Promise<Record<string, unknown>> {
   return await result;
 }
 
-test("when the Moon's positions in use end less than 14 days after the path, one more request fetches them 30 days further, stored once, and the publisher publishes them", async () => {
+test("when the Moon's positions in use end less than 14 days after the path, one more request fetches only what they miss, 30 days further, stored once with them, and the publisher publishes them", async () => {
   await convex.mutation(internal.missionSettings.seedFromFile, {});
   // The path in use, the data folder's, ends 2027-01-17: the Moon is
   // wanted to 2027-01-31, and asked to 30 days past that, on six-hour steps
-  // from 14 days before T-zero, 2026-08-16 11:26:04.
+  // from two steps before the file's last state, 2026-12-30 23:26:04.
   answers.push(
     text(recordedProbe()),
-    (() => {
-      const startMs = Date.parse("2026-08-16T11:26:04Z");
-      return text(
-        recordedMoonTable(startMs, Date.parse("2027-03-02T05:26:04Z")),
-      );
-    })(),
+    text(recordedMoonTable(SUFFIX_START_MS, MOON_STOP_MS)),
   );
   expect(await run()).toMatchObject({
     result: "unchanged",
@@ -132,7 +139,7 @@ test("when the Moon's positions in use end less than 14 days after the path, one
   const moon = new URL(requests[1]?.url ?? "");
   expect(moon.searchParams.get("COMMAND")).toBe("'301'");
   expect(moon.searchParams.get("CENTER")).toBe("'500@399'");
-  expect(moon.searchParams.get("START_TIME")).toBe("'2026-08-16 11:26:04'");
+  expect(moon.searchParams.get("START_TIME")).toBe("'2026-12-30 11:26:04'");
   expect(moon.searchParams.get("STOP_TIME")).toBe("'2027-03-02 05:26:04'");
   expect(moon.searchParams.get("STEP_SIZE")).toBe("'6 h'");
   expect(
@@ -163,13 +170,12 @@ test("when the Moon's positions in use end less than 14 days after the path, one
   const file = JSON.parse(trajectory ?? "{}") as {
     bodies?: { paths: { points: number[][] }[] };
   };
-  const lastSeconds = file.bodies?.paths[0]?.points.at(-1)?.[0] ?? 0;
+  // From 14 days before T-zero, as the file's, to the end fetched.
+  const points = file.bodies?.paths[0]?.points ?? [];
   const tZeroMs = Date.parse("2026-08-30T11:26:04Z");
-  expect(tZeroMs + lastSeconds * 1000).toBe(Date.parse("2027-03-02T05:26:04Z"));
+  expect(tZeroMs + (points[0]?.[0] ?? 0) * 1000).toBe(MOON_START_MS);
+  expect(tZeroMs + (points.at(-1)?.[0] ?? 0) * 1000).toBe(MOON_STOP_MS);
 });
-
-const MOON_START_MS = Date.parse("2026-08-16T11:26:04Z");
-const MOON_STOP_MS = Date.parse("2027-03-02T05:26:04Z");
 const openStops = () =>
   convex.db
     .all("sourceStops")
@@ -184,7 +190,7 @@ test.each([
   {
     case: "a table of another target",
     answer: text(
-      recordedMoonTable(MOON_START_MS, MOON_STOP_MS).replace(
+      recordedMoonTable(SUFFIX_START_MS, MOON_STOP_MS).replace(
         "Moon (301)",
         "Mars (499)",
       ),
@@ -196,7 +202,7 @@ test.each([
   {
     case: "a table that ends too soon",
     answer: text(
-      recordedMoonTable(MOON_START_MS, MOON_STOP_MS - 30 * 86_400_000),
+      recordedMoonTable(SUFFIX_START_MS, MOON_STOP_MS - 30 * 86_400_000),
     ),
     result: "stopped",
     stops: 1,
@@ -206,7 +212,7 @@ test.each([
     case: "a table with states missing from its grid",
     answer: text(
       (() => {
-        const lines = recordedMoonTable(MOON_START_MS, MOON_STOP_MS).split(
+        const lines = recordedMoonTable(SUFFIX_START_MS, MOON_STOP_MS).split(
           "\n",
         );
         const first = lines.indexOf("$$SOE") + 1;
@@ -220,9 +226,16 @@ test.each([
     says: "every 6 hours",
   },
   {
+    case: "a table that differs from the one in use where they overlap",
+    answer: text(recordedMoonTable(SUFFIX_START_MS, MOON_STOP_MS, 5)),
+    result: "stopped",
+    stops: 1,
+    says: "the ephemeris has changed",
+  },
+  {
     case: "another API version",
     answer: text(
-      recordedMoonTable(MOON_START_MS, MOON_STOP_MS).replace(
+      recordedMoonTable(SUFFIX_START_MS, MOON_STOP_MS).replace(
         "API VERSION: 1.2",
         "API VERSION: 1.3",
       ),
@@ -234,7 +247,7 @@ test.each([
   {
     case: "no API version",
     answer: text(
-      recordedMoonTable(MOON_START_MS, MOON_STOP_MS).replace(
+      recordedMoonTable(SUFFIX_START_MS, MOON_STOP_MS).replace(
         "API VERSION: 1.2\n",
         "",
       ),
@@ -305,7 +318,7 @@ test("a Moon the job stored before the data folder's file was fetched is not the
   vi.setSystemTime(Date.parse("2026-11-20T07:23:00Z"));
   answers.push(
     text(recordedProbe()),
-    text(recordedMoonTable(MOON_START_MS, MOON_STOP_MS)),
+    text(recordedMoonTable(SUFFIX_START_MS, MOON_STOP_MS)),
   );
   expect(await run()).toMatchObject({ moonStored: true });
 
@@ -336,7 +349,7 @@ test("a Moon the job stored before the data folder's file was fetched is not the
   vi.setSystemTime(START);
   answers.push(
     text(recordedProbe()),
-    text(recordedMoonTable(MOON_START_MS, MOON_STOP_MS)),
+    text(recordedMoonTable(SUFFIX_START_MS, MOON_STOP_MS)),
   );
   expect(await run()).toMatchObject({ requests: 2, moonStored: true });
 });

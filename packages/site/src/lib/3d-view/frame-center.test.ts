@@ -16,11 +16,13 @@ import {
   distancesAt,
   drawingFrameAt,
   earthFixedFrameAt,
+  farPathDrawnAt,
   FRAME_LINE_TOLERANCE_M,
   fromFrame,
   inFrame,
   moonCenter,
   moonReadingsAt,
+  planFarPath,
   planFramePath,
   sunEarthL2Center,
   tripShareAt,
@@ -352,5 +354,142 @@ test.each([
     );
     expect(center.toleranceM).toBe(5);
     expect(offLineM).toBeLessThan(5);
+  },
+);
+
+test.each([
+  ["outbound", 0.25],
+  ["inbound", 0.75],
+] as const)(
+  "with Earth as the center, crossing 100,000 km %s moves no flown point, the line has no seam and the marker stays on it",
+  (_, share) => {
+    // A coast out to 400,000 km and back over eight days, a point an hour,
+    // turning slowly among the stars.
+    const span = 8 * DAY;
+    const placeAt = (seconds: number): Vector3 => {
+      const radius = 7e6 + 4e8 * Math.sin((Math.PI * seconds) / span);
+      const angle = (0.4 * seconds) / span;
+      return [radius * Math.cos(angle), radius * Math.sin(angle), 0.1 * radius];
+    };
+    const velocityAt = (seconds: number): Vector3 => {
+      const [a, b] = [placeAt(seconds - 1), placeAt(seconds + 1)];
+      return [0, 1, 2].map((axis) => ((b[axis] ?? 0) - (a[axis] ?? 0)) / 2) as [
+        number,
+        number,
+        number,
+      ];
+    };
+    const trajectory: Trajectory = {
+      vehicleId: "orion",
+      phases: [
+        {
+          name: "coast",
+          frame: "earth-centered-inertial",
+          points: Array.from({ length: 8 * 24 + 1 }, (_, index) => ({
+            missionClockSeconds: index * 3600,
+            positionM: placeAt(index * 3600),
+            velocityMPerS: velocityAt(index * 3600),
+            label: TRACKED,
+          })),
+        },
+      ],
+    };
+    // The crossing, outbound in the first half, back in the second.
+    let [low, high] = share < 0.5 ? [0, span / 2] : [span / 2, span];
+    const outward = share < 0.5;
+    for (let step = 0; step < 60; step += 1) {
+      const middle = (low + high) / 2;
+      const beyond = Math.hypot(...placeAt(middle)) > 1e8;
+      if (beyond === outward) high = middle;
+      else low = middle;
+    }
+    const crossing = (low + high) / 2;
+    const [before, after] = [crossing - 60, crossing + 60];
+    const path = planFarPath(trajectory);
+    const drawnBefore = farPathDrawnAt(path, before);
+    const drawnAfter = farPathDrawnAt(path, after);
+
+    // Every point flown before the crossing moves only as the stars do
+    // over Earth in those two minutes: not at all over the turning Earth,
+    // a few hundred meters at most among the stars.
+    let flown = 0;
+    drawnBefore.forEach(({ seconds, positionsM }, piece) => {
+      const later = drawnAfter[piece]?.positionsM ?? new Float64Array();
+      seconds.forEach((at, index) => {
+        if (at > before) return;
+        flown += 1;
+        const was: Vector3 = [0, 1, 2].map(
+          (axis) => positionsM[3 * index + axis] ?? 0,
+        ) as unknown as Vector3;
+        const is: Vector3 = [0, 1, 2].map(
+          (axis) => later[3 * index + axis] ?? 0,
+        ) as unknown as Vector3;
+        const movedM = Math.hypot(...was.map((v, axis) => v - (is[axis] ?? 0)));
+        const skyM = Math.hypot(...was) * 7.2921159e-5 * (after - before);
+        expect(movedM).toBeLessThan(skyM + 1e-3);
+      });
+    });
+    expect(flown).toBeGreaterThan(30);
+
+    // The pieces meet end to end, as drawn now and days later, when the
+    // stars have turned far from the ground: the line has no seam.
+    for (const moment of [after, after + 3 * DAY]) {
+      const pieces = farPathDrawnAt(path, moment)
+        .map(({ seconds, positionsM }) => ({ seconds, positionsM }))
+        .sort((a, b) => (a.seconds[0] ?? 0) - (b.seconds[0] ?? 0));
+      pieces.slice(1).forEach((piece, index) => {
+        const last = pieces[index];
+        if (last === undefined) throw new Error("no piece");
+        const end = last.seconds.length - 1;
+        expect(piece.seconds[0]).toBe(last.seconds[end]);
+        const gapM = Math.hypot(
+          ...[0, 1, 2].map(
+            (axis) =>
+              (piece.positionsM[axis] ?? 0) -
+              (last.positionsM[3 * end + axis] ?? 0),
+          ),
+        );
+        expect(gapM).toBeLessThan(1e-3);
+      });
+    }
+
+    // The marker, at the vehicle's place over the turning Earth, is on
+    // the line drawn, on either side of the crossing.
+    for (const moment of [before, after]) {
+      const marker = earthFixedFromInertial(
+        { positionM: placeAt(moment), velocityMPerS: velocityAt(moment) },
+        moment,
+      ).positionM;
+      const piece = farPathDrawnAt(path, moment).find(
+        ({ seconds }) =>
+          (seconds[0] ?? 0) <= moment && moment <= (seconds.at(-1) ?? 0),
+      );
+      if (piece === undefined) throw new Error("no piece spans the moment");
+      const index = Math.min(
+        Math.floor(verticesAt({ vertexSeconds: piece.seconds }, moment)),
+        piece.seconds.length - 2,
+      );
+      const vertex = (at: number) =>
+        [0, 1, 2].map((axis) => piece.positionsM[3 * at + axis] ?? 0);
+      const [from, to] = [vertex(index), vertex(index + 1)];
+      const along = to.map((value, axis) => value - (from[axis] ?? 0));
+      const t = Math.min(
+        Math.max(
+          marker.reduce(
+            (sum, value, axis) =>
+              sum + (value - (from[axis] ?? 0)) * (along[axis] ?? 0),
+            0,
+          ) / along.reduce((sum, value) => sum + value ** 2, 0),
+          0,
+        ),
+        1,
+      );
+      const offLineM = Math.hypot(
+        ...marker.map(
+          (value, axis) => value - (from[axis] ?? 0) - t * (along[axis] ?? 0),
+        ),
+      );
+      expect(offLineM).toBeLessThan(5);
+    }
   },
 );

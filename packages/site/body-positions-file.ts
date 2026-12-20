@@ -15,6 +15,7 @@
 import {
   bodyPositionsFromTable,
   earthOrientationFromMoonVectors,
+  extendBodyStates,
   horizonsApiVersionProblem,
   HORIZONS_BODY_IDS,
   parseHorizonsVectors,
@@ -57,6 +58,11 @@ const STEP = { asked: "6 h", ms: 6 * HOUR_MS } as const;
  * over one sidereal month centered on any moment of the mission is in it.
  */
 const MARGIN_DAYS = 14;
+/**
+ * How many steps a table that carries a file on reaches back into its
+ * states: two, so three are fetched again and checked against them.
+ */
+const OVERLAP_STEPS = 2;
 
 /** The three points on the WGS 84 ellipsoid the Moon is read from, as Horizons' SITE_COORD gives them: east longitude, latitude, altitude. */
 const SITES = ["0,0,0", "90,0,0", "0,90,0"] as const;
@@ -91,14 +97,22 @@ export interface BodyPositionsRequest {
   readonly missionId: string;
   readonly title: string;
   readonly tZeroMs: number;
-  /** The table's first and last states, six hours apart from T-zero. */
+  /** The file's first and last states, six hours apart from T-zero. */
   readonly startMs: number;
   readonly stopMs: number;
+  /**
+   * Where the table asked for starts: `startMs`, or, where it carries on
+   * the file the data folder holds (`carriesOn`), two steps before that
+   * file's last state, so that only what is missing is asked for.
+   */
+  readonly tableStartMs: number;
+  /** Whether the table carries on the file held, rather than replacing it. */
+  readonly carriesOn: boolean;
   /** The mission's end, and what sets it. */
   readonly endMs: number;
   readonly endIs: string;
   readonly hasTracked: boolean;
-  /** The table of the Moon from Earth's center over the span, as sent. */
+  /** The table of the Moon from Earth's center, as sent. */
   readonly tableAddress: string;
   readonly orientation: OrientationSource;
   /** Every address to ask, in order: the table, then any reads at T-zero. */
@@ -113,10 +127,18 @@ export interface BodyPositionsRequest {
  * record's last event and the last Tracked state. Where neither the record
  * nor the Tracked positions give Earth's orientation at T-zero, three reads
  * of the Moon at T-zero from points on the WGS 84 ellipsoid are asked too.
+ *
+ * Where `held`, the file the data folder holds, is of the same T-zero and
+ * Earth orientation, starts where the span does and ends short of it on its
+ * steps, as Roman's does while its path grows, only the rest is asked for,
+ * from two steps before its end: JPL asks the clients of its API to keep
+ * what they fetched and not ask for it again. Not for an orientation worked
+ * out from reads at T-zero, which no mission whose span grows needs.
  */
 export function bodyPositionsRequest(
   missionId: string,
   data: MissionData,
+  held?: string,
 ): BodyPositionsRequest {
   const plan = readMissionPlan(data.record, {
     eventCatalog: readEventCatalog(data.eventNames),
@@ -148,12 +170,24 @@ export function bodyPositionsRequest(
   const startMs = tZeroMs - MARGIN_DAYS * DAY_MS;
   const steps = Math.ceil((end.ms + MARGIN_DAYS * DAY_MS - startMs) / STEP.ms);
   const stopMs = startMs + steps * STEP.ms;
+  const orientation = orientationSource(plan, tracked, tZeroMs);
+  const heldEnd =
+    held === undefined || orientation.kind === "derived"
+      ? undefined
+      : endOfHeld(held, tZeroMs, orientation.orientation, startMs);
+  const carriesOn =
+    heldEnd !== undefined &&
+    heldEnd < stopMs &&
+    (heldEnd - startMs) % STEP.ms === 0;
+  const tableStartMs = carriesOn
+    ? Math.max(startMs, heldEnd - OVERLAP_STEPS * STEP.ms)
+    : startMs;
 
   const tableAddress = horizonsAddress([
     ["COMMAND", HORIZONS_BODY_IDS.moon],
     ["EPHEM_TYPE", "VECTORS"],
     ["CENTER", "500@399"],
-    ["START_TIME", horizonsTime(startMs)],
+    ["START_TIME", horizonsTime(tableStartMs)],
     ["STOP_TIME", horizonsTime(stopMs)],
     ["STEP_SIZE", STEP.asked],
     ["REF_SYSTEM", "ICRF"],
@@ -165,40 +199,14 @@ export function bodyPositionsRequest(
     ["OBJ_DATA", "NO"],
     ["TIME_TYPE", "UT"],
   ]);
-  let orientation: OrientationSource;
-  if (plan.earthOrientationAtTZero !== undefined) {
-    orientation = { kind: "record", orientation: plan.earthOrientationAtTZero };
-  } else if (tracked !== undefined) {
-    orientation = { kind: "tracked", orientation: tracked.orientationAtTZero };
-  } else {
-    orientation = {
-      kind: "derived",
-      siteAddresses: SITES.map((site) =>
-        horizonsAddress([
-          ["COMMAND", HORIZONS_BODY_IDS.moon],
-          ["EPHEM_TYPE", "VECTORS"],
-          ["CENTER", "coord@399"],
-          ["COORD_TYPE", "GEODETIC"],
-          ["SITE_COORD", site],
-          ["REF_PLANE", "FRAME"],
-          ["REF_SYSTEM", "ICRF"],
-          ["TLIST", horizonsTime(tZeroMs)],
-          ["TIME_TYPE", "UT"],
-          ["OUT_UNITS", "KM-S"],
-          ["VEC_TABLE", "2"],
-          ["VEC_CORR", "NONE"],
-          ["CSV_FORMAT", "YES"],
-          ["OBJ_DATA", "NO"],
-        ]),
-      ),
-    };
-  }
   return {
     missionId,
     title: plan.title,
     tZeroMs,
     startMs,
     stopMs,
+    tableStartMs,
+    carriesOn,
     endMs: end.ms,
     endIs: end.is,
     hasTracked: tracked !== undefined,
@@ -209,6 +217,70 @@ export function bodyPositionsRequest(
       ...(orientation.kind === "derived" ? orientation.siteAddresses : []),
     ],
   };
+}
+
+/** Where Earth's orientation at T-zero comes from, for a mission. */
+function orientationSource(
+  plan: ReturnType<typeof readMissionPlan>,
+  tracked: ReturnType<typeof readTrackedPositions> | undefined,
+  tZeroMs: number,
+): OrientationSource {
+  if (plan.earthOrientationAtTZero !== undefined) {
+    return { kind: "record", orientation: plan.earthOrientationAtTZero };
+  }
+  if (tracked !== undefined) {
+    return { kind: "tracked", orientation: tracked.orientationAtTZero };
+  }
+  return {
+    kind: "derived",
+    siteAddresses: SITES.map((site) =>
+      horizonsAddress([
+        ["COMMAND", HORIZONS_BODY_IDS.moon],
+        ["EPHEM_TYPE", "VECTORS"],
+        ["CENTER", "coord@399"],
+        ["COORD_TYPE", "GEODETIC"],
+        ["SITE_COORD", site],
+        ["REF_PLANE", "FRAME"],
+        ["REF_SYSTEM", "ICRF"],
+        ["TLIST", horizonsTime(tZeroMs)],
+        ["TIME_TYPE", "UT"],
+        ["OUT_UNITS", "KM-S"],
+        ["VEC_TABLE", "2"],
+        ["VEC_CORR", "NONE"],
+        ["CSV_FORMAT", "YES"],
+        ["OBJ_DATA", "NO"],
+      ]),
+    ),
+  };
+}
+
+/**
+ * The last state of the file held, where it is of a T-zero and an Earth
+ * orientation, digit for digit, and starts at `startMs`; otherwise
+ * undefined, and the whole table is asked for.
+ */
+function endOfHeld(
+  held: string,
+  tZeroMs: number,
+  orientation: EarthOrientation,
+  startMs: number,
+): number | undefined {
+  const positions = readBodyPositions(JSON.parse(held));
+  const { orientationAtTZero } = positions;
+  const same = (axis: "xAxis" | "yAxis" | "zAxis") =>
+    orientationAtTZero[axis].every(
+      (component, index) => component === orientation[axis][index],
+    );
+  if (
+    orientationAtTZero.instantMs !== tZeroMs ||
+    !same("xAxis") ||
+    !same("yAxis") ||
+    !same("zAxis") ||
+    positions.states[0]?.instantMs !== startMs
+  ) {
+    return undefined;
+  }
+  return positions.states.at(-1)?.instantMs;
 }
 
 /**
@@ -233,12 +305,18 @@ export function isCurrent(
       readonly source?: unknown;
       readonly alsoSources?: unknown;
     };
-    readonly ephemeris?: { readonly source?: unknown };
+    readonly ephemeris?: { readonly states?: unknown };
   };
   const held = file.earthOrientationAtTZero;
+  const states = Array.isArray(file.ephemeris?.states)
+    ? (file.ephemeris.states as unknown[])
+    : [];
+  const utcOf = (state: unknown) =>
+    Array.isArray(state) ? (state[0] as unknown) : undefined;
   if (
     held?.utc !== utcInstantText(request.tZeroMs) ||
-    file.ephemeris?.source !== readable(request.tableAddress)
+    utcOf(states[0]) !== utcInstantText(request.startMs) ||
+    utcOf(states.at(-1)) !== utcInstantText(request.stopMs)
   ) {
     return false;
   }
@@ -305,17 +383,17 @@ export function answerProblem(
     return `Horizons' answer for ${address} is of target ${read.targetId}, not the Moon (301)`;
   }
   if (address === request.tableAddress) {
-    const steps = (request.stopMs - request.startMs) / STEP.ms;
+    const steps = (request.stopMs - request.tableStartMs) / STEP.ms;
     const onGrid =
       read.center.kind === "body center" &&
       read.states.length === steps + 1 &&
       read.states.every(
         ({ instantMs }, index) =>
-          instantMs === request.startMs + index * STEP.ms,
+          instantMs === request.tableStartMs + index * STEP.ms,
       );
     return onGrid
       ? undefined
-      : `the table of the Moon over ${request.title} is not the span asked for, a state every six hours from ${utcInstantText(request.startMs)} to ${utcInstantText(request.stopMs)} and no other: it has ${String(read.states.length)} states`;
+      : `the table of the Moon over ${request.title} is not the span asked for, a state every six hours from ${utcInstantText(request.tableStartMs)} to ${utcInstantText(request.stopMs)} and no other: it has ${String(read.states.length)} states`;
   }
   const [only, ...more] = read.states;
   return read.center.kind === "site" &&
@@ -330,11 +408,15 @@ export function answerProblem(
  * data/body-positions/<mission id>.json, from Horizons' answers to
  * `request.addresses`, in order: every state of the table, as Horizons gave
  * it, with Earth's orientation at T-zero. Read back by the library's reader
- * before it is returned.
+ * before it is returned. Where the request carries on `held`, the file the
+ * data folder holds, its states come first, and the table's must match
+ * them where the two overlap (`extendBodyStates`); its source stays, and
+ * the table is listed after it in `ephemeris.extendedBy`.
  */
 export function bodyPositionsFile(
   request: BodyPositionsRequest,
   answers: readonly FetchedTable[],
+  held?: string,
 ): string {
   const [table, ...siteReads] = answers;
   if (table?.url !== request.tableAddress) {
@@ -399,12 +481,46 @@ export function bodyPositionsFile(
       break;
     }
   }
-  const positions = bodyPositionsFromTable(read, {
-    missionId,
-    bodyId: "moon",
-    orientationAtTZero,
-    tZeroMs,
-  });
+  let tableStates = read.states;
+  let first: { source: unknown; fetched: unknown } = {
+    source: readable(table.url),
+    fetched: table.fetched,
+  };
+  let extendedBy: unknown[] = [];
+  if (request.carriesOn) {
+    if (held === undefined) {
+      throw new Error("the request carries on a file that is not given");
+    }
+    const heldJson = JSON.parse(held) as {
+      readonly ephemeris: {
+        readonly source: unknown;
+        readonly fetched: unknown;
+        readonly extendedBy?: unknown[];
+      };
+    };
+    const joined = extendBodyStates(
+      readBodyPositions(heldJson).states,
+      read.states,
+    );
+    if ("problem" in joined) {
+      throw new Error(
+        `${joined.problem}; run the command again with --force, which fetches the whole table`,
+      );
+    }
+    tableStates = joined.states;
+    first = {
+      source: heldJson.ephemeris.source,
+      fetched: heldJson.ephemeris.fetched,
+    };
+    extendedBy = [
+      ...(heldJson.ephemeris.extendedBy ?? []),
+      { source: readable(table.url), fetched: table.fetched },
+    ];
+  }
+  const positions = bodyPositionsFromTable(
+    { ...read, states: tableStates },
+    { missionId, bodyId: "moon", orientationAtTZero, tZeroMs },
+  );
 
   const file = {
     about: `The Moon's positions over ${title}, from NASA/JPL Horizons' ephemeris of the Moon (301) from Earth's center, for the Moon the 3D view draws: every state of the table, as Horizons gave it, with Earth's orientation at T-zero, which turns them into the flight model's inertial frame. The site's build and Convex's publisher both read this file and publish the Moon in the mission's trajectory file, as a body. Written by a command, not by hand: pnpm --filter @open-launch-tracker/site body-positions -- ${missionId}, which asks Horizons for what the file names. See data/README.md, "Tracked positions and the Moon".`,
@@ -421,8 +537,13 @@ export function bodyPositionsFile(
       ...orientationText,
     },
     ephemeris: {
-      source: readable(table.url),
-      fetched: table.fetched,
+      ...first,
+      ...(extendedBy.length === 0
+        ? {}
+        : {
+            extendedBy,
+            extension: `The table in source, fetched when fetched says, was carried on by each table of extendedBy in turn, asked from ${String(OVERLAP_STEPS)} steps before the last state before it, so that only what was missing was fetched: the states fetched again matched those held within a meter and a millimeter per second, and the rest were added after them.`,
+          }),
       target: { id: read.targetId, name: read.targetName },
       frame:
         "Geocentric (500@399) geometric states in the ICRF, as Horizons gives them with REF_PLANE='FRAME', in UTC (TIME_TYPE='UT'), in meters and meters per second: Horizons' kilometers and kilometers per second times 1000. The flight model turns them into its inertial frame with earthOrientationAtTZero.",

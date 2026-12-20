@@ -10,12 +10,12 @@
 // into the Moon, nor an arrow toward the Sun, which the Moon's lit side
 // shows.
 //
-// A second of these layers, with no marks, draws the paths far from Earth
-// in the frame that does not turn with Earth (`EARTH_INERTIAL`), each only
-// while its vehicle is far from Earth (`setVehiclesShown`; viewer.ts).
-//
 // CesiumJS only draws. Each path's vertices are given once, in the
-// center's own frame (planFramePath); before each frame the line is given
+// center's own frame (planFramePath), or about the Moon in the inertial
+// frame, the very lines Earth and vehicle views draw far from Earth
+// (frame-center.ts, `FarPath`), planned and built only when the paths are
+// first drawn, not while a launch is all there is to see; before each
+// frame the line is given
 // the frame as it stands at the moment on show, as its primitive's model
 // matrix, so nothing is sampled or rebuilt as the mission clock runs, and
 // the loop about L2 stays still while the globe turns beneath it. The line
@@ -68,11 +68,7 @@ import {
   inFrame,
   verticesAt,
 } from "#lib/3d-view/frame-center.js";
-import type {
-  FrameCenter,
-  FrameCenterKind,
-  PathFrame,
-} from "#lib/3d-view/frame-center.js";
+import type { FrameCenter } from "#lib/3d-view/frame-center.js";
 import { MARKER_SIZE } from "#lib/3d-view/marker-images.js";
 import type { TextSurface } from "#lib/3d-view/marker-text.js";
 import type { DrawnLine } from "#lib/3d-view/mission-drawing.js";
@@ -83,16 +79,14 @@ import type { MissionLook } from "#lib/3d-view/mission-look.js";
 import type { LineColors } from "#lib/3d-view/trajectory-line-material.js";
 
 /** A frame center as the 3D view draws it. */
-export interface FrameCenterOnShow<
-  Center extends PathFrame & { readonly kind?: FrameCenterKind } = FrameCenter,
-> {
-  /** The center, or for paths alone the frame they are drawn in. */
-  readonly center: Center;
+export interface FrameCenterOnShow {
+  readonly center: FrameCenter;
   /**
    * The paths drawn about it, in its own frame (planFramePath), each
-   * naming its vehicle by its index in `vehicleIds`.
+   * naming its vehicle by its index in `vehicleIds`: asked for only when
+   * they are first drawn, since planning them is costly.
    */
-  readonly lines: readonly DrawnLine[];
+  readonly lines: () => readonly DrawnLine[];
   /** The vehicles whose paths they are, in the mission's order. */
   readonly vehicleIds: readonly string[];
   /** The words beside the marks, in the interface's language. */
@@ -103,9 +97,6 @@ export interface FrameCenterOnShow<
   };
 }
 
-/** What the layer needs of the frame it draws in. */
-type ShownFrame = PathFrame & { readonly kind?: FrameCenterKind };
-
 /**
  * What of a frame center is drawn: nothing, its paths alone, as with a
  * followed payload far from Earth as the view center, or its paths and
@@ -115,17 +106,12 @@ export type FrameCenterShown = "off" | "path" | "all";
 
 export interface FrameCenterLayer {
   /** Draws a frame center's paths and marks; undefined draws none. */
-  show: (drawing: FrameCenterOnShow<ShownFrame> | undefined) => void;
+  show: (drawing: FrameCenterOnShow | undefined) => void;
   setMissionClockSeconds: (missionClockSeconds: number | undefined) => void;
   /** The live moment, in a preview; undefined otherwise. */
   setLiveClockSeconds: (liveClockSeconds: number | undefined) => void;
   /** What is drawn of it (`FrameCenterShown`). */
   setShown: (shown: FrameCenterShown) => void;
-  /**
-   * The vehicles whose paths are drawn, of those it has; undefined draws
-   * them all.
-   */
-  setVehiclesShown: (vehicleIds: readonly string[] | undefined) => void;
   /**
    * The surfaces of the marks and their words as placed for the frame
    * being drawn, on the canvas in CSS pixels: worked out before the mission
@@ -267,8 +253,6 @@ export function createFrameCenterLayer(
         readonly radiusM: number;
       }
     | undefined = () => undefined,
-  /** Whether it marks anything, or draws paths alone. */
-  marks = true,
 ): FrameCenterLayer {
   const colors: LineColors = {
     flown: Color.fromCssColorString(look.flown),
@@ -358,17 +342,20 @@ export function createFrameCenterLayer(
   });
 
   let shown:
-    | { drawing: FrameCenterOnShow<ShownFrame>; lines: readonly ShownLine[] }
+    | {
+        drawing: FrameCenterOnShow;
+        /** Built when the paths are first drawn. */
+        lines: readonly ShownLine[] | undefined;
+      }
     | undefined;
   let seconds: number | undefined;
   let liveSeconds: number | undefined;
   let what: FrameCenterShown = "off";
-  let vehiclesShown: readonly string[] | undefined;
   /** The frame at the moment on show, worked out when that changes. */
   let frame: CenterFrame | undefined;
   /**
-   * The frame the paths are drawn in then, which about the Moon has its
-   * origin where they are drawn about (frame-center.ts, `drawingFrameAt`).
+   * The frame the paths are drawn in then, which about the Moon is the
+   * inertial frame (frame-center.ts, `drawingFrameAt`).
    */
   let lineFrame: CenterFrame | undefined;
   /** Earth in the center's frame then. */
@@ -389,6 +376,16 @@ export function createFrameCenterLayer(
     frame = undefined;
     lineFrame = undefined;
     if (seconds !== undefined && what !== "off") {
+      if (shown !== undefined && shown.lines === undefined) {
+        shown.lines = drawing.lines().map((line) => {
+          const each = shownLine(line, colors);
+          // About a frame center a line near Earth is not to be told from
+          // the ground: the sky rule is off.
+          each.uniforms.skyRule = 0;
+          lines.add(each.primitive);
+          return each;
+        });
+      }
       const inertial = drawing.center.inertialFrameAt(seconds);
       frame = earthFixedFrameAt(inertial, seconds);
       matrixOf(frame, matrix);
@@ -416,13 +413,8 @@ export function createFrameCenterLayer(
         ...frame.originM,
       );
     }
-    for (const { line, primitive } of shown?.lines ?? []) {
-      primitive.show =
-        frame !== undefined &&
-        (vehiclesShown === undefined ||
-          line.vehicles.some((vehicle) =>
-            vehiclesShown?.includes(drawing.vehicleIds[vehicle] ?? ""),
-          ));
+    for (const { primitive } of shown?.lines ?? []) {
+      primitive.show = frame !== undefined;
     }
     const marks =
       frame !== undefined && what === "all" && drawing.center.kind === "l2";
@@ -510,7 +502,7 @@ export function createFrameCenterLayer(
   // its words, and the surfaces the marks take.
   const stopPreparingFrames = scene.preRender.addEventListener(() => {
     taken = [];
-    const placed = marks && shown !== undefined && frame !== undefined;
+    const placed = shown !== undefined && frame !== undefined;
     const all = placed && what === "all";
     const cameraFromEarthM = Cartesian3.magnitude(scene.camera.positionWC);
     // Earth's mark is drawn over everything, so the Moon hides it as it
@@ -719,20 +711,7 @@ export function createFrameCenterLayer(
     show(drawing) {
       if (drawing === shown?.drawing) return;
       lines.removeAll();
-      shown =
-        drawing === undefined
-          ? undefined
-          : {
-              drawing,
-              lines: drawing.lines.map((line) => {
-                const each = shownLine(line, colors);
-                // About a frame center a line near Earth is not to be
-                // told from the ground: the sky rule is off.
-                each.uniforms.skyRule = 0;
-                lines.add(each.primitive);
-                return each;
-              }),
-            };
+      shown = drawing === undefined ? undefined : { drawing, lines: undefined };
       earth.label.text = drawing?.words.earth ?? "";
       point.label.text = drawing?.words.center ?? "";
       sunText.text = drawing?.words.sun ?? "";
@@ -757,11 +736,6 @@ export function createFrameCenterLayer(
       what = next;
       update();
     },
-    setVehiclesShown(vehicleIds) {
-      if (vehicleIds?.join("\n") === vehiclesShown?.join("\n")) return;
-      vehiclesShown = vehicleIds;
-      update();
-    },
     surfaces: () => taken,
     setMarkerSpots(spots) {
       markerSpots = spots;
@@ -772,11 +746,7 @@ export function createFrameCenterLayer(
         drawing === undefined ||
         lineFrame === undefined ||
         liveSeconds === undefined ||
-        !vehicleIds.some(
-          (vehicleId) =>
-            drawing.vehicleIds.includes(vehicleId) &&
-            (vehiclesShown === undefined || vehiclesShown.includes(vehicleId)),
-        )
+        !vehicleIds.some((vehicleId) => drawing.vehicleIds.includes(vehicleId))
       ) {
         return undefined;
       }

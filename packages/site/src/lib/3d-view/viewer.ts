@@ -17,13 +17,14 @@
 // - frame-center-layer.ts  the L2 and Moon views: the paths about the L2
 //                          point, in the Sun-Earth rotating frame, or with
 //                          the Moon, relative to Earth in a frame that does
-//                          not turn, and their marks; and, a second one, the
-//                          paths far from Earth in the Earth-centered frame
-//                          that does not turn with Earth;
+//                          not turn, and their marks;
+// - far-path-layer.ts      with Earth or a vehicle as the center, the paths
+//                          of vehicles that go far from Earth, each point
+//                          in the frame its own distance calls for;
 // - moon-layer.ts          the Moon and its orbit, on every mission.
 //
 // It also passes on planMissionDrawing, from mission-drawing.ts, and
-// planFramePath, planFarPaths, sunEarthL2Center and moonCenter, from
+// planFramePath, farPathsOf, sunEarthL2Center and moonCenter, from
 // frame-center.ts, so that the flight-model library's sampling arrives
 // with the viewer and is not in the JavaScript every page starts with.
 import { followMotionPreference } from "#lib/3d-view/camera-inertia.js";
@@ -38,7 +39,8 @@ import type { GlobeOptions } from "#lib/3d-view/globe.js";
 import { createFrameCenterLayer } from "#lib/3d-view/frame-center-layer.js";
 import type { FrameCenterOnShow } from "#lib/3d-view/frame-center-layer.js";
 import { FAR_FROM_EARTH_M } from "#lib/3d-view/camera-pose.js";
-import type { PathFrame } from "#lib/3d-view/frame-center.js";
+import { createFarPathLayer } from "#lib/3d-view/far-path-layer.js";
+import type { FarPaths } from "#lib/3d-view/frame-center.js";
 import { createMissionLayer } from "#lib/3d-view/mission-layer.js";
 import { createMoonLayer } from "#lib/3d-view/moon-layer.js";
 import type { MoonOnShow } from "#lib/3d-view/moon-layer.js";
@@ -62,10 +64,10 @@ export type {
 
 export { planMissionDrawing } from "#lib/3d-view/mission-drawing.js";
 export {
-  EARTH_INERTIAL,
+  farPathsOf,
+  forVehicle,
   moonCenter,
   moonPathOf,
-  planFarPaths,
   planFramePath,
   sunEarthL2Center,
 } from "#lib/3d-view/frame-center.js";
@@ -147,12 +149,11 @@ export interface ViewerHandle {
     /** The Moon, where the mission's files place it. */
     moon?: MoonOnShow,
     /**
-     * The paths of the vehicles that go far from Earth, in the frame that
-     * does not turn with Earth (frame-center.ts, `planFarPaths`), each
-     * drawn in place of its line over the turning Earth while its vehicle
-     * is far from Earth.
+     * The paths of the vehicles that go far from Earth (frame-center.ts,
+     * `farPathsOf`), each drawn point by point in place of its line over
+     * the turning Earth once its vehicle first nears the band.
      */
-    farPaths?: FrameCenterOnShow<PathFrame>,
+    farPaths?: FarPaths,
   ) => void;
   /**
    * Moves the mission on show to a mission-clock time: its markers, and
@@ -328,12 +329,9 @@ export function createViewer(options: ViewerOptions): ViewerHandle {
       moonLayer.sphere,
     );
     undo.push(frames.destroy);
-    const farFromEarth = createFrameCenterLayer(
+    const farFromEarth = createFarPathLayer(
       scene,
       readMissionLook(options.container),
-      freeArea,
-      moonLayer.sphere,
-      false,
     );
     undo.push(farFromEarth.destroy);
     const mission = createMissionLayer(
@@ -359,21 +357,22 @@ export function createViewer(options: ViewerOptions): ViewerHandle {
     // and of the mission layer those vehicles' markers alone; with one of
     // those vehicles as the center far from Earth, for L2, its path about
     // L2 in place of its line over the turning Earth. Otherwise, with Earth
-    // or a vehicle as the center, each vehicle far from Earth has its whole
-    // path drawn in the frame that does not turn with Earth, in place of
-    // its line over the turning Earth; near Earth, as on every launch, the
-    // lines are drawn over the turning Earth as they always were.
+    // or a vehicle as the center, each vehicle that goes far from Earth has
+    // its whole path drawn point by point (far-path-layer.ts) from its last
+    // point before it first nears the band, in place of its line over the
+    // turning Earth; before then, and for every launch that stays near
+    // Earth, the lines are drawn over the turning Earth as they always were.
     let framePaths: readonly string[] = [];
     /** Which frame center the mission offers: L2 or the Moon. */
     let frameKind: string | undefined;
-    /** The vehicles whose paths go far from Earth (`planFarPaths`). */
-    let farPathIds: readonly string[] = [];
+    /** The paths that go far from Earth (`farPathsOf`). */
+    let farPaths: FarPaths | undefined;
     let center: ViewCenter = { kind: "earth" };
     let seconds: number | undefined;
     let vehicles: MissionOnShow["drawing"]["vehicles"] = [];
-    /** Whether a vehicle is far from Earth at the moment on show. */
-    const farFromEarthNow = (vehicleId: string) => {
-      if (seconds === undefined) return false;
+    /** Where a vehicle is at the moment on show, if it has a position. */
+    const placedNow = (vehicleId: string) => {
+      if (seconds === undefined) return undefined;
       const positions = vehicles.find(
         ({ trajectory }) => trajectory.vehicleId === vehicleId,
       );
@@ -381,10 +380,24 @@ export function createViewer(options: ViewerOptions): ViewerHandle {
         positions === undefined
           ? undefined
           : vehiclePositionAt(positions, seconds);
+      return at !== undefined &&
+        (at.state === "flying" || at.state === "at-rest")
+        ? at.sample.earthFixed.positionM
+        : undefined;
+    };
+    /** Whether a vehicle is far from Earth at the moment on show. */
+    const farFromEarthNow = (vehicleId: string) => {
+      const at = placedNow(vehicleId);
+      return at !== undefined && Math.hypot(...at) > FAR_FROM_EARTH_M;
+    };
+    /** Whether a vehicle's path is drawn point by point now. */
+    const pointByPointNow = (vehicleId: string) => {
+      const from = farPaths?.drawnFromSeconds.get(vehicleId);
       return (
-        at !== undefined &&
-        (at.state === "flying" || at.state === "at-rest") &&
-        Math.hypot(...at.sample.earthFixed.positionM) > FAR_FROM_EARTH_M
+        from !== undefined &&
+        seconds !== undefined &&
+        seconds >= from &&
+        placedNow(vehicleId) !== undefined
       );
     };
     const showFrameCenter = () => {
@@ -402,13 +415,12 @@ export function createViewer(options: ViewerOptions): ViewerHandle {
       const far =
         shown === "all"
           ? []
-          : farPathIds.filter(
+          : (farPaths?.vehicleIds ?? []).filter(
               (vehicleId) =>
                 !(shown === "path" && framePaths.includes(vehicleId)) &&
-                farFromEarthNow(vehicleId),
+                pointByPointNow(vehicleId),
             );
       farFromEarth.setVehiclesShown(far);
-      farFromEarth.setShown(far.length > 0 ? "path" : "off");
       mission.setLinesDrawnElsewhere(far);
       frames.setShown(shown);
       mission.setAboutFrameCenter(
@@ -434,14 +446,13 @@ export function createViewer(options: ViewerOptions): ViewerHandle {
       setCanvasLabel(label) {
         describeCanvas(canvas, label);
       },
-      drawMission(shown, missionKey, frameCenter, moon, farPaths) {
+      drawMission(shown, missionKey, frameCenter, moon, far) {
         const about = shown === undefined ? undefined : frameCenter;
-        const far = shown === undefined ? undefined : farPaths;
+        farPaths = shown === undefined ? undefined : far;
         mission.show(shown);
         frames.show(about);
-        farFromEarth.show(far);
+        farFromEarth.show(farPaths);
         moonLayer.show(shown === undefined ? undefined : moon);
-        farPathIds = far?.vehicleIds ?? [];
         framePaths = about?.vehicleIds ?? [];
         frameKind = about?.center.kind;
         vehicles = shown?.drawing.vehicles ?? [];

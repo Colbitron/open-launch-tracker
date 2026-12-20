@@ -68,6 +68,7 @@ export type { BodyPositions } from "./horizons/body-positions";
 export {
   bodyPathOf,
   bodyPositionsFromTable,
+  extendBodyStates,
   HORIZONS_BODY_IDS,
   readBodyPositions,
 } from "./horizons/body-positions";

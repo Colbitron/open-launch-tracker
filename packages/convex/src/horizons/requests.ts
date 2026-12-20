@@ -17,7 +17,10 @@
  * what it publishes (`moonTablePath`): one more request, only when the
  * Moon's table in use ends less than `MOON_PAST_PATH_MS` after the
  * mission's published path, as data/body-positions/<mission id>.json is
- * written (docs/spec/data-sources.md, "JPL Horizons").
+ * written, and only for what is missing from it, from shortly before its
+ * end (`moonRequestSpan`): JPL asks clients to keep its answers and not
+ * ask again for what they hold (docs/spec/data-sources.md, "JPL
+ * Horizons").
  */
 
 const SECOND = 1000;
@@ -204,6 +207,40 @@ export function moonSpan(
     (untilMs + MOON_AHEAD_MARGIN_MS - startMs) / MOON_STEP_MS,
   );
   return { startMs, stopMs: startMs + steps * MOON_STEP_MS };
+}
+
+/**
+ * How many of the table's steps a request for its missing part reaches
+ * back into the states held: two, so three states are fetched again and
+ * checked against them, which says the ephemeris has not changed.
+ */
+export const MOON_OVERLAP_STEPS = 2;
+
+/**
+ * What to ask for of the Moon's table that covers `span` (`moonSpan`),
+ * given the one in use: only its missing part, from `MOON_OVERLAP_STEPS`
+ * before the end of the one in use, where that one starts where `span`
+ * does and ends on its grid; otherwise, as after a change of T-zero, the
+ * whole span. `extends` says which.
+ */
+export function moonRequestSpan(
+  span: { startMs: number; stopMs: number },
+  inUse: { firstStateMs: number; endMs: number },
+): { startMs: number; stopMs: number; extends: boolean } {
+  const onGrid =
+    inUse.firstStateMs === span.startMs &&
+    (inUse.endMs - span.startMs) % MOON_STEP_MS === 0 &&
+    inUse.endMs > span.startMs &&
+    inUse.endMs < span.stopMs;
+  if (!onGrid) return { ...span, extends: false };
+  return {
+    startMs: Math.max(
+      span.startMs,
+      inUse.endMs - MOON_OVERLAP_STEPS * MOON_STEP_MS,
+    ),
+    stopMs: span.stopMs,
+    extends: true,
+  };
 }
 
 /**

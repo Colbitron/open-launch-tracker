@@ -61,7 +61,7 @@
     Marker,
     MissionDrawing,
   } from "#lib/3d-view/mission-drawing.js";
-  import type { FrameCenter, PathFrame } from "#lib/3d-view/frame-center.js";
+  import type { FarPaths, FrameCenter } from "#lib/3d-view/frame-center.js";
   import type { ReportedLoss } from "#lib/mission/mission-to-show.js";
   import type { VehicleModelChoice } from "#lib/3d-view/vehicle-model-catalog.js";
   import { DEFAULT_VEHICLE_DISPLAY } from "#lib/vehicle-display.js";
@@ -352,11 +352,11 @@
     moonPathOf: (
       trajectories: MissionTrajectories | undefined,
     ) => BodyPath | undefined;
-    planFarPaths: (
+    farPathsOf: (
       trajectories: MissionTrajectories["trajectories"],
       vehicleIds: readonly string[],
-    ) => { vehicleIds: string[]; lines: DrawnLine[] };
-    earthInertial: PathFrame;
+    ) => FarPaths;
+    forVehicle: (line: DrawnLine, vehicleIndex: number) => DrawnLine;
   }>();
 
   // Sampling every trajectory is the costly part of drawing a mission, so
@@ -392,9 +392,11 @@
     };
   });
 
-  // The paths of the vehicles that go far from Earth, in the frame that
-  // does not turn with Earth, sampled once for each mission.
-  const farPaths = $derived.by((): FrameCenterOnShow<PathFrame> | undefined => {
+  // The paths of the vehicles that go far from Earth, each planned only
+  // when a view first draws it, once for each mission: Earth and vehicle
+  // views draw them point by point, and the Moon view the same lines in
+  // the frame that does not turn with Earth.
+  const farPaths = $derived.by((): FarPaths | undefined => {
     if (
       framePlanning === undefined ||
       drawing === undefined ||
@@ -403,17 +405,11 @@
       return undefined;
     }
     try {
-      const planned = framePlanning.planFarPaths(
+      const paths = framePlanning.farPathsOf(
         trajectories.trajectories,
         drawing.vehicleIds,
       );
-      if (planned.vehicleIds.length === 0) return undefined;
-      return {
-        center: framePlanning.earthInertial,
-        lines: planned.lines,
-        vehicleIds: planned.vehicleIds,
-        words: { earth: "", center: "", sun: "" },
-      };
+      return paths.vehicleIds.length === 0 ? undefined : paths;
     } catch (cause) {
       // For whoever looks into it; the paths stay over the turning Earth.
       console.warn("The paths far from Earth could not be drawn.", cause);
@@ -421,8 +417,8 @@
     }
   });
 
-  // The paths about the frame center, sampled once for each mission and
-  // T-zero, like the mission's own lines.
+  // The paths about the frame center, planned once for each mission and
+  // T-zero, when the center is first drawn, like the mission's own lines.
   const frameLines = $derived.by(() => {
     if (
       frameCenter === undefined ||
@@ -433,6 +429,8 @@
       return undefined;
     }
     const { kind, tZeroMs, vehicleIds } = frameCenter;
+    const planning = framePlanning;
+    const { trajectories: all } = trajectories;
     try {
       // The Moon is placed by its path in the trajectories, where they
       // have one; with none it is not offered.
@@ -443,16 +441,39 @@
       );
       const center =
         kind === "moon" && moonPath !== undefined
-          ? framePlanning.moonCenter(moonPath, tZeroMs)
-          : framePlanning.sunEarthL2Center(tZeroMs);
-      const lines = shownIds.flatMap((vehicleId, index) => {
-        const trajectory = trajectories.trajectories.find(
-          (each) => each.vehicleId === vehicleId,
-        );
-        return trajectory === undefined
-          ? []
-          : (framePlanning?.planFramePath(trajectory, center, index) ?? []);
-      });
+          ? planning.moonCenter(moonPath, tZeroMs)
+          : planning.sunEarthL2Center(tZeroMs);
+      // About the Moon, the lines far from Earth in the inertial frame,
+      // planned once for this view and the others.
+      const paths =
+        kind === "moon"
+          ? (farPaths ?? planning.farPathsOf(all, drawing.vehicleIds))
+          : undefined;
+      let planned: readonly DrawnLine[] | undefined;
+      const lines = () => {
+        try {
+          planned ??= shownIds.flatMap((vehicleId, index) => {
+            if (paths !== undefined) {
+              return (paths.pathOf(vehicleId)?.inertial ?? []).map((line) =>
+                planning.forVehicle(line, index),
+              );
+            }
+            const trajectory = all.find((each) => each.vehicleId === vehicleId);
+            return trajectory === undefined
+              ? []
+              : planning.planFramePath(trajectory, center, index);
+          });
+        } catch (cause) {
+          // For whoever looks into it; the center is offered without its
+          // paths.
+          console.warn(
+            "The paths about the frame center could not be drawn.",
+            cause,
+          );
+          planned = [];
+        }
+        return planned;
+      };
       return { kind, center, lines, vehicleIds: shownIds };
     } catch (cause) {
       // For whoever looks into it; the center is offered without its paths.
@@ -735,8 +756,8 @@
             sunEarthL2Center,
             moonCenter,
             moonPathOf,
-            planFarPaths,
-            EARTH_INERTIAL,
+            farPathsOf,
+            forVehicle,
           },
         ] = await Promise.all([
           import("#lib/3d-view/viewer.js"),
@@ -751,8 +772,8 @@
           sunEarthL2Center,
           moonCenter,
           moonPathOf,
-          planFarPaths,
-          earthInertial: EARTH_INERTIAL,
+          farPathsOf,
+          forVehicle,
         };
         const elements = { container, creditContainer: credits, freeArea };
         const start = (onContextLost: () => void, camera?: CameraState) =>

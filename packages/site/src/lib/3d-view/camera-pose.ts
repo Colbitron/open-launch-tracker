@@ -243,8 +243,9 @@ export const VEHICLE_LIMITS: CenterLimits = {
  * geostationary ones among them; Roman is past it six hours after its
  * deployment. Nearer, a vehicle center's limits are `VEHICLE_LIMITS`;
  * beyond, `vehicleLimits` lets the camera go out far enough to see Earth
- * beside it, and the far plane reaches Earth. Its path is then drawn in a
- * frame that does not turn with Earth (frame-center.ts, `planFarPaths`).
+ * beside it, and the far plane reaches Earth. Its path's points that far
+ * out are drawn in a frame that does not turn with Earth (frame-center.ts,
+ * `planFarPath`).
  */
 export const FAR_FROM_EARTH_M = 1e8;
 

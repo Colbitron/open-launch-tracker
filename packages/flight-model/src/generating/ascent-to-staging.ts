@@ -1,11 +1,11 @@
 // Rule 3 of "Launch direction and target orbit" (docs/spec/flight-model.md)
 // for a generated record: "Otherwise show the ascent only as far as
-// staging". An Upcoming Falcon 9 mission whose record gives no orbit, which
+// staging". A Falcon 9 or Starship mission whose record gives no orbit, which
 // rules 1 and 2 (`layLaunchDirectionAndOrbit`, run before it) did not lay
 // one into, gets an estimated launch direction (approximateLaunchDirection)
-// and has its booster and second stage drawn only as far as stage
-// separation (`drawn-to-separation`), its later events listed and not
-// drawn. Pure.
+// and has its booster and its second stage or ship drawn only as far as
+// staging (`drawn-to-separation`), its later events listed and not drawn.
+// Pure.
 
 import {
   FIRST_REVISIONS,
@@ -38,17 +38,39 @@ import { readPlannedReturns } from "./planned-return";
 import type { GenerationReport } from "./reports";
 import { report } from "./reports";
 
-/**
- * The rockets rule 3 is applied to, with the separation they are drawn as
- * far as: Falcon 9, whose booster and second stage part at stage
- * separation, the one rocket whose Upcoming missions need it so far.
- */
-const STAGING: ReadonlyMap<string, string> = new Map([
-  ["Falcon 9", "stage-separation"],
-]);
+/** How a rocket is drawn only as far as staging. */
+interface Staging {
+  /** The separation its stages are drawn as far as. */
+  readonly event: string;
+  /** The kinds of vehicle drawn: the rocket's own stages. */
+  readonly kinds: readonly [string, string];
+  /** Those stages, named in the record's `about`. */
+  readonly stages: string;
+}
 
-/** The kinds of vehicle drawn only as far as staging: the rocket's own stages. */
-const DRAWN_KINDS: ReadonlySet<string> = new Set(["booster", "upper-stage"]);
+/**
+ * The rockets rule 3 is applied to: Falcon 9, whose booster and second
+ * stage part at stage separation, and Starship, whose booster and ship part
+ * at hot staging.
+ */
+const STAGING: ReadonlyMap<string, Staging> = new Map([
+  [
+    "Falcon 9",
+    {
+      event: "stage-separation",
+      kinds: ["booster", "upper-stage"],
+      stages: "booster and second stage",
+    },
+  ],
+  [
+    "Starship",
+    {
+      event: "hot-staging",
+      kinds: ["booster", "ship"],
+      stages: "booster and ship",
+    },
+  ],
+]);
 
 /** A generated record, as assembled or with its overlay laid over it. */
 export interface MissionToDrawToStaging {
@@ -162,20 +184,21 @@ function launchDirectionJson(
 }
 
 /**
- * Lays rule 3 into a generated record, for an Upcoming mission of a rocket
- * it is written for (Falcon 9): a launch direction estimated from Launch
- * Library 2's orbit type or the pad's usual half of the compass
+ * Lays rule 3 into a generated record, for a mission of a rocket it is
+ * written for (Falcon 9 or Starship): a launch direction estimated from
+ * Launch Library 2's orbit type or the pad's usual half of the compass
  * (`approximateLaunchDirection`), always marked as an estimate whose range
- * is that half, and, for the booster and the second stage, a planned end
- * of the kind `drawn-to-separation` at stage separation, so that each is
- * drawn only as far as staging and its later events are listed and not
- * drawn. No target orbit is given, and nothing after staging is invented.
+ * is that half, and, for the booster and the second stage or ship, a
+ * planned end of the kind `drawn-to-separation` at staging (stage
+ * separation, or Starship's hot staging), so that each is drawn only as
+ * far as staging and its later events are listed and not drawn. No target
+ * orbit is given, and nothing after staging is invented.
  *
  * It leaves the record as it is, with a note, where the record gives a
  * launch direction, a target orbit or a planned end point already, as an
  * overlay's hand facts may, or rules 1 and 2 laid in before it
- * (`ascent-not-drawn-plan-given`); where the booster or the second stage does not carry stage separation
- * (`ascent-not-drawn-no-staging`); where the pad has no usual direction
+ * (`ascent-not-drawn-plan-given`); where the booster or the second stage
+ * or ship does not carry staging (`ascent-not-drawn-no-staging`); where the pad has no usual direction
  * (`ascent-not-drawn-no-heading`); and where the ascent, built with the
  * rocket's vehicle profile and held to the acceptance bar's conditions that
  * still apply, cannot be published (`ascent-not-drawn-not-buildable`), so
@@ -206,8 +229,9 @@ export function drawAscentToStaging(
     plan,
     reports,
   });
-  const staging = STAGING.get(plan.rocket);
-  if (staging === undefined) return unchanged([]);
+  const rocketStaging = STAGING.get(plan.rocket);
+  if (rocketStaging === undefined) return unchanged([]);
+  const { event: staging, kinds, stages } = rocketStaging;
   const notDrawn = (
     code:
       | "ascent-not-drawn-plan-given"
@@ -253,7 +277,7 @@ export function drawAscentToStaging(
         });
   const rowPassedOver = lookup?.kind === "row" ? lookup.row.id : undefined;
 
-  const drawn = plan.vehicles.filter(({ kind }) => DRAWN_KINDS.has(kind));
+  const drawn = plan.vehicles.filter(({ kind }) => kinds.includes(kind));
   const without = drawn.filter(
     ({ id }) => !carriedEventsOf(plan, id).some(({ name }) => name === staging),
   );
@@ -261,7 +285,7 @@ export function drawAscentToStaging(
     return notDrawn(
       "ascent-not-drawn-no-staging",
       drawn.length === 0
-        ? `The record has no booster or second stage to draw as far as "${staging}".`
+        ? `The record has no ${stages.replace(" and ", " or ")} to draw as far as "${staging}".`
         : `${without.map(({ id }) => `"${id}"`).join(" and ")} carries no "${staging}", the separation the ascent is drawn as far as.`,
     );
   }
@@ -298,7 +322,7 @@ export function drawAscentToStaging(
         : vehicle,
     );
   }
-  const DRAWN_SENTENCE = `Its booster and second stage are drawn only as far as ${staging}, on an estimated launch direction, by the flight model's drawAscentToStaging (launchDirection, vehicles[].plannedEndPoint), by rule 3 of 'Launch direction and target orbit' (docs/spec/flight-model.md); it gives no target orbit, which no source gives.`;
+  const DRAWN_SENTENCE = `Its ${stages} are drawn only as far as ${staging}, on an estimated launch direction, by the flight model's drawAscentToStaging (launchDirection, vehicles[].plannedEndPoint), by rule 3 of 'Launch direction and target orbit' (docs/spec/flight-model.md); it gives no target orbit, which no source gives.`;
   const about = typeof record.about === "string" ? record.about : "";
   record.about = about.includes(NO_TRAJECTORY_SENTENCE)
     ? about.replace(NO_TRAJECTORY_SENTENCE, DRAWN_SENTENCE)

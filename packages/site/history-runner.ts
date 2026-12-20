@@ -1087,9 +1087,9 @@ function generateOne(
   const given = withOutcomes?.given ?? [];
 
   // Rule 3 of the spec's "Launch direction and target orbit", after the
-  // overlay and the outcomes: a past Falcon 9 is drawn as far as staging,
-  // on a heading from its Launch Library 2 launch's orbit type or its pad's
-  // usual direction, marked approximate (the flight model's
+  // overlay and the outcomes: a past Falcon 9 or Starship is drawn as far
+  // as staging, on a heading from its Launch Library 2 launch's orbit type
+  // or its pad's usual direction, marked approximate (the flight model's
   // drawAscentToStaging). It leaves alone a rocket it is not written for,
   // and a record whose overlay gives a plan. Rule 3 alone: no table of
   // known orbits is given (NO_KNOWN_ORBITS), and no similar launch's orbit

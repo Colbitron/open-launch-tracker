@@ -28,7 +28,6 @@
 // have the trajectory's own material, flown wide and ahead narrow, and in
 // a preview nothing after the live moment is drawn as flown.
 import {
-  Cartesian3,
   Color,
   Matrix4,
   PerspectiveFrustum,
@@ -38,8 +37,9 @@ import type { Scene } from "cesium";
 import { earthRotationAngleRad } from "@open-launch-tracker/flight-model";
 import type { Vector3 } from "@open-launch-tracker/flight-model";
 import {
-  bandMovedM,
+  bandLagPx,
   blendedLineAt,
+  blendedPositionsAt,
   drawnPlaceAt,
   forVehicle,
   verticesAt,
@@ -81,11 +81,9 @@ export interface FarPathLayer {
 interface BetweenShown {
   readonly blended: BlendedLine;
   shown: ShownLine | undefined;
-  /** The moment it was made for. */
+  /** The moment it was made for, and its vertices as drawn then. */
   madeForSeconds: number;
-  /** Where its vertices lie, to judge how far the camera is from it. */
-  readonly middleM: Cartesian3;
-  readonly radiusM: number;
+  drawnThenM: Float64Array;
 }
 
 /** A vehicle's path as built: its pieces near and far, and in the band. */
@@ -108,37 +106,6 @@ const SLICE_MS = 8;
 const IDLE_WAIT_MS = 200;
 /** Where a line hidden by its material is drawn from and to: past its end. */
 const HIDDEN_SHARE = 2;
-
-/** Where a line's vertices lie: their middle and how far they reach from it. */
-function extentOf(positionsM: Float64Array): {
-  middleM: Cartesian3;
-  radiusM: number;
-} {
-  const count = positionsM.length / 3;
-  const middle = [0, 0, 0];
-  for (let index = 0; index < count; index += 1) {
-    for (let axis = 0; axis < 3; axis += 1) {
-      middle[axis] = (middle[axis] ?? 0) + (positionsM[3 * index + axis] ?? 0);
-    }
-  }
-  const middleM = new Cartesian3(
-    (middle[0] ?? 0) / count,
-    (middle[1] ?? 0) / count,
-    (middle[2] ?? 0) / count,
-  );
-  let radiusM = 0;
-  for (let index = 0; index < count; index += 1) {
-    radiusM = Math.max(
-      radiusM,
-      Math.hypot(
-        (positionsM[3 * index] ?? 0) - middleM.x,
-        (positionsM[3 * index + 1] ?? 0) - middleM.y,
-        (positionsM[3 * index + 2] ?? 0) - middleM.z,
-      ),
-    );
-  }
-  return { middleM, radiusM };
-}
 
 /** Draws a mission's paths far from Earth in a scene, in the mission's look. */
 export function createFarPathLayer(
@@ -247,9 +214,12 @@ export function createFarPathLayer(
             blended: { ...blended, line: forVehicle(blended.line, index) },
             shown: undefined,
             madeForSeconds: Number.NaN,
-            ...extentOf(blended.earthFixedPositionsM),
+            drawnThenM: new Float64Array(),
           })),
         };
+        // Every piece of the band for one moment, however the clock moves
+        // between slices, so that they meet when first shown.
+        const preparedFor = seconds ?? 0;
         state.made = made;
         state.toMake = [
           ...(path?.near ?? []).map((line) => () => {
@@ -259,7 +229,7 @@ export function createFarPathLayer(
             made.turned.push(add(forVehicle(line, index), false, true));
           }),
           ...made.between.map((piece) => () => {
-            remake(piece, seconds ?? 0, true);
+            remake(piece, preparedFor, true);
           }),
         ];
       }
@@ -335,10 +305,16 @@ export function createFarPathLayer(
   });
 
   /** Makes a piece in the band again, as drawn at the moment on show. */
-  const remake = (piece: BetweenShown, at: number, hidden = false) => {
+  const remake = (
+    piece: BetweenShown,
+    at: number,
+    hidden = false,
+    drawnM = blendedPositionsAt(piece.blended, at),
+  ) => {
     if (piece.shown !== undefined) root.remove(piece.shown.primitive);
     piece.shown = add(blendedLineAt(piece.blended, at), false, hidden);
     piece.madeForSeconds = at;
+    piece.drawnThenM = drawnM;
     setFlown(piece.shown);
   };
 
@@ -392,24 +368,31 @@ export function createFarPathLayer(
       fovyRad === undefined || !(heightPx > 0)
         ? undefined
         : heightPx / (2 * Math.tan(fovyRad / 2));
+    const { x, y, z } = scene.camera.positionWC;
     for (const vehicleId of shownIds) {
       const band = built.get(vehicleId)?.between ?? [];
-      const behind = band.some((piece) => {
-        if (piece.madeForSeconds === now) return false;
-        const lagM = bandMovedM(piece.blended, piece.madeForSeconds, now);
-        if (!(lagM > 0)) return false;
-        const fromCameraM = Math.max(
-          Cartesian3.distance(scene.camera.positionWC, piece.middleM) -
-            piece.radiusM,
-          NEAREST_M,
-        );
-        const lagPx =
-          focalPx === undefined
-            ? Number.POSITIVE_INFINITY
-            : (lagM / fromCameraM) * focalPx;
-        return lagPx > MOST_LAG_PX;
-      });
-      if (behind) for (const piece of band) remake(piece, now);
+      if (band.every((piece) => piece.madeForSeconds === now)) continue;
+      // Each piece as it would be drawn now, against where it is drawn:
+      // judged on the lines as drawn, where the camera sees them.
+      const drawnNow = band.map((piece) =>
+        blendedPositionsAt(piece.blended, now),
+      );
+      const behind = band.some(
+        (piece, index) =>
+          focalPx === undefined ||
+          bandLagPx(
+            piece.drawnThenM,
+            drawnNow[index] ?? new Float64Array(),
+            [x, y, z],
+            focalPx,
+            NEAREST_M,
+          ) > MOST_LAG_PX,
+      );
+      if (behind) {
+        band.forEach((piece, index) => {
+          remake(piece, now, false, drawnNow[index]);
+        });
+      }
     }
   });
 

@@ -35,10 +35,13 @@ import { runnerImport } from "vite";
 // where an answer is kept. --dry-run prints the addresses it would ask
 // for, and asks nothing.
 //
-// The Moon's table over a mission the Convex Horizons job keeps current,
-// Roman's (`KEPT_BY_HORIZONS_JOB`), is not asked for unless
-// --horizons-job-off says the job's fetching is off (HORIZONS_FETCHING), so
-// that the two never send Horizons requests at the same time.
+// Nothing is asked of Horizons, for any mission, unless --horizons-job-off
+// says the Convex Horizons job is not fetching: its HORIZONS_FETCHING is
+// off and any run it started has finished. JPL asks for one request at a
+// time from a client, whatever it asks for, and the job asks for Roman's
+// tables on its own schedule. Without the flag the command says what it
+// would ask, and stops before asking; answers kept in the cache are used
+// either way.
 //
 // Horizons' terms of use (https://ssd-api.jpl.nasa.gov/) are kept: one
 // request at a time, 5 s apart, with this command's own User-Agent; no
@@ -225,14 +228,7 @@ const requests = missionIds.map((missionId) => {
     force ? undefined : held,
   );
   const current = held !== undefined && module.isCurrent(request, held);
-  const keptByJob = module.KEPT_BY_HORIZONS_JOB.includes(missionId) && !jobOff;
-  return {
-    request,
-    output,
-    held,
-    keptByJob: keptByJob && !(current && !force),
-    skip: (current && !force) || keptByJob,
-  };
+  return { request, output, held, skip: current && !force };
 });
 
 /**
@@ -244,26 +240,35 @@ const reused = (request: Request, address: string) =>
     ? undefined
     : cached(request, address);
 
-for (const { request, skip, keptByJob } of requests) {
+/** The addresses Horizons would be asked for, none of them kept. */
+const toAsk: string[] = [];
+for (const { request, skip } of requests) {
   const span = `${new Date(request.startMs).toISOString()} to ${new Date(request.stopMs).toISOString()}${request.carriesOn ? `, carrying on the file held from ${new Date(request.tableStartMs).toISOString()}` : ""}, the mission's end ${new Date(request.endMs).toISOString()} (${request.endIs}); Earth's orientation from ${request.orientation.kind}`;
   console.log(`${request.missionId}: ${span}`);
-  if (keptByJob) {
-    console.log(
-      "  kept current by the Convex Horizons job: skipped, nothing asked; run again with --horizons-job-off once HORIZONS_FETCHING is off to ask here",
-    );
-    continue;
-  }
   if (skip) {
     console.log("  current: skipped, nothing asked");
     continue;
   }
   for (const address of request.addresses) {
+    const kept = reused(request, address) !== undefined;
+    if (!kept) toAsk.push(address);
     console.log(
-      `  ${reused(request, address) === undefined ? "ask" : "cached"} ${address}`,
+      `  ${kept ? "cached" : jobOff ? "ask" : "would ask, with --horizons-job-off"} ${address}`,
     );
   }
 }
-if (dryRun) process.exit(0);
+const needsFlag =
+  toAsk.length > 0 && !jobOff
+    ? `${String(toAsk.length)} address${toAsk.length === 1 ? "" : "es"} above would be asked of Horizons, which needs --horizons-job-off: switch the Convex Horizons job's HORIZONS_FETCHING off, wait for any run it started to finish (a run holds the job for at most 9 minutes), then run this again with --horizons-job-off, and switch HORIZONS_FETCHING back on after (data/README.md).`
+    : undefined;
+if (dryRun) {
+  if (needsFlag !== undefined) console.log(needsFlag);
+  process.exit(0);
+}
+if (needsFlag !== undefined) {
+  console.error(`Nothing was asked. ${needsFlag}`);
+  process.exit(1);
+}
 
 for (const { request, output, held, skip } of requests) {
   if (skip) continue;

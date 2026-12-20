@@ -484,6 +484,49 @@ test.each([
       }
     }
 
+    // Drawn as a whole, the band turns gently at every point, where the
+    // two frames face opposite ways as much as elsewhere: no tight hook
+    // near its edges, where the blend levels off.
+    const band = path.between
+      .map((blended) => blendedLineAt(blended, later))
+      .sort((a, b) => (a.vertexSeconds[0] ?? 0) - (b.vertexSeconds[0] ?? 0));
+    // Each crossing's pieces, end to end: a piece goes on where the one
+    // before it ended.
+    const crossings: number[][][] = [];
+    let endsAt = Number.NaN;
+    for (const line of band) {
+      const run =
+        line.vertexSeconds[0] === endsAt ? crossings.at(-1) : undefined;
+      const points = run ?? [];
+      if (run === undefined) crossings.push(points);
+      const first = run === undefined ? 0 : 1;
+      for (let index = first; index < line.vertexSeconds.length; index += 1) {
+        points.push(
+          [0, 1, 2].map((axis) => line.vertexPositionsM[3 * index + axis] ?? 0),
+        );
+      }
+      endsAt = line.vertexSeconds.at(-1) ?? Number.NaN;
+    }
+    expect(crossings).toHaveLength(2);
+    let sharpestRad = 0;
+    for (const drawn of crossings)
+      for (let index = 1; index + 1 < drawn.length; index += 1) {
+        const [a, b, c] = [drawn[index - 1], drawn[index], drawn[index + 1]];
+        if (a === undefined || b === undefined || c === undefined) continue;
+        const into = b.map((value, axis) => value - (a[axis] ?? 0));
+        const out = c.map((value, axis) => value - (b[axis] ?? 0));
+        const cos =
+          into.reduce((sum, value, axis) => sum + value * (out[axis] ?? 0), 0) /
+          (Math.hypot(...into) * Math.hypot(...out));
+        if (Number.isFinite(cos)) {
+          sharpestRad = Math.max(
+            sharpestRad,
+            Math.acos(Math.min(1, Math.max(-1, cos))),
+          );
+        }
+      }
+    expect(sharpestRad).toBeLessThan((2 * Math.PI) / 180);
+
     // The pieces meet end to end, as drawn now and days later, when the
     // stars have turned far from the ground: the line has no seam.
     for (const moment of [after, later]) {

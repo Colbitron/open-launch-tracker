@@ -514,14 +514,17 @@ export const BLEND_TO_M = 1.1e8;
 /**
  * How much of a point's place in the frame that does not turn with Earth
  * it is drawn at, by its distance from Earth's center: 0 nearer than
- * `BLEND_FROM_M`, 1 beyond `BLEND_TO_M`, and between them a smoothstep, so
- * the line meets the parts on either side without a bend.
+ * `BLEND_FROM_M`, 1 beyond `BLEND_TO_M`, and between them the quintic
+ * smoothstep, whose rate and its change are both nothing at either end: the
+ * line meets the parts on either side without a bend, and where the two
+ * frames are far apart it turns back to the vehicle's own heading gently,
+ * not in a tight hook at the band's edge.
  */
 export function blendWeight(fromEarthM: number): number {
   const share = (fromEarthM - BLEND_FROM_M) / (BLEND_TO_M - BLEND_FROM_M);
   if (share <= 0) return 0;
   if (share >= 1) return 1;
-  return share * share * (3 - 2 * share);
+  return share * share * share * (share * (6 * share - 15) + 10);
 }
 
 /**
@@ -873,36 +876,77 @@ export function blendedPositionsAt(
 }
 
 /**
- * How far a line in the band has moved as drawn between two mission-clock
- * times, in meters: the most any of nine of its vertices, evenly spread,
- * has moved, which near a pole, where the great circles swing, can be
- * more than its distance from Earth times Earth's turn.
+ * How far behind the moment on show a line in the band drawn for an
+ * earlier one is, in pixels as the camera sees it: for each span between
+ * two vertices, the most either end has moved since, over the camera's
+ * distance from the span as drawn now, times `focalPx`, the canvas's
+ * height in pixels over twice the tangent of half the field of view. Its
+ * ends are among them, which it shares with the lines beside it, and the
+ * spans nearest the camera count most, however close it comes.
  */
-export function bandMovedM(
-  { line, earthFixedPositionsM, weights }: BlendedLine,
-  fromSeconds: number,
-  toSeconds: number,
+export function bandLagPx(
+  drawnThenM: Float64Array,
+  drawnNowM: Float64Array,
+  cameraM: Vector3,
+  focalPx: number,
+  nearestM: number,
 ): number {
-  const count = weights.length;
-  let mostM = 0;
-  for (let sample = 0; sample < 9; sample += 1) {
-    const index = Math.round((sample * (count - 1)) / 8);
-    const fixed: Vector3 = [
-      earthFixedPositionsM[3 * index] ?? 0,
-      earthFixedPositionsM[3 * index + 1] ?? 0,
-      earthFixedPositionsM[3 * index + 2] ?? 0,
+  const count = Math.min(drawnThenM.length, drawnNowM.length) / 3;
+  const movedAt = (index: number) =>
+    Math.hypot(
+      (drawnNowM[3 * index] ?? 0) - (drawnThenM[3 * index] ?? 0),
+      (drawnNowM[3 * index + 1] ?? 0) - (drawnThenM[3 * index + 1] ?? 0),
+      (drawnNowM[3 * index + 2] ?? 0) - (drawnThenM[3 * index + 2] ?? 0),
+    );
+  let mostPx = 0;
+  let movedBefore = movedAt(0);
+  for (let index = 0; index < Math.max(count - 1, 1); index += 1) {
+    const next = Math.min(index + 1, count - 1);
+    const movedNext = movedAt(next);
+    const movedM = Math.max(movedBefore, movedNext);
+    movedBefore = movedNext;
+    if (!(movedM > 0)) continue;
+    // The camera's distance from the span, as drawn now.
+    const from: Vector3 = [
+      drawnNowM[3 * index] ?? 0,
+      drawnNowM[3 * index + 1] ?? 0,
+      drawnNowM[3 * index + 2] ?? 0,
     ];
-    const pointRad = earthRotationAngleRad(line.vertexSeconds[index] ?? 0);
-    const at = (seconds: number) =>
-      turnedPartWay(
-        fixed,
-        weights[index] ?? 0,
-        pointRad - earthRotationAngleRad(seconds),
-      );
-    const [a, b] = [at(fromSeconds), at(toSeconds)];
-    mostM = Math.max(mostM, Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]));
+    const along: Vector3 = [
+      (drawnNowM[3 * next] ?? 0) - from[0],
+      (drawnNowM[3 * next + 1] ?? 0) - from[1],
+      (drawnNowM[3 * next + 2] ?? 0) - from[2],
+    ];
+    const toCamera: Vector3 = [
+      cameraM[0] - from[0],
+      cameraM[1] - from[1],
+      cameraM[2] - from[2],
+    ];
+    const lengthSquared = along[0] ** 2 + along[1] ** 2 + along[2] ** 2;
+    const share =
+      lengthSquared > 0
+        ? Math.min(
+            1,
+            Math.max(
+              0,
+              (toCamera[0] * along[0] +
+                toCamera[1] * along[1] +
+                toCamera[2] * along[2]) /
+                lengthSquared,
+            ),
+          )
+        : 0;
+    const distanceM = Math.max(
+      Math.hypot(
+        toCamera[0] - share * along[0],
+        toCamera[1] - share * along[1],
+        toCamera[2] - share * along[2],
+      ),
+      nearestM,
+    );
+    mostPx = Math.max(mostPx, (movedM / distanceM) * focalPx);
   }
-  return mostM;
+  return mostPx;
 }
 
 /**
@@ -913,6 +957,13 @@ export function bandMovedM(
 const MOST_TURN_STEP_RAD = (2 * Math.PI) / 180;
 /** The most points put between two vertices: half a turn's worth. */
 const MOST_PARTS_BETWEEN = 90;
+/**
+ * How sharply a line in the band may turn at one of its points: 1°; where
+ * it turns more, the spans on either side are cut into as many parts as
+ * bring each turn to that, up to `MOST_PARTS_FOR_TURNS`.
+ */
+const MOST_TURN_RAD = Math.PI / 180;
+const MOST_PARTS_FOR_TURNS = 8;
 
 /**
  * A line in the band as drawn at a mission-clock time (`drawnPlaceAt`),
@@ -939,45 +990,92 @@ export function blendedLineAt(
     ) as unknown as Vector3;
     return {
       seconds,
+      // Its weight from its own distance, not mixed from its neighbors,
+      // so that it changes smoothly through them: mixed, its rate would
+      // change at each vertex, and the line would turn there.
       positionM: turnedPartWay(
         fixed,
-        mix(weights[index] ?? 0, weights[next] ?? 0),
+        share === 0 ? (weights[index] ?? 0) : blendWeight(Math.hypot(...fixed)),
         earthRotationAngleRad(seconds) - nowRad,
       ),
     };
   };
-  const seconds: number[] = [];
-  const positionsM: number[] = [];
-  for (let index = 0; index < count; index += 1) {
-    const vertex = at(index, 0);
-    seconds.push(vertex.seconds);
-    positionsM.push(...vertex.positionM);
-    if (index + 1 >= count) break;
-    // Where two neighbors are drawn far apart round Earth, points between
-    // keep the line at their distance.
-    const next = at(index + 1, 0).positionM;
-    const apartRad = Math.acos(
+  // Each point by where it lies among the vertices: a vertex's index, or
+  // between two, the share of the way.
+  const placeOf = (place: number) => {
+    const index = Math.min(Math.floor(place), Math.max(count - 2, 0));
+    return at(index, place - index);
+  };
+  const apartRad = (a: Vector3, b: Vector3) =>
+    Math.acos(
       Math.min(
         1,
         Math.max(
           -1,
-          (vertex.positionM[0] * next[0] +
-            vertex.positionM[1] * next[1] +
-            vertex.positionM[2] * next[2]) /
-            (Math.hypot(...vertex.positionM) * Math.hypot(...next)),
+          (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) /
+            (Math.hypot(...a) * Math.hypot(...b)),
         ),
       ),
     );
+  // Where two neighbors are drawn far apart round Earth, points between
+  // keep the line at their distance.
+  let places: number[] = [];
+  for (let index = 0; index < count; index += 1) {
+    places.push(index);
+    if (index + 1 >= count) break;
     const parts = Math.min(
-      Math.ceil(apartRad / MOST_TURN_STEP_RAD),
+      Math.ceil(
+        apartRad(at(index, 0).positionM, at(index + 1, 0).positionM) /
+          MOST_TURN_STEP_RAD,
+      ),
       MOST_PARTS_BETWEEN,
     );
-    for (let part = 1; part < parts; part += 1) {
-      const between = at(index, part / parts);
-      seconds.push(between.seconds);
-      positionsM.push(...between.positionM);
-    }
+    for (let part = 1; part < parts; part += 1)
+      places.push(index + part / parts);
   }
+  // Where the line turns sharply at a point, as where the two frames are
+  // far apart and it turns back to the vehicle's heading near the band's
+  // edges, more points on either side, so it bends evenly.
+  let points = places.map(placeOf);
+  const turnRad = (index: number) => {
+    const [a, b, c] = [points[index - 1], points[index], points[index + 1]];
+    if (a === undefined || b === undefined || c === undefined) return 0;
+    const into: Vector3 = [
+      b.positionM[0] - a.positionM[0],
+      b.positionM[1] - a.positionM[1],
+      b.positionM[2] - a.positionM[2],
+    ];
+    const out: Vector3 = [
+      c.positionM[0] - b.positionM[0],
+      c.positionM[1] - b.positionM[1],
+      c.positionM[2] - b.positionM[2],
+    ];
+    return Math.hypot(...into) > 0 && Math.hypot(...out) > 0
+      ? apartRad(into, out)
+      : 0;
+  };
+  const turns = points.map((_, index) => turnRad(index));
+  const finer: number[] = [];
+  places.forEach((place, index) => {
+    finer.push(place);
+    const next = places[index + 1];
+    if (next === undefined) return;
+    const parts = Math.min(
+      Math.ceil(
+        Math.max(turns[index] ?? 0, turns[index + 1] ?? 0) / MOST_TURN_RAD,
+      ),
+      MOST_PARTS_FOR_TURNS,
+    );
+    for (let part = 1; part < parts; part += 1) {
+      finer.push(place + ((next - place) * part) / parts);
+    }
+  });
+  if (finer.length > places.length) {
+    places = finer;
+    points = places.map(placeOf);
+  }
+  const seconds = points.map((point) => point.seconds);
+  const positionsM = points.flatMap((point) => point.positionM);
   const vertices = seconds.length;
   const lengths = new Float64Array(vertices);
   for (let index = 1; index < vertices; index += 1) {

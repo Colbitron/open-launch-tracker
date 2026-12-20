@@ -50,14 +50,6 @@ export interface MissionData {
 const HORIZONS_API = "https://ssd.jpl.nasa.gov/api/horizons.api";
 const HOUR_MS = 3_600_000;
 const DAY_MS = 24 * HOUR_MS;
-/**
- * The missions whose Moon table the Convex Horizons job keeps current
- * (packages/convex/src/horizons/requests.ts, `REFRESHED_MISSIONS`): the
- * command asks for theirs only when told the job's fetching is off, so the
- * two never send Horizons requests at the same time.
- */
-export const KEPT_BY_HORIZONS_JOB: readonly string[] = ["roman"];
-
 /** The table's step, as Horizons is asked for it and in milliseconds. */
 const STEP = { asked: "6 h", ms: 6 * HOUR_MS } as const;
 /**

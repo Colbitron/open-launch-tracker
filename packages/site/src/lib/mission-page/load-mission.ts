@@ -247,6 +247,52 @@ export async function loadMission(
   return "stopped" in files ? failed(files) : { outcome: "loaded", files };
 }
 
+/** What came of reading a held mission's status file again. */
+export type StatusReadOutcome =
+  /** The same status file as the latest read. */
+  | { readonly outcome: "unchanged" }
+  | { readonly outcome: "kept"; readonly why: KeptBecause }
+  /** A newer status file. */
+  | { readonly outcome: "read"; readonly status: MissionStatus };
+
+/**
+ * Reads a held mission's status file again, against `latest`, the newest
+ * status file read before, which is the held files' own unless a page has
+ * held an update back (mission-update.ts).
+ */
+export async function readStatusAgain(
+  area: PublishedArea,
+  held: MissionFiles,
+  latest: MissionStatus = held.status,
+): Promise<StatusReadOutcome> {
+  const statusRead = await area.read(STATUS_FILE, held.mission.statusFile);
+  if (statusRead.outcome === "not-found") {
+    // The status file is gone: this version of the files may be retired.
+    return { outcome: "kept", why: "status-gone" };
+  }
+  if (statusRead.outcome !== "read") {
+    return keptFor(stoppedAt("status", statusRead, { kind: "unreachable" }));
+  }
+  const status = statusRead.value;
+  if (namesEarlierRevision(status, latest)) {
+    // A cache's older copy: what is held is newer.
+    return { outcome: "kept", why: "no-good-answer" };
+  }
+  return equalByValue(status, latest)
+    ? { outcome: "unchanged" }
+    : { outcome: "read", status };
+}
+
+function keptFor({ stopped }: Stopped): {
+  readonly outcome: "kept";
+  readonly why: KeptBecause;
+} {
+  return {
+    outcome: "kept",
+    why: stopped.kind === "newer-version" ? "newer-version" : "no-good-answer",
+  };
+}
+
 /**
  * Reads a held mission's files again: the status file, and then only what
  * it says has changed. `present` is as for {@link loadMission}.
@@ -256,45 +302,70 @@ export async function refreshMission(
   held: MissionFiles,
   present?: Present,
 ): Promise<RefreshOutcome> {
-  const kept = ({ stopped }: Stopped): RefreshOutcome => ({
-    outcome: "kept",
-    why: stopped.kind === "newer-version" ? "newer-version" : "no-good-answer",
-  });
-  const statusRead = await area.read(STATUS_FILE, held.mission.statusFile);
-  if (statusRead.outcome === "not-found") {
-    // The status file is gone: this version of the files may be retired.
-    return { outcome: "kept", why: "status-gone" };
-  }
-  if (statusRead.outcome !== "read") {
-    return kept(stoppedAt("status", statusRead, { kind: "unreachable" }));
-  }
-  const status = statusRead.value;
-  if (namesEarlierRevision(status, held.status)) {
-    // A cache's older copy: what is held is newer.
-    return { outcome: "kept", why: "no-good-answer" };
-  }
+  const statusRead = await readStatusAgain(area, held);
+  if (statusRead.outcome === "kept") return statusRead;
   // The usual poll: the same status file, and nothing waiting to be read.
   if (
-    equalByValue(status, held.status) &&
-    status.missionFileRevision <= held.mission.revision
+    statusRead.outcome === "unchanged" &&
+    held.status.missionFileRevision <= held.mission.revision
   ) {
     return { outcome: "unchanged" };
   }
+  return followStatus(
+    area,
+    held,
+    statusRead.outcome === "read" ? statusRead.status : held.status,
+    present,
+  );
+}
 
+/**
+ * Reads a held mission's mission file again, for a later revision than
+ * `known`: that file, where it came; "newer-version" where the file is
+ * newer than this build understands; and otherwise undefined, as for a
+ * cache's older copy, to be tried again at a later read.
+ */
+export async function readMissionFileAgain(
+  area: PublishedArea,
+  known: MissionDescription,
+): Promise<MissionDescription | "newer-version" | undefined> {
+  const read = await area.read(MISSION_FILE, missionFilePath(known.missionId));
+  if (read.outcome === "newer-version") return "newer-version";
+  return read.outcome === "read" &&
+    read.value.missionId === known.missionId &&
+    read.value.revision > known.revision
+    ? read.value
+    : undefined;
+}
+
+/**
+ * Reads what a status file names that the held files are not: the mission
+ * file, the trajectory file, or both, and checks the whole set. `newest`
+ * is a mission file already read since the held one, if any.
+ */
+export async function followStatus(
+  area: PublishedArea,
+  held: MissionFiles,
+  status: MissionStatus,
+  present?: Present,
+  newest: MissionDescription = held.mission,
+): Promise<RefreshOutcome> {
   // The mission file is read again when the status file names a later
   // revision than the copy held, including a copy that was already behind
   // when it was read. A status file naming an earlier one is itself behind.
-  let mission = held.mission;
+  let mission = newest;
   if (status.missionFileRevision > mission.revision) {
     const missionRead = await area.read(
       MISSION_FILE,
       missionFilePath(mission.missionId),
     );
     if (missionRead.outcome !== "read") {
-      return kept(stoppedAt("mission", missionRead, { kind: "unreachable" }));
+      return keptFor(
+        stoppedAt("mission", missionRead, { kind: "unreachable" }),
+      );
     }
     if (missionRead.value.missionId !== mission.missionId) {
-      return kept({ stopped: { kind: "inconsistent" } });
+      return keptFor({ stopped: { kind: "inconsistent" } });
     }
     // A cache may serve an earlier revision than the one held; keep ours.
     if (missionRead.value.revision >= mission.revision) {
@@ -305,7 +376,7 @@ export async function refreshMission(
   }
 
   const files = await followMissionFile(area, mission, status, held, present);
-  if ("stopped" in files) return kept(files);
+  if ("stopped" in files) return keptFor(files);
   return files.mission === held.mission &&
     files.trajectories === held.trajectories &&
     equalByValue(files.status, held.status)

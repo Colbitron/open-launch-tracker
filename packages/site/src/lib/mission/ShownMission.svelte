@@ -163,9 +163,11 @@
   import { createReplayClock, isReading } from "#lib/replay/clock.js";
   import { createReplayPlayer } from "#lib/replay/player.svelte.js";
   import type {
+    ReplayPlayer,
     ReplayPlayerOptions,
     TimeSource,
   } from "#lib/replay/player.svelte.js";
+  import type { Snippet } from "svelte";
   import ReplayControls from "#lib/replay/ReplayControls.svelte";
 
   interface Props {
@@ -189,6 +191,14 @@
      * on the page.
      */
     focusTaken?: (() => boolean) | undefined;
+    /** A page's update notice, over the globe above the out-of-view notice. */
+    updateNotice?: Snippet | undefined;
+    /** A line for the log, said once for each new `id`. */
+    news?: { readonly id: number; readonly text: string } | undefined;
+    /** Hands over the player as it starts, and undefined with it as it goes. */
+    onPlayer?:
+      | ((player: ReplayPlayer | undefined, gone?: ReplayPlayer) => void)
+      | undefined;
   }
 
   const {
@@ -197,6 +207,9 @@
     outcomesKnown,
     countdownKnown,
     focusTaken,
+    updateNotice,
+    news,
+    onPlayer,
   }: Props = $props();
 
   const t = getTranslator();
@@ -846,9 +859,32 @@
     clearTimeout(outOfViewTimer);
   });
   // Set in an effect, like the pick: another mission's page that takes this
-  // one's place sets its own after this one has cleared the globe.
+  // one's place sets its own after this one has cleared the globe. A page's
+  // update notice comes first, above the out-of-view notice.
   $effect(() => {
-    onGlobe.notice = noticeVehicleIds.length > 0 ? outOfViewNotice : undefined;
+    onGlobe.notice =
+      noticeVehicleIds.length > 0 || updateNotice !== undefined
+        ? globeNotices
+        : undefined;
+  });
+
+  // The player, for a page that asks how the mission is viewed.
+  $effect(() => {
+    onPlayer?.(player);
+    return () => {
+      onPlayer?.(undefined, player);
+    };
+  });
+
+  // A page's line for the log, once for each.
+  let newsSaid = untrack(() => news?.id);
+  $effect(() => {
+    const line = news;
+    if (line === undefined || line.id === newsSaid) return;
+    newsSaid = line.id;
+    untrack(() => {
+      say(line.text);
+    });
   });
 
   // A vehicle that is the center and comes to have no position, past the
@@ -1381,6 +1417,15 @@
   />
 {/snippet}
 
+{#snippet globeNotices()}
+  <div class="notices">
+    {@render updateNotice?.()}
+    {#if noticeVehicleIds.length > 0}
+      {@render outOfViewNotice()}
+    {/if}
+  </div>
+{/snippet}
+
 <TextView
   {taken}
   labels={labelsShown}
@@ -1410,3 +1455,18 @@
     <p>{line.text}</p>
   {/each}
 </div>
+
+<style>
+  /* The update notice above the out-of-view notice, both at the line's
+     end; around them the pointer reaches the globe. */
+  div.notices {
+    display: grid;
+    gap: var(--space-xs);
+    justify-items: end;
+    pointer-events: none;
+  }
+
+  div.notices > :global(*) {
+    pointer-events: auto;
+  }
+</style>

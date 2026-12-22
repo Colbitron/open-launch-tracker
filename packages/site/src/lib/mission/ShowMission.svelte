@@ -28,6 +28,7 @@
 -->
 <script lang="ts">
   import { onMount } from "svelte";
+  import type { Snippet } from "svelte";
   import {
     missionKey,
     missionToKeep,
@@ -38,7 +39,7 @@
   import { countdownSeen } from "#lib/mission/countdown-news.js";
   import type { CountdownSeen } from "#lib/mission/countdown-news.js";
   import ShownMission from "#lib/mission/ShownMission.svelte";
-  import type { TimeSource } from "#lib/replay/player.svelte.js";
+  import type { ReplayPlayer, TimeSource } from "#lib/replay/player.svelte.js";
 
   interface Props {
     mission: MissionToShow;
@@ -48,9 +49,17 @@
      * it, so that a viewer's wrong clock does not move the mission clock.
      */
     timeSource?: TimeSource | undefined;
+    /** A page's update notice, shown over the globe above the out-of-view notice. */
+    updateNotice?: Snippet | undefined;
+    /** A line for the mission's log, said once for each new `id`. */
+    news?: { readonly id: number; readonly text: string } | undefined;
+    /** Hands over the replay player as it starts, and undefined with it as it goes. */
+    onPlayer?:
+      | ((player: ReplayPlayer | undefined, gone?: ReplayPlayer) => void)
+      | undefined;
   }
 
-  const { mission, timeSource }: Props = $props();
+  const { mission, timeSource, updateNotice, news, onPlayer }: Props = $props();
 
   // The value on show, kept while each new one equals it by value, so that
   // nothing below runs again for it.
@@ -112,6 +121,9 @@
   <ShownMission
     {taken}
     {timeSource}
+    {updateNotice}
+    {news}
+    {onPlayer}
     outcomesKnown={outcomesKnown()}
     countdownKnown={countdownKnown()}
     {focusTaken}

@@ -14,6 +14,7 @@ import {
   published,
   STATUS_PATH,
   testFiles,
+  trajectoryPath,
   UNREACHABLE,
 } from "#lib/mission-page/test-files.js";
 import type { Answer, TestFiles } from "#lib/mission-page/test-files.js";
@@ -121,9 +122,13 @@ afterEach(() => {
 });
 
 /** A loader with a mission open, once its first load has ended. */
-async function opened(files: TestFiles, missionId = MISSION_ID) {
+async function opened(
+  files: TestFiles,
+  missionId = MISSION_ID,
+  holdUpdates = false,
+) {
   answers = new Map([...answers, ...published(files)]);
-  const loader = createMissionLoader(() => new URL(ROOT));
+  const loader = createMissionLoader(() => new URL(ROOT), { holdUpdates });
   loader.open(missionId);
   await vi.advanceTimersByTimeAsync(0);
   requests = [];
@@ -397,4 +402,106 @@ test("the stream's link appears and goes at the edges of the live window, not at
   expect(await requestsOver(1)).toEqual([]);
   expect(linked()).toBeUndefined();
   lifting.close();
+});
+
+/** The files with the trajectory file at a later revision. */
+function withTrajectories(files: TestFiles, revision: number): TestFiles {
+  return {
+    ...files,
+    status: {
+      ...files.status,
+      trajectoryFile: {
+        path: trajectoryPath(revision),
+        revision,
+        upgraded: [],
+      },
+    },
+  };
+}
+
+test("holding updates: a mission file reporting a vehicle not at its planned end is shown at once, though the viewer chose Not now", async () => {
+  const files = activeFiles();
+  const loader = await opened(files, MISSION_ID, true);
+  answers = new Map(published(withTrajectories(files, 2)));
+  await requestsOver(5_000);
+  expect(loader.update.notice).toEqual({ state: "ready" });
+  loader.notNow();
+  expect(loader.update.notice).toEqual({ state: "waiting" });
+  // The ship's landing is reported not successful: the ship is drawn only
+  // to staging, in a new trajectory file and mission file.
+  const reported = withTrajectories(files, 3);
+  const mission = {
+    ...files.mission,
+    revision: 2,
+    reportedNotSuccessful: [
+      {
+        vehicleId: "ship",
+        reported: "landing-not-successful",
+        reportedBy: "launch-library-2",
+      },
+    ],
+  };
+  answers = new Map(
+    published({
+      ...reported,
+      mission,
+      status: { ...reported.status, missionFileRevision: 2 },
+    }),
+  );
+  expect(await requestsOver(5_000)).toEqual([
+    STATUS_PATH,
+    MISSION_PATH,
+    trajectoryPath(3),
+  ]);
+  expect(loader.update.notice).toEqual({
+    state: "shown",
+    forced: { kind: "report", vehicleIds: ["ship"] },
+  });
+  expect(loader.state).toMatchObject({
+    view: { mission: { reportedNotSuccessful: mission.reportedNotSuccessful } },
+  });
+  loader.close();
+});
+
+test("holding updates: a cache's older mission file makes no update and no failure, and is read again at the next poll", async () => {
+  const files = activeFiles();
+  const loader = await opened(files, MISSION_ID, true);
+  const status = { ...files.status, missionFileRevision: 2 };
+  answers = new Map(published({ ...files, status }));
+  for (let poll = 0; poll < 2; poll += 1) {
+    expect(await requestsOver(5_000)).toEqual([STATUS_PATH, MISSION_PATH]);
+    expect(loader.update.notice).toEqual({ state: "none" });
+  }
+  answers = new Map(
+    published({ ...files, mission: { ...files.mission, revision: 2 }, status }),
+  );
+  expect(await requestsOver(5_000)).toEqual([STATUS_PATH, MISSION_PATH]);
+  expect(loader.update.notice).toEqual({ state: "ready" });
+  loader.close();
+});
+
+test("holding updates: an update downloaded while an earlier one is being shown is offered", async () => {
+  const files = activeFiles();
+  const loader = await opened(files, MISSION_ID, true);
+  answers = new Map(published(withTrajectories(files, 2)));
+  await requestsOver(5_000);
+  expect(loader.update.notice).toEqual({ state: "ready" });
+  // A third revision is named; its trajectory file takes its time.
+  const third = withTrajectories(files, 3);
+  let arrive: (response: Response) => void = () => undefined;
+  const arrival = new Promise<Response>((resolve) => {
+    arrive = resolve;
+  });
+  answers = new Map<string, Served>([
+    ...published(third),
+    [trajectoryPath(3), arrival],
+  ]);
+  await requestsOver(5_000);
+  loader.countdownOver();
+  expect(loader.update.notice).toMatchObject({ state: "shown" });
+  arrive(new Response(published(third).get(trajectoryPath(3)) as string));
+  await vi.advanceTimersByTimeAsync(0);
+  expect(loader.update.notice).toEqual({ state: "ready" });
+  expect(loader.update.change?.to.status.trajectoryFile?.revision).toBe(3);
+  loader.close();
 });

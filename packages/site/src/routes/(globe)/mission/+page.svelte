@@ -24,6 +24,12 @@
   opened, by its id, once for each mission it opens
   (src/lib/analytics/analytics.ts).
 
+  A newer trajectory file or mission file is held back while the viewer
+  watches, behind the update notice (UpdateNotice.svelte,
+  docs/spec/site.md, "Mission updates"): over the globe, or first in the
+  panel where there is no 3D view. The page runs its countdown and says
+  each of its changes once.
+
   A status that a screen reader hears says each of these as it happens,
   and when a load ends, well or badly, the keyboard's focus goes to the
   page's content, as the skip link would take it, unless the viewer has
@@ -39,7 +45,10 @@
   import { siteAnalytics } from "#lib/analytics/site-analytics.js";
   import { getTranslator } from "#lib/i18n.js";
   import { missionIdFromAddress } from "#lib/mission-address.js";
+  import { getMissionOnGlobe } from "#lib/3d-view/mission-on-globe.svelte.js";
   import { createMissionLoader } from "#lib/mission-page/mission-loader.svelte.js";
+  import { createUpdateNoticeDriver } from "#lib/mission-page/update-notice.svelte.js";
+  import UpdateNotice from "#lib/mission/UpdateNotice.svelte";
   import MissionNotes from "#lib/mission-page/MissionNotes.svelte";
   import MissionProblem from "#lib/mission-page/MissionProblem.svelte";
   import { problemWords } from "#lib/mission-page/problem-words.js";
@@ -50,8 +59,9 @@
 
   const t = getTranslator();
 
-  const loader = createMissionLoader(() =>
-    publishedAreaRoot(PUBLISHED_FILES_ADDRESS, location.origin),
+  const loader = createMissionLoader(
+    () => publishedAreaRoot(PUBLISHED_FILES_ADDRESS, location.origin),
+    { holdUpdates: true },
   );
   const state = $derived(loader.state);
 
@@ -68,6 +78,17 @@
   onMount(() => () => {
     loader.close();
   });
+
+  // The update notice: over the globe while the mission is on show
+  // there, and otherwise first in the panel.
+  const onGlobe = getMissionOnGlobe();
+  const inView = $derived(
+    state.phase === "loaded" &&
+      state.view.show === "mission" &&
+      !onGlobe.viewUnavailable,
+  );
+  const notice = createUpdateNoticeDriver(t, loader, () => inView);
+  onMount(() => notice.start());
 
   // "mission opened", once a mission is loaded and analytics are on: so on
   // a first visit, once the visitor allows them over the mission.
@@ -103,8 +124,9 @@
           : t("missionPage.title"),
   );
 
-  // What a screen reader hears as the page's state changes.
-  const heard = $derived.by(() => {
+  // What a screen reader hears as the page's state changes; the update
+  // notice's lines too, where no mission's log says them.
+  const heardOfPage = $derived.by(() => {
     switch (state.phase) {
       case "waiting":
         return "";
@@ -126,6 +148,14 @@
             });
     }
   });
+
+  const heard = $derived(
+    notice.news !== undefined &&
+      state.phase === "loaded" &&
+      state.view.show !== "mission"
+      ? notice.news.text
+      : heardOfPage,
+  );
 
   // When a load ends, the keyboard's focus goes to the page's content, as
   // the skip link would take it, so that what has appeared is what is read
@@ -153,16 +183,49 @@
 <!-- Always present, so that each change is read out when it is made. -->
 <p class="visually-hidden" role="status">{heard}</p>
 
+{#snippet updateNotice(inPanel: boolean)}
+  <UpdateNotice
+    notice={loader.update.notice}
+    words={notice.words}
+    secondsLeft={notice.secondsLeft}
+    {inPanel}
+    onNotNow={() => {
+      loader.notNow();
+    }}
+    onShowNow={() => {
+      loader.showNow();
+    }}
+    onHeld={notice.held}
+    onFocusGone={() => {
+      if (inView) onGlobe.focusView();
+      else document.getElementById("main")?.focus({ preventScroll: true });
+    }}
+  />
+{/snippet}
+
+{#snippet updateOverGlobe()}
+  {@render updateNotice(false)}
+{/snippet}
+
 {#if state.phase === "loaded"}
+  {#if notice.shown && !inView}
+    {@render updateNotice(true)}
+  {/if}
   <MissionNotes
     notes={state.notes}
-    tell={state.tell}
+    tell={state.tell === "mission-file-behind" &&
+    loader.update.notice.state === "failed"
+      ? undefined
+      : state.tell}
     withClock={state.view.show === "mission"}
   />
   {#if state.view.show === "mission"}
     <ShowMission
       mission={state.view.mission}
       timeSource={() => loader.presentMs()}
+      updateNotice={notice.shown && inView ? updateOverGlobe : undefined}
+      news={notice.news}
+      onPlayer={notice.takePlayer}
     />
   {:else}
     <StateNotShown

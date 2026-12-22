@@ -62,11 +62,22 @@
  * that depends on this state runs again: not the text view, not the
  * globe, not the keyboard's focus or the moment on show.
  *
- * The decisions are in load-mission.ts, live-window.ts and
- * mission-from-files.ts, as plain functions with tests; this joins them
- * to the browser's timers and events.
+ * Updates held back. Made with `holdUpdates`, as the mission page makes
+ * it, a newer trajectory file or mission file is not shown as soon as it
+ * is read: the status file is applied to the files on show at every read,
+ * and the newer files are held, and shown when the page or the viewer says
+ * (`update`, mission-update.ts). Without it, as on the home page, every
+ * read is shown as soon as it is whole.
+ *
+ * The decisions are in load-mission.ts, live-window.ts,
+ * mission-from-files.ts and mission-update.ts, as plain functions with
+ * tests; this joins them to the browser's timers and events.
  */
 import { untrack } from "svelte";
+import type {
+  MissionDescription,
+  MissionStatus,
+} from "@open-launch-tracker/flight-model";
 import { equalByValue } from "#lib/mission/mission-to-show.js";
 import {
   nextLiveWindowEdgeMs,
@@ -75,17 +86,33 @@ import {
   waitBeforeReadingMs,
 } from "#lib/mission-page/live-window.js";
 import {
+  followStatus,
   heldFilesNotice,
   loadMission,
+  readMissionFileAgain,
+  readStatusAgain,
   refreshMission,
 } from "#lib/mission-page/load-mission.js";
 import type {
   HeldFilesNotice,
+  KeptBecause,
   LoadOutcome,
   Problem,
   RefreshOutcome,
 } from "#lib/mission-page/load-mission.js";
 import { missionFromFiles } from "#lib/mission-page/mission-from-files.js";
+import {
+  filesDisagree,
+  mustShowAtOnce,
+  namesNewerFiles,
+  NO_UPDATE,
+  updateNoticeAfter,
+  withStatus,
+} from "#lib/mission-page/mission-update.js";
+import type {
+  UpdateEvent,
+  UpdateNotice,
+} from "#lib/mission-page/mission-update.js";
 import type {
   MissionFiles,
   MissionFromFiles,
@@ -126,8 +153,29 @@ export type MissionPageState =
       readonly tell: HeldFilesNotice;
     };
 
+/** A held-back update, as the page's notice shows it. */
+export interface MissionUpdate {
+  readonly notice: UpdateNotice;
+  /**
+   * The files on show and those that replace them: while ready, the update
+   * held; once shown, what it changed. Undefined otherwise.
+   */
+  readonly change:
+    { readonly from: MissionFiles; readonly to: MissionFiles } | undefined;
+}
+
 export interface MissionLoader {
   readonly state: MissionPageState;
+  /** The update notice; always none without `holdUpdates`. */
+  readonly update: MissionUpdate;
+  /** "Not now": the update is held back, and its download given up. */
+  notNow(): void;
+  /** "Show it now" or "Try again": the newest files, shown as soon as they are here. */
+  showNow(): void;
+  /** The countdown ran out: the update held is shown. */
+  countdownOver(): void;
+  /** The notice that an update was shown has had its time. */
+  noticeGone(): void;
   /**
    * Counts the times what the page shows changed in kind: a load ended,
    * well or badly, or a mission on show became one whose state cannot be
@@ -183,14 +231,43 @@ interface Run {
    * (`serverClockAfter`); undefined until one says it.
    */
   serverClock: ServerClock | undefined;
+  /**
+   * With `holdUpdates`: the newest status file read, which may name files
+   * newer than `held`; undefined until a load.
+   */
+  status: MissionStatus | undefined;
+  /**
+   * With `holdUpdates`: the newest mission file read, read as soon as a
+   * status file names it, even while the viewer holds updates back, since
+   * a report in it can force one (`mustShowAtOnce`).
+   */
+  mission: MissionDescription | undefined;
+  /** An older whole set on show while `held` is an update held back. */
+  onShow: MissionFiles | undefined;
+  /** What is on show: `onShow` or `held`, with the newest status file that it agrees with. */
+  shown: MissionFiles | undefined;
+  /** The update notice's state. */
+  notice: UpdateNotice;
+  /** The last update shown: from and to. */
+  lastChange:
+    { readonly from: MissionFiles; readonly to: MissionFiles } | undefined;
 }
 
 /**
  * Creates the loader. `areaRoot` gives the root of the published area and
- * is called in the browser, when a mission is first opened.
+ * is called in the browser, when a mission is first opened. With
+ * `holdUpdates`, newer trajectory and mission files are held back (see
+ * the top of this file).
  */
-export function createMissionLoader(areaRoot: () => URL): MissionLoader {
+export function createMissionLoader(
+  areaRoot: () => URL,
+  { holdUpdates = false }: { readonly holdUpdates?: boolean } = {},
+): MissionLoader {
   let state = $state.raw<MissionPageState>({ phase: "waiting" });
+  let update = $state.raw<MissionUpdate>({
+    notice: NO_UPDATE,
+    change: undefined,
+  });
   let settled = $state(0);
   let run: Run | undefined;
   let listening = false;
@@ -218,6 +295,12 @@ export function createMissionLoader(areaRoot: () => URL): MissionLoader {
       failuresInARow: 0,
       stopped: false,
       serverClock: undefined,
+      status: undefined,
+      mission: undefined,
+      onShow: undefined,
+      shown: undefined,
+      notice: NO_UPDATE,
+      lastChange: undefined,
     };
   }
 
@@ -281,7 +364,7 @@ export function createMissionLoader(areaRoot: () => URL): MissionLoader {
     if (edgeMs === undefined) return;
     watched.edgeTimer = setTimeout(
       () => {
-        const { held } = watched;
+        const held = watched.shown ?? watched.held;
         if (run !== watched || held === undefined) return;
         const now = current();
         show(watched, held, now.phase === "loaded" ? now.tell : undefined);
@@ -328,6 +411,10 @@ export function createMissionLoader(areaRoot: () => URL): MissionLoader {
     loading.asked = false;
     if (outcome.outcome === "loaded") {
       loading.held = outcome.files;
+      if (holdUpdates) {
+        loading.status = outcome.files.status;
+        loading.shown = outcome.files;
+      }
       loading.keptInARow = 0;
       loading.failuresInARow = 0;
       show(
@@ -399,6 +486,170 @@ export function createMissionLoader(areaRoot: () => URL): MissionLoader {
   }
 
   /**
+   * Shows what is on show: the update held back, or else the newest files,
+   * with the newest status file applied where the two agree. Where they do
+   * not, what was shown stays until the update is shown, which then is at
+   * once (`mustShowAtOnce`).
+   */
+  function showHolding(
+    reader: Run,
+    kept?: { readonly why: KeptBecause; readonly inARow: number },
+  ) {
+    const { held } = reader;
+    if (held === undefined) return;
+    const base = reader.onShow ?? held;
+    const next = withStatus(base, reader.status ?? base.status);
+    const presentMs = latestServerPresentMs(reader.serverClock, Date.now());
+    const before = reader.shown;
+    if (next === base || !filesDisagree(next, presentMs)) {
+      reader.shown = next;
+    } else if (
+      before?.mission !== base.mission ||
+      before.trajectories !== base.trajectories
+    ) {
+      reader.shown = base;
+    }
+    const shown = reader.shown ?? base;
+    const now = current();
+    show(
+      reader,
+      shown,
+      heldFilesNotice(
+        shown,
+        kept,
+        now.phase === "loaded" ? now.tell : undefined,
+      ),
+    );
+  }
+
+  /** Hands the update notice to the page. */
+  function publishUpdate(reader: Run) {
+    if (run !== reader) return;
+    const { notice, shown, held } = reader;
+    const before = untrack(() => update);
+    const change =
+      notice.state === "ready" && shown !== undefined && held !== undefined
+        ? // Made once for each update held: the status file applied at
+          // each read does not change what it says.
+          before.change?.to === held
+          ? before.change
+          : { from: shown, to: held }
+        : notice.state === "shown"
+          ? reader.lastChange
+          : undefined;
+    // Nothing new: nothing that depends on it runs again.
+    if (before.notice === notice && before.change === change) return;
+    update = { notice, change };
+  }
+
+  /** Shows the update held, and keeps what it changed. */
+  function applyHeld(reader: Run) {
+    const from = reader.shown;
+    reader.onShow = undefined;
+    showHolding(reader);
+    const to = reader.shown;
+    reader.lastChange =
+      from === undefined || to === undefined ? undefined : { from, to };
+  }
+
+  /**
+   * Moves the notice on by an event and does what it says; true where the
+   * newest files are to be downloaded.
+   */
+  function dispatch(reader: Run, event: UpdateEvent): boolean {
+    const { notice, act } = updateNoticeAfter(reader.notice, event);
+    if (act === "apply") applyHeld(reader);
+    if (act === "abort" && reader.inHand !== undefined) {
+      // Given up by the viewer: not a failed read, so no backing off.
+      reader.inHand.abort();
+      reader.inHand = undefined;
+      readAgainLater(reader);
+    }
+    reader.notice = notice;
+    publishUpdate(reader);
+    return act === "download";
+  }
+
+  /** The newest mission file read: `held`'s, or a later one. */
+  const newestMission = (reader: Run, held: MissionFiles) =>
+    reader.mission !== undefined &&
+    reader.mission.revision > held.mission.revision
+      ? reader.mission
+      : held.mission;
+
+  /**
+   * Reads a held mission's status file again, holding updates back: the
+   * status file is applied at once, and newer files are downloaded and
+   * shown as the notice says.
+   */
+  async function readHolding(
+    reader: Run,
+    area: PublishedArea,
+    held: MissionFiles,
+    present: () => number | undefined,
+    counts: () => boolean,
+  ): Promise<void> {
+    const statusRead = await readStatusAgain(
+      area,
+      held,
+      reader.status ?? held.status,
+    );
+    if (!counts()) return;
+    if (statusRead.outcome === "kept") {
+      reader.keptInARow += 1;
+      reader.failuresInARow += 1;
+      if (statusRead.why === "newer-version") reader.stopped = true;
+      showHolding(reader, { why: statusRead.why, inARow: reader.keptInARow });
+      return;
+    }
+    if (statusRead.outcome === "read") reader.status = statusRead.status;
+    const status = reader.status ?? held.status;
+    // The newest mission file, read once for each revision named: a cache's
+    // older copy is tried again at a later read.
+    let mission = newestMission(reader, held);
+    if (status.missionFileRevision > mission.revision) {
+      const read = await readMissionFileAgain(area, mission);
+      if (!counts()) return;
+      if (read === "newer-version") {
+        reader.stopped = true;
+        showHolding(reader, { why: read, inARow: (reader.keptInARow += 1) });
+        return;
+      }
+      if (read !== undefined) mission = reader.mission = read;
+    }
+    const newer = namesNewerFiles(status, held, mission);
+    const isHeld = reader.onShow !== undefined;
+    const forced =
+      (newer || isHeld) && reader.shown !== undefined
+        ? mustShowAtOnce(reader.shown, status, mission, present())
+        : undefined;
+    showHolding(reader);
+    if (!dispatch(reader, { kind: "read", newer, held: isHeld, forced })) {
+      reader.keptInARow = 0;
+      reader.failuresInARow = 0;
+      return;
+    }
+    const outcome = await followStatus(area, held, status, present, mission);
+    if (!counts()) return;
+    if (outcome.outcome === "changed") {
+      reader.keptInARow = 0;
+      reader.failuresInARow = 0;
+      reader.onShow ??= held;
+      reader.held = outcome.files;
+      showHolding(reader);
+      dispatch(reader, { kind: "downloaded" });
+      return;
+    }
+    reader.keptInARow += 1;
+    reader.failuresInARow += 1;
+    if (outcome.outcome === "kept" && outcome.why === "newer-version") {
+      reader.stopped = true;
+    }
+    showHolding(reader);
+    dispatch(reader, { kind: "download-failed" });
+  }
+
+  /**
    * Reads now: loads the mission, or reads the files held again. With a
    * read already in hand, nothing is done, unless `anew`: then that read
    * is given up, and what it brings back is ignored.
@@ -423,6 +674,8 @@ export function createMissionLoader(areaRoot: () => URL): MissionLoader {
       if (held === undefined) {
         const outcome = await loadMission(area, reader.missionId, present);
         if (counts()) afterLoading(reader, outcome);
+      } else if (holdUpdates) {
+        await readHolding(reader, area, held, present, counts);
       } else {
         const outcome = await refreshMission(area, held, present);
         if (counts()) afterRefreshing(reader, held, outcome);
@@ -447,10 +700,11 @@ export function createMissionLoader(areaRoot: () => URL): MissionLoader {
 
   function readAgainLater(reader: Run) {
     if (reader.stopped) return;
+    clearTimeout(reader.timer);
     const usualMs =
       reader.held === undefined
         ? POLL_INTERVAL_MS.otherwise
-        : pollIntervalMs(reader.held, presentFor(reader));
+        : pollIntervalMs(reader.shown ?? reader.held, presentFor(reader));
     reader.timer = setTimeout(
       () => {
         if (run !== reader) return;
@@ -478,9 +732,43 @@ export function createMissionLoader(areaRoot: () => URL): MissionLoader {
     window.addEventListener("online", resume);
   }
 
+  /** The run that holds an update, for the notice's buttons. */
+  const holding = () =>
+    holdUpdates && run?.held !== undefined ? run : undefined;
+
   return {
     get state() {
       return state;
+    },
+    get update() {
+      return update;
+    },
+    notNow() {
+      const reader = holding();
+      if (reader !== undefined) dispatch(reader, { kind: "not-now" });
+    },
+    showNow() {
+      const reader = holding();
+      if (reader?.held === undefined) return;
+      const newer = namesNewerFiles(
+        reader.status ?? reader.held.status,
+        reader.held,
+        newestMission(reader, reader.held),
+      );
+      const event = {
+        kind: "show-now",
+        newer,
+        held: reader.onShow !== undefined,
+      } as const;
+      if (dispatch(reader, event) && mayRead()) void read(reader, true);
+    },
+    countdownOver() {
+      const reader = holding();
+      if (reader !== undefined) dispatch(reader, { kind: "countdown-over" });
+    },
+    noticeGone() {
+      const reader = holding();
+      if (reader !== undefined) dispatch(reader, { kind: "gone" });
     },
     get settled() {
       return settled;
@@ -498,6 +786,7 @@ export function createMissionLoader(areaRoot: () => URL): MissionLoader {
       listen();
       run = start(missionId);
       state = { phase: "loading" };
+      update = { notice: NO_UPDATE, change: undefined };
       void read(run);
     },
     retry() {

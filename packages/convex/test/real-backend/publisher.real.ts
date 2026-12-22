@@ -797,6 +797,10 @@ describe("the publisher", () => {
       "missions/starship-flight-15/status.json": "4207d737cce587c8",
       "missions/starship-flight-15/trajectories-1-1ebdb39c704bd1.json":
         "b27e947152d350a3",
+      "missions/starship-flight-16/mission.json": "4effe1a57e28dfde",
+      "missions/starship-flight-16/status.json": "d3cd46ecfcdb8476",
+      "missions/starship-flight-16/trajectories-1-0f096e4248d60c.json":
+        "12252455740fa480",
     };
     const made: Record<string, string> = {};
     for (const missionId of [
@@ -806,6 +810,7 @@ describe("the publisher", () => {
       "roman",
       "sl-10-42",
       "starship-flight-15",
+      "starship-flight-16",
     ]) {
       // At the instant the table is taken at, the dry run's default.
       const dry = await deployment.action(internal.publisher.dryRun, {

@@ -42,6 +42,10 @@ const PINNED: Readonly<Record<string, string>> = {
   "missions/starship-flight-15/status.json": "4207d737cce587c8",
   "missions/starship-flight-15/trajectories-1-1ebdb39c704bd1.json":
     "b27e947152d350a3",
+  "missions/starship-flight-16/mission.json": "4effe1a57e28dfde",
+  "missions/starship-flight-16/status.json": "d3cd46ecfcdb8476",
+  "missions/starship-flight-16/trajectories-1-0f096e4248d60c.json":
+    "12252455740fa480",
 };
 
 // Publishing builds every mission's trajectories, Flight 15's among them.

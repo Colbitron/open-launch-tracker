@@ -1,0 +1,480 @@
+{
+  "about": "The mission record for Starship Flight 16, written by hand while the ship was in flight from SpaceX's website files saved in data/snapshots/spacex/starship-flight-16/, with the target orbit derived from the payloads' measured orbit as for Flight 15. It is a plan: nothing in it is a report of what flew. No person has checked it whole, so it is published as not reviewed.",
+  "reviewed": false,
+  "mission": {
+    "title": "Starship Flight 16",
+    "spacexLink": "starship-flight-16",
+    "spacexCorrelationId": "93654B454B7BC1EEA6739E8CA279D028A9F2650C4F3E8843ABC47FC5A8893300",
+    "source": "data/snapshots/spacex/starship-flight-16/mission-list-entry.json",
+    "note": "The fields link, title and correlationId. mission-detail.json gives the same title and correlationId, and the link as missionId."
+  },
+  "rocket": {
+    "name": "Starship",
+    "source": "data/snapshots/spacex/starship-flight-16/mission-list-entry.json",
+    "note": "The field vehicle."
+  },
+  "tZero": {
+    "utc": "2026-12-21T21:13:56Z",
+    "precision": "second",
+    "source": "data/snapshots/spacex/starship-flight-16/countdown.json",
+    "sourceField": "TZeroLaunchDate.Seconds in the entry keyed by the mission's correlationId: 1797887636 seconds after 1970-01-01T00:00:00Z.",
+    "note": "Saved after liftoff with TZeroPaused false, so this is the actual T-zero."
+  },
+  "launchSiteId": "starbase-pad-2",
+  "launchSiteSource": {
+    "source": "data/snapshots/spacex/starship-flight-16/mission-list-entry.json",
+    "quote": "\"launchSite\": \"Pad 2, Starbase\""
+  },
+  "launchDirection": {
+    "direction": "southeast",
+    "azimuthInertialDeg": 106.5,
+    "azimuthGroundRelativeDeg": 107.5,
+    "source": "https://celestrak.org/NORAD/elements/supplemental/",
+    "sourceData": "The orbit plane of SpaceX's figures for this mission's payload batch, republished by CelesTrak as supplemental data under the name STARLINK-G31-3 SINGLE, epoch 2026-12-21T22:15:53Z. The figures themselves are not recorded, as 'CelesTrak' in docs/spec/data-sources.md requires.",
+    "derivation": "As for Flight 15's record: azimuths clockwise from north at the pad, assuming a direct ascent into the orbit plane. sin Az = cos i / cos φ, with i from targetOrbit and φ the pad's geodetic latitude, 25.99677° (data/sites.json), gives 73.5° or 106.5°. The orbit plane picks southeast: at T-zero the pad lay close to the plane's descending branch and far from its ascending one. 106.5° is the inertial heading at orbital speed (7.74 km/s, from the semi-major axis in targetOrbit); removing Earth's rotation (7.292115e-5 rad/s, WGS 84) at that radius gives the heading over the ground, 107.5°. Both rounded to 0.5°.",
+    "notConfirmed": "No source publishes Flight 16's launch azimuth. These values are derived, not read, and assume no dogleg in the ascent."
+  },
+  "targetOrbit": {
+    "basis": "For a past mission, the spec uses the mission's own payloads' measured orbit (docs/spec/flight-model.md, 'Launch direction and target orbit'). These are the payload batch's orbit, which the ship shared until deployment.",
+    "perigeeAltitudeM": 264000,
+    "apogeeAltitudeM": 277000,
+    "inclinationDeg": 30.5,
+    "source": "https://celestrak.org/NORAD/elements/supplemental/",
+    "sourceData": "SpaceX's figures for the payload batch, republished by CelesTrak as supplemental data under the name STARLINK-G31-3 SINGLE, epoch 2026-12-21T22:15:53Z (T+01:01:57, during the deployment). Only values derived from them are recorded, as 'CelesTrak' in docs/spec/data-sources.md requires; the figures themselves are not.",
+    "derivation": "Semi-major axis a from the mean motion by Kepler's third law, a = (GM / n²)^(1/3), with GM = 398600.4418 km³/s² (WGS 84). Perigee and apogee altitudes are a(1 − e) and a(1 + e) less the WGS 84 equatorial radius, 6378.137 km: 263.9 km and 277.0 km, rounded to the nearest kilometer. Inclination rounded to 0.1°.",
+    "notConfirmed": "Mean motion is a mean value; other standard ways of turning it into a semi-major axis move both altitudes by up to about 4 km."
+  },
+  "vehicles": [
+    {
+      "id": "booster",
+      "kind": "booster",
+      "name": "Super Heavy",
+      "serial": "Booster 23",
+      "serialSource": {
+        "source": "data/snapshots/launch-library-2/starship-flight-16/launch-serials-excerpt.json",
+        "sourceField": "results[0].rocket.launcher_stage[0].launcher.serial_number"
+      },
+      "plannedEndPoint": {
+        "kind": "fixed-site",
+        "siteId": "starbase-pad-2",
+        "event": "catch",
+        "source": "data/snapshots/spacex/starship-flight-16/mission-detail.json",
+        "quote": "The booster’s primary objective on Flight 16 will be executing a successful launch, ascent, stage separation, boostback burn, and return to the launch site for catch.",
+        "note": "The launch site is Pad 2 (launchSiteSource)."
+      }
+    },
+    {
+      "id": "ship",
+      "kind": "ship",
+      "name": "Starship",
+      "serial": "Ship 43",
+      "serialSource": {
+        "source": "data/snapshots/launch-library-2/starship-flight-16/launch-serials-excerpt.json",
+        "sourceField": "results[0].rocket.spacecraft_stage[0].spacecraft.name"
+      },
+      "plannedEndPoint": {
+        "kind": "fixed-site",
+        "siteId": "starbase-pad-2",
+        "event": "catch",
+        "source": "data/snapshots/spacex/starship-flight-16/mission-detail.json",
+        "quote": "The Starship upper stage’s primary objectives include the deployment of 24 Starlink V3 satellites and a return to launch site and catch at Starbase.",
+        "siteReasoning": "The plan says the ship returns to its launch site and is caught at Starbase without naming the pad; the launch site is Pad 2 (launchSiteSource), so the catch is drawn at Pad 2's tower, as for the booster."
+      }
+    },
+    {
+      "id": "payload-batch",
+      "kind": "payload-batch",
+      "name": "Starlink V3 satellites",
+      "payloadCount": 24,
+      "source": "data/snapshots/spacex/starship-flight-16/mission-detail.json",
+      "quote": "Starship will deliver 24 Starlink V3 satellites to orbit",
+      "note": "In the snapshot, 'Starlink V3 satellites' is a link; the quotation leaves out the link's markup.",
+      "shownAt": {
+        "event": "deployment-end",
+        "reasoning": "A payload batch is shown once, when its last payload has left the ship (GLOSSARY.md, 'Payload batch')."
+      }
+    }
+  ],
+  "events": [
+    {
+      "name": "go-for-propellant-load",
+      "missionClockSeconds": -3000,
+      "vehicleIds": ["booster", "ship"],
+      "wording": "SpaceX Flight Director conducts poll and verifies GO for propellant load",
+      "source": "data/snapshots/spacex/starship-flight-16/mission-detail.json",
+      "timeline": "preLaunchTimeline",
+      "entryId": 45860,
+      "spacexTime": "00:50:00"
+    },
+    {
+      "name": "lox-load-start",
+      "missionClockSeconds": -2165,
+      "vehicleIds": ["ship"],
+      "wording": "Ship LOX (liquid oxygen) load underway",
+      "source": "data/snapshots/spacex/starship-flight-16/mission-detail.json",
+      "timeline": "preLaunchTimeline",
+      "entryId": 45861,
+      "spacexTime": "00:36:05"
+    },
+    {
+      "name": "lox-load-start",
+      "missionClockSeconds": -2153,
+      "vehicleIds": ["booster"],
+      "wording": "Booster LOX load underway",
+      "source": "data/snapshots/spacex/starship-flight-16/mission-detail.json",
+      "timeline": "preLaunchTimeline",
+      "entryId": 45862,
+      "spacexTime": "00:35:53"
+    },
+    {
+      "name": "fuel-load-start",
+      "missionClockSeconds": -2094,
+      "vehicleIds": ["ship"],
+      "wording": "Ship fuel (liquid methane) load underway",
+      "source": "data/snapshots/spacex/starship-flight-16/mission-detail.json",
+      "timeline": "preLaunchTimeline",
+      "entryId": 45863,
+      "spacexTime": "00:34:54"
+    },
+    {
+      "name": "fuel-load-start",
+      "missionClockSeconds": -2035,
+      "vehicleIds": ["booster"],
+      "wording": "Booster fuel load underway",
+      "source": "data/snapshots/spacex/starship-flight-16/mission-detail.json",
+      "timeline": "preLaunchTimeline",
+      "entryId": 45864,
+      "spacexTime": "00:33:55"
+    },
+    {
+      "name": "engine-chill-start",
+      "missionClockSeconds": -1300,
+      "vehicleIds": ["booster", "ship"],
+      "wording": "Raptor begins engine chill on booster and ship",
+      "source": "data/snapshots/spacex/starship-flight-16/mission-detail.json",
+      "timeline": "preLaunchTimeline",
+      "entryId": 45865,
+      "spacexTime": "00:21:40"
+    },
+    {
+      "name": "propellant-load-complete",
+      "missionClockSeconds": -170,
+      "vehicleIds": ["booster"],
+      "wording": "Booster propellant load complete",
+      "source": "data/snapshots/spacex/starship-flight-16/mission-detail.json",
+      "timeline": "preLaunchTimeline",
+      "entryId": 45866,
+      "spacexTime": "00:02:50"
+    },
+    {
+      "name": "propellant-load-complete",
+      "missionClockSeconds": -130,
+      "vehicleIds": ["ship"],
+      "wording": "Ship propellant load complete",
+      "source": "data/snapshots/spacex/starship-flight-16/mission-detail.json",
+      "timeline": "preLaunchTimeline",
+      "entryId": 45867,
+      "spacexTime": "00:02:10"
+    },
+    {
+      "name": "go-for-launch",
+      "missionClockSeconds": -30,
+      "vehicleIds": ["booster", "ship"],
+      "wording": "SpaceX flight director verifies GO for launch",
+      "source": "data/snapshots/spacex/starship-flight-16/mission-detail.json",
+      "timeline": "preLaunchTimeline",
+      "entryId": 45868,
+      "spacexTime": "00:00:30"
+    },
+    {
+      "name": "flame-diverter-activation",
+      "missionClockSeconds": -17,
+      "vehicleIds": ["booster"],
+      "wording": "Flame diverter activation",
+      "source": "data/snapshots/spacex/starship-flight-16/mission-detail.json",
+      "timeline": "preLaunchTimeline",
+      "entryId": 45869,
+      "spacexTime": "00:00:17"
+    },
+    {
+      "name": "ignition-sequence-start",
+      "missionClockSeconds": -3,
+      "vehicleIds": ["booster"],
+      "wording": "Booster engine startup command",
+      "source": "data/snapshots/spacex/starship-flight-16/mission-detail.json",
+      "timeline": "preLaunchTimeline",
+      "entryId": 45870,
+      "spacexTime": "00:00:03"
+    },
+    {
+      "name": "liftoff",
+      "missionClockSeconds": 0,
+      "vehicleIds": ["booster", "ship"],
+      "wording": "Liftoff",
+      "source": "data/snapshots/spacex/starship-flight-16/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 46282,
+      "spacexTime": "00:00:00"
+    },
+    {
+      "name": "max-q",
+      "missionClockSeconds": 58,
+      "vehicleIds": ["booster", "ship"],
+      "wording": "Max Q (moment of peak aerodynamic stress on the rocket)",
+      "source": "data/snapshots/spacex/starship-flight-16/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 46283,
+      "spacexTime": "00:00:58"
+    },
+    {
+      "name": "main-engine-cutoff",
+      "missionClockSeconds": 138,
+      "vehicleIds": ["booster"],
+      "wording": "Super Heavy MECO (most engines cut off)",
+      "source": "data/snapshots/spacex/starship-flight-16/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 46284,
+      "spacexTime": "00:02:18"
+    },
+    {
+      "name": "hot-staging",
+      "missionClockSeconds": 140,
+      "vehicleIds": ["booster", "ship"],
+      "wording": "Hot-staging (Starship Raptor ignition and stage separation)",
+      "source": "data/snapshots/spacex/starship-flight-16/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 46285,
+      "spacexTime": "00:02:20"
+    },
+    {
+      "name": "boostback-burn-start",
+      "missionClockSeconds": 145,
+      "vehicleIds": ["booster"],
+      "wording": "Super Heavy boostback burn start",
+      "source": "data/snapshots/spacex/starship-flight-16/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 46286,
+      "spacexTime": "00:02:25"
+    },
+    {
+      "name": "boostback-burn-end",
+      "missionClockSeconds": 182,
+      "vehicleIds": ["booster"],
+      "wording": "Super Heavy boostback burn shutdown",
+      "source": "data/snapshots/spacex/starship-flight-16/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 46287,
+      "spacexTime": "00:03:02"
+    },
+    {
+      "name": "landing-burn-start",
+      "missionClockSeconds": 364,
+      "vehicleIds": ["booster"],
+      "wording": "Super Heavy landing burn start",
+      "source": "data/snapshots/spacex/starship-flight-16/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 46288,
+      "spacexTime": "00:06:04"
+    },
+    {
+      "name": "catch",
+      "missionClockSeconds": 389,
+      "vehicleIds": ["booster"],
+      "wording": "Super Heavy landing burn shutdown and catch",
+      "source": "data/snapshots/spacex/starship-flight-16/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 46289,
+      "spacexTime": "00:06:29"
+    },
+    {
+      "name": "second-engine-cutoff-1",
+      "missionClockSeconds": 488,
+      "vehicleIds": ["ship"],
+      "wording": "Starship engine cutoff",
+      "source": "data/snapshots/spacex/starship-flight-16/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 46290,
+      "spacexTime": "00:08:08"
+    },
+    {
+      "name": "orbital-insertion-burn-start",
+      "missionClockSeconds": 1556,
+      "vehicleIds": ["ship"],
+      "wording": "Starship orbital insertion burn start",
+      "source": "data/snapshots/spacex/starship-flight-16/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 46291,
+      "spacexTime": "00:25:56"
+    },
+    {
+      "name": "orbital-insertion-burn-end",
+      "missionClockSeconds": 1576,
+      "vehicleIds": ["ship"],
+      "wording": "Starship orbital insertion burn shutdown",
+      "source": "data/snapshots/spacex/starship-flight-16/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 46292,
+      "spacexTime": "00:26:16"
+    },
+    {
+      "name": "deployment-start",
+      "missionClockSeconds": 2087,
+      "vehicleIds": ["ship", "payload-batch"],
+      "wording": "Payload deploy start",
+      "source": "data/snapshots/spacex/starship-flight-16/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 46293,
+      "spacexTime": "00:34:47"
+    },
+    {
+      "name": "deployment-end",
+      "missionClockSeconds": 4510,
+      "vehicleIds": ["ship", "payload-batch"],
+      "wording": "Payload deploy complete",
+      "source": "data/snapshots/spacex/starship-flight-16/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 46294,
+      "spacexTime": "01:15:10"
+    },
+    {
+      "name": "return-check-1",
+      "missionClockSeconds": 5256,
+      "vehicleIds": ["ship"],
+      "wording": "Early Hawaii Return Check",
+      "source": "data/snapshots/spacex/starship-flight-16/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 46295,
+      "spacexTime": "01:27:36"
+    },
+    {
+      "name": "return-check-2",
+      "missionClockSeconds": 25373,
+      "vehicleIds": ["ship"],
+      "wording": "Mid Chile Return Check",
+      "source": "data/snapshots/spacex/starship-flight-16/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 46296,
+      "spacexTime": "07:02:53"
+    },
+    {
+      "name": "return-check-3",
+      "missionClockSeconds": 74312,
+      "vehicleIds": ["ship"],
+      "wording": "Final Hawaii Return Check",
+      "source": "data/snapshots/spacex/starship-flight-16/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 46297,
+      "spacexTime": "20:38:32"
+    },
+    {
+      "name": "deorbit-burn-start",
+      "missionClockSeconds": 77727,
+      "vehicleIds": ["ship"],
+      "wording": "Deorbit burn start",
+      "source": "data/snapshots/spacex/starship-flight-16/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 46298,
+      "spacexTime": "21:35:27"
+    },
+    {
+      "name": "deorbit-burn-end",
+      "missionClockSeconds": 77737,
+      "vehicleIds": ["ship"],
+      "wording": "Deorbit burn shutdown",
+      "source": "data/snapshots/spacex/starship-flight-16/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 46299,
+      "spacexTime": "21:35:37"
+    },
+    {
+      "name": "entry",
+      "missionClockSeconds": 79801,
+      "vehicleIds": ["ship"],
+      "wording": "Starship entry",
+      "source": "data/snapshots/spacex/starship-flight-16/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 46300,
+      "spacexTime": "22:10:01"
+    },
+    {
+      "name": "transonic",
+      "missionClockSeconds": 80947,
+      "vehicleIds": ["ship"],
+      "wording": "Starship is transonic",
+      "source": "data/snapshots/spacex/starship-flight-16/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 46301,
+      "spacexTime": "22:29:07"
+    },
+    {
+      "name": "subsonic",
+      "missionClockSeconds": 80987,
+      "vehicleIds": ["ship"],
+      "wording": "Starship is subsonic",
+      "source": "data/snapshots/spacex/starship-flight-16/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 46302,
+      "spacexTime": "22:29:47"
+    },
+    {
+      "name": "landing-burn-start",
+      "missionClockSeconds": 81111,
+      "vehicleIds": ["ship"],
+      "wording": "Landing burn start",
+      "source": "data/snapshots/spacex/starship-flight-16/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 46303,
+      "spacexTime": "22:31:51"
+    },
+    {
+      "name": "landing-flip",
+      "missionClockSeconds": 81112,
+      "vehicleIds": ["ship"],
+      "wording": "Landing flip",
+      "source": "data/snapshots/spacex/starship-flight-16/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 46304,
+      "spacexTime": "22:31:52"
+    },
+    {
+      "name": "landing-burn-engines-3-to-2",
+      "missionClockSeconds": 81121,
+      "vehicleIds": ["ship"],
+      "wording": "Landing burn 3 to 2 engines",
+      "source": "data/snapshots/spacex/starship-flight-16/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 46305,
+      "spacexTime": "22:32:01"
+    },
+    {
+      "name": "landing-burn-engines-2-to-1",
+      "missionClockSeconds": 81128,
+      "vehicleIds": ["ship"],
+      "wording": "Landing burn 2 to 1 engine",
+      "source": "data/snapshots/spacex/starship-flight-16/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 46306,
+      "spacexTime": "22:32:08"
+    },
+    {
+      "name": "catch",
+      "missionClockSeconds": 81129,
+      "vehicleIds": ["ship"],
+      "wording": "Starship landing burn shutdown and catch",
+      "source": "data/snapshots/spacex/starship-flight-16/mission-detail.json",
+      "timeline": "postLaunchTimeline",
+      "entryId": 46307,
+      "spacexTime": "22:32:09"
+    }
+  ],
+  "ignoredTimelineEntries": [
+    {
+      "timeline": "preLaunchTimeline",
+      "entryId": 45871,
+      "spacexTime": "00:00:00",
+      "wording": "Excitement guaranteed",
+      "source": "data/snapshots/spacex/starship-flight-16/mission-detail.json",
+      "reason": "Marked ignored in data/event-names.json."
+    }
+  ]
+}

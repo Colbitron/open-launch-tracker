@@ -210,6 +210,7 @@ describe("the scheduled publisher's hand-over", () => {
         "roman",
         "sl-10-42",
         "starship-flight-15",
+        "starship-flight-16",
       ].map((missionId) => ({
         ...liveMission(Date.now(), 0),
         missionId,

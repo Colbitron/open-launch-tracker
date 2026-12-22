@@ -210,6 +210,7 @@ describe("the scheduled publisher", () => {
         LINK,
         "sl-10-42",
         "starship-flight-15",
+        "starship-flight-16",
       ].toSorted(),
     );
     expect(statusInBucket()).toMatchObject({

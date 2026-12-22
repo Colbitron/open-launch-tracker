@@ -401,6 +401,7 @@ describe("history records", () => {
       "roman",
       "sl-10-42",
       "starship-flight-15",
+      "starship-flight-16",
     ]);
     const scheduled = await deployment.query(
       internal.publisherSchedule.status,

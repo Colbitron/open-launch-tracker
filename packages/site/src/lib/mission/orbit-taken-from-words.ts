@@ -8,7 +8,9 @@
 // And the words for a flown mission whose second stage's target orbit was
 // corrected from its own payloads' measured orbit, as the mission file's
 // `orbitFromMeasurement` says, in the same place: "Orbit from its
-// satellites' measured orbit (CelesTrak).", with no date. Its positions stay Predicted, and nothing is marked
+// satellites' measured orbit (CelesTrak).", or, where the orbit is from
+// SpaceX's own figures after deployment, "Orbit from its satellites' orbit
+// after deployment (SpaceX's figures via CelesTrak).", with no date. Its positions stay Predicted, and nothing is marked
 // approximate for it.
 import { isolated, withoutDirectionControls } from "#lib/i18n.js";
 import type { Translator } from "#lib/i18n.js";
@@ -33,5 +35,7 @@ export function orbitFromMeasurementNote(
   { orbitFromMeasurement }: Pick<MissionToShow, "orbitFromMeasurement">,
 ): string | undefined {
   if (orbitFromMeasurement === undefined) return undefined;
-  return t("textView.orbitFromMeasurement");
+  return orbitFromMeasurement.figuresBy === "spacex"
+    ? t("textView.orbitFromOperatorFigures")
+    : t("textView.orbitFromMeasurement");
 }

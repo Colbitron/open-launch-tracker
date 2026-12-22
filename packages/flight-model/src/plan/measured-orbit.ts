@@ -312,6 +312,17 @@ export function measuredOrbitFromElementSets(
 export const PASS_NODE_TOLERANCE_RAD = 10 * DEGREE;
 
 /**
+ * How far, at most, a flight's own payloads' node may lie from its pad's
+ * pass at its T-zero for their orbit to be laid into its own course: 3°.
+ * The figures are hours or days old, so the node carried back is good to
+ * a fraction of a degree (Flight 16's SpaceX figures put it about 1° from
+ * the pad's southern pass), while Earth turns 15° an hour under the
+ * plane: another launch's sets, from another pad or more than about 12
+ * minutes apart, lie further off. The project's choice.
+ */
+export const OWN_ORBIT_NODE_TOLERANCE_RAD = 3 * DEGREE;
+
+/**
  * The longest time from a launch's T-zero to its measured orbit's epoch
  * that the pass is decided over, 30 days, the window in which the CelesTrak
  * job asks for a launch's sets (from 72 hours to 30 days after T-zero). A

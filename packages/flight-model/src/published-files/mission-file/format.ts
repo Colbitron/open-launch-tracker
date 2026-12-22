@@ -9,6 +9,7 @@ import type {
   FlownState,
   LaunchDirectionHalf,
   LaunchDirectionQuadrant,
+  OrbitFiguresBy,
   OrbitMeasurer,
   VehicleKind,
 } from "./mission-description";
@@ -62,6 +63,8 @@ export interface MissionFileJson {
   readonly orbitFromMeasurement?: {
     readonly by: OrbitMeasurer;
     readonly epoch: string;
+    /** Present only for SpaceX's figures; a reader that does not know it ignores it. */
+    readonly figuresBy?: OrbitFiguresBy;
   };
   /** Present only where not empty. A reader leaves out a name it does not know. */
   readonly viewCenters?: readonly string[];

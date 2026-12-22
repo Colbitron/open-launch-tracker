@@ -114,6 +114,9 @@ export function serializeMissionFile(mission: MissionDescription): string {
               orbitFromMeasurement.epochMs,
               "orbitFromMeasurement.epochMs",
             ),
+            ...(orbitFromMeasurement.figuresBy === undefined
+              ? {}
+              : { figuresBy: orbitFromMeasurement.figuresBy }),
           },
         }),
     ...(viewCenters === undefined || viewCenters.length === 0

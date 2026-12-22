@@ -62,6 +62,21 @@ test("a flown mission whose file says its orbit was corrected from its satellite
     "Orbit from its satellites' measured orbit (CelesTrak).",
   );
   expect(orbitTakenFromNote(t, corrected)).toBeUndefined();
+  expect(
+    orbitFromMeasurementNote(
+      t,
+      shown({
+        ...files.mission,
+        orbitFromMeasurement: {
+          by: "celestrak",
+          figuresBy: "spacex",
+          epochMs: Date.parse("2026-12-21T22:15:54Z"),
+        },
+      }),
+    ),
+  ).toBe(
+    "Orbit from its satellites' orbit after deployment (SpaceX's figures via CelesTrak).",
+  );
   expect(shown(files.mission)).not.toHaveProperty("orbitFromMeasurement");
   expect(orbitFromMeasurementNote(t, shown(files.mission))).toBeUndefined();
 });

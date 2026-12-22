@@ -303,12 +303,31 @@ let rawAnswerId: string;
 
 /** Counts each function call and request, so that `settle` can tell when the functions running have stopped. */
 let activity = 0;
+/** Hashes and signatures under way: real work, on other threads. */
+let hashing = 0;
+for (const name of ["digest", "sign"] as const) {
+  const real = crypto.subtle[name].bind(crypto.subtle) as (
+    ...args: unknown[]
+  ) => Promise<ArrayBuffer>;
+  vi.spyOn(crypto.subtle, name).mockImplementation(
+    async (...args: unknown[]) => {
+      hashing += 1;
+      try {
+        return await real(...args);
+      } finally {
+        hashing -= 1;
+        activity += 1;
+      }
+    },
+  );
+}
 
 /**
  * Lets the functions running finish what they can before the simulated
  * clock moves on: hashing and signing are real work, outside the faked
  * timers, so each step waits on the event loop until no call or request
- * has been made for 50 turns and 5 ms, or 5 s have passed.
+ * has been made for 50 turns and 5 ms and no hash is under way, or 5 s have
+ * passed.
  */
 async function settle() {
   const giveUpAt = performance.now() + 5_000;
@@ -317,7 +336,7 @@ async function settle() {
   let quietSince = performance.now();
   while (performance.now() < giveUpAt) {
     await new Promise<void>((resolve) => setImmediate(resolve));
-    if (activity !== seen) {
+    if (activity !== seen || hashing > 0) {
       seen = activity;
       quietTurns = 0;
       quietSince = performance.now();

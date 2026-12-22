@@ -56,6 +56,79 @@ export interface StoredMeasuredOrbit {
 }
 
 /**
+ * A Starship flight's orbit from SpaceX's post-deployment figures, as the
+ * in-flight upgrade keeps it (`celestrakStarshipOrbits`), with what rule 1
+ * compares a Starship by. Kept apart from the job's documents, so that
+ * the job's table is as it was.
+ */
+export interface StoredStarshipOrbit {
+  /**
+   * The flight's launch designator, `yyyy-nnn`, as Launch Library 2 gives
+   * it, never the one the figures carry, which may be provisional.
+   */
+  designator: string;
+  /** The flight's Launch Library 2 launch, which the document is kept by. */
+  launchId: string;
+  tZeroMs: number;
+  spacexLink: string;
+  name: string;
+  padSiteId: string;
+  /** The supplemental file the sets came from, such as `starlink-g31-3`. */
+  supplementalFile: string;
+  measured: NonNullable<StoredMeasuredOrbit["measured"]>;
+  starship: StoredStarshipFacts;
+}
+
+/**
+ * A measured orbit as the generation job and the publisher take it: the
+ * job's document (`first`), or a Starship's from SpaceX's figures
+ * (`supplemental`, with its file); a Starship's carries its facts, and
+ * takes the official first sets' orbit once the job has measured one.
+ */
+export type MeasuredOrbitForRule1 = Omit<StoredMeasuredOrbit, "query"> & {
+  query: "first" | "supplemental";
+  supplementalFile?: string;
+  starship?: StoredStarshipFacts;
+};
+
+/**
+ * A Starship flight's orbit for rule 1 and the publisher: SpaceX's figures,
+ * or, where the job has the launch's official first sets' orbit, that
+ * orbit, with the flight's facts either way.
+ */
+export function starshipMeasuredOrbit(
+  kept: StoredStarshipOrbit,
+  official: StoredMeasuredOrbit | null,
+): MeasuredOrbitForRule1 {
+  const base = {
+    designator: kept.designator,
+    launchId: kept.launchId,
+    tZeroMs: kept.tZeroMs,
+    spacexLink: kept.spacexLink,
+    name: kept.name,
+    padSiteId: kept.padSiteId,
+    notUsable: null,
+    starship: kept.starship,
+  };
+  return official?.measured == null
+    ? {
+        ...base,
+        query: "supplemental",
+        supplementalFile: kept.supplementalFile,
+        measured: kept.measured,
+      }
+    : { ...base, query: "first", measured: official.measured };
+}
+
+/** A Starship flight's facts for rule 1 (the flight model's `StarshipFlightFacts`), as stored. */
+export interface StoredStarshipFacts {
+  starlinkGroup: number;
+  returnSite: string | null;
+  eventsAfterLiftoff: string[];
+  deorbitBurnStartSeconds?: number;
+}
+
+/**
  * The one SpaceX link a launch's SpaceX mission pages name
  * (`missionLinkOf`, as `matchLaunchesToMissions` reads them), or why there
  * is none.
@@ -279,7 +352,7 @@ function documentOf({
 
 /** The document as rule 1 takes it (`LaunchWithMeasuredOrbit`), or `undefined` where it cannot. */
 export function launchWithMeasuredOrbitOf(
-  document: StoredMeasuredOrbit,
+  document: MeasuredOrbitForRule1,
 ): LaunchWithMeasuredOrbit | undefined {
   const { spacexLink, name, padSiteId, measured, tZeroMs } = document;
   if (
@@ -296,6 +369,14 @@ export function launchWithMeasuredOrbitOf(
     padSiteId,
     tZeroMs,
     query: document.query,
+    ...(document.starship === undefined
+      ? {}
+      : {
+          starship: {
+            ...document.starship,
+            eventsAfterLiftoff: [...document.starship.eventsAfterLiftoff],
+          },
+        }),
     measured: {
       launchDesignator: measured.launchDesignator,
       orbit: {

@@ -24,10 +24,21 @@
  * flown mission's second stage's target orbit from it.
  */
 import {
+  OWN_ORBIT_NODE_TOLERANCE_RAD,
   passAtLaunch,
+  starlinkGroupOfLaunchName,
+  starshipFlightFacts,
   type SiteCatalog,
   type SpaceXSiteNames,
 } from "@open-launch-tracker/flight-model";
+import {
+  batchLabelOfLaunchName,
+  POST_DEPLOYMENT_ASK_FOR_MS,
+  POST_DEPLOYMENT_ASK_INTERVAL_MS,
+  postDeploymentAsk,
+  supplementalFilePath,
+  SUPPLEMENTAL_INDEX_PATH,
+} from "../src/celestrak/post-deployment";
 import { v } from "convex/values";
 import { readCelesTrakFetchSettings } from "../src/celestrak/fetch-settings";
 import {
@@ -35,7 +46,10 @@ import {
   measuredOrbitDocument,
   measuredOrbitDocumentOfRecord,
   spacexLinkOfLaunch,
+  starshipMeasuredOrbit,
+  type MeasuredOrbitForRule1,
   type StoredMeasuredOrbit,
+  type StoredStarshipOrbit,
 } from "../src/celestrak/measured-orbit";
 import {
   afterAnswer,
@@ -59,9 +73,12 @@ import {
 import {
   gpQueryValidator,
   officialElementSetValidator,
+  starshipOrbitValidator,
 } from "../src/celestrak/stored-values";
 import {
+  handWrittenRecord,
   recordLaunchOf,
+  starshipRecordFacts,
   sitesOfDataFolder,
   type OwnMeasuredOrbit,
 } from "../src/publisher/data-folder";
@@ -465,6 +482,165 @@ export const ownMeasuredOrbit = internalQuery({
       padSiteId: row.padSiteId,
       measured: row.measured,
     };
+  },
+});
+
+/** At most this many stored launches are read to find a Starship flown in the last 48 hours: a day has a few. */
+const MAX_RECENT_LAUNCHES_READ = 20;
+
+/** How far a record's T-zero may be from its Launch Library 2 launch's: 10 minutes. */
+const T_ZERO_AGREES_WITHIN_MS = 600_000;
+
+/**
+ * What the publisher reads to lay a flying generated Starship's own
+ * post-deployment orbit in: the one document with a Starship's facts the
+ * in-flight upgrade kept for the mission, from its pad within a day of its
+ * T-zero, by index, over SpaceX's figures (`supplemental`) or, once
+ * official first sets have replaced them, over those (`first`); `null` for
+ * none or several. About 0.7 KB a document read.
+ */
+export const ownPostDeploymentOrbit = internalQuery({
+  args: { missionId: v.string(), padSiteId: v.string(), tZeroMs: v.number() },
+  handler: async (ctx, { missionId, padSiteId, tZeroMs }) => {
+    const DAY_MS = 86_400_000;
+    const rows = (
+      await ctx.db
+        .query("celestrakStarshipOrbits")
+        .withIndex("by_pad_site_and_t_zero", (q) =>
+          q
+            .eq("padSiteId", padSiteId)
+            .gte("tZeroMs", tZeroMs - DAY_MS)
+            .lte("tZeroMs", tZeroMs + DAY_MS),
+        )
+        .take(10)
+    ).filter((row) => row.spacexLink === missionId);
+    const [row, ...others] = rows;
+    if (row === undefined || others.length > 0) return null;
+    const flight = starshipOrbitOf(row);
+    const merged = starshipMeasuredOrbit(flight, await officialOf(ctx, flight));
+    return {
+      designator: merged.designator,
+      query: merged.query,
+      spacexLink: merged.spacexLink,
+      padSiteId: merged.padSiteId,
+      measured: merged.measured,
+      ...(merged.supplementalFile === undefined
+        ? {}
+        : { supplementalFile: merged.supplementalFile }),
+      starship: { returnSite: row.starship.returnSite },
+    };
+  },
+});
+
+/** A stored Starship orbit's fields, without Convex's own. */
+function starshipOrbitOf(
+  row: Doc<"celestrakStarshipOrbits">,
+): StoredStarshipOrbit {
+  return {
+    designator: row.designator,
+    launchId: row.launchId,
+    tZeroMs: row.tZeroMs,
+    spacexLink: row.spacexLink,
+    name: row.name,
+    padSiteId: row.padSiteId,
+    supplementalFile: row.supplementalFile,
+    measured: row.measured,
+    starship: row.starship,
+  };
+}
+
+/**
+ * The job's measured orbit from a flight's official first sets, if it has
+ * one: found by the flight's pad and T-zero (within 10 minutes) and taken
+ * only where its Launch Library 2 launch is the flight's, rule 1 can use
+ * it, and its plane passes over the pad at T-zero as the figures' must, so
+ * that a good orbit is not given up for one the publisher would refuse.
+ * Never by a designator: the figures' own may be provisional, and another
+ * launch's.
+ */
+async function officialOf(
+  ctx: QueryCtx,
+  flight: StoredStarshipOrbit,
+): Promise<StoredMeasuredOrbit | null> {
+  const rows = await ctx.db
+    .query("celestrakMeasuredOrbits")
+    .withIndex("by_pad_site_and_t_zero", (q) =>
+      q
+        .eq("padSiteId", flight.padSiteId)
+        .gte("tZeroMs", flight.tZeroMs - T_ZERO_AGREES_WITHIN_MS)
+        .lte("tZeroMs", flight.tZeroMs + T_ZERO_AGREES_WITHIN_MS),
+    )
+    .take(10);
+  const row = rows.find(
+    ({ launchId, measured, notUsable }) =>
+      launchId === flight.launchId && measured !== null && notUsable === null,
+  );
+  if (row?.measured == null) return null;
+  const official: StoredMeasuredOrbit = {
+    designator: row.designator,
+    launchId: row.launchId,
+    query: row.query,
+    tZeroMs: row.tZeroMs,
+    spacexLink: row.spacexLink,
+    name: row.name,
+    padSiteId: row.padSiteId,
+    measured: row.measured,
+    notUsable: row.notUsable,
+  };
+  const measured = launchWithMeasuredOrbitOf(official)?.measured;
+  const pad = sitesOfDataFolder().sites.get(flight.padSiteId);
+  if (measured === undefined || pad === undefined) return null;
+  const pass = passAtLaunch(measured, { pad, tZeroMs: flight.tZeroMs });
+  return pass.kind !== "unknown" && pass.offRad <= OWN_ORBIT_NODE_TOLERANCE_RAD
+    ? official
+    : null;
+}
+
+/**
+ * Launch Library 2's statuses of a launch that did not reach its planned
+ * orbit, by id: a failure (4) and a partial failure (7), whose name no
+ * saved answer shows. Its orbit is no prediction of the next flight's. A
+ * lost booster or ship is no such status: the orbit was still reached.
+ */
+const FAILED_LAUNCH_STATUS_IDS: ReadonlySet<number> = new Set([4, 7]);
+
+/**
+ * Rule 1's Starship flights for the generation job: each Starship orbit
+ * kept from SpaceX's figures from the pads given since a moment, by index,
+ * with the official first sets' orbit in place of the figures where the
+ * job has measured one (`starshipMeasuredOrbit`); none of a flight whose
+ * launch Launch Library 2 reports failed, or no longer has.
+ */
+export const starshipOrbitsFrom = internalQuery({
+  args: { padSiteIds: v.array(v.string()), fromMs: v.number() },
+  handler: async (ctx, { padSiteIds, fromMs }) => {
+    const documents: MeasuredOrbitForRule1[] = [];
+    for (const padSiteId of [...new Set(padSiteIds)].slice(0, 20)) {
+      const rows = await ctx.db
+        .query("celestrakStarshipOrbits")
+        .withIndex("by_pad_site_and_t_zero", (q) =>
+          q.eq("padSiteId", padSiteId).gte("tZeroMs", fromMs),
+        )
+        .order("desc")
+        .take(20);
+      for (const row of rows) {
+        const launch = await ctx.db
+          .query("launchLibrary2Launches")
+          .withIndex("by_launch_id", (q) => q.eq("launchId", row.launchId))
+          .first();
+        if (
+          launch === null ||
+          FAILED_LAUNCH_STATUS_IDS.has(launch.launch.status.id)
+        ) {
+          continue;
+        }
+        const flight = starshipOrbitOf(row);
+        documents.push(
+          starshipMeasuredOrbit(flight, await officialOf(ctx, flight)),
+        );
+      }
+    }
+    return documents;
   },
 });
 
@@ -929,5 +1105,304 @@ export const measuredOrbitsFrom = internalQuery({
       }
     }
     return documents;
+  },
+});
+
+/** The record a mission's in-flight ask reads: its hand-written one, or the generation job's kept text. */
+async function starshipRecordOf(
+  ctx: QueryCtx,
+  missionId: string,
+): Promise<{ record: unknown; handWritten: boolean } | null> {
+  const handWritten = handWrittenRecord(missionId);
+  if (handWritten !== undefined) {
+    return { record: handWritten, handWritten: true };
+  }
+  const text = (
+    await ctx.db
+      .query("generatedMissions")
+      .withIndex("by_link", (q) => q.eq("link", missionId))
+      .first()
+  )?.record?.text;
+  if (text === undefined) return null;
+  try {
+    return { record: JSON.parse(text) as unknown, handWritten: false };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The gate of `celestrak:fetchPostDeployment`: of the Starship launches
+ * Launch Library 2's store gives a T-zero in the last 48 hours, Active or
+ * Ended, each named for a Starlink batch, with a launch designator and the
+ * one SpaceX mission it is, the first whose ask is due
+ * (`postDeploymentAsk`), with every rule of the job's own gate: the source
+ * not stopped and the deployment's recent requests (`requestGate`). The
+ * launch is the flight's identity: its Launch Library 2 id and designator
+ * are kept with the figures, never the number the figures themselves
+ * carry, which may be a provisional one. The mission's record, hand-written
+ * or the generation job's, is read with the library's reader, and only
+ * after the launch says Starship and the ask's own state says it may be
+ * due. The request is recorded here, before it is made. Called only when
+ * fetching is on.
+ */
+export const beforePostDeploymentAsk = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const nowMs = Date.now();
+    const permission = mayFetch(
+      { enabled: true, baseUrl: "", userAgent: "" },
+      await currentStop(ctx, SOURCE),
+    );
+    if (!permission.may) {
+      return { go: false as const, reason: permission.reason };
+    }
+    const launches = await ctx.db
+      .query("launchLibrary2Launches")
+      .withIndex("by_scheduled_t_zero", (q) =>
+        q
+          .gte(
+            "launch.scheduledTZeroMs",
+            nowMs - POST_DEPLOYMENT_ASK_FOR_MS - T_ZERO_AGREES_WITHIN_MS,
+          )
+          .lte("launch.scheduledTZeroMs", nowMs),
+      )
+      .order("desc")
+      .take(MAX_RECENT_LAUNCHES_READ);
+    const reasons: string[] = [];
+    for (const { launchId, launch } of launches) {
+      if (!/\bStarship\b/u.test(launch.rocketName ?? "")) continue;
+      const name = launch.mission?.name ?? launch.name;
+      const batchLabel = batchLabelOfLaunchName(name);
+      const starlinkGroup = starlinkGroupOfLaunchName(name);
+      if (batchLabel === undefined || starlinkGroup === undefined) {
+        reasons.push(
+          `${launch.name}: Launch Library 2's mission name gives no Starlink batch`,
+        );
+        continue;
+      }
+      if (!isLaunchDesignator(launch.launchDesignator)) {
+        reasons.push(
+          `${launch.name}: Launch Library 2 gives no launch designator yet`,
+        );
+        continue;
+      }
+      const linked = spacexLinkOfLaunch(launch);
+      if (!("link" in linked)) {
+        reasons.push(`${launch.name}: ${linked.problem}`);
+        continue;
+      }
+      const missionId = linked.link;
+      const ask = await ctx.db
+        .query("celestrakPostDeploymentAsks")
+        .withIndex("by_mission", (q) => q.eq("missionId", missionId))
+        .first();
+      // What the ask alone settles, before the record is read.
+      if (ask?.found === true) {
+        reasons.push(`${missionId}: figures already found`);
+        continue;
+      }
+      if (
+        ask !== null &&
+        ask.pendingFile === null &&
+        nowMs < ask.lastAskedAt + POST_DEPLOYMENT_ASK_INTERVAL_MS
+      ) {
+        reasons.push(`${missionId}: asked less than 2 hours 10 minutes ago`);
+        continue;
+      }
+      const kept = await starshipRecordOf(ctx, missionId);
+      if (kept === null) {
+        reasons.push(`${missionId}: no record of it is kept`);
+        continue;
+      }
+      const facts = starshipRecordFacts(kept.record);
+      if ("refused" in facts) {
+        reasons.push(`${missionId}: its record is refused: ${facts.refused}`);
+        continue;
+      }
+      if (facts.rocket !== "Starship") continue;
+      if (
+        Math.abs(facts.tZeroMs - launch.scheduledTZeroMs) >
+        T_ZERO_AGREES_WITHIN_MS
+      ) {
+        reasons.push(
+          `${missionId}: its record's T-zero is more than 10 minutes from Launch Library 2's`,
+        );
+        continue;
+      }
+      const atEvent = (event: string) => {
+        const found = facts.events.find(({ name: named }) => named === event);
+        return found === undefined
+          ? undefined
+          : facts.tZeroMs + found.missionClockSeconds * 1000;
+      };
+      const deploymentStartMs = atEvent("deployment-start");
+      const deploymentEndMs = atEvent("deployment-end");
+      if (deploymentStartMs === undefined || deploymentEndMs === undefined) {
+        reasons.push(
+          `${missionId}: its record has no deployment-start and deployment-end`,
+        );
+        continue;
+      }
+      const next = postDeploymentAsk(
+        {
+          tZeroMs: facts.tZeroMs,
+          deploymentEndMs,
+          lastAskedAt: ask?.lastAskedAt ?? null,
+          found: ask?.found ?? false,
+          pendingFile: ask?.pendingFile ?? null,
+        },
+        nowMs,
+      );
+      if (next.ask === "nothing") {
+        reasons.push(`${missionId}: ${next.reason}`);
+        continue;
+      }
+      const gate = requestGate(await recentRequests(ctx, nowMs), nowMs);
+      if (!gate.go) return { go: false as const, reason: gate.reason };
+      const requestLabel = `supplemental:${batchLabel}`;
+      await ctx.db.insert("celestrakRequests", {
+        requestedAt: nowMs,
+        designator: requestLabel,
+        error: false,
+        status: null,
+      });
+      if (ask === null) {
+        await ctx.db.insert("celestrakPostDeploymentAsks", {
+          missionId,
+          asks: 1,
+          lastAskedAt: nowMs,
+          pendingFile: null,
+          found: false,
+          lastOutcome: "asking",
+        });
+      } else {
+        await ctx.db.patch(ask._id, {
+          asks: ask.asks + 1,
+          lastAskedAt: nowMs,
+          lastOutcome: "asking",
+        });
+      }
+      const returnSite =
+        (
+          await ctx.db
+            .query("spacexMissionList")
+            .withIndex("by_link_and_occurrence", (q) => q.eq("link", missionId))
+            .first()
+        )?.entry.returnSite ?? null;
+      const flight = starshipFlightFacts(facts, starlinkGroup, returnSite);
+      return {
+        go: true as const,
+        triedAt: nowMs,
+        requestLabel,
+        missionId,
+        title: facts.title,
+        launchId,
+        launchDesignator: launch.launchDesignator,
+        padSiteId: facts.padSiteId,
+        tZeroMs: facts.tZeroMs,
+        deploymentStartMs,
+        deploymentEndMs,
+        batchLabel,
+        ask: next.ask,
+        path:
+          next.ask === "index"
+            ? SUPPLEMENTAL_INDEX_PATH
+            : supplementalFilePath(next.file),
+        file: next.ask === "file" ? next.file : null,
+        starship: {
+          starlinkGroup: flight.starlinkGroup,
+          returnSite: flight.returnSite,
+          eventsAfterLiftoff: [...flight.eventsAfterLiftoff],
+          ...(flight.deorbitBurnStartSeconds === undefined
+            ? {}
+            : { deorbitBurnStartSeconds: flight.deorbitBurnStartSeconds }),
+        },
+      };
+    }
+    return {
+      go: false as const,
+      reason:
+        reasons.length === 0
+          ? "No Starship launched in the last 48 hours."
+          : reasons.join("; "),
+    };
+  },
+});
+
+/**
+ * Records what an in-flight ask gave: the request's status for the count
+ * of errors; any answer but a 200 stops the source, as for the job's own
+ * asks (`afterAnswer`); a 200 of the index keeps the file it names, to be
+ * read at the next run; a 200 of the file whose sets are this mission's
+ * (`postDeploymentOrbit`, checked by the action) keeps them as the
+ * mission's measured orbit document, `supplemental`, with the Starship's
+ * facts, for the publisher and for rule 1 of the next flight.
+ */
+export const recordPostDeploymentAnswer = internalMutation({
+  args: {
+    requestLabel: v.string(),
+    missionId: v.string(),
+    triedAt: v.number(),
+    answeredAt: v.number(),
+    status: v.union(v.number(), v.null()),
+    outcome: tryOutcomeValidator,
+    /** For a 200: the file the index named, or none. */
+    pendingFile: v.union(v.string(), v.null()),
+    /** For a 200 of the file: the document to keep, or none. */
+    document: v.union(starshipOrbitValidator, v.null()),
+    note: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const { requestLabel, triedAt, answeredAt, status, outcome } = args;
+    const ok = status === 200 && outcome.kind === "read";
+    const effects = ok ? null : afterAnswer(outcome, status, requestLabel, 0);
+    const request = await ctx.db
+      .query("celestrakRequests")
+      .withIndex("by_requested_at", (q) => q.eq("requestedAt", triedAt))
+      .first();
+    if (request) {
+      await ctx.db.patch(request._id, {
+        error: status !== null && status !== 200,
+        status,
+      });
+    }
+    const stopped =
+      effects?.stop === null || effects === null
+        ? false
+        : await stopSource(ctx, effects.stop, triedAt, answeredAt);
+    const ask = await ctx.db
+      .query("celestrakPostDeploymentAsks")
+      .withIndex("by_mission", (q) => q.eq("missionId", args.missionId))
+      .first();
+    if (args.document !== null) {
+      const { document } = args;
+      const existing = await ctx.db
+        .query("celestrakStarshipOrbits")
+        .withIndex("by_launch_id", (q) => q.eq("launchId", document.launchId))
+        .first();
+      if (existing === null) {
+        await ctx.db.insert("celestrakStarshipOrbits", {
+          ...document,
+          madeAt: answeredAt,
+        });
+      } else {
+        await ctx.db.patch(existing._id, { ...document, madeAt: answeredAt });
+      }
+    }
+    if (ask !== null) {
+      await ctx.db.patch(ask._id, {
+        // None after a failure too: the index is asked again at the usual
+        // interval, never the file at every run.
+        pendingFile: args.pendingFile,
+        found: ask.found || args.document !== null,
+        lastOutcome: args.note,
+      });
+    }
+    await noteSource(ctx, {
+      source: "celestrak",
+      ...(celesTrakAnswered(outcome.kind) ? { answeredMs: answeredAt } : {}),
+    });
+    return { stopped };
   },
 });

@@ -17,6 +17,7 @@ import { readUtcMs } from "../plan/read-mission-plan";
 import {
   EVENT_TIMES,
   EXTRA_VIEW_CENTERS,
+  ORBIT_FIGURES_BY,
   ORBIT_MEASURERS,
 } from "../published-files/mission-file/mission-description";
 import type {
@@ -623,10 +624,24 @@ function readOrbitFromMeasurement(targetOrbit: unknown): {
       "is given beside similarLaunch: an orbit corrected from the mission's own payloads is not taken from a similar launch",
     );
   }
-  const measured = readObject(measuredOrbit, path, ["by", "epochUtc"]);
+  const measured = readObject(
+    measuredOrbit,
+    path,
+    ["by", "epochUtc"],
+    ["figuresBy"],
+  );
   return {
     orbitFromMeasurement: {
       by: readOneOf(measured.by, `${path}.by`, ORBIT_MEASURERS),
+      ...(measured.figuresBy === undefined
+        ? {}
+        : {
+            figuresBy: readOneOf(
+              measured.figuresBy,
+              `${path}.figuresBy`,
+              ORBIT_FIGURES_BY,
+            ),
+          }),
       epochMs: readUtcMs(measured.epochUtc, `${path}.epochUtc`),
     },
   };

@@ -308,6 +308,7 @@ export type {
   LaunchDirectionQuadrant,
   MissionVehicle,
   OrbitFromMeasurement,
+  OrbitFiguresBy,
   OrbitMeasurer,
   OrbitTakenFrom,
   ReportedNotSuccessful,
@@ -316,6 +317,7 @@ export type {
 export {
   EVENT_TIMES,
   EXTRA_VIEW_CENTERS,
+  ORBIT_FIGURES_BY,
   ORBIT_MEASURERS,
   FLOWN_STATES,
   LAUNCH_DIRECTION_HALVES,
@@ -571,9 +573,15 @@ export type {
   LayOrbitReferences,
   MissionToLayOrbit,
   MissionWithOrbit,
+  PostDeploymentOrbitFacts,
   SimilarLaunchNamed,
 } from "./generating/lay-orbit";
-export { layLaunchDirectionAndOrbit } from "./generating/lay-orbit";
+export {
+  CELESTRAK_SUPPLEMENTAL_ADDRESS,
+  layLaunchDirectionAndOrbit,
+  layOwnPostDeploymentOrbit,
+  SPACEX_VIA_CELESTRAK_CREDIT,
+} from "./generating/lay-orbit";
 export type {
   MissionToCorrectOrbit,
   MissionWithCorrectedOrbit,
@@ -598,6 +606,7 @@ export {
   measuredOrbitFromElementSets,
   nodeRegressionRateRadPerS,
   PASS_MAX_EPOCH_AGE_MS,
+  OWN_ORBIT_NODE_TOLERANCE_RAD,
   PASS_NODE_TOLERANCE_RAD,
   passAtLaunch,
   twoBodyApsisAltitudesM,
@@ -605,10 +614,17 @@ export {
 export type {
   LaunchWithMeasuredOrbit,
   MissionForSimilarLaunch,
+  StarshipFlightFacts,
+  StarshipSimilarLaunch,
 } from "./plan/similar-launch";
 export {
   SIMILAR_LAUNCH_MAX_AGE_MS,
   similarLaunchFor,
+  similarStarshipLaunchFor,
+  STARSHIP_DEORBIT_BURN_TOLERANCE_S,
+  starlinkBatchOfLaunchName,
+  starlinkGroupOfLaunchName,
+  starshipFlightFacts,
 } from "./plan/similar-launch";
 export { greenwichMeanSiderealAngleRad } from "./geometry/sidereal-angle";
 export type {

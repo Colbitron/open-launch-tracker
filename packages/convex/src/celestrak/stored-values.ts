@@ -4,7 +4,10 @@
  * validator in step with the type it stores.
  */
 import { v, type Infer } from "convex/values";
-import type { StoredMeasuredOrbit } from "./measured-orbit";
+import type {
+  StoredMeasuredOrbit,
+  StoredStarshipOrbit,
+} from "./measured-orbit";
 import type { LaunchQueryState } from "./orbit-data-job";
 import type { OfficialElementSet } from "./orbit-data";
 import type { GpQuery } from "./requests";
@@ -75,6 +78,30 @@ export const measuredOrbitFields = {
   notUsable: v.union(v.string(), v.null()),
 };
 
+/**
+ * The fields of `celestrakStarshipOrbits`, a Starship flight's orbit from
+ * SpaceX's post-deployment figures, with what rule 1 compares a Starship
+ * by, but when it was made (`StoredStarshipOrbit`).
+ */
+export const starshipOrbitFields = {
+  designator: v.string(),
+  launchId: v.string(),
+  tZeroMs: v.number(),
+  spacexLink: v.string(),
+  name: v.string(),
+  padSiteId: v.string(),
+  supplementalFile: v.string(),
+  measured: measuredOrbitFields.measured.members[0],
+  starship: v.object({
+    starlinkGroup: v.number(),
+    returnSite: v.union(v.string(), v.null()),
+    eventsAfterLiftoff: v.array(v.string()),
+    deorbitBurnStartSeconds: v.optional(v.number()),
+  }),
+};
+
+export const starshipOrbitValidator = v.object(starshipOrbitFields);
+
 export const measuredOrbitValidator = v.object(measuredOrbitFields);
 
 // Each validator must accept exactly the type it stores: this type fails to
@@ -87,4 +114,5 @@ export type StoredValueChecks = [
   Assert<Same<Infer<typeof skipValidator>, SkipReason & { at: number }>>,
   Assert<Same<Infer<typeof gpQueryValidator>, GpQuery>>,
   Assert<Same<Infer<typeof measuredOrbitValidator>, StoredMeasuredOrbit>>,
+  Assert<Same<Infer<typeof starshipOrbitValidator>, StoredStarshipOrbit>>,
 ];

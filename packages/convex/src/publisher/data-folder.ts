@@ -48,6 +48,7 @@ import {
   type TrackedPositions,
   type UsualLaunchDirectionTable,
   type VehicleProfile,
+  layOwnPostDeploymentOrbit,
 } from "@open-launch-tracker/flight-model";
 import droneshipPositions from "../../../../data/droneship-positions.json";
 import eventNames from "../../../../data/event-names.json";
@@ -619,6 +620,46 @@ export function recordLaunchOf(missionId: string): {
   };
 }
 
+/**
+ * What the in-flight upgrade needs of a Starship's record, read with the
+ * library's reader (`readMissionPlan`) and the data folder's events and
+ * sites: its rocket, title, pad, T-zero and events; or why it cannot be
+ * read.
+ */
+export function starshipRecordFacts(record: unknown):
+  | {
+      rocket: string;
+      title: string;
+      padSiteId: string;
+      tZeroMs: number;
+      events: {
+        name: string;
+        vehicleIds: string[];
+        missionClockSeconds: number;
+      }[];
+    }
+  | { refused: string } {
+  try {
+    const plan = readMissionPlan(record, {
+      eventCatalog: readEventCatalog(eventNames),
+      sites: readSites(sites),
+    });
+    return {
+      rocket: plan.rocket,
+      title: plan.title,
+      padSiteId: plan.launchSite.id,
+      tZeroMs: plan.tZeroMs,
+      events: plan.events.map(({ name, vehicleIds, missionClockSeconds }) => ({
+        name,
+        vehicleIds: [...vehicleIds],
+        missionClockSeconds,
+      })),
+    };
+  } catch (error) {
+    return { refused: error instanceof Error ? error.message : String(error) };
+  }
+}
+
 /** The hand-written record of a mission, as the data folder holds it, or `undefined`. */
 export function handWrittenRecord(missionId: string): unknown {
   return MISSION_RECORDS.get(missionId);
@@ -715,5 +756,97 @@ export function withOwnMeasuredOrbit(
       data: `${read.data}${JSON.stringify(["celestrakMeasuredOrbit", designator, measuredOrbit])}`,
     },
     outcome: { designator, corrected: true, message: result.report.message },
+  };
+}
+
+/**
+ * A generated Starship's read, while it flies, with its launch direction,
+ * target orbit and planned end points laid in from its own payloads'
+ * post-deployment orbit, SpaceX's figures via CelesTrak, as the in-flight
+ * upgrade keeps them (`celestrakStarshipOrbits`), or the official first
+ * sets' orbit that replaces them, by the library's `layOwnPostDeploymentOrbit`, built at
+ * the instant of publishing; or the read as it was, with why, where the
+ * document is not the mission's or the library does not lay it in, so
+ * that what is published is kept. The stored record is not changed. The
+ * figures join the data hashed, as `withOwnMeasuredOrbit`'s do, so the
+ * mission's data changes when, and only when, they arrive or change.
+ */
+export function withOwnPostDeploymentOrbit(
+  missionId: string,
+  read: FromDataFolder,
+  record: unknown,
+  own: OwnMeasuredOrbit & {
+    query: "first" | "supplemental";
+    supplementalFile?: string;
+    starship?: { returnSite: string | null };
+  },
+  publishedAtMs: number,
+): { read: FromDataFolder; outcome: OrbitCorrectionOutcome } {
+  const { designator } = own;
+  const kept = (message: string) => ({
+    read,
+    outcome: { designator, corrected: false, message },
+  });
+  const { plan } = read.input;
+  if (own.spacexLink !== missionId || own.padSiteId !== plan.launchSite.id) {
+    return kept(
+      `The post-deployment orbit of ${designator} is of ${String(own.spacexLink)} from ${String(own.padSiteId)}, not of ${missionId} from ${plan.launchSite.id}, so it is not used.`,
+    );
+  }
+  const file = own.query === "first" ? null : own.supplementalFile;
+  if (own.measured === null || file === undefined) {
+    return kept(`The post-deployment orbit of ${designator} gives no orbit.`);
+  }
+  const { measured } = own;
+  const measuredOrbit = {
+    launchDesignator: measured.launchDesignator,
+    orbit: {
+      perigeeAltitudeM: measured.perigeeAltitudeM,
+      apogeeAltitudeM: measured.apogeeAltitudeM,
+      inclinationRad: measured.inclinationRad,
+    },
+    ascendingNodeRightAscensionRad: measured.ascendingNodeRightAscensionRad,
+    epochMs: measured.epochMs,
+    elementSetCount: measured.elementSetCount,
+  };
+  const eventCatalog = readEventCatalog(eventNames);
+  const siteCatalog = readSites(sites);
+  const droneships = readDroneshipPositions(droneshipPositions, siteCatalog);
+  let result: ReturnType<typeof layOwnPostDeploymentOrbit>;
+  try {
+    result = layOwnPostDeploymentOrbit(
+      { record: record as never, plan },
+      {
+        measured: measuredOrbit,
+        file,
+        returnSite: own.starship?.returnSite ?? null,
+        publishedAtMs,
+      },
+      {
+        eventCatalog,
+        sites: siteCatalog,
+        droneshipPositions: droneships,
+        knownOrbits: readKnownOrbits(knownOrbits, siteCatalog, droneships),
+        profiles: PROFILES.map((json) =>
+          readVehicleProfile(json, eventCatalog),
+        ),
+      },
+    );
+  } catch (error) {
+    // The course already published is better than none.
+    return kept(
+      `The post-deployment orbit of ${designator} could not be laid in: ${error instanceof Error ? error.message : String(error)}`,
+    );
+  }
+  const message = result.reports.map((r) => r.message).join(" ");
+  if (result.refused || !result.laid || result.display === undefined) {
+    return kept(message);
+  }
+  return {
+    read: {
+      input: { ...read.input, plan: result.plan, display: result.display },
+      data: `${read.data}${JSON.stringify(["celestrakPostDeploymentOrbit", designator, file, measuredOrbit])}`,
+    },
+    outcome: { designator, corrected: true, message },
   };
 }

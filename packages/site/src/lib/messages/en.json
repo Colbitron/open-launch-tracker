@@ -857,6 +857,7 @@
     },
     "orbitTakenFrom": "Orbit taken from {{name}}, launched {{date}}.",
     "orbitFromMeasurement": "Orbit from its satellites' measured orbit (CelesTrak).",
+    "orbitFromOperatorFigures": "Orbit from its satellites' orbit after deployment (SpaceX's figures via CelesTrak).",
     "typicalTiming": "Typical timing is in use: no timeline was published for this mission, so its events are at the typical times of its vehicle profile.",
     "launchLibrary2Timing": "The event times come from Launch Library 2's timeline, as the operator's page for this mission has none.",
     "measures": "Altitude is above the WGS 84 ellipsoid. Speed is relative to the ground.",

@@ -1221,3 +1221,49 @@ describe("publishNow", () => {
     expect(states()).toEqual(["Ended"]);
   });
 });
+
+describe("Launch Library 2's report on how the vehicles ended", () => {
+  test("a hand-written mission's vehicles reported short are drawn only to staging, hand facts win, and a correction restores them", async () => {
+    const { db } = convex.db.ctx();
+    // The generation job's match, kept by the mission's link.
+    await db.insert("generatedMissions", {
+      link: "nrol97",
+      latest: { inputs: { launch: { launchId: "nrol97-launch" } } },
+      record: null,
+      notConsidered: null,
+      firstSeenAt: 0,
+    });
+    const stored = await db.insert("launchLibrary2Launches", {
+      launchId: "nrol97-launch",
+      launch: { status: { id: 4, name: "Launch Failure" }, stages: [] },
+      changedIn: "previous",
+      changedByTriedAt: 0,
+      firstSeenAt: 0,
+      changedAt: 0,
+    });
+    const missionFile = () =>
+      JSON.parse(objects.get("v1/missions/nrol97/mission.json") ?? "null") as {
+        drawnOnlyToStaging?: true;
+        reportedNotSuccessful?: unknown;
+      };
+    expect((await publishNow("nrol97")).outcome).toBe("published");
+    // The side boosters' outcomes are the record's, by hand, and its upper
+    // stage has no course drawn, so only the center core is drawn short.
+    expect(missionFile()).toMatchObject({
+      drawnOnlyToStaging: true,
+      reportedNotSuccessful: [
+        {
+          vehicleId: "center-core",
+          reported: "launch-failure",
+          reportedBy: "launch-library-2",
+        },
+      ],
+    });
+    await db.patch(stored, {
+      launch: { status: { id: 3, name: "Launch Successful" }, stages: [] },
+    });
+    expect((await publishNow("nrol97")).outcome).toBe("published");
+    expect(missionFile()).not.toHaveProperty("reportedNotSuccessful");
+    expect(missionFile()).not.toHaveProperty("drawnOnlyToStaging");
+  });
+});

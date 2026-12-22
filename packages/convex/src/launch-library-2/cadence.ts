@@ -7,7 +7,7 @@
  * The cadence polls by condition: each query is asked twice a day between
  * missions and twice an hour inside a live window. After a launch (below,
  * `HOURLY_AFTER_T_ZERO_MS`): twice an hour until the launch's status is
- * final, hourly from 3 hours after T-zero, and no longer after 24 hours.
+ * final, hourly from 3 hours after T-zero, and no longer after 48 hours.
  * A query whose last answer was a rate limit is asked again at the next
  * eligible planner run, once its Retry-After has passed, whatever the
  * cadence.
@@ -134,14 +134,21 @@ export function hourlyRequestGate(
 /**
  * After a launch, each query is asked every 30 minutes after T-zero until
  * a final status, then twice a day again; with none by 3 hours, hourly
- * until one comes, giving up after 24 hours. From 3 hours after T-zero,
- * with no final status yet, each query is asked hourly.
+ * until one comes, giving up after 48 hours. From 3 hours after T-zero,
+ * with no final status yet, each query is asked hourly; so it is after a
+ * final status while a landing attempted has no result, up to 48 hours.
  */
 export const HOURLY_AFTER_T_ZERO_MS = 3 * HOUR;
 /** Hourly, from 3 hours after T-zero until a final status. */
 export const HOURLY_QUERY_INTERVAL_MS = HOUR;
-/** A launch with no final status a day after its T-zero is read for no longer. */
-export const GIVE_UP_AFTER_T_ZERO_MS = 24 * HOUR;
+/**
+ * A launch with no final status two days after its T-zero is read for no
+ * longer. Two days, not one: a Starship flight's planned end can be 22.5
+ * hours after T-zero, and a landing reported not successful after it
+ * still changes what is drawn (live-mode.md, "Holds, scrubs and
+ * failures").
+ */
+export const GIVE_UP_AFTER_T_ZERO_MS = 48 * HOUR;
 
 /**
  * A stored launch, as the planner and the stall watch read it: its
@@ -151,13 +158,16 @@ export const GIVE_UP_AFTER_T_ZERO_MS = 24 * HOUR;
 export interface NearLaunch {
   readonly tZeroMs: number;
   readonly final: boolean;
+  /** Whether a landing of the launch is attempted and has no result yet. */
+  readonly landingDue?: boolean;
 }
 
 /**
  * How one stored launch paces the queries at `nowMs`: `live`, every 30
  * minutes, from an hour before its T-zero, and after T-zero until its
  * status is final, up to 3 hours after it; `hourly`, from then until a
- * final status or 24 hours after T-zero; `null` otherwise, twice a day.
+ * final status or 48 hours after T-zero, and after a final status while a
+ * landing has no result; `null` otherwise, twice a day.
  * Before T-zero a launch's status is not read for finality: a final status
  * with T-zero still to come is a record not yet corrected.
  */
@@ -168,15 +178,15 @@ export function launchCadence(
   const { tZeroMs } = launch;
   if (nowMs < tZeroMs - LIVE_WINDOW_BEFORE_T_ZERO_MS) return null;
   if (nowMs < tZeroMs) return "live";
-  if (launch.final) return null;
-  if (nowMs < tZeroMs + HOURLY_AFTER_T_ZERO_MS) return "live";
+  if (launch.final && launch.landingDue !== true) return null;
+  if (!launch.final && nowMs < tZeroMs + HOURLY_AFTER_T_ZERO_MS) return "live";
   if (nowMs < tZeroMs + GIVE_UP_AFTER_T_ZERO_MS) return "hourly";
   return null;
 }
 
 /**
  * The T-zeros a launch pacing the queries around now can have: those after
- * `afterMs` and at or before `untilMs`, an hour ahead and 24 hours back.
+ * `afterMs` and at or before `untilMs`, an hour ahead and 48 hours back.
  * The planner reads the stored launches' scheduled T-zeros in this range,
  * and `launchCadence` decides. With `liveOnly`, as the stall watch reads,
  * only those whose live window can hold now: 3 hours back.

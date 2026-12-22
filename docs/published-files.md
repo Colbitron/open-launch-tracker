@@ -104,6 +104,7 @@ A small complete file:
 | `launchDirectionKnownOnlyAs` | Optional: `northeast`, `southeast`, `southwest` or `northwest`. No source gives the heading, only its quadrant; positions it shapes are marked approximate |
 | `launchDirectionEstimatedAs` | Optional: `north`, `east`, `south` or `west`. The heading is an estimate within that half of the compass |
 | `drawnOnlyToStaging` | Optional `true`: some vehicles are drawn only as far as staging, their later events listed and not drawn |
+| `reportedNotSuccessful` | Optional `[{"vehicleId","reported","reportedBy"}]`: a source reports that these vehicles did not get to their planned end, so each is drawn only as far as staging. `reported` is `landing-not-successful` or `launch-failure`; it says nothing of a loss, a time or a place. `reported` and `reportedBy` are open sets |
 | `orbitTakenFrom` | Optional `{"name","tZero"}`: the target orbit was taken from that earlier launch's measured orbit |
 | `orbitFromMeasurement` | Optional `{"by":"celestrak","epoch"}`: the second stage's orbit was corrected from its payloads' measured orbit. Never beside `orbitTakenFrom` |
 | `viewCenters` | Optional list of view centers beyond Earth and the vehicles: `sun-earth-l2`, `moon`. Ignore a name you do not know |

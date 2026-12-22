@@ -98,7 +98,7 @@ Event items are laid before the generator's checks, so a repair can mend a fault
 
 ## Outcomes and events from Launch Library 2
 
-For a generated past mission, the history runner takes each booster's outcome from its Launch Library 2 launch ([data-sources.md](../docs/spec/data-sources.md)): a landing attempted and successful at the planned place is as planned, successful elsewhere is not as planned, unsuccessful is lost. The planned place is SpaceX's return site (`plannedReturn`): any droneship counts for SpaceX's "Droneship", LZ-4 for a Vandenberg "Landing Zone", and a splashdown for Starship's "Expended". Anything else is reported and given no outcome. Outcomes while a mission is Active are entered by hand.
+For a generated past mission, the history runner takes each booster's outcome from its Launch Library 2 launch ([data-sources.md](../docs/spec/data-sources.md)): a landing attempted and successful at the planned place is as planned, successful elsewhere is not as planned, unsuccessful is lost. The planned place is SpaceX's return site (`plannedReturn`): any droneship counts for SpaceX's "Droneship", LZ-4 for a Vandenberg "Landing Zone", and a splashdown for Starship's "Expended". Anything else is reported and given no outcome. Outcomes while a mission is Active are entered by hand; a landing or launch reported as failed only shortens what is drawn ([live-mode.md](../docs/spec/live-mode.md)).
 
 Where SpaceX's detail for a past Falcon 9 has no timeline at all, the runner takes its events from Launch Library 2's timeline through `launch-library-2-timeline-types.json`, and the page says so.
 

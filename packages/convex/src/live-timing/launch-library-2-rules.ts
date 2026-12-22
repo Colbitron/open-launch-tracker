@@ -93,7 +93,7 @@ export function isLaunchedStatus(status: LaunchLibrary2Term): boolean {
  * Whether a status is final, so the launch's status is not read for again
  * after it: "Launch Successful" or "Launch Failure", by id and name. A
  * partial failure would be one, but has been seen in no saved answer
- * (above), so a launch that ends with one is read hourly until a day after
+ * (above), so a launch that ends with one is read hourly until two days after
  * its T-zero (src/launch-library-2/cadence.ts).
  */
 export function isFinalStatus(status: LaunchLibrary2Term): boolean {

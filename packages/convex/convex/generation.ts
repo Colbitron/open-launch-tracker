@@ -22,7 +22,7 @@ import {
   publishMission,
   starlinkGroupOfLink,
 } from "@open-launch-tracker/flight-model";
-import type { StoredMeasuredOrbit } from "../src/celestrak/measured-orbit";
+import type { MeasuredOrbitForRule1 } from "../src/celestrak/measured-orbit";
 import { v } from "convex/values";
 import {
   decideRun,
@@ -430,13 +430,35 @@ async function generate(
       }),
     ),
   ].sort();
-  const measuredOrbits: StoredMeasuredOrbit[] =
-    starlinkPads.length === 0
+  // And for Starship candidates, the earlier Starship flights' orbits kept
+  // by the in-flight upgrade, from their pads.
+  const starshipPads = [
+    ...new Set(
+      list.entries.flatMap(({ listed, entry }) => {
+        if (!listed || !mayBeUpcoming(entry) || entry.vehicle !== "Starship") {
+          return [];
+        }
+        const padSiteId = references.siteNames.siteIds.get(
+          entry.launchSite ?? "",
+        );
+        return padSiteId === undefined ? [] : [padSiteId];
+      }),
+    ),
+  ].sort();
+  const measuredOrbits: MeasuredOrbitForRule1[] = [
+    ...(starlinkPads.length === 0
       ? []
       : await ctx.runQuery(internal.celestrakRecords.measuredOrbitsFrom, {
           padSiteIds: starlinkPads,
           fromMs: presentMs - MEASURED_ORBITS_READ_FROM_MS,
-        });
+        })),
+    ...(starshipPads.length === 0
+      ? []
+      : await ctx.runQuery(internal.celestrakRecords.starshipOrbitsFrom, {
+          padSiteIds: starshipPads,
+          fromMs: presentMs - MEASURED_ORBITS_READ_FROM_MS,
+        })),
+  ];
   const countdownRead =
     countdown.complete && countdown.version !== null
       ? {

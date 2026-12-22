@@ -57,6 +57,18 @@ crons.cron(
   {},
 );
 
+// Runs the CelesTrak in-flight upgrade every 15 minutes: for a Starship
+// past its planned deployment and less than 48 hours after T-zero, at most
+// one request a run, the supplemental index at most every 2 hours 10
+// minutes for a mission, then its file; nothing while fetching is off
+// (CELESTRAK_FETCHING) or no such flight is stored from Launch Library 2.
+crons.interval(
+  "ask CelesTrak for a flying Starship's post-deployment figures",
+  { minutes: 15 },
+  internal.celestrak.fetchPostDeployment,
+  {},
+);
+
 // Runs the Horizons job once a day at 07:23 UTC, a minute off the hour and
 // clear of 00:00 to 06:00 UTC. Each run makes at most 5 requests to
 // Horizons, the fifth for the Moon, 1 when nothing changed, asks nothing while Roman is not Active,

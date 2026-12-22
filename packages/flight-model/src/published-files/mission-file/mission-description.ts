@@ -204,10 +204,22 @@ export const ORBIT_MEASURERS = ["celestrak"] as const;
 
 export type OrbitMeasurer = (typeof ORBIT_MEASURERS)[number];
 
+/** Whose figures an orbit from CelesTrak is, where not the US Space Force's (`OrbitFromMeasurement.figuresBy`). */
+export const ORBIT_FIGURES_BY = ["spacex"] as const;
+
+export type OrbitFiguresBy = (typeof ORBIT_FIGURES_BY)[number];
+
 /** The payloads' measured orbit a flown mission's target orbit was corrected from. */
 export interface OrbitFromMeasurement {
   /** Who measured it, as the page names them. */
   readonly by: OrbitMeasurer;
+  /**
+   * Whose figures CelesTrak gave, where they are not the US Space Force's
+   * element sets: `spacex`, SpaceX's own post-deployment figures that
+   * CelesTrak republishes. A closed set, beside `by` rather than in it, so
+   * that a reader written before it, which knows only `by`, reads the file.
+   */
+  readonly figuresBy?: OrbitFiguresBy;
   /** The median epoch of the element sets, in UTC milliseconds since the Unix epoch. */
   readonly epochMs: number;
 }

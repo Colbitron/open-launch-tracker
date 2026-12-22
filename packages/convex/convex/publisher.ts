@@ -103,6 +103,7 @@ import {
   moonOfDataFolder,
   trackedSolutionOfDataFolder,
   withOwnMeasuredOrbit,
+  withOwnPostDeploymentOrbit,
   type BodyInstead,
   type OrbitCorrectionOutcome,
   type TrackedInstead,
@@ -1347,7 +1348,38 @@ async function buildGenerated(
   try {
     const plain = source.cache.readOf(missionId, record);
     const { plan } = plain.input;
-    if (presentMs >= plan.tZeroMs + FIRST_ASK_AFTER_T_ZERO_MS) {
+    // A generated Starship's own orbit after deployment, SpaceX's figures
+    // via CelesTrak once the in-flight upgrade has kept them, or the
+    // official first sets that later replace them, laid in at publish time
+    // over whatever was laid in before launch. The correction below is for
+    // a second stage, which a Starship has not.
+    if (plan.rocket === "Starship" && presentMs >= plan.tZeroMs) {
+      const own = await ctx.runQuery(
+        internal.celestrakRecords.ownPostDeploymentOrbit,
+        { missionId, padSiteId: plan.launchSite.id, tZeroMs: plan.tZeroMs },
+      );
+      if (own !== null) {
+        correct = {
+          key: JSON.stringify(own),
+          apply: (uncorrected, json) => {
+            const laid = withOwnPostDeploymentOrbit(
+              missionId,
+              uncorrected,
+              json,
+              own,
+              presentMs,
+            );
+            report.orbitCorrection = laid.outcome;
+            return laid.read;
+          },
+        };
+      }
+    }
+    if (
+      correct === undefined &&
+      plan.rocket !== "Starship" &&
+      presentMs >= plan.tZeroMs + FIRST_ASK_AFTER_T_ZERO_MS
+    ) {
       const own = await ctx.runQuery(
         internal.celestrakRecords.ownMeasuredOrbit,
         {

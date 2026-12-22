@@ -106,7 +106,7 @@ A small complete file:
 | `drawnOnlyToStaging` | Optional `true`: some vehicles are drawn only as far as staging, their later events listed and not drawn |
 | `reportedNotSuccessful` | Optional `[{"vehicleId","reported","reportedBy"}]`: a source reports that these vehicles did not get to their planned end, so each is drawn only as far as staging. `reported` is `landing-not-successful` or `launch-failure`; it says nothing of a loss, a time or a place. `reported` and `reportedBy` are open sets |
 | `orbitTakenFrom` | Optional `{"name","tZero"}`: the target orbit was taken from that earlier launch's measured orbit |
-| `orbitFromMeasurement` | Optional `{"by":"celestrak","epoch"}`: the second stage's orbit was corrected from its payloads' measured orbit. Never beside `orbitTakenFrom` |
+| `orbitFromMeasurement` | Optional `{"by":"celestrak","epoch"}`: the vehicle's orbit was laid in or corrected from its payloads' measured orbit. Optional `figuresBy`, only `spacex`: the figures are SpaceX's own post-deployment figures that CelesTrak republishes, not the US Space Force's element sets. Never beside `orbitTakenFrom` |
 | `viewCenters` | Optional list of view centers beyond Earth and the vehicles: `sun-earth-l2`, `moon`. Ignore a name you do not know |
 
 Limits: ids and names up to 200 characters, an event's wording up to 500, an address up to 1000; at most 1000 vehicles, 10 000 events, 1000 vehicles per event and 20 000 vehicle ids across all events; `revision` at most 10⁹.
@@ -207,7 +207,7 @@ A page may put an accepted external address in a link's `href` through its frame
 
 - **Additive changes keep the version:** a new optional key that an older reader can safely ignore. A page cached in a browser keeps reading newer files.
 - **Breaking changes raise the version:** removing, renaming or redefining a key, changing the point columns, raising a limit, or adding a value to a closed set.
-- **Closed sets**, where a reader refuses a value it does not know: lifecycle states, timing sources, `eventTimes`, vehicle kinds, flown states, `tZeroPrecision`, the values of `launchDirectionKnownOnlyAs` and `launchDirectionEstimatedAs`, and `orbitFromMeasurement.by`.
+- **Closed sets**, where a reader refuses a value it does not know: lifecycle states, timing sources, `eventTimes`, vehicle kinds, flown states, `tZeroPrecision`, the values of `launchDirectionKnownOnlyAs` and `launchDirectionEstimatedAs`, `orbitFromMeasurement.by` and `orbitFromMeasurement.figuresBy`.
 - **Open sets**, kept or skipped without misleading anyone: outcome kinds, reporters, reported-time precisions, source ids, trajectory `end` kinds, body ids and view centers.
 - **A new version** is published under `v2/` beside `v1/`, and `v1/` is kept for at least 30 days after the site that reads `v2/` is deployed. A page that meets a newer version keeps its last good file and asks the viewer to reload.
 

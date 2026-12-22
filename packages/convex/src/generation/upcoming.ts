@@ -14,6 +14,7 @@ import {
   readMissionDisplay,
   readMissionPlan,
   repeatedSpaceXTitles,
+  starlinkGroupOfLaunchName,
   starlinkGroupOfLink,
   type GenerationReport,
   type LaunchWithMeasuredOrbit,
@@ -21,7 +22,7 @@ import {
 } from "@open-launch-tracker/flight-model";
 import {
   launchWithMeasuredOrbitOf,
-  type StoredMeasuredOrbit,
+  type MeasuredOrbitForRule1,
 } from "../celestrak/measured-orbit";
 import type { LaunchLibrary2Launch } from "../launch-library-2";
 import {
@@ -169,7 +170,7 @@ export interface GenerationInputs {
    * before the present (`MEASURED_ORBITS_READ_FROM_MS`). Absent reads as
    * none.
    */
-  measuredOrbits?: readonly StoredMeasuredOrbit[];
+  measuredOrbits?: readonly MeasuredOrbitForRule1[];
 }
 
 /**
@@ -260,7 +261,7 @@ export interface MissionInputs {
    * holds them to its pad and 90 days). Absent where none was given, as for
    * a mission whose link names no group.
    */
-  measuredOrbits?: readonly StoredMeasuredOrbit[];
+  measuredOrbits?: readonly MeasuredOrbitForRule1[];
   /**
    * When the mission list and the countdown file were last fetched, as
    * stored: each input is read on its own, and a fetch job that stopped
@@ -566,13 +567,18 @@ export async function generateUpcoming(
     const overlay = references.overlays.get(link);
     const overlayText = references.overlayTexts.get(link);
     const group = starlinkGroupOfLink(link);
+    // A Starship is compared with earlier Starship flights, whose links
+    // name no Starlink group: every document with a Starship's facts.
     const sameGroup =
-      group === undefined
-        ? []
-        : measuredOrbits.filter(
-            ({ spacexLink }) =>
-              spacexLink !== null && starlinkGroupOfLink(spacexLink) === group,
-          );
+      entry.vehicle === "Starship"
+        ? measuredOrbits.filter(({ starship }) => starship !== undefined)
+        : group === undefined
+          ? []
+          : measuredOrbits.filter(
+              ({ spacexLink }) =>
+                spacexLink !== null &&
+                starlinkGroupOfLink(spacexLink) === group,
+            );
     const missionInputs: MissionInputs = {
       listEntry:
         entries.length === 1
@@ -815,16 +821,35 @@ function generateOne({
   // Falcon 9 to a droneship takes the orbit of the newest similar launch
   // with a measured orbit, same pad and same Starlink group within 90 days,
   // or else the row the table of known orbits has for it, unless its
-  // overlay gives a plan of its own.
+  // overlay gives a plan of its own. An Upcoming Starship to be caught
+  // takes the newest earlier Starship flight's from the same pad within 90
+  // days, only where the two agree in Starlink group, return site, events
+  // after liftoff and deorbit burn.
   const launchesWithMeasuredOrbits = (inputs.measuredOrbits ?? []).flatMap(
     (document): LaunchWithMeasuredOrbit[] => {
       const usable = launchWithMeasuredOrbitOf(document);
       return usable === undefined ? [] : [usable];
     },
   );
+  // A Starship's Starlink group is in Launch Library 2's mission name, such
+  // as "Starlink Group 31-3 (Starship Flight 16)"; its return site is
+  // SpaceX's list's.
+  const starlinkGroup = starlinkGroupOfLaunchName(
+    launch?.launch.mission?.name ?? "",
+  );
   const laid = layLaunchDirectionAndOrbit(
     { record: overlaid.record, plan: overlaid.plan },
-    { launchesWithMeasuredOrbits },
+    {
+      launchesWithMeasuredOrbits,
+      ...(entry.vehicle === "Starship"
+        ? {
+            starship: {
+              returnSite: entry.returnSite,
+              ...(starlinkGroup === undefined ? {} : { starlinkGroup }),
+            },
+          }
+        : {}),
+    },
     {
       eventCatalog: references.eventCatalog,
       sites: references.sites,

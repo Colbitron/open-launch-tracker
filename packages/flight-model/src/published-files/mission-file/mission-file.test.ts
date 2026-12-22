@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { edited, expectRefused } from "../testing/file-text";
 import { MISSION } from "../testing/flight-15";
+import { readObject, readOneOf } from "../../trajectory-file/read-json";
 import type { MissionDescription } from "./mission-description";
 import { parseMissionFile } from "./parse";
 import { serializeMissionFile } from "./serialize";
@@ -118,6 +119,38 @@ describe("the mission file", () => {
           tZero: "2026-06-01T00:00:00.000Z",
         })),
         "file.orbitFromMeasurement",
+      ],
+    ]);
+  });
+
+  test("marks SpaceX's figures beside `by`, so that a reader written before the mark still reads the file", () => {
+    const fromSpaceX: MissionDescription = {
+      ...MISSION,
+      orbitFromMeasurement: {
+        by: "celestrak",
+        figuresBy: "spacex",
+        epochMs: Date.parse("2026-12-21T22:15:54Z"),
+      },
+    };
+    const written = serializeMissionFile(fromSpaceX);
+    expect(parseMissionFile(written)).toEqual(fromSpaceX);
+    // The earlier reader's reading of orbitFromMeasurement, as it was
+    // before `figuresBy`: it knows only "celestrak" and ignores the mark.
+    const path = "file.orbitFromMeasurement";
+    const earlier = readObject(
+      (JSON.parse(written) as { orbitFromMeasurement: unknown })
+        .orbitFromMeasurement,
+      path,
+      ["by", "epoch"],
+    );
+    expect(readOneOf(earlier.by, `${path}.by`, ["celestrak"] as const)).toBe(
+      "celestrak",
+    );
+    expect(earlier).not.toHaveProperty("figuresBy");
+    expectRefused(parseMissionFile, [
+      [
+        edited(written, "orbitFromMeasurement.figuresBy", () => "nasa"),
+        "file.orbitFromMeasurement.figuresBy",
       ],
     ]);
   });

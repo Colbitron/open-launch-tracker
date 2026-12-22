@@ -22,6 +22,7 @@ import {
   gpQueryValidator,
   launchQueryStateValidator,
   measuredOrbitFields,
+  starshipOrbitFields,
   officialElementSetValidator,
   skipValidator,
 } from "../src/celestrak/stored-values";
@@ -694,6 +695,36 @@ export default defineSchema({
     .index("by_pad_site_and_t_zero", ["padSiteId", "tZeroMs"])
     /** For the generation trigger: the newest written. */
     .index("by_made_at", ["madeAt"]),
+
+  /**
+   * The in-flight upgrade's asks, one document per Starship mission it
+   * has asked about (convex/celestrak.ts, `fetchPostDeployment`): when it
+   * last asked, the supplemental file the index named and is still to be
+   * read, whether figures were found, and what the last ask gave.
+   */
+  celestrakPostDeploymentAsks: defineTable({
+    missionId: v.string(),
+    asks: v.number(),
+    lastAskedAt: v.number(),
+    pendingFile: v.union(v.string(), v.null()),
+    found: v.boolean(),
+    lastOutcome: v.string(),
+  }).index("by_mission", ["missionId"]),
+
+  /**
+   * Each Starship flight's orbit from SpaceX's post-deployment figures, as
+   * the in-flight upgrade found it, one document per Launch Library 2
+   * launch (src/celestrak/measured-orbit.ts,
+   * `StoredStarshipOrbit`), with what rule 1 compares a Starship by. Read by
+   * the publisher for the flight itself and by the generation job for the
+   * next. Private: derived from figures CelesTrak states no terms for.
+   */
+  celestrakStarshipOrbits: defineTable({
+    ...starshipOrbitFields,
+    madeAt: v.number(),
+  })
+    .index("by_launch_id", ["launchId"])
+    .index("by_pad_site_and_t_zero", ["padSiteId", "tZeroMs"]),
 
   /**
    * One document: the planner's own state, recorded on every run. The

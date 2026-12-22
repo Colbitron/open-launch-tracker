@@ -24,6 +24,7 @@ import {
   FLOWN_STATES,
   LAUNCH_DIRECTION_HALVES,
   LAUNCH_DIRECTION_QUADRANTS,
+  ORBIT_FIGURES_BY,
   ORBIT_MEASURERS,
   VEHICLE_KINDS,
 } from "./mission-description";
@@ -286,9 +287,18 @@ function readReportedNotSuccessful(
 
 function readOrbitFromMeasurement(value: unknown): OrbitFromMeasurement {
   const path = "file.orbitFromMeasurement";
-  const json = readObject(value, path, ["by", "epoch"]);
+  const json = readObject(value, path, ["by", "epoch"], ["figuresBy"]);
   return {
     by: readOneOf(json.by, `${path}.by`, ORBIT_MEASURERS),
+    ...(json.figuresBy === undefined
+      ? {}
+      : {
+          figuresBy: readOneOf(
+            json.figuresBy,
+            `${path}.figuresBy`,
+            ORBIT_FIGURES_BY,
+          ),
+        }),
     epochMs: readInstantMs(json.epoch, `${path}.epoch`),
   };
 }

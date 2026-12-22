@@ -58,6 +58,7 @@ import nrol97 from "../../../../data/missions/nrol97.json";
 import roman from "../../../../data/missions/roman.json";
 import sl1042 from "../../../../data/missions/sl-10-42.json";
 import starshipFlight15 from "../../../../data/missions/starship-flight-15.json";
+import starshipFlight16 from "../../../../data/missions/starship-flight-16.json";
 import bodyArtemisI from "../../../../data/body-positions/artemis-i.json";
 import bodyArtemisIi from "../../../../data/body-positions/artemis-ii.json";
 import bodyNrol97 from "../../../../data/body-positions/nrol97.json";
@@ -89,6 +90,7 @@ const MISSION_RECORDS: ReadonlyMap<string, unknown> = new Map<string, unknown>([
   ["roman", roman],
   ["sl-10-42", sl1042],
   ["starship-flight-15", starshipFlight15],
+  ["starship-flight-16", starshipFlight16],
 ]);
 
 /** Each vehicle profile of data/vehicle-profiles/, by the name of its file. */

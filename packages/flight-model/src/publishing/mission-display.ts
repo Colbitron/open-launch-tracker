@@ -60,7 +60,8 @@ export interface MissionDisplay {
    * Whether the record has been reviewed: false for every record a
    * generator wrote, from history or before the mission flies, whose page
    * notes that it has not been reviewed (product.md, "MVP missions"); true
-   * for a record written by hand, which carries no `generated` marker.
+   * for a record written by hand, which carries no `generated` marker,
+   * unless it says `"reviewed": false`.
    */
   readonly reviewed: boolean;
   /**
@@ -167,19 +168,26 @@ const ROOT = "missionRecord";
  * launch, the operator's detail having none. Both are required: a
  * marker that left one out would be refused, never read as a hand-written
  * record's. A record written by hand has no marker, and is read as reviewed,
- * not generated from history, with published times. Other keys
+ * not generated from history, with published times, unless it says
+ * `"reviewed": false` because no person has checked it whole yet. Other keys
  * a generator writes there, such as its version or its inputs' digests,
  * are not read.
  */
-function readGenerated(value: unknown): {
+function readGenerated(
+  value: unknown,
+  reviewedValue: unknown,
+): {
   readonly generatedFromHistory: boolean;
   readonly reviewed: boolean;
   readonly eventTimes: EventTimes;
 } {
+  const reviewed =
+    reviewedValue === undefined ||
+    readBoolean(reviewedValue, `${ROOT}.reviewed`);
   if (value === undefined) {
     return {
       generatedFromHistory: false,
-      reviewed: true,
+      reviewed,
       eventTimes: "published",
     };
   }
@@ -447,7 +455,7 @@ export function readMissionDisplay(
     json,
     ROOT,
     ["mission", "vehicles", "events"],
-    ["flown", "generated", "targetOrbit", "viewCenters"],
+    ["flown", "generated", "reviewed", "targetOrbit", "viewCenters"],
   );
   const missionPath = `${ROOT}.mission`;
   const mission = readObject(
@@ -552,7 +560,7 @@ export function readMissionDisplay(
 
   return {
     missionId,
-    ...readGenerated(record.generated),
+    ...readGenerated(record.generated, record.reviewed),
     vehicleNames,
     shownAtEvents,
     arrivals,

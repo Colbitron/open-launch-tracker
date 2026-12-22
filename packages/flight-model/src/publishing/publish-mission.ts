@@ -76,6 +76,8 @@ import {
 } from "./lifecycle";
 import type { MissionDisplay } from "./mission-display";
 import { missionFilePath, statusFilePath, trajectoryFilePath } from "./paths";
+import type { LaunchLibrary2LaunchReport } from "./reported-not-successful";
+import { reportedNotSuccessful } from "./reported-not-successful";
 
 /** What the data folder holds for one mission, read by the library's readers. */
 export interface MissionToPublish {
@@ -124,6 +126,13 @@ export interface MissionToPublish {
    * offered only where they are given.
    */
   readonly bodyPositions?: BodyPositions;
+  /**
+   * The Launch Library 2 launch matched to the mission, as stored, where
+   * one is: a vehicle it reports did not get to its planned end
+   * (`reportedNotSuccessful`) is drawn only as far as staging, and the
+   * mission file says what was reported. Without it, nothing is.
+   */
+  readonly launchLibrary2Launch?: LaunchLibrary2LaunchReport;
 }
 
 /**
@@ -334,6 +343,7 @@ function bestTrajectory(
   plan: MissionPlan,
   profile: VehicleProfile,
   vehicle: PlannedVehicle,
+  reportedShort: boolean,
 ): BuiltTrajectory {
   const { id } = vehicle;
   if (plan.handCorrections.some(({ vehicleId }) => vehicleId === id)) {
@@ -354,7 +364,10 @@ function bestTrajectory(
   const notYetWritten = carriedEventsOf(plan, id)
     .map(({ name }) => name)
     .filter((name) => notYet?.includes(name));
-  const drawnToSeparation = vehicle.plannedEnd?.kind === "drawn-to-separation";
+  // A vehicle Launch Library 2 reports did not get to its planned end is
+  // drawn only as far as staging, as one whose later flight nothing gives.
+  const drawnToSeparation =
+    vehicle.plannedEnd?.kind === "drawn-to-separation" || reportedShort;
   if (drawnToSeparation || notYetWritten.length > 0) {
     // The builder checks that the record's separation is the profile's
     // last for the vehicle (`vehicleTimeline`).
@@ -1202,6 +1215,7 @@ function publish(
     lifecycleOverride,
     trackedPositions,
     bodyPositions,
+    launchLibrary2Launch,
   }: MissionToPublish,
   { publishedAtMs, revisions }: PublishingFacts,
 ): PublishedMission {
@@ -1249,10 +1263,27 @@ function publish(
       `the record of ${plan.title} names vehicle profile "${plan.vehicleProfileId}" in rocket.vehicleProfileId, but it was given "${profile.id}"`,
     );
   }
+  // A record's hand facts win over Launch Library 2's report.
+  const notSuccessful =
+    launchLibrary2Launch === undefined
+      ? []
+      : reportedNotSuccessful(
+          plan,
+          launchLibrary2Launch,
+          new Set([
+            ...plan.handCorrections.map(({ vehicleId }) => vehicleId),
+            ...display.plannedEndsReached.keys(),
+          ]),
+        );
+  const reportedShort = new Set(
+    notSuccessful.map(({ vehicleId }) => vehicleId),
+  );
   const built =
     profile === undefined
       ? []
-      : toBuild.map((vehicle) => bestTrajectory(plan, profile, vehicle));
+      : toBuild.map((vehicle) =>
+          bestTrajectory(plan, profile, vehicle, reportedShort.has(vehicle.id)),
+        );
   checkUnfinished(plan, built);
   const returning = plan.vehicles.find(
     ({ id, splashdown }) =>
@@ -1341,6 +1372,9 @@ function publish(
       ? {}
       : { launchDirectionEstimatedAs: wholeHalf }),
     ...(drawnOnlyToStaging ? { drawnOnlyToStaging: true as const } : {}),
+    ...(notSuccessful.length === 0
+      ? {}
+      : { reportedNotSuccessful: notSuccessful }),
     ...(display.orbitTakenFrom === undefined
       ? {}
       : { orbitTakenFrom: display.orbitTakenFrom }),

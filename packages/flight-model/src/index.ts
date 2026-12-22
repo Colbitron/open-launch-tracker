@@ -310,6 +310,7 @@ export type {
   OrbitFromMeasurement,
   OrbitMeasurer,
   OrbitTakenFrom,
+  ReportedNotSuccessful,
   VehicleKind,
 } from "./published-files/mission-file/mission-description";
 export {
@@ -406,6 +407,8 @@ export type {
   Revisions,
   UnfinishedTrajectory,
 } from "./publishing/publish-mission";
+export type { LaunchLibrary2LaunchReport } from "./publishing/reported-not-successful";
+export { reportedNotSuccessful } from "./publishing/reported-not-successful";
 export {
   FIRST_REVISIONS,
   publishMission,

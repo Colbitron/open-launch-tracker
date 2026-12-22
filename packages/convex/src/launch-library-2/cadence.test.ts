@@ -54,6 +54,12 @@ describe("the Launch Library 2 cadence", () => {
       QUERY_INTERVAL_MS,
     ],
     [
+      "a final status with a landing's result still due: hourly",
+      [{ ...final, landingDue: true }],
+      T_ZERO + 23 * HOUR,
+      HOURLY_QUERY_INTERVAL_MS,
+    ],
+    [
       "a moment before 3 hours after T-zero, none final",
       [notFinal],
       T_ZERO + 3 * HOUR - 1,
@@ -66,15 +72,15 @@ describe("the Launch Library 2 cadence", () => {
       HOURLY_QUERY_INTERVAL_MS,
     ],
     [
-      "none final at T+23 h: still hourly",
+      "none final at T+47 h: still hourly",
       [notFinal],
-      T_ZERO + 23 * HOUR,
+      T_ZERO + 47 * HOUR,
       HOURLY_QUERY_INTERVAL_MS,
     ],
     [
-      "none final by T+24 h: given up, twice a day",
+      "none final by T+48 h: given up, twice a day",
       [notFinal],
-      T_ZERO + 24 * HOUR,
+      T_ZERO + 48 * HOUR,
       QUERY_INTERVAL_MS,
     ],
     [
@@ -126,7 +132,7 @@ describe("the Launch Library 2 cadence", () => {
     let most = 0;
     for (
       let nowMs = T_ZERO - 2 * HOUR;
-      nowMs < T_ZERO + 48 * HOUR;
+      nowMs < T_ZERO + 72 * HOUR;
       nowMs += 5 * MINUTE
     ) {
       const launches: NearLaunch[] = [
@@ -155,10 +161,10 @@ describe("the Launch Library 2 cadence", () => {
       requestTimes.filter((at) => at >= fromMs && at < untilMs).length;
     // Hourly, two queries, from T+3 h to the second launch's window.
     expect(between(T_ZERO + 3 * HOUR, T_ZERO + 5 * HOUR)).toBe(4);
-    // Hourly again after the second launch's final status, to T+24 h.
-    expect(between(second + 3 * HOUR, T_ZERO + 24 * HOUR)).toBe(30);
+    // Hourly again after the second launch's final status, to T+48 h.
+    expect(between(second + 3 * HOUR, T_ZERO + 48 * HOUR)).toBe(78);
     // Given up: twice a day from then, so at most 4 in the next day.
-    expect(between(T_ZERO + 24 * HOUR, T_ZERO + 48 * HOUR)).toBeLessThanOrEqual(
+    expect(between(T_ZERO + 48 * HOUR, T_ZERO + 72 * HOUR)).toBeLessThanOrEqual(
       4,
     );
   });

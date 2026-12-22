@@ -18,6 +18,7 @@ import * as horizonsRecords from "../convex/horizonsRecords";
 import * as launchLibrary2 from "../convex/launchLibrary2";
 import * as launchLibrary2Records from "../convex/launchLibrary2Records";
 import * as launchLibrary2Schedule from "../convex/launchLibrary2Schedule";
+import * as launchReports from "../convex/launchReports";
 import * as missionSettings from "../convex/missionSettings";
 import * as publisher from "../convex/publisher";
 import * as publisherInputs from "../convex/publisherInputs";
@@ -46,6 +47,7 @@ const modules: Record<string, Record<string, unknown>> = {
   launchLibrary2,
   launchLibrary2Records,
   launchLibrary2Schedule,
+  launchReports,
   missionSettings,
   publisher,
   publisherInputs,

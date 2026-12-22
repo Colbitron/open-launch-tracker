@@ -34,6 +34,7 @@ import type {
   MissionVehicle,
   OrbitFromMeasurement,
   OrbitTakenFrom,
+  ReportedNotSuccessful,
 } from "./mission-description";
 
 function readVehicle(value: unknown, path: string): MissionVehicle {
@@ -252,6 +253,37 @@ function readOrbitTakenFrom(value: unknown): OrbitTakenFrom {
   };
 }
 
+function readReportedNotSuccessful(
+  value: unknown,
+  vehicles: readonly MissionVehicle[],
+): readonly ReportedNotSuccessful[] {
+  const path = "file.reportedNotSuccessful";
+  const seen = new Set<string>();
+  return readList(value, path, PUBLISHED_FILE_LIMITS.maxVehicles).map(
+    (entry, index) => {
+      const entryPath = at(path, index);
+      const json = readObject(entry, entryPath, [
+        "vehicleId",
+        "reported",
+        "reportedBy",
+      ]);
+      const vehicleId = readName(json.vehicleId, `${entryPath}.vehicleId`);
+      if (!vehicles.some(({ id }) => id === vehicleId)) {
+        fail(`${entryPath}.vehicleId`, `is not a vehicle of the mission`);
+      }
+      if (seen.has(vehicleId)) {
+        fail(`${entryPath}.vehicleId`, `"${vehicleId}" is listed twice`);
+      }
+      seen.add(vehicleId);
+      return {
+        vehicleId,
+        reported: readName(json.reported, `${entryPath}.reported`),
+        reportedBy: readName(json.reportedBy, `${entryPath}.reportedBy`),
+      };
+    },
+  );
+}
+
 function readOrbitFromMeasurement(value: unknown): OrbitFromMeasurement {
   const path = "file.orbitFromMeasurement";
   const json = readObject(value, path, ["by", "epoch"]);
@@ -291,6 +323,7 @@ export function parseMissionFile(text: string): MissionDescription {
       "launchDirectionKnownOnlyAs",
       "launchDirectionEstimatedAs",
       "drawnOnlyToStaging",
+      "reportedNotSuccessful",
       "orbitTakenFrom",
       "orbitFromMeasurement",
       "viewCenters",
@@ -326,6 +359,7 @@ export function parseMissionFile(text: string): MissionDescription {
     launchDirectionKnownOnlyAs,
     launchDirectionEstimatedAs,
     drawnOnlyToStaging,
+    reportedNotSuccessful,
     orbitTakenFrom,
     orbitFromMeasurement,
     viewCenters,
@@ -371,6 +405,14 @@ export function parseMissionFile(text: string): MissionDescription {
     ...(drawnOnlyToStaging === undefined
       ? {}
       : { drawnOnlyToStaging: true as const }),
+    ...(reportedNotSuccessful === undefined
+      ? {}
+      : {
+          reportedNotSuccessful: readReportedNotSuccessful(
+            reportedNotSuccessful,
+            vehicles,
+          ),
+        }),
     ...(orbitTakenFrom === undefined
       ? {}
       : { orbitTakenFrom: readOrbitTakenFrom(orbitTakenFrom) }),

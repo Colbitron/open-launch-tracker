@@ -454,6 +454,9 @@ export function missionFromFiles(files: MissionFiles): MissionFromFiles {
       ...(mission.drawnOnlyToStaging === true
         ? { drawnOnlyToStaging: true as const }
         : {}),
+      ...(mission.reportedNotSuccessful === undefined
+        ? {}
+        : { reportedNotSuccessful: mission.reportedNotSuccessful }),
       ...(mission.orbitTakenFrom === undefined
         ? {}
         : { orbitTakenFrom: mission.orbitTakenFrom }),

@@ -25,6 +25,7 @@ import type * as horizonsRecords from "../horizonsRecords.js";
 import type * as launchLibrary2 from "../launchLibrary2.js";
 import type * as launchLibrary2Records from "../launchLibrary2Records.js";
 import type * as launchLibrary2Schedule from "../launchLibrary2Schedule.js";
+import type * as launchReports from "../launchReports.js";
 import type * as missionClock from "../missionClock.js";
 import type * as missionSettings from "../missionSettings.js";
 import type * as publisher from "../publisher.js";
@@ -64,6 +65,7 @@ declare const fullApi: ApiFromModules<{
   launchLibrary2: typeof launchLibrary2;
   launchLibrary2Records: typeof launchLibrary2Records;
   launchLibrary2Schedule: typeof launchLibrary2Schedule;
+  launchReports: typeof launchReports;
   missionClock: typeof missionClock;
   missionSettings: typeof missionSettings;
   publisher: typeof publisher;

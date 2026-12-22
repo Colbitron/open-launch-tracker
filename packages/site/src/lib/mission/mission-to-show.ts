@@ -24,6 +24,7 @@ import type {
   OrbitFromMeasurement,
   OrbitTakenFrom,
   OutcomeReporter,
+  ReportedNotSuccessful,
   ReportedOutcome,
   TZeroPrecision,
 } from "@open-launch-tracker/flight-model";
@@ -100,6 +101,13 @@ interface MissionFields {
    * same line.
    */
   readonly drawnOnlyToStaging?: true;
+  /**
+   * The mission file's `reportedNotSuccessful`, present only where it is:
+   * a source reports that these vehicles did not get to their planned end,
+   * so each is drawn only as far as staging, and the text view says what
+   * was reported and by whom, in the same line.
+   */
+  readonly reportedNotSuccessful?: readonly ReportedNotSuccessful[];
   /**
    * The mission file's `orbitTakenFrom`, present only where it is: the
    * target orbit of an Upcoming mission was taken from an earlier similar

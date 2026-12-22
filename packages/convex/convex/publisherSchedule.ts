@@ -1461,10 +1461,12 @@ export const checkNow = internalAction({
     missionId: v.string(),
     ifNotEnded: v.optional(v.boolean()),
     retry: v.optional(v.number()),
+    /** A changed report on its launch: an Ended mission is tried again too. */
+    reported: v.optional(v.boolean()),
   },
   handler: async (
     ctx,
-    { missionId, ifNotEnded, retry },
+    { missionId, ifNotEnded, retry, reported },
   ): Promise<LinkResult> => {
     const kind = missionIdsOfDataFolder().includes(missionId)
       ? ("handWritten" as const)
@@ -1477,7 +1479,7 @@ export const checkNow = internalAction({
       const mission = state.missions.find(
         (each) => each.missionId === missionId,
       );
-      if (mission === undefined || mission.ended) {
+      if (mission === undefined || (mission.ended && reported !== true)) {
         return { outcome: "ended or not scheduled", ticks: 0, published: 0 };
       }
     }
@@ -1492,7 +1494,11 @@ export const checkNow = internalAction({
       await ctx.scheduler.runAt(
         result.busyUntil + ENDED_CHECK_DELAY_MS,
         internal.publisherSchedule.checkNow,
-        { missionId, retry: tries + 1 },
+        {
+          missionId,
+          retry: tries + 1,
+          ...(reported === undefined ? {} : { reported }),
+        },
       );
     }
     return result;

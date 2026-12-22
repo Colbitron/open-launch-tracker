@@ -58,6 +58,7 @@ export function serializeMissionFile(mission: MissionDescription): string {
     launchDirectionKnownOnlyAs,
     launchDirectionEstimatedAs,
     drawnOnlyToStaging,
+    reportedNotSuccessful,
     orbitTakenFrom,
     orbitFromMeasurement,
     viewCenters,
@@ -81,6 +82,18 @@ export function serializeMissionFile(mission: MissionDescription): string {
       ? {}
       : { launchDirectionEstimatedAs }),
     ...(drawnOnlyToStaging === true ? { drawnOnlyToStaging } : {}),
+    ...(reportedNotSuccessful === undefined ||
+    reportedNotSuccessful.length === 0
+      ? {}
+      : {
+          reportedNotSuccessful: reportedNotSuccessful.map(
+            ({ vehicleId, reported, reportedBy }) => ({
+              vehicleId,
+              reported,
+              reportedBy,
+            }),
+          ),
+        }),
     ...(orbitTakenFrom === undefined
       ? {}
       : {

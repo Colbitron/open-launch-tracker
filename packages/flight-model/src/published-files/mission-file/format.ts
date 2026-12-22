@@ -50,6 +50,12 @@ export interface MissionFileJson {
   readonly launchDirectionEstimatedAs?: LaunchDirectionHalf;
   /** Present only where true. */
   readonly drawnOnlyToStaging?: true;
+  /** Present only where not empty. */
+  readonly reportedNotSuccessful?: readonly {
+    readonly vehicleId: string;
+    readonly reported: string;
+    readonly reportedBy: string;
+  }[];
   /** `tZero` an ISO 8601 UTC date-time, as `Date.prototype.toISOString` writes it. */
   readonly orbitTakenFrom?: { readonly name: string; readonly tZero: string };
   /** `epoch` an ISO 8601 UTC date-time, as `Date.prototype.toISOString` writes it. Never with `orbitTakenFrom`. */

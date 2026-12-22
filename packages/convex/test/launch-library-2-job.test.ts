@@ -142,19 +142,30 @@ describe("the Launch Library 2 job", () => {
     // from 3 hours after it, hourly.
     expect((await planAt(tZero + 3 * HOUR)).scheduled).toHaveLength(2);
     expect((await planAt(tZero + 3.5 * HOUR)).scheduled).toEqual([]);
-    // A final status stored: back to twice a day.
-    answers.push(
+    // A final status stored, the ship's landing with no result yet: still
+    // hourly. Its result stored too: back to twice a day.
+    const finalPage = (success: boolean | null) =>
       ok({
         ...page,
         results: page.results.map((launch) => ({
           ...launch,
           status: { ...launch.status, id: 3, name: "Launch Successful" },
+          rocket: {
+            ...launch.rocket,
+            spacecraft_stage: launch.rocket.spacecraft_stage.map((stage) => ({
+              ...stage,
+              landing: { ...stage.landing, attempt: true, success },
+            })),
+          },
         })),
-      }),
-    );
+      });
+    answers.push(finalPage(null));
     expect(await fetchQuery("upcoming")).toMatchObject({ fetched: true });
-    expect((await planAt(tZero + 4 * HOUR)).scheduled).toEqual([]);
-    expect((await planAt(tZero + 15 * HOUR)).scheduled).toHaveLength(2);
+    expect((await planAt(tZero + 4 * HOUR)).scheduled).toHaveLength(2);
+    answers.push(finalPage(true));
+    expect(await fetchQuery("upcoming")).toMatchObject({ fetched: true });
+    expect((await planAt(tZero + 5 * HOUR)).scheduled).toEqual([]);
+    expect((await planAt(tZero + 16 * HOUR)).scheduled).toHaveLength(2);
   });
 
   test("the hourly count stops the seventh request in any 60 minutes, whoever asks; one exactly an hour old no longer counts", async () => {
@@ -838,8 +849,8 @@ describe("the stall watch, run by hand, on a fake clock", () => {
   });
 });
 
-describe("the store tells the scheduled publisher of a matched launch's new status, net or window", () => {
-  test("a change of status or net of the launch a scheduled generated mission matched schedules a check of it; no other change, and no Ended mission, does", async () => {
+describe("the store tells the scheduled publisher of a matched launch's new status, net, window or landing", () => {
+  test("a change of status, net or landing of the launch a scheduled generated mission matched schedules a check of it, and a change of report checks an Ended one too; no other change does", async () => {
     vi.stubEnv("PUBLISHER_SCHEDULED", "on");
     const [first] = flight15Page.results;
     if (first === undefined) throw new Error("no launch in the excerpt");
@@ -897,7 +908,8 @@ describe("the store tells the scheduled publisher of a matched launch's new stat
     );
     expect(await fetchQuery("upcoming")).toMatchObject({ fetched: true });
     expect(checks()).toEqual([]);
-    // The status changed: one check, of the mission not Ended.
+    // The status changed: a check of each mission matched to it, the Ended
+    // one too, since the report can change what is drawn after the end.
     answers.push(
       ok({
         ...flight15Page,
@@ -911,7 +923,10 @@ describe("the store tells the scheduled publisher of a matched launch's new stat
       }),
     );
     expect(await fetchQuery("upcoming")).toMatchObject({ fetched: true });
-    expect(checks()).toEqual([{ missionId: "flight15" }]);
+    expect(checks()).toEqual([
+      { missionId: "flight15", reported: true },
+      { missionId: "flown", reported: true },
+    ]);
     // Only net changed, a minute later, as a correction after the status:
     // one more check, of the mission not Ended. The liftoff rule reads net
     // and the window too.
@@ -933,8 +948,36 @@ describe("the store tells the scheduled publisher of a matched launch's new stat
     );
     expect(await fetchQuery("upcoming")).toMatchObject({ fetched: true });
     expect(checks()).toEqual([
+      { missionId: "flight15", reported: true },
+      { missionId: "flown", reported: true },
       { missionId: "flight15" },
-      { missionId: "flight15" },
+    ]);
+    // Only the ship's landing changed, to not successful, after the
+    // mission Ended: each matched mission is checked, the Ended one too.
+    answers.push(
+      ok({
+        ...flight15Page,
+        results: [
+          {
+            ...first,
+            name: `${first.name} (renamed)`,
+            status: { ...first.status, id: 3, name: "Launch Successful" },
+            net: moved,
+            rocket: {
+              ...first.rocket,
+              spacecraft_stage: first.rocket.spacecraft_stage.map((stage) => ({
+                ...stage,
+                landing: { ...stage.landing, attempt: true, success: false },
+              })),
+            },
+          },
+        ],
+      }),
+    );
+    expect(await fetchQuery("upcoming")).toMatchObject({ fetched: true });
+    expect(checks().slice(3)).toEqual([
+      { missionId: "flight15", reported: true },
+      { missionId: "flown", reported: true },
     ]);
   });
 });

@@ -70,6 +70,10 @@ async function nearLaunches(
   return near.map(({ launch }) => ({
     tZeroMs: launch.scheduledTZeroMs,
     final: isFinalStatus(launch.status),
+    landingDue: launch.stages.some(
+      ({ landing }) =>
+        landing?.attempted === true && landing.succeeded === null,
+    ),
   }));
 }
 

@@ -63,6 +63,7 @@ import {
   type QueryCtx,
 } from "./_generated/server";
 import { applyAlerts } from "./alerts";
+import { checkReportedMissions, reportChanged } from "./launchReports";
 import { countSoftBlock, currentStop } from "./sourceStops";
 import { noteSourceAfterTry } from "./sourcesNotes";
 import { shapeOfTry } from "../src/sources-file/rules";
@@ -530,6 +531,7 @@ export const storeLaunches = internalMutation({
     }
     let changed = false;
     const timingChanged = new Set<string>();
+    const reportsChanged = new Set<string>();
     for (const launch of launches) {
       const doc = await ctx.db
         .query("launchLibrary2Launches")
@@ -553,11 +555,16 @@ export const storeLaunches = internalMutation({
         // before the one that last changed it.
         await ctx.db.patch(doc._id, { launch, ...from, changedAt: at });
         changed = true;
-        if (timingFieldsChanged(doc.launch, launch)) {
+        if (reportChanged(doc.launch, launch)) {
+          reportsChanged.add(launch.id);
+        } else if (timingFieldsChanged(doc.launch, launch)) {
           timingChanged.add(launch.id);
         }
       }
     }
+    // A changed report checks every mission matched to it, Ended or not
+    // (launchReports.ts); a status change is one, so it is not checked twice.
+    await checkReportedMissions(ctx, reportsChanged, CHECK_AFTER_STORE_MS);
     if (timingChanged.size > 0) {
       await checkScheduledMissions(ctx, timingChanged);
     }

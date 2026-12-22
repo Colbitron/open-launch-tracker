@@ -172,6 +172,21 @@ export const EXTRA_VIEW_CENTERS = ["sun-earth-l2", "moon"] as const;
 
 export type ExtraViewCenter = (typeof EXTRA_VIEW_CENTERS)[number];
 
+/**
+ * A source's report that a vehicle did not get to its planned end, for
+ * which it is drawn only as far as staging: Launch Library 2's landing
+ * record attempted and not successful (`landing-not-successful`), or its
+ * launch status a failure (`launch-failure`). It says nothing more: not
+ * whether the vehicle was lost or came down intact elsewhere, nor when or
+ * where. `reported` and `reportedBy` are open sets: a page shows a value
+ * it does not know as a report it cannot describe.
+ */
+export interface ReportedNotSuccessful {
+  readonly vehicleId: string;
+  readonly reported: string;
+  readonly reportedBy: string;
+}
+
 /** The earlier launch a mission's target orbit was taken from. */
 export interface OrbitTakenFrom {
   /** The launch's name, such as "Starlink Group 15-18". */
@@ -248,6 +263,12 @@ export interface MissionDescription {
    * drawn. Absent for every other mission; absence says nothing.
    */
   readonly drawnOnlyToStaging?: true;
+  /**
+   * Present only where a source reports that some vehicles did not get to
+   * their planned end: each such vehicle, drawn only as far as staging,
+   * with what was reported and by whom. Absence says nothing.
+   */
+  readonly reportedNotSuccessful?: readonly ReportedNotSuccessful[];
   /**
    * Present only where the target orbit of an Upcoming mission is taken
    * from an earlier similar launch's measured orbit (flight-model.md,

@@ -94,6 +94,10 @@ import {
 } from "../src/publisher";
 import { composerConditions } from "../src/publisher/composer-alerts";
 import {
+  launchReportOf,
+  withLaunchReport,
+} from "../src/publisher/launch-report";
+import {
   fromGeneratedRecord,
   handWrittenRecord,
   moonOfDataFolder,
@@ -931,6 +935,12 @@ export class HandBuildCache {
   private readonly built = new Map<string, PublishedMission>();
   /** How many times the library built the mission's files. */
   builds = 0;
+  /**
+   * The Launch Library 2 launch matched to the mission, `null` for none,
+   * once looked up: the match is on a large document, so it is not read at
+   * every tick.
+   */
+  matchedLaunch: { launchId: string | null } | undefined;
 
   use(key: string, atMs: number, until: () => number): void {
     if (this.key === key && atMs < this.validUntil) return;
@@ -1121,6 +1131,28 @@ async function buildHandWritten(
       designator,
       publishedAtMs,
       report,
+    );
+  }
+  // Launch Library 2's report on how its vehicles ended, by the match the
+  // generation job made for it (launchReports.ts).
+  try {
+    const matched = cache?.matchedLaunch ?? {
+      launchId: await ctx.runQuery(internal.launchReports.matchedLaunch, {
+        missionId,
+      }),
+    };
+    if (cache !== undefined) cache.matchedLaunch = matched;
+    if (matched.launchId !== null) {
+      fromRecord = withLaunchReport(
+        fromRecord,
+        (await ctx.runQuery(internal.launchReports.launchReport, {
+          launchId: matched.launchId,
+        })) ?? undefined,
+      );
+    }
+  } catch (error) {
+    throw run.refusal(
+      `Launch Library 2's launch matched to ${missionId} cannot be read: ${messageOf(error)}`,
     );
   }
   const read = withSettings(fromRecord, settingsUsed.lifecycleOverride);
@@ -1349,6 +1381,20 @@ async function buildGenerated(
         signature: `${missionId}: the library refuses its generated record ${record.sha256}`,
       },
     );
+  }
+  // Launch Library 2's report on how its vehicles ended, from the matched
+  // launch, laid on after any correction of its orbit.
+  const launchReport = launchReportOf(reads.launch?.launch);
+  if (launchReport !== undefined) {
+    const orbit = correct;
+    correct = {
+      key: JSON.stringify([orbit?.key ?? null, launchReport]),
+      apply: (uncorrected, json) =>
+        withLaunchReport(
+          orbit === undefined ? uncorrected : orbit.apply(uncorrected, json),
+          launchReport,
+        ),
+    };
   }
   try {
     read = source.cache.readOf(missionId, record, correct);

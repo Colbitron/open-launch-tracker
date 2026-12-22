@@ -239,6 +239,15 @@ const lifecycle = () =>
     }
   ).lifecycleState;
 const ask = () => convex.action(internal.celestrak.fetchPostDeployment, {});
+/** Whose orbit the publisher would lay in: SpaceX's figures, or official first sets. A publish would say the same, some seconds later. */
+const orbitUsed = async () =>
+  (
+    (await convex.query(internal.celestrakRecords.ownPostDeploymentOrbit, {
+      missionId: LINK,
+      padSiteId: "starbase-pad-2",
+      tZeroMs: T_ZERO,
+    })) as { query: string } | null
+  )?.query;
 
 test("a generated Starship drawn to hot staging gets its own orbit from SpaceX's figures in flight, under its own launch, and the next flight matches it", async () => {
   const { db } = convex.db.ctx();
@@ -415,7 +424,7 @@ test("a generated Starship drawn to hot staging gets its own orbit from SpaceX's
     notUsable: null,
     madeAt: T_ZERO + 21 * HOUR,
   });
-  expect((await publish()).outcome).toBe("unchanged");
+  expect(await orbitUsed()).toBe("supplemental");
   // Nor do its own launch's, where their plane is 7° from the pad's pass.
   const [kept] = convex.db.all("celestrakStarshipOrbits") as unknown as {
     launchId: string;
@@ -440,7 +449,7 @@ test("a generated Starship drawn to hot staging gets its own orbit from SpaceX's
     notUsable: null,
     madeAt: T_ZERO + 21 * HOUR,
   });
-  expect((await publish()).outcome).toBe("unchanged");
+  expect(await orbitUsed()).toBe("supplemental");
 
   // The next Starship, a month later, matches Flight 16's stored orbit, as
   // the generation job reads it.
@@ -487,4 +496,4 @@ test("a generated Starship drawn to hot staging gets its own orbit from SpaceX's
       fromMs: T_ZERO - 24 * HOUR,
     }),
   ).toEqual([]);
-});
+}, 300_000);

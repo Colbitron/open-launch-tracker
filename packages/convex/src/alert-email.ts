@@ -607,6 +607,7 @@ const WHAT_HAPPENED: Readonly<Record<AlertRowKind, string>> = {
   missionRefused: "mission refused",
   missionNotListed: "mission no longer listed",
   stoppedOnAnswer: "stopped on an answer other than a 200",
+  noData: "no data for a launch",
 };
 
 /**
@@ -755,7 +756,7 @@ function nextSteps(
  * about until it answers (src/celestrak/orbit-data-job.ts).
  */
 const CELESTRAK_DID =
-  "Fetching from CelesTrak continues. A launch whose answer did not read, or read only partly, is not asked about again unless you ask for it (celestrakRecords:askAgain); one that got no answer is asked again no sooner than two hours later, at most three times in all.";
+  "Fetching from CelesTrak continues. A launch CelesTrak has no data for, or whose answer did not read or read only partly, is not asked about again unless you ask for it (celestrakRecords:askAgain); one that got no answer is asked again no sooner than two hours later, at most three times in all.";
 
 /**
  * What the Horizons job did about an answer that went in the digest: a

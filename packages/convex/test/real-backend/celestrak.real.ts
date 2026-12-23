@@ -149,7 +149,7 @@ describe("the CelesTrak job", () => {
     expect(celestrak.received).toHaveLength(1);
   });
 
-  test("a 404 stops the source with an urgent alert, and nothing more is asked until the maintainer clears it", async () => {
+  test("a 404 ends that launch's query alone, with an alert, and does not stop the source", async () => {
     await storeLaunch("2026-228", 4 * DAY);
     celestrak.queue(path("2026-228"), () => ({
       status: 404,
@@ -159,16 +159,12 @@ describe("the CelesTrak job", () => {
     expect(await run()).toMatchObject({
       outcome: "notFound",
       state: "noData",
-      stopped: true,
+      stopped: false,
     });
     expect(await deployment.all("alerts")).toMatchObject([
-      { source: "celestrak", kind: "stoppedOnAnswer", severity: 0 },
+      { source: "celestrak", kind: "noData", severity: 1, link: "2026-228" },
     ]);
-    expect(
-      (await deployment.all("sourceStops")).filter(
-        (stop) => stop.clearedAt === null,
-      ),
-    ).toMatchObject([{ source: "celestrak" }]);
+    expect(await deployment.all("sourceStops")).toEqual([]);
     expect(await run()).toMatchObject({ fetched: false });
     expect(celestrak.received).toHaveLength(1);
   });

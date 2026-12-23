@@ -2,8 +2,8 @@
  * Stopping a source and clearing the stop. A block or a rate-limit answer
  * stops the source when its answer is recorded (spacexRecords.ts and
  * launchLibrary2Records.ts; for Launch Library 2, the third rate-limit
- * answer in a row), and for CelesTrak any answer but a 200 does
- * (celestrakRecords.ts); the
+ * answer in a row), and for CelesTrak any answer but a 200 or
+ * a launch's 404, "No GP data found", does (celestrakRecords.ts); the
  * maintainer can also stop it, such as on a request to stop that arrives by
  * email, and only the maintainer clears a stop:
  *

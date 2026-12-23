@@ -2,12 +2,10 @@
  * Which launches the CelesTrak job never asks about: those whose payloads
  * are unlikely to have public GP data, decided from the stored Launch
  * Library 2 launch alone. CelesTrak answers a launch with no public data
- * with a 404, and its usage policy asks a program to stop on any answer
- * but a 200, so each such launch asked about stops the source until the
- * maintainer clears it.
+ * with a 404, which counts toward the errors it blocks an address for.
  *
  * A skipped launch is never asked about, so a wrong skip loses its data,
- * while a wrong ask costs only a stop the maintainer clears. So the rule skips
+ * while a wrong ask costs only a 404. So the rule skips
  * only what is clearly classified or clearly suborbital, and asks about
  * everything else. It reads these fields of the stored launch:
  *

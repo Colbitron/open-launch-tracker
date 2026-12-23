@@ -1202,6 +1202,10 @@ export const beforePostDeploymentAsk = internalMutation({
         reasons.push(`${missionId}: figures already found`);
         continue;
       }
+      if (ask?.fileMissing === true) {
+        reasons.push(`${missionId}: its file was answered with a 404`);
+        continue;
+      }
       if (
         ask !== null &&
         ask.pendingFile === null &&
@@ -1332,8 +1336,10 @@ export const beforePostDeploymentAsk = internalMutation({
 
 /**
  * Records what an in-flight ask gave: the request's status for the count
- * of errors; any answer but a 200 stops the source, as for the job's own
- * asks (`afterAnswer`); a 200 of the index keeps the file it names, to be
+ * of errors; a 404 of the file ends the asks for this mission alone, and
+ * the digest says so; any other answer but a 200 stops the source, as for
+ * the job's own asks (`afterAnswer`), a 404 of the index included, which is
+ * no launch's; a 200 of the index keeps the file it names, to be
  * read at the next run; a 200 of the file whose sets are this mission's
  * (`postDeploymentOrbit`, checked by the action) keeps them as the
  * mission's measured orbit document, `supplemental`, with the Starship's
@@ -1342,6 +1348,7 @@ export const beforePostDeploymentAsk = internalMutation({
 export const recordPostDeploymentAnswer = internalMutation({
   args: {
     requestLabel: v.string(),
+    ask: v.union(v.literal("index"), v.literal("file")),
     missionId: v.string(),
     triedAt: v.number(),
     answeredAt: v.number(),
@@ -1356,7 +1363,18 @@ export const recordPostDeploymentAnswer = internalMutation({
   handler: async (ctx, args) => {
     const { requestLabel, triedAt, answeredAt, status, outcome } = args;
     const ok = status === 200 && outcome.kind === "read";
-    const effects = ok ? null : afterAnswer(outcome, status, requestLabel, 0);
+    const noFile = args.ask === "file" && status === 404;
+    // The index is one page for every launch: a 404 of it is a wrong
+    // address, not a launch with no data.
+    const effects =
+      ok || noFile
+        ? null
+        : afterAnswer(
+            status === 404 ? { kind: "otherStatus", status } : outcome,
+            status,
+            requestLabel,
+            0,
+          );
     const request = await ctx.db
       .query("celestrakRequests")
       .withIndex("by_requested_at", (q) => q.eq("requestedAt", triedAt))
@@ -1396,8 +1414,24 @@ export const recordPostDeploymentAnswer = internalMutation({
         // interval, never the file at every run.
         pendingFile: args.pendingFile,
         found: ask.found || args.document !== null,
+        ...(noFile ? { fileMissing: true } : {}),
         lastOutcome: args.note,
       });
+    }
+    if (noFile) {
+      await applyAlerts(
+        ctx,
+        { source: SOURCE, file: null, link: args.missionId },
+        [
+          {
+            op: "raise",
+            key: `noData:${String(triedAt)}`,
+            kind: "noData",
+            message: `${args.missionId}: CelesTrak's index names a file of SpaceX's figures (${requestLabel}) that it answered with HTTP 404. The mission is not asked about again and keeps the trajectory it has; other launches still are.`,
+          },
+        ],
+        answeredAt,
+      );
     }
     await noteSource(ctx, {
       source: "celestrak",

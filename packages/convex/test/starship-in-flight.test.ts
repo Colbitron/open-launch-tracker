@@ -72,6 +72,8 @@ const FIGURES =
 let convex: FakeConvex;
 let objects: Map<string, string>;
 let requests: string[];
+/** What CelesTrak answers the supplemental file with. */
+let fileStatus: number;
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
@@ -93,12 +95,14 @@ beforeEach(() => {
   }
   objects = new Map();
   requests = [];
+  fileStatus = 200;
   vi.stubGlobal("fetch", (url: string, init: RequestInit) => {
     if (url.startsWith("https://celestrak.org/")) {
       requests.push(url);
+      const file = url.includes("sup-gp.php");
       return Promise.resolve(
-        new Response(url.includes("sup-gp.php") ? FIGURES : INDEX, {
-          status: 200,
+        new Response(file ? FIGURES : INDEX, {
+          status: file ? fileStatus : 200,
           headers: { "Content-Type": "text/plain; charset=UTF-8" },
         }),
       );
@@ -249,7 +253,8 @@ const orbitUsed = async () =>
     })) as { query: string } | null
   )?.query;
 
-test("a generated Starship drawn to hot staging gets its own orbit from SpaceX's figures in flight, under its own launch, and the next flight matches it", async () => {
+/** Stores Flight 16's generated record and its Launch Library 2 launch, whose id it gives. */
+async function storeFlight16() {
   const { db } = convex.db.ctx();
   await convex.mutation(internal.missionSettings.seedFromFile, {});
   const text = generatedRecordText();
@@ -294,7 +299,7 @@ test("a generated Starship drawn to hot staging gets its own orbit from SpaceX's
     notConsidered: null,
     firstSeenAt: T_ZERO - 30 * 24 * HOUR,
   });
-  const flight16 = await db.insert("launchLibrary2Launches", {
+  return await db.insert("launchLibrary2Launches", {
     launchId: LAUNCH_ID,
     launch: storedLaunch({}, null),
     changedIn: "previous",
@@ -302,6 +307,11 @@ test("a generated Starship drawn to hot staging gets its own orbit from SpaceX's
     firstSeenAt: 0,
     changedAt: 0,
   });
+}
+
+test("a generated Starship drawn to hot staging gets its own orbit from SpaceX's figures in flight, under its own launch, and the next flight matches it", async () => {
+  const { db } = convex.db.ctx();
+  const flight16 = await storeFlight16();
   // The launch whose designator is the number the figures carry: a Falcon 9
   // from Cape Canaveral, five hours later.
   await db.insert("launchLibrary2Launches", {
@@ -497,3 +507,34 @@ test("a generated Starship drawn to hot staging gets its own orbit from SpaceX's
     }),
   ).toEqual([]);
 }, 300_000);
+
+test("a file the index names that answers 404 ends the asks for that mission alone, and the maintainer is told; any other error stops CelesTrak", async () => {
+  await storeFlight16();
+  const openStops = () =>
+    convex.db.all("sourceStops").filter((stop) => stop.clearedAt === null);
+  const askAt = (sinceTZero: number) => {
+    vi.setSystemTime(T_ZERO + sinceTZero);
+    return ask();
+  };
+  fileStatus = 404;
+  expect(await askAt(2 * HOUR)).toMatchObject({ fetched: true });
+  expect(await askAt(2 * HOUR + 15 * MINUTE)).toMatchObject({
+    fetched: true,
+    stopped: false,
+  });
+  expect(openStops()).toEqual([]);
+  expect(convex.db.all("alerts")).toMatchObject([
+    { source: "celestrak", kind: "noData", link: LINK },
+  ]);
+  // Neither the file nor the index again, which would name it again.
+  expect(await askAt(5 * HOUR)).toMatchObject({ fetched: false });
+  expect(requests).toHaveLength(2);
+
+  const [asked] = convex.db.all("celestrakPostDeploymentAsks");
+  if (asked === undefined) throw new Error("No ask was kept.");
+  await convex.db.ctx().db.delete(asked._id);
+  fileStatus = 403;
+  expect(await askAt(8 * HOUR)).toMatchObject({ fetched: true });
+  expect(await askAt(8 * HOUR + 15 * MINUTE)).toMatchObject({ stopped: true });
+  expect(openStops()).toHaveLength(1);
+});

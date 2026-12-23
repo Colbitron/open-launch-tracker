@@ -22,7 +22,7 @@ import type {
 } from "@open-launch-tracker/flight-model";
 import { equalByValue } from "#lib/mission/mission-to-show.js";
 import {
-  planVehiclePositions,
+  planMissionVehicles,
   vehiclePositionAt,
 } from "#lib/mission/vehicle-position.js";
 import {
@@ -371,6 +371,11 @@ export interface UpdateChange {
   readonly startsOver: boolean;
 }
 
+/** Where a set of files has its vehicles; none before its first trajectory file. */
+function plannedVehicles({ trajectories }: MissionFiles) {
+  return trajectories === undefined ? [] : planMissionVehicles(trajectories);
+}
+
 /**
  * What showing `to` in place of `from` changes, at the moment on show
  * (`missionSeconds`, undefined where there is none).
@@ -383,23 +388,19 @@ export function updateChange(
   const moved: { vehicleId: string; name: string; meters: number }[] = [];
   const appearing: string[] = [];
   const leaving: string[] = [];
-  const before = from.trajectories?.trajectories ?? [];
   if (missionSeconds !== undefined && Number.isFinite(missionSeconds)) {
-    for (const trajectory of to.trajectories?.trajectories ?? []) {
+    const before = plannedVehicles(from);
+    for (const positions of plannedVehicles(to)) {
+      const { vehicleId } = positions.trajectory;
       const old = before.find(
-        ({ vehicleId }) => vehicleId === trajectory.vehicleId,
+        ({ trajectory }) => trajectory.vehicleId === vehicleId,
       );
       const name =
-        to.mission.vehicles.find(({ id }) => id === trajectory.vehicleId)
-          ?.name ?? trajectory.vehicleId;
+        to.mission.vehicles.find(({ id }) => id === vehicleId)?.name ??
+        vehicleId;
       const a =
-        old === undefined
-          ? undefined
-          : vehiclePositionAt(planVehiclePositions(old), missionSeconds);
-      const b = vehiclePositionAt(
-        planVehiclePositions(trajectory),
-        missionSeconds,
-      );
+        old === undefined ? undefined : vehiclePositionAt(old, missionSeconds);
+      const b = vehiclePositionAt(positions, missionSeconds);
       if (a === undefined || !("sample" in a)) {
         if ("sample" in b) appearing.push(name);
         continue;
@@ -412,7 +413,7 @@ export function updateChange(
       const [u, v, w] = b.sample.earthFixed.positionM;
       const meters = Math.hypot(x - u, y - v, z - w);
       if (meters < LEAST_MOVE_M) continue;
-      moved.push({ vehicleId: trajectory.vehicleId, name, meters });
+      moved.push({ vehicleId, name, meters });
     }
   }
   moved.sort((a, b) => b.meters - a.meters);

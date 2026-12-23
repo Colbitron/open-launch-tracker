@@ -10,7 +10,10 @@
 // and otherwise has no position, as a followed payload has none of its own
 // before its Tracked trajectory starts, after its deployment; after the end
 // it stays at its last point only if the trajectory ends at rest on the
-// ground, as its `end` says, and otherwise has no position.
+// ground, as its `end` says, and otherwise has no position. A vehicle at
+// rest where another of the mission's vehicles comes to rest later, as a
+// Super Heavy caught at the tower its ship is caught at, stays only for an
+// hour (`planMissionVehicles`).
 //
 // A vehicle reported lost is stopped at the reported time, as live-mode.md
 // asks ("Failure after liftoff"): from that time on it is lost, and has no
@@ -88,6 +91,12 @@ export interface VehiclePositions {
    */
   readonly afterEnd: TrajectorySample | undefined;
   /**
+   * From when it is no longer shown at its last point, on the mission
+   * clock, as another vehicle comes to rest there later
+   * (`planMissionVehicles`). Without one it stays.
+   */
+  readonly clearedAtSeconds?: number;
+  /**
    * Whether it ends at rest on a droneship, as its trajectory's `end`
    * says: the deck is drawn under it (3d-view/droneship-deck.ts) and the
    * text view says so. Never guessed.
@@ -102,7 +111,8 @@ export interface VehiclePositions {
  * trajectory that starts on the ground, flying, at rest at the end of its
  * trajectory, or with no position, before the start of a trajectory that
  * starts anywhere else, past the end of a trajectory that ends anywhere
- * else, or from the time it was reported lost.
+ * else or once cleared from where it came to rest, or from the time it was
+ * reported lost.
  */
 export type VehiclePosition =
   | {
@@ -160,13 +170,69 @@ export function planVehiclePositions(
   };
 }
 
+/**
+ * How long a vehicle is shown at rest in a place that another vehicle of
+ * its mission comes to rest in later: the project's choice, as the data the
+ * site uses does not say when a caught booster is moved off its tower.
+ */
+export const CLEARED_AFTER_SECONDS = 3600;
+
+/**
+ * Plans the positions of all of a mission's vehicles together, in the order
+ * of its trajectories. Two vehicles may end in one place, as Starship's
+ * booster and ship do, caught at one tower most of a day apart: the first
+ * is cleared from it CLEARED_AFTER_SECONDS after it came to rest, so that
+ * the second does not come down on it. Two that come to rest there closer
+ * together than that both stay.
+ */
+export function planMissionVehicles(
+  mission: MissionTrajectories,
+  losses: readonly ReportedLoss[] = [],
+): readonly VehiclePositions[] {
+  const fromEnd = endsGiven(mission);
+  const vehicles = mission.trajectories.map((trajectory) =>
+    planVehiclePositions(
+      trajectory,
+      losses.find(({ vehicleId }) => vehicleId === trajectory.vehicleId),
+      fromEnd,
+    ),
+  );
+  return vehicles.map((vehicle) => {
+    const { afterEnd, span } = vehicle;
+    if (afterEnd === undefined) return vehicle;
+    const clearedAtSeconds =
+      span.endMissionClockSeconds + CLEARED_AFTER_SECONDS;
+    const placeNeeded = vehicles.some(
+      (other) =>
+        other.afterEnd !== undefined &&
+        other.span.endMissionClockSeconds > clearedAtSeconds &&
+        samePlace(afterEnd, other.afterEnd),
+    );
+    return placeNeeded ? { ...vehicle, clearedAtSeconds } : vehicle;
+  });
+}
+
+/** Whether two samples are in one place, by the library's own figure for it. */
+function samePlace(a: TrajectorySample, b: TrajectorySample): boolean {
+  const [x, y, z] = a.earthFixed.positionM;
+  const [u, v, w] = b.earthFixed.positionM;
+  return Math.hypot(x - u, y - v, z - w) <= ACCEPTANCE_TOLERANCES.coincidenceM;
+}
+
 /** Where a vehicle is shown at a mission-clock time, which must be finite. */
 export function vehiclePositionAt(
   positions: VehiclePositions,
   missionClockSeconds: number,
 ): VehiclePosition {
-  const { span, atStart, standsBeforeStart, afterEnd, trajectory, loss } =
-    positions;
+  const {
+    span,
+    atStart,
+    standsBeforeStart,
+    afterEnd,
+    clearedAtSeconds = Number.POSITIVE_INFINITY,
+    trajectory,
+    loss,
+  } = positions;
   if (loss !== undefined && missionClockSeconds >= loss.missionClockSeconds) {
     return { state: "lost", loss };
   }
@@ -176,7 +242,7 @@ export function vehiclePositionAt(
       : { state: "before-start" };
   }
   if (missionClockSeconds > span.endMissionClockSeconds) {
-    return afterEnd === undefined
+    return afterEnd === undefined || missionClockSeconds >= clearedAtSeconds
       ? { state: "past-end" }
       : { state: "at-rest", sample: afterEnd };
   }

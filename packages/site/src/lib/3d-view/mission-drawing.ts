@@ -22,8 +22,7 @@ import type {
   Vector3,
 } from "@open-launch-tracker/flight-model";
 import {
-  endsGiven,
-  planVehiclePositions,
+  planMissionVehicles,
   vehiclePositionAt,
 } from "#lib/mission/vehicle-position.js";
 import type { ReportedLoss } from "#lib/mission/mission-to-show.js";
@@ -698,14 +697,7 @@ export function planMissionDrawing(
   losses: readonly ReportedLoss[] = [],
 ): MissionDrawing {
   assertWellFormed(mission);
-  const fromEnd = endsGiven(mission);
-  const vehicles = mission.trajectories.map((trajectory) =>
-    planVehiclePositions(
-      trajectory,
-      losses.find(({ vehicleId }) => vehicleId === trajectory.vehicleId),
-      fromEnd,
-    ),
-  );
+  const vehicles = planMissionVehicles(mission, losses);
 
   // sharedUntil[later][earlier]: until when the later vehicle's trajectory
   // coincides with the earlier one's, known in the same way. The earlier

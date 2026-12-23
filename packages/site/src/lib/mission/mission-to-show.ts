@@ -30,10 +30,7 @@ import type {
 } from "@open-launch-tracker/flight-model";
 import { partingFromCarrier } from "#lib/3d-view/vehicle-model-catalog.js";
 import { rowNames } from "#lib/mission/row-names.js";
-import {
-  endsGiven,
-  planVehiclePositions,
-} from "#lib/mission/vehicle-position.js";
+import { planMissionVehicles } from "#lib/mission/vehicle-position.js";
 import type { VehiclePositions } from "#lib/mission/vehicle-position.js";
 import type { MissionClockSpan } from "#lib/replay/clock.js";
 
@@ -683,16 +680,10 @@ export function takeInMission(mission: MissionToShow): TakenInMission {
         problems,
       );
     } else {
-      const fromEnd = endsGiven(mission.trajectories);
       positions = new Map(
-        mission.trajectories.trajectories.map((trajectory) => [
-          trajectory.vehicleId,
-          planVehiclePositions(
-            trajectory,
-            lossOf(trajectory.vehicleId),
-            fromEnd,
-          ),
-        ]),
+        planMissionVehicles(mission.trajectories, mission.losses).map(
+          (vehicle) => [vehicle.trajectory.vehicleId, vehicle],
+        ),
       );
     }
   } catch (cause) {

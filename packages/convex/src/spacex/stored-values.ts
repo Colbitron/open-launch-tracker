@@ -188,6 +188,7 @@ export const alertKindValidator = v.union(
   v.literal("missionRefused"),
   v.literal("missionNotListed"),
   v.literal("stoppedOnAnswer"),
+  v.literal("noData"),
 );
 
 export const alertStateValidator = v.object({

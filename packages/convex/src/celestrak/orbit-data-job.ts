@@ -9,7 +9,8 @@
  *   skips as unlikely to have public GP data (`skipReason` in skip-rule.ts).
  * - Whether the deployment may make a request now (`requestGate`).
  * - What an answer is (`readGpAnswer`), and what follows from it
- *   (`afterAnswer`): any answer but a 200 stops the source until the maintainer
+ *   (`afterAnswer`): a 404, "No GP data found", ends only that launch's
+ *   query; any other answer but a 200 stops the source until the maintainer
  *   clears it, as CelesTrak's usage policy asks.
  */
 import type { ShapeDifference } from "../read-result";
@@ -390,7 +391,7 @@ export interface AfterAnswer {
   stop: StopInstruction | null;
   /** An alert for the digest about this launch's query, if any. */
   digest: {
-    kind: "partlyRead" | "shapeChanged" | "unusable" | "failing";
+    kind: "partlyRead" | "shapeChanged" | "unusable" | "failing" | "noData";
     key: string;
     message: string;
   } | null;
@@ -403,10 +404,17 @@ export interface AfterAnswer {
  * before. The usage policy: "M2M (machine-to-machine) software should
  * immediately stop querying when it receives any non-HTTP 200 responses
  * and report the results to a human for investigation." So every status
- * but 200 stops the source, as do an HTML page sent as a success, which
+ * but 200 and 404 stops the source, as do an HTML page sent as a success, which
  * may be a refusal that does not say so, and a 2xx other than 200. A
  * network failure, which is no answer from CelesTrak, does not stop it:
  * it counts as a try, the run ends, and the digest says so.
+ *
+ * A 404 is the exception, the maintainer's decision: it says only that
+ * this launch has no data. Of a 404 the policy says "You can have your
+ * software delete that URL from future requests, but re-requesting the old
+ * URL will not change the result." So the launch is not asked about again,
+ * the digest tells the maintainer, and other launches are still asked
+ * about. It counts as an error (`requestGate`).
  */
 export function afterAnswer(
   outcome: TryOutcome,
@@ -419,7 +427,7 @@ export function afterAnswer(
   const tryAgain: LaunchQueryState =
     triesNow >= MAX_TRIES_PER_LAUNCH ? "gaveUp" : "asking";
   const stopMessage = (what: string, then: string) =>
-    `${name}: ${what} CelesTrak's usage policy asks a program to stop on any answer but a 200 and report it to a person, so fetching from CelesTrak has stopped until the maintainer clears the stop. ${then}`;
+    `${name}: ${what} CelesTrak's usage policy asks a program to stop on an answer that is not a 200 and report it to a person, so fetching from CelesTrak has stopped until the maintainer clears the stop. ${then}`;
   switch (outcome.kind) {
     case "read":
     case "partlyRead":
@@ -495,14 +503,12 @@ export function afterAnswer(
       if (outcome.kind === "notFound" && outcome.status === 404) {
         return {
           state: "noData",
-          stop: {
-            kind: "stoppedOnAnswer",
-            message: stopMessage(
-              `CelesTrak answered ${statusText}, which for a launch is its "No GP data found": it has no element sets for the launch now, as for a classified payload, or one whose objects have all come down.`,
-              "The launch is not asked about again unless you ask for it (celestrakRecords:askAgain); clearing the stop lets the job ask about other launches.",
-            ),
+          stop: null,
+          digest: {
+            kind: "noData",
+            key: "noData",
+            message: `${name}: CelesTrak answered ${statusText}, which for a launch is its "No GP data found": it has no element sets for the launch now, as for a classified payload, or one whose objects have all come down. The launch is not asked about again unless you ask for it (celestrakRecords:askAgain); other launches still are.`,
           },
-          digest: null,
           error: true,
         };
       }

@@ -1,7 +1,7 @@
 // The CelesTrak job's rules, each kept by one of CelesTrak's (requests.ts
 // quotes its usage policy): the format and the reader,
 // the settings and the User-Agent, which launch is asked about and when,
-// the deployment's limits, and the stop on any answer but a 200.
+// the deployment's limits, and the stop on an answer that is neither a 200 nor a 404.
 import { describe, expect, test } from "vitest";
 import { readCelesTrakOrbitData } from "./orbit-data";
 import { csvRecords } from "./csv";
@@ -267,8 +267,8 @@ describe("what follows from an answer", () => {
       : classified;
   };
 
-  test('any answer but a 200 stops the source, urgently, and counts as an error; a 404 is the launch\'s "no data"', () => {
-    for (const status of [204, 301, 302, 400, 403, 404, 410, 429, 500, 503]) {
+  test("any answer but a 200 stops the source, urgently, and counts as an error, but a 404 ends only its launch's query", () => {
+    for (const status of [204, 301, 302, 400, 403, 410, 429, 500, 503]) {
       const effects = afterAnswer(statusOutcome(status), status, "2026-246", 0);
       expect(effects.stop, `HTTP ${String(status)}`).not.toBeNull();
       expect(effects.error).toBe(true);
@@ -283,7 +283,9 @@ describe("what follows from an answer", () => {
     const noData = afterAnswer(statusOutcome(404), 404, "2026-246", 0);
     expect(noData).toMatchObject({
       state: "noData",
-      stop: { kind: "stoppedOnAnswer" },
+      stop: null,
+      digest: { kind: "noData" },
+      error: true,
     });
     expect(afterAnswer(statusOutcome(503), 503, "2026-246", 0).state).toBe(
       "asking",

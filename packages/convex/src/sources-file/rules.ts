@@ -239,8 +239,8 @@ export function shapeOfTry(kind: string): boolean | undefined {
 /**
  * Whether a CelesTrak try's outcome is an answer, for the status page: one
  * that read, and CelesTrak's 404, "No GP data found", which is CelesTrak
- * answering that a launch has no element sets (it stops the source, as its
- * policy asks, but the source did answer).
+ * answering that a launch has no element sets (the
+ * source did answer).
  */
 export function celesTrakAnswered(kind: string): boolean {
   return kind === "read" || kind === "partlyRead" || kind === "notFound";

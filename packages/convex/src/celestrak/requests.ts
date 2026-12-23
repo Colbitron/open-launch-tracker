@@ -125,8 +125,8 @@ export const MAX_TRIES_PER_LAUNCH = 3;
 /**
  * The window of launches asked about, by T-zero. Not before 72 hours after
  * T-zero: official element sets appear 10 to 65 hours after liftoff
- * (docs/spec/data-sources.md), and asking before they exist gets the 404
- * that stops the source. Not after 30 days (the project's), which bounds
+ * (docs/spec/data-sources.md), and asking before they exist gets a 404,
+ * after which the launch is not asked about again. Not after 30 days (the project's), which bounds
  * the launches asked about when the job is first switched on; a launch
  * the maintainer has had asked again (`celestrakRecords:askAgain`) is asked
  * however long ago its T-zero was, never sooner than 72 hours after it.
@@ -139,8 +139,8 @@ export const MAX_LAUNCHES_CONSIDERED = 200;
  * HTTP errors in the last 2 hours past which no request is made (the
  * project's): the GP documentation says "we now set a limit on HTTP errors
  * (301, 403, or 404) of 50 in a 2-hour period, at which point the IP
- * address is sent to the firewall". Each error stops the source until the
- * maintainer clears it, so reaching this takes several clears; it is a tenth of
+ * address is sent to the firewall". Each error but a 404 also stops the
+ * source until the maintainer clears it. It is a tenth of
  * CelesTrak's limit because other callers may share the deployment's
  * address, and nothing here can count theirs.
  */

@@ -12,7 +12,8 @@
  * rules it keeps, and CelesTrak's that they come from, are in
  * src/celestrak/requests.ts and src/celestrak/orbit-data-job.ts. An answer
  * that is not a 200 never reaches the reader, a redirect is never
- * followed, and any answer but a 200 stops the source.
+ * followed, a 404 ends only that launch's query, and any other answer but a
+ * 200 stops the source.
  */
 import { v } from "convex/values";
 import { readCelesTrakFetchSettings } from "../src/celestrak/fetch-settings";
@@ -279,8 +280,8 @@ type PostDeploymentResult =
  * are found. Sets kept are checked as this mission's: named for its batch,
  * with epochs between T-zero and now (`postDeploymentOrbit`); they are kept
  * under the flight's Launch Library 2 launch and designator, not the number
- * they carry. Any answer but a 200 stops the source, as for the job's own
- * asks. A generated mission's publisher lays them in at its next publish;
+ * they carry. A 404 of the file ends the asks for this mission alone; any
+ * other answer but a 200 stops the source. A generated mission's publisher lays them in at its next publish;
  * a hand-written one keeps its record, and its figures serve the next
  * flight's match.
  */
@@ -397,6 +398,7 @@ export const fetchPostDeployment = internalAction({
       internal.celestrakRecords.recordPostDeploymentAnswer,
       {
         requestLabel: gate.requestLabel,
+        ask: gate.ask,
         missionId: gate.missionId,
         triedAt: gate.triedAt,
         answeredAt,

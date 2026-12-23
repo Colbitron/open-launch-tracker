@@ -700,7 +700,9 @@ export default defineSchema({
    * The in-flight upgrade's asks, one document per Starship mission it
    * has asked about (convex/celestrak.ts, `fetchPostDeployment`): when it
    * last asked, the supplemental file the index named and is still to be
-   * read, whether figures were found, and what the last ask gave.
+   * read, whether figures were found, what the last ask gave, and
+   * whether the file named was answered with a 404, after which the mission
+   * is not asked about again.
    */
   celestrakPostDeploymentAsks: defineTable({
     missionId: v.string(),
@@ -708,6 +710,7 @@ export default defineSchema({
     lastAskedAt: v.number(),
     pendingFile: v.union(v.string(), v.null()),
     found: v.boolean(),
+    fileMissing: v.optional(v.boolean()),
     lastOutcome: v.string(),
   }).index("by_mission", ["missionId"]),
 

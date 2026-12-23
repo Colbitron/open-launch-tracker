@@ -5,11 +5,7 @@
 // launch, given other ids, names, T-zeros and designators.
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { internal } from "../convex/_generated/api";
-import {
-  alertEmailContent,
-  digestEmailContent,
-  isEmailedAtOnce,
-} from "../src/alert-email";
+import { digestEmailContent, isEmailedAtOnce } from "../src/alert-email";
 import {
   REAL_NO_DATA_BODY,
   realGpExcerpt2026157,
@@ -209,7 +205,7 @@ describe("the CelesTrak job", () => {
     expect(requests).toHaveLength(1);
   });
 
-  test('a 404, CelesTrak\'s "No GP data found", stops the source with an urgent alert, and after the clear that launch is not asked again', async () => {
+  test("a 404, CelesTrak's \"No GP data found\", ends that launch's query alone, tells the maintainer in the digest, and the next launch is asked", async () => {
     await storeLaunch("2026-228", 4 * DAY);
     await storeLaunch("2026-157", 6 * DAY);
     answers.push({
@@ -221,44 +217,26 @@ describe("the CelesTrak job", () => {
       designator: "2026-228",
       outcome: "notFound",
       state: "noData",
-      stopped: true,
+      stopped: false,
     });
-    expect(openStops()).toHaveLength(1);
-    const [alert] = convex.db.all("alerts");
-    expect(alert).toMatchObject({
-      source: "celestrak",
-      kind: "stoppedOnAnswer",
-      severity: 0,
-    });
-    expect(isEmailedAtOnce("stoppedOnAnswer")).toBe(true);
-    const email = alertEmailContent(
+    expect(openStops()).toHaveLength(0);
+    expect(convex.db.all("alerts")).toMatchObject([
       {
-        kind: "stoppedOnAnswer",
         source: "celestrak",
-        file: null,
-        link: null,
-        message: String(alert?.message),
-        raisedAt: now,
-        lastRaisedAt: now,
-        occurrences: 1,
+        kind: "noData",
+        severity: 1,
+        link: "2026-228",
+        awaitingEmail: true,
       },
-      "staging",
-    );
-    expect(email.text).toContain(
-      `pnpm exec convex run sourceStops:clear '{"source": "celestrak"}'`,
-    );
+    ]);
+    expect(isEmailedAtOnce("noData")).toBe(false);
     expect(convex.db.all("celestrakRequests")).toMatchObject([
       { error: true, status: 404 },
     ]);
 
-    // Stopped: nothing is asked until the maintainer clears it.
-    advance(3 * HOUR);
-    expect(await run()).toMatchObject({
-      fetched: false,
-      reason: expect.stringContaining("stopped") as unknown,
-    });
-    await clearStop();
-    // Then the other launch is asked about, never the one with no data.
+    // The other launch is asked about at the next run, never the one with
+    // no data.
+    advance(12 * HOUR);
     answers.push({ status: 200, body: realGpExcerpt2026157 });
     expect(await run()).toMatchObject({
       designator: "2026-157",

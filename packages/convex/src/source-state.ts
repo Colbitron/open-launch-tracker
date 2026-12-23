@@ -899,10 +899,13 @@ export type AlertRowKind =
   | "missionNotListed"
   /**
    * CelesTrak's: an answer other than a 200, or an HTML page sent as one,
-   * that is neither a block nor a rate limit, stopped the source, as its
-   * usage policy asks (src/celestrak/orbit-data-job.ts).
+   * that is neither a block, a rate limit nor a launch's "no data",
+   * stopped the source, as its usage policy asks
+   * (src/celestrak/orbit-data-job.ts).
    */
-  | "stoppedOnAnswer";
+  | "stoppedOnAnswer"
+  /** CelesTrak's: a launch it has no data for (a 404), not asked about again. */
+  | "noData";
 
 /**
  * How urgent an alert is: 0 for the source refusing us (a block, a rate
